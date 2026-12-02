@@ -66,248 +66,66 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 .mm{color:var(--mut);font-size:13px;min-height:18px}
 @media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.boards{gap:8px}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.card.spin,.slot.can,.flash.go,.p{animation:none}}
-.gacha-card {
-  position: relative;
-  border-radius: 14px;
-  padding: 10px;
-  overflow: visible;
-  z-index: 1;
-}
-
-.rarity-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-bottom: 6px;
-}
-
-/* COMMON: Không hiệu ứng động, không hover phóng đại */
-.rarity-common {
-  border: 1.5px solid #64748b;
-  background: rgba(30, 41, 59, 0.9);
-  box-shadow: none;
-}
-.rarity-common .rarity-badge {
-  background: #475569;
-  color: #e2e8f0;
-}
-
-/* UNCOMMON: Nhẹ nhàng, ánh xanh lá dịu */
-.rarity-uncommon {
-  border: 1.5px solid #4ade80;
-  background: rgba(20, 40, 28, 0.92);
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.25);
-  transition: transform 0.2s ease;
-}
-.rarity-uncommon:hover { transform: translateY(-2px); }
-.rarity-uncommon .rarity-badge {
-  background: #16a34a;
-  color: #dcfce7;
-}
-
-/* RARE: Hào quang xanh dương */
-.rarity-rare {
-  border: 2px solid #38bdf8;
-  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.95));
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-  transition: transform 0.22s ease;
-}
-.rarity-rare:hover { transform: translateY(-3px); }
-.rarity-rare .rarity-badge {
-  background: #0284c7;
-  color: #f0f9ff;
-}
-
-/* EPIC: Lửa cam/tím bùng cháy */
-.rarity-epic {
-  border: 2px solid #c084fc;
-  background: radial-gradient(circle at top, rgba(192, 132, 252, 0.24), rgba(24, 18, 38, 0.96));
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.55), 0 0 28px rgba(249, 115, 22, 0.3);
-  transition: transform 0.25s ease;
-}
-.rarity-epic:hover { transform: translateY(-4px) scale(1.02); }
-.rarity-epic .rarity-badge {
-  background: linear-gradient(90deg, #9333ea, #f97316);
-  color: #fff;
-}
-.rarity-epic::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.6), rgba(249, 115, 22, 0.5));
-  filter: blur(6px);
-  z-index: -2;
-  animation: epicFlame 1.6s ease-in-out infinite alternate;
-}
-
-/* LEGENDARY: Sét đỏ + Lửa tím cuộn mạnh */
-.rarity-legendary {
-  border: 2.5px solid #ff1e42;
-  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.35), rgba(18, 6, 26, 0.98));
-  box-shadow: 0 0 22px rgba(255, 30, 66, 0.9), 0 0 44px rgba(168, 85, 247, 0.75);
-  transition: transform 0.25s ease;
-  animation: legenPulse 1.1s infinite alternate;
-}
-.rarity-legendary:hover { transform: translateY(-5px) scale(1.03); }
-.rarity-legendary .rarity-badge {
-  background: linear-gradient(90deg, #ff1e42, #a855f7, #ff1e42);
-  background-size: 200% 100%;
-  color: #fff;
-  box-shadow: 0 0 14px rgba(255, 30, 66, 0.95);
-  animation: badgeShift 1.2s linear infinite;
-}
-.rarity-legendary::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border-radius: 20px;
-  background: conic-gradient(from 0deg, #ff1e42, #a855f7, #ff0055, #7e22ce, #ff1e42);
-  filter: blur(10px);
-  opacity: 0.95;
-  z-index: -2;
-  animation: fireSpin 2.2s linear infinite;
-}
-.rarity-legendary::after {
-  content: "⚡🔥⚡";
-  position: absolute;
-  top: -15px;
-  right: -10px;
-  font-size: 18px;
-  letter-spacing: -2px;
-  filter: drop-shadow(0 0 10px #ff1e42);
-  animation: arcZap 0.45s infinite;
-  pointer-events: none;
-}
-
-/* Pha chờ (Suspense) chỉ bật cho Uncommon trở lên */
-.gacha-suspense {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 140px;
-  min-height: 180px;
-  border-radius: 14px;
-  font-weight: 700;
-  text-align: center;
-  padding: 10px;
-}
-
-.suspense-uncommon {
-  border: 1.5px solid #4ade80;
-  background: rgba(20, 40, 28, 0.9);
-  color: #bbf7d0;
-  animation: softPulse 0.45s ease-in-out infinite alternate;
-}
-
-.suspense-rare {
-  border: 2px solid #38bdf8;
-  background: rgba(15, 23, 42, 0.95);
-  color: #bae6fd;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-  animation: rareShake 0.24s infinite;
-}
-
-.suspense-epic {
-  border: 2px solid #c084fc;
-  background: rgba(30, 16, 48, 0.96);
-  color: #f3e8ff;
-  box-shadow: 0 0 22px rgba(168, 85, 247, 0.75);
-  animation: epicSurge 0.16s infinite;
-}
-
-/* LEGENDARY SLOW-MO: Sét giật liên tục + lửa tím bùng cháy trước khi nổ thẻ */
-.suspense-legendary {
-  position: relative;
-  border: 2.5px solid #ff1e42;
-  background: radial-gradient(circle, rgba(255, 30, 66, 0.35), rgba(15, 5, 25, 0.98));
-  color: #fff;
-  box-shadow: 0 0 32px rgba(255, 30, 66, 0.95), 0 0 60px rgba(168, 85, 247, 0.85);
-  animation: legenSurge 0.12s infinite;
-}
-.suspense-legendary::before {
-  content: "⚡🔥⚡";
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 20px;
-  white-space: nowrap;
-  filter: drop-shadow(0 0 12px #ff1e42);
-  animation: arcZap 0.25s infinite;
-}
-
-/* Hiệu ứng bung thẻ (Reveal): Common không có animation */
-.reveal-uncommon { animation: popSmooth 0.25s ease-out; }
-.reveal-rare     { animation: popBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-.reveal-epic     { animation: popFlame 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
-.reveal-legendary {
-  /* Slow-mo bung ra từ từ (0.85s) kèm lóe điện đỏ/tím */
-  animation: popLegendarySlow 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes softPulse {
-  from { opacity: 0.75; }
-  to   { opacity: 1; }
-}
-@keyframes rareShake {
-  0%, 100% { transform: translateX(0); }
-  50%      { transform: translateX(2.5px); }
-}
-@keyframes epicSurge {
-  0%   { transform: translate(-2px, -1px) rotate(-1deg); }
-  50%  { transform: translate(2px, 1px) rotate(1deg); }
-  100% { transform: translate(-1px, 2px) rotate(0deg); }
-}
-@keyframes legenSurge {
-  0%   { transform: translate(-4px, -2px) scale(1.02) rotate(-2deg); filter: brightness(1.1); }
-  50%  { transform: translate(4px, 2px) scale(1.05) rotate(2deg);  filter: brightness(1.45); }
-  100% { transform: translate(-2px, 3px) scale(1.03) rotate(-1deg); filter: brightness(1.2); }
-}
-@keyframes popSmooth {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes popBounce {
-  0%   { opacity: 0; transform: scale(0.86); }
-  70%  { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes popFlame {
-  0%   { opacity: 0; transform: scale(0.75) rotate(-2deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-@keyframes popLegendarySlow {
-  0%   { opacity: 0; transform: scale(0.55); filter: brightness(2.6) saturate(1.8); }
-  45%  { opacity: 1; transform: scale(1.08); filter: brightness(1.6) saturate(1.4); }
-  100% { opacity: 1; transform: scale(1);    filter: brightness(1) saturate(1); }
-}
-@keyframes fireSpin {
-  0%   { transform: rotate(0deg) scale(1); }
-  50%  { transform: rotate(180deg) scale(1.05); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-@keyframes legenPulse {
-  0%   { box-shadow: 0 0 18px rgba(255, 30, 66, 0.75), 0 0 34px rgba(168, 85, 247, 0.55); }
-  100% { box-shadow: 0 0 28px rgba(255, 30, 66, 1),    0 0 54px rgba(168, 85, 247, 0.88); }
-}
-@keyframes arcZap {
-  0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(0.95); }
-  50%      { opacity: 1;   transform: translateX(-50%) scale(1.18); }
-}
-@keyframes epicFlame {
-  0%   { opacity: 0.5; transform: scale(0.99); }
-  100% { opacity: 0.9; transform: scale(1.03); }
-}
-@keyframes badgeShift {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
+body{overflow-x:hidden}
+.rb{display:inline-block;font:800 11px/1 sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-bottom:6px;background:#475569;color:#e2e8f0}
+.rb-uncommon{background:#16a34a;color:#dcfce7}.rb-rare{background:#0284c7;color:#f0f9ff}
+.rb-epic{background:linear-gradient(90deg,#9333ea,#f97316);color:#fff}
+.rb-legendary{background:linear-gradient(90deg,#ff1e42,#a855f7,#ff1e42);background-size:200% 100%;color:#fff;box-shadow:0 0 14px #ff1e42;animation:bs 1.2s linear infinite}
+/* COMMON: tĩnh hoàn toàn */
+.card.r-common{border-color:#64748b;box-shadow:none;animation:none}
+/* UNCOMMON: viền xanh lá dịu, nhấp nhẹ */
+.card.r-uncommon{border-color:#4ade80;background:#142a1c;box-shadow:0 0 8px #4ade8040}
+/* RARE: hào quang xanh dương */
+.card.r-rare{border-color:#38bdf8;background:radial-gradient(circle at top,#38bdf833,#0f172a);box-shadow:0 0 16px #38bdf8aa}
+/* EPIC: lửa cam/tím */
+.card.r-epic,.card.r-legendary{overflow:visible}
+.card.r-epic{border-color:#c084fc;background:radial-gradient(circle at top,#c084fc3d,#181226);box-shadow:0 0 18px #a855f7aa,0 0 34px #f9731666}
+.card.r-epic::before{content:"";position:absolute;inset:-6px;border-radius:22px;background:linear-gradient(0deg,#f97316,#a855f7 60%,#f9731600);filter:blur(8px);z-index:-1;animation:flm .5s ease-in-out infinite alternate}
+/* LEGENDARY: đổ bóng đa tầng, xoáy lửa, sét */
+.card.r-legendary{z-index:10;border:3px solid #ff1e42;background:radial-gradient(circle at top,#a855f759,#12061a);box-shadow:0 0 0 2px #ffd34d66,0 0 26px #ff1e42,0 0 56px #a855f7,0 0 96px #ff6a00aa,0 22px 60px #000}
+.card.r-legendary::before{content:"";position:absolute;inset:-14px;border-radius:30px;background:conic-gradient(from 0deg,#ff1e42,#ff9a00,#a855f7,#ff0055,#ff9a00,#ff1e42);filter:blur(14px);z-index:-1;animation:vor 1.8s linear infinite}
+.card.r-legendary::after{content:"⚡🔥⚡";position:absolute;top:-20px;right:-8px;font-size:28px;filter:drop-shadow(0 0 10px #ff1e42);animation:zap .3s steps(2) infinite;pointer-events:none}
+/* Reveal */
+.card.rv-uncommon{animation:pop1 .25s ease-out}
+.card.rv-rare{animation:pop2 .4s cubic-bezier(.22,1,.36,1),aura 2s ease-in-out .4s infinite alternate}
+.card.rv-epic{animation:pop3 .5s cubic-bezier(.16,1,.3,1)}
+.card.rv-legendary{animation:pop4 1.6s cubic-bezier(.16,1,.3,1),pulse4 1.1s ease-in-out 1.6s infinite alternate}
+/* Pha chờ */
+.card[class*=pre-]{font-weight:800;text-align:center}
+.pt{position:relative;z-index:2;padding:0 8px}
+.card.pre-uncommon{border-color:#4ade80;background:#142a1c;color:#bbf7d0;animation:pop1 .4s ease-in-out infinite alternate}
+.card.pre-rare{border-color:#38bdf8;background:radial-gradient(circle,#38bdf855,#0f172a 70%);color:#bae6fd;box-shadow:0 0 22px #38bdf8;animation:aura .5s ease-in-out infinite alternate}
+.sp{position:absolute;font-style:normal;opacity:.3;animation:tw .7s ease-in-out infinite alternate}.s1{left:14%;top:18%}.s2{right:16%;top:34%;animation-delay:.2s}.s3{left:34%;bottom:16%;animation-delay:.4s}
+.card.pre-epic{border-color:#c084fc;background:#1e1030;color:#fff;box-shadow:0 0 26px #a855f7,0 0 40px #f97316aa;animation:esh .14s linear infinite,efl .45s steps(2) infinite}
+.fire{position:absolute;inset:auto 0 0 0;height:70%;background:radial-gradient(ellipse at 50% 100%,#ff8a00,#c026d3aa 55%,#0000 75%);animation:fr .2s ease-in-out infinite alternate}
+.card.pre-legendary{z-index:10;overflow:visible;border:3px solid #ff1e42;background:radial-gradient(circle,#ff1e4259,#0f0519 75%);color:#fff;animation:lgp 1.75s cubic-bezier(.5,0,1,1) forwards}
+.rg{position:absolute;inset:-30%;border:3px solid #ff5a7a;border-radius:50%;opacity:0;animation:pull 1.75s ease-in infinite;pointer-events:none}.g2{border-color:#c084fc;animation-delay:.5s}.g3{border-color:#ffb347;animation-delay:1s}
+.core{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff;box-shadow:0 0 30px 10px #ff1e42,0 0 60px 20px #a855f7;animation:cg 1.75s ease-in forwards}
+.bz{position:absolute;font-style:normal;font-size:34px;filter:drop-shadow(0 0 10px #ff1e42);animation:zap .22s steps(2) infinite}.b1{left:-10px;top:-14px}.b2{right:-8px;top:30%}.b3{left:30%;bottom:-16px}
+body.lg-dim::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#0000 15%,#000d);z-index:8;pointer-events:none;animation:dm 1.7s ease-in forwards}
+body.shake{animation:bsk .5s}
+.flash.lz{animation:lz 1s}
+@keyframes pop1{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pop2{0%{opacity:0;transform:scale(.86)}70%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes pop3{0%{opacity:0;transform:scale(.7) rotate(-3deg);filter:brightness(2)}60%{opacity:1;transform:scale(1.07)}100%{transform:none;filter:none}}
+@keyframes pop4{0%{opacity:0;transform:scale(.4);filter:brightness(4) saturate(2)}30%{opacity:1;transform:scale(1.18);filter:brightness(2.2)}55%{transform:scale(.97)}100%{transform:scale(1);filter:none}}
+@keyframes pulse4{to{box-shadow:0 0 0 2px #ffd34d,0 0 40px #ff1e42,0 0 80px #a855f7,0 0 130px #ff6a00,0 22px 60px #000}}
+@keyframes aura{to{box-shadow:0 0 30px #38bdf8}}
+@keyframes tw{to{opacity:1;transform:scale(1.6) rotate(40deg)}}
+@keyframes esh{0%{transform:translate(-3px,-1px) rotate(-1.2deg)}50%{transform:translate(3px,2px) rotate(1.2deg)}100%{transform:translate(-1px,3px)}}
+@keyframes efl{50%{filter:brightness(1.7) saturate(1.5)}}
+@keyframes fr{to{transform:scaleY(1.3) translateY(-5px);opacity:.75}}
+@keyframes flm{to{transform:scale(1.04) translateY(-3px);opacity:.75}}
+@keyframes vor{to{transform:rotate(360deg)}}
+@keyframes zap{0%,100%{opacity:.3}50%{opacity:1;transform:scale(1.25)}}
+@keyframes bs{to{background-position:200% 50%}}
+@keyframes lgp{0%{transform:scale(1);box-shadow:0 0 6px #ff1e42;filter:brightness(.8)}60%{transform:scale(1.04);box-shadow:0 0 40px #ff1e42,0 0 70px #a855f7;filter:brightness(1.1)}100%{transform:scale(1.12);box-shadow:0 0 70px #ff1e42,0 0 120px #a855f7,0 0 160px #ff9a00;filter:brightness(1.6)}}
+@keyframes pull{from{transform:scale(2.2);opacity:0}30%{opacity:.9}to{transform:scale(.1);opacity:0}}
+@keyframes cg{from{transform:scale(.3)}to{transform:scale(5)}}
+@keyframes dm{from{opacity:0}}
+@keyframes bsk{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,3px)}}
+@keyframes lz{0%{opacity:.95}8%{opacity:0}16%{opacity:.8}24%{opacity:.05}34%{opacity:.9}50%{opacity:.1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.card::before,.card::after,.rg,.core,.bz,.sp,.fire,.flash,body,body::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -315,6 +133,7 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 <main>
 <h1>Build Your Anime Character</h1>
 <p class="sub" id="msg"></p>
+<p class="sub" id="pty" style="font-size:12px;margin:-6px 0 8px"></p>
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
@@ -373,7 +192,7 @@ function init(){
   pool=[...C];S={A:Array(5).fill(null),B:Array(5).fill(null)};
   cur=null;lock={A:false,B:false};busy=false;phase="draw";
   $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
-  card("A",null);card("B",null);render();
+  card("A",null);card("B",null);render();typeof G!=="undefined"&&G.resetGame();
 }
 let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
 const imgOf=c=>IM[c.n]||c.image;
@@ -392,7 +211,8 @@ $("mi").onclick=()=>{try{const o=JSON.parse($("mj").value);let n=0;for(const k i
 $("arena").onclick=e=>{const b=e.target.closest(".ib");if(b){ms.value=b.dataset.n;$("mgr").open=true;pv();$("mgr").scrollIntoView({behavior:"smooth"})}};
 function card(s,c,spin){
   const el=$("c"+s);
-  el.innerHTML=c?`${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${s==="A"?"Bên Trái":"Bên Phải"}</div>`;
+  if(!c)el.className="card "+s;
+  el.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${s==="A"?"Bên Trái":"Bên Phải"}</div>`;
 }
 function render(){
   const ready=phase==="draw"&&!busy&&!cur;
@@ -409,15 +229,13 @@ function flash(){const f=$("fl");f.classList.remove("go");void f.offsetWidth;f.c
 function rollBoth(){
   if(busy||cur||phase!=="draw"||pool.length<2)return;
   busy=true;render();
-  const a=rnd(pool);const b=rnd(pool.filter(x=>x!==a));
-  ["A","B"].forEach(s=>{const e=$("c"+s);e.classList.remove("boom");e.classList.add("spin");const bo=document.createElement("span");bo.className="bolt";bo.textContent="⚡";bo.style.left=(s==="A"?"10%":"70%");e.appendChild(bo)});
-  const t=setInterval(()=>{["A","B"].forEach(s=>{card(s,rnd(pool),true);$("c"+s).classList.add("spin");if(Math.random()<.5)burst($("c"+s))});},90);
-  setTimeout(()=>{
-    clearInterval(t);
-    cur={A:a,B:b};pool=pool.filter(x=>x!==a&&x!==b);
-    ["A","B"].forEach(s=>{const e=$("c"+s);e.classList.remove("spin");card(s,cur[s]);e.classList.add("boom");burst(e)});
-    flash();busy=false;render();
-  },1500);
+  const tA=G.pickTier("A"),tB=G.pickTier("B");
+  const a=G.pickChar(pool,tA),b=G.pickChar(pool,tB,a),pk={A:a,B:b};
+  let left=2;
+  ["A","B"].forEach(s=>G.play(s,pk[s],()=>{
+    if(--left)return;
+    cur={A:a,B:b};pool=pool.filter(x=>x!==a&&x!==b);busy=false;render();G.showPity();
+  }));
 }
 function place(s,i){
   if(!cur||lock[s]||busy||S[s][i])return;
@@ -462,6 +280,7 @@ init();pv();
     // Gộp ảnh mặc định từ GitHub với ảnh người dùng tự chỉnh (ưu tiên ảnh tự chỉnh nếu có)
     const merged = Object.assign({}, defaultImgs, savedImgs);
     localStorage.setItem('ayc_imgs', JSON.stringify(merged));
+    if (typeof IM !== 'undefined') Object.assign(IM, merged);
     // Cập nhật lại giao diện nếu trang đã render xong
     if (typeof render === 'function') render();
     else if (typeof init === 'function') init();
@@ -470,168 +289,93 @@ init();pv();
   }
 })();
 </script><script>
-(function initGachaSystem() {
-  const PITY_KEY = "ayc_gacha_pity";
-  const BASE_RATES = [
-    { rarity: "legendary", label: "Legendary", chance: 0.03 },
-    { rarity: "epic",      label: "Epic",      chance: 0.10 },
-    { rarity: "rare",      label: "Rare",      chance: 0.22 },
-    { rarity: "uncommon",  label: "Uncommon",  chance: 0.30 },
-    { rarity: "common",    label: "Common",    chance: 0.35 }
-  ];
-
-  const SUSPENSE_DELAYS = {
-    common: 0,
-    uncommon: 350,
-    rare: 600,
-    epic: 950,
-    legendary: 1650
-  };
-
-  const SUSPENSE_LABELS = {
-    uncommon: "Đang mở...",
-    rare: "⚡ Tia sáng xanh xuất hiện...",
-    epic: "🔥 Ngọn lửa đang bùng lên...",
-    legendary: "⚡🔥 LÔI ĐÌNH & HỎA TÍM TỤ LỰC..."
-  };
-
-  const HIGH_TIER_OVERRIDES = {
-    // "Tên nhân vật": "legendary"
-  };
-
-  function getPity() {
-    return Number(localStorage.getItem(PITY_KEY) || "0");
+(function initGachaSystem(){
+/* ===== CẤU HÌNH GACHA (chỉnh tại đây) ===== */
+const CFG=window.GACHA_CONFIG={
+  rates:{common:.35,uncommon:.30,rare:.22,epic:.10,legendary:.03},      // tỉ lệ quay mỗi bậc (tổng = 1)
+  suspenseMs:{common:0,uncommon:350,rare:800,epic:1200,legendary:1750}, // thời gian pha chờ
+  pity:{softStart:2,epicStep:.06,legendStep:.02,hardAt:5,persist:false}, // xem ghi chú bên dưới
+  tierShare:{legendary:.08,epic:.17,rare:.25,uncommon:.28,common:.22},  // tỉ lệ nhân vật mỗi bậc trong kho
+  overrides:{} // ép bậc theo tên, ví dụ {"Goku":"legendary"}
+};
+/* Pity (mỗi bên Trái/Phải tính riêng): sau softStart lượt trượt, mỗi lượt cộng thêm epicStep/legendStep
+   cho Epic/Legendary (trừ từ Common...). Trượt hardAt lượt liên tiếp thì lượt kế chắc chắn Epic+.
+   Ra Epic/Legendary thì reset về 0. persist=true: giữ pity qua các ván (localStorage). */
+const ORDER=["legendary","epic","rare","uncommon","common"];
+const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
+const KEY="ayc_gacha_pity2";
+let P={A:0,B:0};
+if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+// Bậc của nhân vật cố định theo tên (không phụ thuộc chỉ số nên không lộ sức mạnh)
+const hash=t=>{let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
+let MAP=null;
+function build(){ // chia kho theo đúng tierShare: xếp theo hash tên rồi cắt lát
+  const L=[...C].sort((a,b)=>hash(a.n)-hash(b.n));MAP={};let i=0,cum=0;
+  ORDER.forEach(t=>{cum+=CFG.tierShare[t];const e=Math.round(cum*L.length);for(;i<e;i++)MAP[L[i].n]=t});
+}
+function rarityOf(c){
+  if(c.rarity)return String(c.rarity).toLowerCase();
+  if(CFG.overrides[c.n])return CFG.overrides[c.n];
+  if(!MAP)build();return MAP[c.n]||"common";
+}
+function rates(side){
+  const n=P[side],p=CFG.pity,r={...CFG.rates};
+  if(n>=p.softStart){const k=n-p.softStart+1;let add=k*(p.epicStep+p.legendStep);
+    r.epic+=k*p.epicStep;r.legendary+=k*p.legendStep;
+    for(const t of["common","uncommon","rare"]){const d=Math.min(r[t],add);r[t]-=d;add-=d}}
+  return r;
+}
+function pickTier(side){
+  const n=P[side],p=CFG.pity;let t="common";
+  if(n>=p.hardAt)t=Math.random()*(CFG.rates.epic+CFG.rates.legendary)<CFG.rates.legendary?"legendary":"epic";
+  else{const r=rates(side);let x=Math.random(),a=0;for(const k of ORDER){a+=r[k];if(x<a){t=k;break}}}
+  P[side]=(t==="epic"||t==="legendary")?0:n+1;savePity();return t;
+}
+function pickChar(pool,tier,ex){
+  const ok=pool.filter(c=>c!==ex),i=ORDER.indexOf(tier);
+  for(let d=0;d<ORDER.length;d++)for(const j of[i-d,i+d]){
+    if(j<0||j>=ORDER.length)continue;
+    const b=ok.filter(c=>rarityOf(c)===ORDER[j]);if(b.length)return b[Math.floor(Math.random()*b.length)];
   }
-
-  function setPity(val) {
-    localStorage.setItem(PITY_KEY, String(Math.max(0, val)));
-  }
-
-  function getCharacterRarity(char, index = 0, total = 124) {
-    if (char && char.rarity) return String(char.rarity).toLowerCase();
-    if (char && HIGH_TIER_OVERRIDES[char.n]) return HIGH_TIER_OVERRIDES[char.n];
-
-    const ratio = index / Math.max(total, 1);
-    if (ratio < 0.08) return "legendary";
-    if (ratio < 0.25) return "epic";
-    if (ratio < 0.50) return "rare";
-    if (ratio < 0.78) return "uncommon";
-    return "common";
-  }
-
-  function getAdjustedRates(pityCount) {
-    const rates = BASE_RATES.map(r => ({ ...r }));
-    if (pityCount >= 20) {
-      rates[0].chance = 0.25;
-      rates[1].chance = 0.45;
-      rates[2].chance = 0.20;
-      rates[3].chance = 0.07;
-      rates[4].chance = 0.03;
-    } else if (pityCount >= 10) {
-      rates[0].chance = 0.08;
-      rates[1].chance = 0.22;
-      rates[2].chance = 0.25;
-      rates[3].chance = 0.25;
-      rates[4].chance = 0.20;
+  return ok[0];
+}
+const PRE={
+  uncommon:'<div class="pt">Đang mở…</div>',
+  rare:'<div class="pt">✨ Tia sáng xanh…</div><i class="sp s1">✨</i><i class="sp s2">✨</i><i class="sp s3">✦</i>',
+  epic:'<div class="fire"></div><div class="pt">🔥 Lửa đang bùng lên…</div>',
+  legendary:'<i class="rg"></i><i class="rg g2"></i><i class="rg g3"></i><i class="core"></i><i class="bz b1">⚡</i><i class="bz b2">⚡</i><i class="bz b3">🔥</i><div class="pt">⚡🔥 LÔI ĐÌNH &amp; HỎA TÍM TỤ LỰC…</div>'
+};
+function play(s,c,done){
+  const el=$("c"+s),r=rarityOf(c),ms=CFG.suspenseMs[r]||0;
+  const show=()=>{
+    card(s,c);el.className="card "+s+" r-"+r+(r==="common"?"":" rv-"+r);
+    if(r==="epic")burst(el);
+    if(r==="legendary"){
+      const f=$("fl");f.classList.remove("lz");void f.offsetWidth;f.classList.add("lz");
+      document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+      burst(el);setTimeout(()=>burst(el),350);
+      setTimeout(()=>document.body.classList.remove("lg-dim","shake"),1500);
     }
-    return rates;
-  }
-
-  function rollSingleOutcome(pool) {
-    const pityBefore = getPity();
-    const rates = getAdjustedRates(pityBefore);
-    const roll = Math.random();
-    let acc = 0;
-    let chosenTier = rates[rates.length - 1];
-
-    for (const tier of rates) {
-      acc += tier.chance;
-      if (roll <= acc) {
-        chosenTier = tier;
-        break;
-      }
-    }
-
-    const hitHighTier = chosenTier.rarity === "legendary" || chosenTier.rarity === "epic";
-    const pityAfter = hitHighTier ? 0 : pityBefore + 1;
-    setPity(pityAfter);
-
-    const candidates = pool.filter(
-      (c, idx) => getCharacterRarity(c, idx, pool.length) === chosenTier.rarity
-    );
-    const bucket = candidates.length ? candidates : pool;
-    const char = bucket[Math.floor(Math.random() * bucket.length)];
-    const imgs = JSON.parse(localStorage.getItem("ayc_imgs") || "{}");
-
-    return {
-      character: char,
-      name: char?.n || "Unknown",
-      series: char?.se || "",
-      avatar: (imgs && imgs[char?.n]) || char?.img || "",
-      rarity: chosenTier.rarity,
-      rarityLabel: chosenTier.label,
-      pity: pityAfter
-    };
-  }
-
-  function renderCharacterCardHtml(item) {
-    const revealClass = item.rarity === "common" ? "" : `reveal-${item.rarity}`;
-    const imgHtml = item.avatar
-      ? `<img src="${item.avatar}" alt="${item.name}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;" />`
-      : `<div style="width:100%;height:140px;border-radius:10px;background:#1e293b;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">No Image</div>`;
-
-    return `
-      <div class="gacha-card rarity-${item.rarity} ${revealClass}">
-        <span class="rarity-badge">${item.rarityLabel}</span>
-        ${imgHtml}
-        <div style="font-weight:700;color:#fff;">${item.name}</div>
-        ${item.series ? `<div style="font-size:12px;opacity:0.8;">${item.series}</div>` : ""}
-        <div style="font-size:11px;opacity:0.75;margin-top:4px;">Pity: ${item.pity}/20</div>
-      </div>
-    `;
-  }
-
-  function rollWithSuspense(pool, containerEl, _ignoredDelay, onDone) {
-    if (!Array.isArray(pool) || !pool.length || !containerEl) return;
-    const result = rollSingleOutcome(pool);
-    const delay = SUSPENSE_DELAYS[result.rarity] ?? 0;
-
-    if (delay <= 0) {
-      containerEl.innerHTML = renderCharacterCardHtml(result);
-      if (typeof onDone === "function") onDone(result);
-      return;
-    }
-
-    containerEl.innerHTML = `
-      <div class="gacha-suspense suspense-${result.rarity}">
-        <span>${SUSPENSE_LABELS[result.rarity] || "Đang mở..."}</span>
-      </div>
-    `;
-
-    setTimeout(() => {
-      containerEl.innerHTML = renderCharacterCardHtml(result);
-      if (typeof onDone === "function") onDone(result);
-    }, delay);
-  }
-
-  function rollTenPulls(pool) {
-    if (!Array.isArray(pool) || !pool.length) return [];
-    const results = [];
-    for (let i = 0; i < 10; i++) {
-      results.push(rollSingleOutcome(pool));
-    }
-    return results;
-  }
-
-  window.AyC_Gacha = {
-    getCharacterRarity,
-    rollSingleOutcome,
-    rollWithSuspense,
-    rollTenPulls,
-    renderCharacterCardHtml,
-    getPity,
-    resetPity: () => setPity(0)
+    done();
   };
+  if(!ms){show();return}                       // Common: hiện ngay, đứng im
+  el.className="card "+s+" pre-"+r;el.innerHTML=PRE[r];
+  if(r==="legendary"){document.body.classList.add("lg-dim");[600,1100,1500].forEach(t=>setTimeout(flash,t))}
+  setTimeout(show,ms);
+}
+function showPity(){
+  const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
+  el.textContent="Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
+}
+window.G=window.AyC_Gacha={
+  rarityOf,pickTier,pickChar,play,showPity,config:CFG,
+  label:c=>LABEL[rarityOf(c)],
+  getPity:()=>({...P}),
+  resetGame(){if(!CFG.pity.persist)P={A:0,B:0};showPity()},
+  resetPity(){P={A:0,B:0};savePity();showPity()}
+};
+showPity();
 })();
 </script>
 </body>
