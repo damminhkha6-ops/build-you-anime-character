@@ -210,6 +210,23 @@ $("rs").onclick=init;
 $("boards").onclick=e=>{const b=e.target.closest(".slot");if(b)place(b.dataset.s,+b.dataset.i)};
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();rollBoth()}});
 init();pv();
+</script><script>
+(async function loadDefaultAvatars() {
+  try {
+    const res = await fetch('./anime-avatars.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const defaultImgs = await res.json();
+    const savedImgs = JSON.parse(localStorage.getItem('ayc_imgs') || '{}');
+    // Gộp ảnh mặc định từ GitHub với ảnh người dùng tự chỉnh (ưu tiên ảnh tự chỉnh nếu có)
+    const merged = Object.assign({}, defaultImgs, savedImgs);
+    localStorage.setItem('ayc_imgs', JSON.stringify(merged));
+    // Cập nhật lại giao diện nếu trang đã render xong
+    if (typeof render === 'function') render();
+    else if (typeof init === 'function') init();
+  } catch (e) {
+    console.warn('Không tải được anime-avatars.json mặc định:', e);
+  }
+})();
 </script>
 </body>
 </html>
