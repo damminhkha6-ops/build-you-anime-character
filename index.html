@@ -66,6 +66,167 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 .mm{color:var(--mut);font-size:13px;min-height:18px}
 @media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.boards{gap:8px}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.card.spin,.slot.can,.flash.go,.p{animation:none}}
+/* Khung thẻ nhân vật gacha */
+.gacha-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 10px;
+  overflow: visible;
+  transition: transform 0.25s ease;
+  z-index: 1;
+}
+.gacha-card:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.rarity-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+/* 1. LEGENDARY: Sét đỏ + Lửa tím */
+.rarity-legendary {
+  border: 2px solid #ff2a55;
+  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.28), rgba(20, 10, 30, 0.95));
+  box-shadow: 0 0 18px rgba(255, 42, 85, 0.75), 0 0 34px rgba(168, 85, 247, 0.55);
+  animation: legenPulse 1.4s infinite alternate;
+}
+.rarity-legendary .rarity-badge {
+  background: linear-gradient(90deg, #ff1e42, #a855f7);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 30, 66, 0.8);
+}
+.rarity-legendary::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 18px;
+  background: conic-gradient(from 0deg, #ff1e42, #a855f7, #ff0055, #7e22ce, #ff1e42);
+  filter: blur(8px);
+  opacity: 0.85;
+  z-index: -2;
+  animation: fireSpin 3s linear infinite;
+}
+.rarity-legendary::after {
+  content: "⚡";
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  font-size: 20px;
+  color: #ff2a55;
+  filter: drop-shadow(0 0 8px #ff003c);
+  animation: lightningFlash 0.65s infinite;
+  pointer-events: none;
+}
+
+/* 2. EPIC: Lửa cam/tím */
+.rarity-epic {
+  border: 2px solid #c084fc;
+  background: radial-gradient(circle at top, rgba(192, 132, 252, 0.22), rgba(24, 18, 38, 0.95));
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.5), 0 0 24px rgba(249, 115, 22, 0.25);
+}
+.rarity-epic .rarity-badge {
+  background: linear-gradient(90deg, #9333ea, #f97316);
+  color: #fff;
+}
+.rarity-epic::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.55), rgba(249, 115, 22, 0.45));
+  filter: blur(6px);
+  z-index: -2;
+  animation: epicFlame 1.8s ease-in-out infinite alternate;
+}
+
+/* 3. RARE: Hào quang xanh dương */
+.rarity-rare {
+  border: 2px solid #38bdf8;
+  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+.rarity-rare .rarity-badge {
+  background: #0284c7;
+  color: #e0f2fe;
+}
+
+/* 4. UNCOMMON: Viền xanh lá dịu */
+.rarity-uncommon {
+  border: 1.5px solid #4ade80;
+  background: rgba(20, 40, 28, 0.9);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.22);
+}
+.rarity-uncommon .rarity-badge {
+  background: #16a34a;
+  color: #dcfce7;
+}
+
+/* 5. COMMON: Viền xám đơn giản */
+.rarity-common {
+  border: 1.5px solid #94a3b8;
+  background: rgba(30, 41, 59, 0.85);
+}
+.rarity-common .rarity-badge {
+  background: #475569;
+  color: #f1f5f9;
+}
+
+/* Mẹo Gacha: hiệu ứng chờ mở thẻ (suspense) & bật sáng khi lộ diện */
+.gacha-suspense {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 180px;
+  border-radius: 14px;
+  border: 2px dashed #a855f7;
+  background: rgba(30, 20, 50, 0.9);
+  color: #f5d0fe;
+  font-weight: 700;
+  animation: cardShake 0.18s infinite;
+}
+.gacha-suspense-legendary {
+  border-style: solid;
+  border-color: #ff2a55;
+  box-shadow: 0 0 28px rgba(255, 42, 85, 0.95), 0 0 48px rgba(168, 85, 247, 0.85);
+}
+.gacha-reveal {
+  animation: cardPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fireSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes legenPulse {
+  0% { box-shadow: 0 0 14px rgba(255, 42, 85, 0.65), 0 0 26px rgba(168, 85, 247, 0.45); }
+  100% { box-shadow: 0 0 24px rgba(255, 42, 85, 0.95), 0 0 42px rgba(168, 85, 247, 0.8); }
+}
+@keyframes lightningFlash {
+  0%, 75%, 100% { opacity: 0.25; transform: scale(0.9) rotate(0deg); }
+  82% { opacity: 1; transform: scale(1.25) rotate(-10deg); }
+  90% { opacity: 0.4; transform: scale(1) rotate(8deg); }
+}
+@keyframes epicFlame {
+  0% { opacity: 0.45; transform: scale(0.99); }
+  100% { opacity: 0.85; transform: scale(1.02); }
+}
+@keyframes cardShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3px, 1px) rotate(-1.5deg); }
+  75% { transform: translate(3px, -1px) rotate(1.5deg); }
+}
+@keyframes cardPopIn {
+  0% { opacity: 0; transform: scale(0.82); }
+  100% { opacity: 1; transform: scale(1); }
 </style>
 </head>
 <body>
