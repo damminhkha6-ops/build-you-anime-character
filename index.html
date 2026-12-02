@@ -388,6 +388,153 @@ init();pv();
     console.warn('Không tải được anime-avatars.json mặc định:', e);
   }
 })();
+</script><script>
+(function initGachaSystem() {
+  const PITY_KEY = "ayc_gacha_pity";
+  const BASE_RATES = [
+    { rarity: "legendary", label: "Legendary", chance: 0.03 },
+    { rarity: "epic",      label: "Epic",      chance: 0.10 },
+    { rarity: "rare",      label: "Rare",      chance: 0.22 },
+    { rarity: "uncommon",  label: "Uncommon",  chance: 0.30 },
+    { rarity: "common",    label: "Common",    chance: 0.35 }
+  ];
+
+  // Tuỳ chọn gán cứng độ hiếm cho nhân vật mạnh theo tên
+  const HIGH_TIER_OVERRIDES = {
+    // "Tên nhân vật": "legendary"
+  };
+
+  function getPity() {
+    return Number(localStorage.getItem(PITY_KEY) || "0");
+  }
+
+  function setPity(val) {
+    localStorage.setItem(PITY_KEY, String(Math.max(0, val)));
+  }
+
+  function getCharacterRarity(char, index = 0, total = 124) {
+    if (char && char.rarity) return String(char.rarity).toLowerCase();
+    if (char && HIGH_TIER_OVERRIDES[char.n]) return HIGH_TIER_OVERRIDES[char.n];
+
+    const ratio = index / Math.max(total, 1);
+    if (ratio < 0.08) return "legendary";
+    if (ratio < 0.25) return "epic";
+    if (ratio < 0.50) return "rare";
+    if (ratio < 0.78) return "uncommon";
+    return "common";
+  }
+
+  // Tính tỉ lệ có áp dụng Pity (bảo hiểm)
+  function getAdjustedRates(pityCount) {
+    const rates = BASE_RATES.map(r => ({ ...r }));
+    if (pityCount >= 20) {
+      // Từ lần thứ 20 trở đi: đẩy mạnh Legendary + Epic, giảm Common/Uncommon
+      rates[0].chance = 0.25; // Legendary 25%
+      rates[1].chance = 0.45; // Epic 45%
+      rates[2].chance = 0.20; // Rare 20%
+      rates[3].chance = 0.07; // Uncommon 7%
+      rates[4].chance = 0.03; // Common 3%
+    } else if (pityCount >= 10) {
+      // Từ lần thứ 10: tăng nhẹ Epic & Legendary
+      rates[0].chance = 0.08;
+      rates[1].chance = 0.22;
+      rates[2].chance = 0.25;
+      rates[3].chance = 0.25;
+      rates[4].chance = 0.20;
+    }
+    return rates;
+  }
+
+  function rollSingleOutcome(pool) {
+    const pityBefore = getPity();
+    const rates = getAdjustedRates(pityBefore);
+    const roll = Math.random();
+    let acc = 0;
+    let chosenTier = rates[rates.length - 1];
+
+    for (const tier of rates) {
+      acc += tier.chance;
+      if (roll <= acc) {
+        chosenTier = tier;
+        break;
+      }
+    }
+
+    // Reset pity khi ra Epic hoặc Legendary, ngược lại tăng pity
+    const hitHighTier = chosenTier.rarity === "legendary" || chosenTier.rarity === "epic";
+    const pityAfter = hitHighTier ? 0 : pityBefore + 1;
+    setPity(pityAfter);
+
+    const candidates = pool.filter(
+      (c, idx) => getCharacterRarity(c, idx, pool.length) === chosenTier.rarity
+    );
+    const bucket = candidates.length ? candidates : pool;
+    const char = bucket[Math.floor(Math.random() * bucket.length)];
+    const imgs = JSON.parse(localStorage.getItem("ayc_imgs") || "{}");
+
+    return {
+      character: char,
+      name: char?.n || "Unknown",
+      series: char?.se || "",
+      avatar: (imgs && imgs[char?.n]) || char?.img || "",
+      rarity: chosenTier.rarity,
+      rarityLabel: chosenTier.label,
+      pity: pityAfter
+    };
+  }
+
+  function renderCharacterCardHtml(item) {
+    const imgHtml = item.avatar
+      ? `<img src="${item.avatar}" alt="${item.name}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;" />`
+      : `<div style="width:100%;height:140px;border-radius:10px;background:#1e293b;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">No Image</div>`;
+
+    return `
+      <div class="gacha-card rarity-${item.rarity} gacha-reveal">
+        <span class="rarity-badge">${item.rarityLabel}</span>
+        ${imgHtml}
+        <div style="font-weight:700;color:#fff;">${item.name}</div>
+        ${item.series ? `<div style="font-size:12px;opacity:0.8;">${item.series}</div>` : ""}
+        <div style="font-size:11px;opacity:0.75;margin-top:4px;">Pity: ${item.pity}/20</div>
+      </div>
+    `;
+  }
+
+  // Quay 1 lần có hiệu ứng rung chờ mở thẻ (suspense)
+  function rollWithSuspense(pool, containerEl, delayMs = 650, onDone) {
+    if (!Array.isArray(pool) || !pool.length || !containerEl) return;
+    const result = rollSingleOutcome(pool);
+    const suspenseClass = result.rarity === "legendary"
+      ? "gacha-suspense gacha-suspense-legendary"
+      : "gacha-suspense";
+
+    containerEl.innerHTML = `<div class="${suspenseClass}">Đang mở thẻ...</div>`;
+
+    setTimeout(() => {
+      containerEl.innerHTML = renderCharacterCardHtml(result);
+      if (typeof onDone === "function") onDone(result);
+    }, delayMs);
+  }
+
+  // Quay 10 lần liên tiếp
+  function rollTenPulls(pool) {
+    if (!Array.isArray(pool) || !pool.length) return [];
+    const results = [];
+    for (let i = 0; i < 10; i++) {
+      results.push(rollSingleOutcome(pool));
+    }
+    return results;
+  }
+
+  window.AyC_Gacha = {
+    getCharacterRarity,
+    rollSingleOutcome,
+    rollWithSuspense,
+    rollTenPulls,
+    renderCharacterCardHtml,
+    getPity,
+    resetPity: () => setPity(0)
+  };
+})();
 </script>
 </body>
 </html>
