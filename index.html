@@ -66,17 +66,12 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 .mm{color:var(--mut);font-size:13px;min-height:18px}
 @media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.boards{gap:8px}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.card.spin,.slot.can,.flash.go,.p{animation:none}}
-/* Khung thẻ nhân vật gacha */
 .gacha-card {
   position: relative;
   border-radius: 14px;
   padding: 10px;
   overflow: visible;
-  transition: transform 0.25s ease;
   z-index: 1;
-}
-.gacha-card:hover {
-  transform: translateY(-4px) scale(1.02);
 }
 
 .rarity-badge {
@@ -90,47 +85,51 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
   margin-bottom: 6px;
 }
 
-/* 1. LEGENDARY: Sét đỏ + Lửa tím */
-.rarity-legendary {
-  border: 2px solid #ff2a55;
-  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.28), rgba(20, 10, 30, 0.95));
-  box-shadow: 0 0 18px rgba(255, 42, 85, 0.75), 0 0 34px rgba(168, 85, 247, 0.55);
-  animation: legenPulse 1.4s infinite alternate;
+/* COMMON: Không hiệu ứng động, không hover phóng đại */
+.rarity-common {
+  border: 1.5px solid #64748b;
+  background: rgba(30, 41, 59, 0.9);
+  box-shadow: none;
 }
-.rarity-legendary .rarity-badge {
-  background: linear-gradient(90deg, #ff1e42, #a855f7);
-  color: #fff;
-  box-shadow: 0 0 10px rgba(255, 30, 66, 0.8);
-}
-.rarity-legendary::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 18px;
-  background: conic-gradient(from 0deg, #ff1e42, #a855f7, #ff0055, #7e22ce, #ff1e42);
-  filter: blur(8px);
-  opacity: 0.85;
-  z-index: -2;
-  animation: fireSpin 3s linear infinite;
-}
-.rarity-legendary::after {
-  content: "⚡";
-  position: absolute;
-  top: -12px;
-  right: -8px;
-  font-size: 20px;
-  color: #ff2a55;
-  filter: drop-shadow(0 0 8px #ff003c);
-  animation: lightningFlash 0.65s infinite;
-  pointer-events: none;
+.rarity-common .rarity-badge {
+  background: #475569;
+  color: #e2e8f0;
 }
 
-/* 2. EPIC: Lửa cam/tím */
+/* UNCOMMON: Nhẹ nhàng, ánh xanh lá dịu */
+.rarity-uncommon {
+  border: 1.5px solid #4ade80;
+  background: rgba(20, 40, 28, 0.92);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.25);
+  transition: transform 0.2s ease;
+}
+.rarity-uncommon:hover { transform: translateY(-2px); }
+.rarity-uncommon .rarity-badge {
+  background: #16a34a;
+  color: #dcfce7;
+}
+
+/* RARE: Hào quang xanh dương */
+.rarity-rare {
+  border: 2px solid #38bdf8;
+  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.95));
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  transition: transform 0.22s ease;
+}
+.rarity-rare:hover { transform: translateY(-3px); }
+.rarity-rare .rarity-badge {
+  background: #0284c7;
+  color: #f0f9ff;
+}
+
+/* EPIC: Lửa cam/tím bùng cháy */
 .rarity-epic {
   border: 2px solid #c084fc;
-  background: radial-gradient(circle at top, rgba(192, 132, 252, 0.22), rgba(24, 18, 38, 0.95));
-  box-shadow: 0 0 14px rgba(168, 85, 247, 0.5), 0 0 24px rgba(249, 115, 22, 0.25);
+  background: radial-gradient(circle at top, rgba(192, 132, 252, 0.24), rgba(24, 18, 38, 0.96));
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.55), 0 0 28px rgba(249, 115, 22, 0.3);
+  transition: transform 0.25s ease;
 }
+.rarity-epic:hover { transform: translateY(-4px) scale(1.02); }
 .rarity-epic .rarity-badge {
   background: linear-gradient(90deg, #9333ea, #f97316);
   color: #fff;
@@ -140,93 +139,175 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
   position: absolute;
   inset: -4px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.55), rgba(249, 115, 22, 0.45));
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.6), rgba(249, 115, 22, 0.5));
   filter: blur(6px);
   z-index: -2;
-  animation: epicFlame 1.8s ease-in-out infinite alternate;
+  animation: epicFlame 1.6s ease-in-out infinite alternate;
 }
 
-/* 3. RARE: Hào quang xanh dương */
-.rarity-rare {
-  border: 2px solid #38bdf8;
-  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+/* LEGENDARY: Sét đỏ + Lửa tím cuộn mạnh */
+.rarity-legendary {
+  border: 2.5px solid #ff1e42;
+  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.35), rgba(18, 6, 26, 0.98));
+  box-shadow: 0 0 22px rgba(255, 30, 66, 0.9), 0 0 44px rgba(168, 85, 247, 0.75);
+  transition: transform 0.25s ease;
+  animation: legenPulse 1.1s infinite alternate;
 }
-.rarity-rare .rarity-badge {
-  background: #0284c7;
-  color: #e0f2fe;
+.rarity-legendary:hover { transform: translateY(-5px) scale(1.03); }
+.rarity-legendary .rarity-badge {
+  background: linear-gradient(90deg, #ff1e42, #a855f7, #ff1e42);
+  background-size: 200% 100%;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 30, 66, 0.95);
+  animation: badgeShift 1.2s linear infinite;
+}
+.rarity-legendary::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 20px;
+  background: conic-gradient(from 0deg, #ff1e42, #a855f7, #ff0055, #7e22ce, #ff1e42);
+  filter: blur(10px);
+  opacity: 0.95;
+  z-index: -2;
+  animation: fireSpin 2.2s linear infinite;
+}
+.rarity-legendary::after {
+  content: "⚡🔥⚡";
+  position: absolute;
+  top: -15px;
+  right: -10px;
+  font-size: 18px;
+  letter-spacing: -2px;
+  filter: drop-shadow(0 0 10px #ff1e42);
+  animation: arcZap 0.45s infinite;
+  pointer-events: none;
 }
 
-/* 4. UNCOMMON: Viền xanh lá dịu */
-.rarity-uncommon {
-  border: 1.5px solid #4ade80;
-  background: rgba(20, 40, 28, 0.9);
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.22);
-}
-.rarity-uncommon .rarity-badge {
-  background: #16a34a;
-  color: #dcfce7;
-}
-
-/* 5. COMMON: Viền xám đơn giản */
-.rarity-common {
-  border: 1.5px solid #94a3b8;
-  background: rgba(30, 41, 59, 0.85);
-}
-.rarity-common .rarity-badge {
-  background: #475569;
-  color: #f1f5f9;
-}
-
-/* Mẹo Gacha: hiệu ứng chờ mở thẻ (suspense) & bật sáng khi lộ diện */
+/* Pha chờ (Suspense) chỉ bật cho Uncommon trở lên */
 .gacha-suspense {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-width: 140px;
   min-height: 180px;
   border-radius: 14px;
-  border: 2px dashed #a855f7;
-  background: rgba(30, 20, 50, 0.9);
-  color: #f5d0fe;
   font-weight: 700;
-  animation: cardShake 0.18s infinite;
-}
-.gacha-suspense-legendary {
-  border-style: solid;
-  border-color: #ff2a55;
-  box-shadow: 0 0 28px rgba(255, 42, 85, 0.95), 0 0 48px rgba(168, 85, 247, 0.85);
-}
-.gacha-reveal {
-  animation: cardPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  text-align: center;
+  padding: 10px;
 }
 
+.suspense-uncommon {
+  border: 1.5px solid #4ade80;
+  background: rgba(20, 40, 28, 0.9);
+  color: #bbf7d0;
+  animation: softPulse 0.45s ease-in-out infinite alternate;
+}
+
+.suspense-rare {
+  border: 2px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.95);
+  color: #bae6fd;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  animation: rareShake 0.24s infinite;
+}
+
+.suspense-epic {
+  border: 2px solid #c084fc;
+  background: rgba(30, 16, 48, 0.96);
+  color: #f3e8ff;
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.75);
+  animation: epicSurge 0.16s infinite;
+}
+
+/* LEGENDARY SLOW-MO: Sét giật liên tục + lửa tím bùng cháy trước khi nổ thẻ */
+.suspense-legendary {
+  position: relative;
+  border: 2.5px solid #ff1e42;
+  background: radial-gradient(circle, rgba(255, 30, 66, 0.35), rgba(15, 5, 25, 0.98));
+  color: #fff;
+  box-shadow: 0 0 32px rgba(255, 30, 66, 0.95), 0 0 60px rgba(168, 85, 247, 0.85);
+  animation: legenSurge 0.12s infinite;
+}
+.suspense-legendary::before {
+  content: "⚡🔥⚡";
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 20px;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 12px #ff1e42);
+  animation: arcZap 0.25s infinite;
+}
+
+/* Hiệu ứng bung thẻ (Reveal): Common không có animation */
+.reveal-uncommon { animation: popSmooth 0.25s ease-out; }
+.reveal-rare     { animation: popBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-epic     { animation: popFlame 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal-legendary {
+  /* Slow-mo bung ra từ từ (0.85s) kèm lóe điện đỏ/tím */
+  animation: popLegendarySlow 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes softPulse {
+  from { opacity: 0.75; }
+  to   { opacity: 1; }
+}
+@keyframes rareShake {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(2.5px); }
+}
+@keyframes epicSurge {
+  0%   { transform: translate(-2px, -1px) rotate(-1deg); }
+  50%  { transform: translate(2px, 1px) rotate(1deg); }
+  100% { transform: translate(-1px, 2px) rotate(0deg); }
+}
+@keyframes legenSurge {
+  0%   { transform: translate(-4px, -2px) scale(1.02) rotate(-2deg); filter: brightness(1.1); }
+  50%  { transform: translate(4px, 2px) scale(1.05) rotate(2deg);  filter: brightness(1.45); }
+  100% { transform: translate(-2px, 3px) scale(1.03) rotate(-1deg); filter: brightness(1.2); }
+}
+@keyframes popSmooth {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes popBounce {
+  0%   { opacity: 0; transform: scale(0.86); }
+  70%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes popFlame {
+  0%   { opacity: 0; transform: scale(0.75) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes popLegendarySlow {
+  0%   { opacity: 0; transform: scale(0.55); filter: brightness(2.6) saturate(1.8); }
+  45%  { opacity: 1; transform: scale(1.08); filter: brightness(1.6) saturate(1.4); }
+  100% { opacity: 1; transform: scale(1);    filter: brightness(1) saturate(1); }
+}
 @keyframes fireSpin {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.04); }
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.05); }
   100% { transform: rotate(360deg) scale(1); }
 }
 @keyframes legenPulse {
-  0% { box-shadow: 0 0 14px rgba(255, 42, 85, 0.65), 0 0 26px rgba(168, 85, 247, 0.45); }
-  100% { box-shadow: 0 0 24px rgba(255, 42, 85, 0.95), 0 0 42px rgba(168, 85, 247, 0.8); }
+  0%   { box-shadow: 0 0 18px rgba(255, 30, 66, 0.75), 0 0 34px rgba(168, 85, 247, 0.55); }
+  100% { box-shadow: 0 0 28px rgba(255, 30, 66, 1),    0 0 54px rgba(168, 85, 247, 0.88); }
 }
-@keyframes lightningFlash {
-  0%, 75%, 100% { opacity: 0.25; transform: scale(0.9) rotate(0deg); }
-  82% { opacity: 1; transform: scale(1.25) rotate(-10deg); }
-  90% { opacity: 0.4; transform: scale(1) rotate(8deg); }
+@keyframes arcZap {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(0.95); }
+  50%      { opacity: 1;   transform: translateX(-50%) scale(1.18); }
 }
 @keyframes epicFlame {
-  0% { opacity: 0.45; transform: scale(0.99); }
-  100% { opacity: 0.85; transform: scale(1.02); }
+  0%   { opacity: 0.5; transform: scale(0.99); }
+  100% { opacity: 0.9; transform: scale(1.03); }
 }
-@keyframes cardShake {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(-3px, 1px) rotate(-1.5deg); }
-  75% { transform: translate(3px, -1px) rotate(1.5deg); }
+@keyframes badgeShift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
-@keyframes cardPopIn {
-  0% { opacity: 0; transform: scale(0.82); }
-  100% { opacity: 1; transform: scale(1); }
 </style>
 </head>
 <body>
@@ -399,7 +480,21 @@ init();pv();
     { rarity: "common",    label: "Common",    chance: 0.35 }
   ];
 
-  // Tuỳ chọn gán cứng độ hiếm cho nhân vật mạnh theo tên
+  const SUSPENSE_DELAYS = {
+    common: 0,
+    uncommon: 350,
+    rare: 600,
+    epic: 950,
+    legendary: 1650
+  };
+
+  const SUSPENSE_LABELS = {
+    uncommon: "Đang mở...",
+    rare: "⚡ Tia sáng xanh xuất hiện...",
+    epic: "🔥 Ngọn lửa đang bùng lên...",
+    legendary: "⚡🔥 LÔI ĐÌNH & HỎA TÍM TỤ LỰC..."
+  };
+
   const HIGH_TIER_OVERRIDES = {
     // "Tên nhân vật": "legendary"
   };
@@ -424,18 +519,15 @@ init();pv();
     return "common";
   }
 
-  // Tính tỉ lệ có áp dụng Pity (bảo hiểm)
   function getAdjustedRates(pityCount) {
     const rates = BASE_RATES.map(r => ({ ...r }));
     if (pityCount >= 20) {
-      // Từ lần thứ 20 trở đi: đẩy mạnh Legendary + Epic, giảm Common/Uncommon
-      rates[0].chance = 0.25; // Legendary 25%
-      rates[1].chance = 0.45; // Epic 45%
-      rates[2].chance = 0.20; // Rare 20%
-      rates[3].chance = 0.07; // Uncommon 7%
-      rates[4].chance = 0.03; // Common 3%
+      rates[0].chance = 0.25;
+      rates[1].chance = 0.45;
+      rates[2].chance = 0.20;
+      rates[3].chance = 0.07;
+      rates[4].chance = 0.03;
     } else if (pityCount >= 10) {
-      // Từ lần thứ 10: tăng nhẹ Epic & Legendary
       rates[0].chance = 0.08;
       rates[1].chance = 0.22;
       rates[2].chance = 0.25;
@@ -460,7 +552,6 @@ init();pv();
       }
     }
 
-    // Reset pity khi ra Epic hoặc Legendary, ngược lại tăng pity
     const hitHighTier = chosenTier.rarity === "legendary" || chosenTier.rarity === "epic";
     const pityAfter = hitHighTier ? 0 : pityBefore + 1;
     setPity(pityAfter);
@@ -484,12 +575,13 @@ init();pv();
   }
 
   function renderCharacterCardHtml(item) {
+    const revealClass = item.rarity === "common" ? "" : `reveal-${item.rarity}`;
     const imgHtml = item.avatar
       ? `<img src="${item.avatar}" alt="${item.name}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;" />`
       : `<div style="width:100%;height:140px;border-radius:10px;background:#1e293b;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">No Image</div>`;
 
     return `
-      <div class="gacha-card rarity-${item.rarity} gacha-reveal">
+      <div class="gacha-card rarity-${item.rarity} ${revealClass}">
         <span class="rarity-badge">${item.rarityLabel}</span>
         ${imgHtml}
         <div style="font-weight:700;color:#fff;">${item.name}</div>
@@ -499,23 +591,29 @@ init();pv();
     `;
   }
 
-  // Quay 1 lần có hiệu ứng rung chờ mở thẻ (suspense)
-  function rollWithSuspense(pool, containerEl, delayMs = 650, onDone) {
+  function rollWithSuspense(pool, containerEl, _ignoredDelay, onDone) {
     if (!Array.isArray(pool) || !pool.length || !containerEl) return;
     const result = rollSingleOutcome(pool);
-    const suspenseClass = result.rarity === "legendary"
-      ? "gacha-suspense gacha-suspense-legendary"
-      : "gacha-suspense";
+    const delay = SUSPENSE_DELAYS[result.rarity] ?? 0;
 
-    containerEl.innerHTML = `<div class="${suspenseClass}">Đang mở thẻ...</div>`;
+    if (delay <= 0) {
+      containerEl.innerHTML = renderCharacterCardHtml(result);
+      if (typeof onDone === "function") onDone(result);
+      return;
+    }
+
+    containerEl.innerHTML = `
+      <div class="gacha-suspense suspense-${result.rarity}">
+        <span>${SUSPENSE_LABELS[result.rarity] || "Đang mở..."}</span>
+      </div>
+    `;
 
     setTimeout(() => {
       containerEl.innerHTML = renderCharacterCardHtml(result);
       if (typeof onDone === "function") onDone(result);
-    }, delayMs);
+    }, delay);
   }
 
-  // Quay 10 lần liên tiếp
   function rollTenPulls(pool) {
     if (!Array.isArray(pool) || !pool.length) return [];
     const results = [];
