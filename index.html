@@ -152,14 +152,14 @@ body.shake{animation:bsk .5s}
 /* KHO DỮ LIỆU MỞ RỘNG. Mỗi nhân vật: Tên|Emoji|Series|Str,Spd,Hax,Dura,IQ (thang 0-100). Cách nhau bằng dấu ;
    Muốn thêm: nối thêm một chuỗi mới vào mảng. Tên trùng nhân vật đã có sẽ tự bị bỏ qua. */
 var CHARACTER_DATA_EXTRA=[
-"Gohan|📚|Dragon Ball|90,92,80,88,75;Piccolo|👽|Dragon Ball|80,82,75,80,85;Frieza|🧊|Dragon Ball|92,94,88,92,85;Cell|🪲|Dragon Ball|90,92,85,90,80;Majin Buu|🍬|Dragon Ball|90,88,90,100,30;Krillin|🔆|Dragon Ball|45,55,40,50,70;Beerus|😼|Dragon Ball|100,100,100,100,80",
-"Sanji|🦵|One Piece|80,90,50,75,65;Nami|🌩️|One Piece|25,40,60,35,85;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|98,70,95,95,70;Kaido|🐲|One Piece|98,75,90,100,60;Nico Robin|🌸|One Piece|40,50,75,40,95",
-"Kakashi|📖|Naruto|65,85,90,65,90;Minato|💛|Naruto|70,100,92,65,95;Jiraiya|🐸|Naruto|70,75,85,70,85;Rock Lee|🥋|Naruto|75,90,10,70,55;Obito|🌀|Naruto|75,85,95,80,80;Pain|🕳️|Naruto|80,85,92,78,85;Hashirama|🌳|Naruto|92,85,95,90,85;Gaara|🏜️|Naruto|70,72,88,90,80",
-"Byakuya|🌸|Bleach|80,90,88,80,85;Kenpachi|🪓|Bleach|90,85,55,92,60;Yamamoto|🌋|Bleach|92,85,95,88,92;Renji|🐍|Bleach|70,78,70,70,65;Uryu|🏹|Bleach|50,72,80,50,85",
-"Yuji Itadori|🐯|Jujutsu Kaisen|82,85,60,88,45;Megumi|🐺|Jujutsu Kaisen|55,70,85,60,85;Nanami|🕶️|Jujutsu Kaisen|75,78,62,72,80;Mahito|🧬|Jujutsu Kaisen|70,75,88,75,60",
-"Zenitsu|🌟|Demon Slayer|60,92,55,60,50;Inosuke|🐗|Demon Slayer|70,80,40,75,35;Muzan|🩸|Demon Slayer|88,88,92,98,95;Rengoku|🔥|Demon Slayer|75,85,65,78,70;Akaza|🥊|Demon Slayer|88,90,78,88,70;Nezuko|🎋|Demon Slayer|75,85,70,80,45",
+"Gohan|📚|Dragon Ball|90,92,80,88,75;Piccolo|👽|Dragon Ball|84,82,75,86,85;Frieza|🧊|Dragon Ball|92,94,88,92,85;Cell|🪲|Dragon Ball|90,92,85,90,80;Majin Buu|🍬|Dragon Ball|90,88,90,90,30;Krillin|🔆|Dragon Ball|45,55,40,50,70;Beerus|😼|Dragon Ball|100,100,100,100,80",
+"Sanji|🦵|One Piece|75,80,50,70,65;Nami|🌩️|One Piece|25,40,60,35,80;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|75,70,95,95,70;Kaido|🐲|One Piece|86,75,90,80,60;Nico Robin|🌸|One Piece|40,50,75,40,85",
+"Kakashi|📖|Naruto|65,85,90,65,80;Minato|💛|Naruto|70,90,92,65,85;Jiraiya|🐸|Naruto|70,75,85,70,85;Rock Lee|🥋|Naruto|75,70,10,70,55;Obito|🌀|Naruto|75,80,95,80,80;Pain|🕳️|Naruto|60,60,92,78,85;Hashirama|🌳|Naruto|80,80,95,75,85;Gaara|🏜️|Naruto|70,72,88,70,80",
+"Byakuya|🌸|Bleach|75,85,88,75,85;Kenpachi|🪓|Bleach|80,85,55,92,60;Yamamoto|🌋|Bleach|85,85,95,88,92;Renji|🐍|Bleach|70,78,70,70,65;Uryu|🏹|Bleach|50,72,80,50,85",
+"Yuji Itadori|🐯|Jujutsu Kaisen|57,85,60,75,45;Megumi|🐺|Jujutsu Kaisen|55,70,85,60,77;Nanami|🕶️|Jujutsu Kaisen|50,55,62,60,75;Mahito|🧬|Jujutsu Kaisen|50,53,88,60,60",
+"Zenitsu|🌟|Demon Slayer|52,82,55,60,50;Inosuke|🐗|Demon Slayer|54,60,40,60,35;Muzan|🩸|Demon Slayer|65,75,92,80,70;Rengoku|🔥|Demon Slayer|50,55,65,55,70;Akaza|🥊|Demon Slayer|55,58,78,73,70;Nezuko|🎋|Demon Slayer|55,58,70,73,45",
 "Deku|💚|My Hero Academia|85,85,70,78,70;Bakugo|💥|My Hero Academia|70,82,70,70,75;Todoroki|❄️|My Hero Academia|70,78,85,72,80;Shigaraki|🖐️|My Hero Academia|70,75,92,80,75",
-"Mikasa|🧣|Attack on Titan|70,90,10,65,70;Armin|🧠|Attack on Titan|20,25,70,25,95;Reiner|🛡️|Attack on Titan|75,60,70,95,55",
+"Mikasa|🧣|Attack on Titan|70,80,10,65,70;Armin|🧠|Attack on Titan|20,25,70,25,80;Reiner|🛡️|Attack on Titan|75,60,70,75,55",
 "Edward Elric|⚙️|Fullmetal Alchemist|55,75,85,60,90;Roy Mustang|🧤|Fullmetal Alchemist|50,60,88,55,85;Alphonse|🪖|Fullmetal Alchemist|70,60,80,85,80",
 "Hisoka|🃏|Hunter x Hunter|70,82,85,75,90;Kurapika|⛓️|Hunter x Hunter|60,80,88,60,92;Meruem|🐜|Hunter x Hunter|92,95,92,95,100;Netero|🙏|Hunter x Hunter|88,98,80,85,90",
 "Natsu|🔥|Fairy Tail|80,82,78,82,50;Erza|🛡️|Fairy Tail|70,80,75,72,75;Gray|🧊|Fairy Tail|62,72,75,65,70;Zeref|🌑|Fairy Tail|75,75,98,100,98",
