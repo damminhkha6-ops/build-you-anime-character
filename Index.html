@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Build Your Anime Character</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#14101f;--panel:#1f1830;--line:#3a2e57;--tx:#f4effc;--mut:#a89cc4;--a:#ff5a36;--b:#34c8ff;--gold:#ffd34d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2b1d4d,var(--bg));color:var(--tx);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:14px}
+h1{font:900 clamp(22px,5vw,36px)/1.1 Impact,"Arial Black",sans-serif;text-align:center;margin:6px 0 4px;letter-spacing:.5px}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px;min-height:22px}
+.arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px}
+.vs{font:900 28px Impact,sans-serif;color:var(--gold)}
+.card{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:18px;background:var(--panel);min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.card.A{border-color:var(--a)}.card.B{border-color:var(--b)}
+.card .em{font-size:clamp(56px,14vw,88px);line-height:1}
+.card .nm{font:900 20px Impact,sans-serif;margin-top:6px}
+.card .se{color:var(--mut);font-size:13px}
+.card .st{font-size:12px;color:var(--mut);margin-top:6px}
+.card.spin{animation:hue .35s linear infinite;box-shadow:0 0 30px var(--gold)}
+.card.spin::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:radial-gradient(ellipse at 50% 100%,#ff8a00cc,#ff2d0066 50%,transparent 70%);animation:fl .18s ease-in-out infinite alternate;pointer-events:none}
+.card.boom{animation:boom .6s ease-out}
+@keyframes hue{to{filter:hue-rotate(360deg) saturate(1.8)}}
+@keyframes fl{to{transform:scaleY(1.25) translateY(-4px);opacity:.7}}
+@keyframes boom{0%{transform:scale(.8)}50%{transform:scale(1.12);box-shadow:0 0 50px var(--gold)}100%{transform:scale(1)}}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.flash.go{animation:fz .5s}
+@keyframes fz{0%{opacity:.85}15%{opacity:.1}30%{opacity:.7}100%{opacity:0}}
+.bolt{position:absolute;top:0;font-size:46px;animation:fz .3s infinite;pointer-events:none}
+.p{position:absolute;left:50%;top:50%;font-size:26px;pointer-events:none;animation:pf .9s ease-out forwards;z-index:5}
+@keyframes pf{to{transform:translate(var(--x),var(--y)) scale(1.6) rotate(var(--r));opacity:0}}
+.ctl{text-align:center;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;font-weight:900;color:#1a1200;background:linear-gradient(135deg,#ffd34d,#ff8a3d);box-shadow:0 4px 0 #a14a00}
+button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.board{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px}
+.board h2{margin:0 0 8px;font-size:17px}
+.board.A h2{color:var(--a)}.board.B h2{color:var(--b)}
+.slot{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--tx);font-weight:700;box-shadow:none}
+.slot .l{flex:1;font-size:14px}.slot .l small{display:block;color:var(--mut);font-weight:400}
+.slot.can{border:2px solid var(--gold);background:#ffd34d1f;animation:pu 1s infinite}
+.slot.full{border-style:solid;border-color:var(--line);background:#ffffff0d;cursor:default}
+@keyframes pu{50%{background:#ffd34d44}}
+.res{display:none;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 90px 1fr;gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:.4s}
+.row.on{opacity:1;transform:none}
+.row .k{text-align:center;color:var(--mut);font-size:13px}
+.w{color:var(--gold);font-weight:900}
+.fin{text-align:center;font:900 clamp(22px,5vw,34px) Impact,sans-serif;margin:14px 0 8px;display:none}
+.over{overflow-x:auto}
+.art{position:relative;width:min(120px,30vw);aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 70% 45%),hsl(calc(var(--h) + 50) 60% 20%));display:flex;flex-shrink:0}
+.art .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px;color:#fff}
+.fb span{font-size:36px}.fb b{font-size:12px}.fb small{font-size:9px;background:#0006;border-radius:8px;padding:1px 6px}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sm{padding:5px 10px;font-size:12px;margin-top:6px;box-shadow:none}
+.th{display:inline-block;vertical-align:middle;margin:0 4px}.th .art{width:34px;border-radius:6px}.th .fb b,.th .fb small{display:none}.th .fb span{font-size:18px}
+.mgr{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px;margin-top:14px}.mgr summary{cursor:pointer;font-weight:900}
+.mgr>*{margin:6px 0}.mgr select,.mgr input[type=text],.mgr textarea{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:#120d1f;color:var(--tx);font:inherit}
+.mgr textarea{height:90px;font:12px monospace}.pv{display:flex;justify-content:center}
+.mgr button,.fbtn{margin:0 6px 6px 0;padding:9px 14px;font-size:14px}
+.fbtn{display:inline-block;border-radius:14px;cursor:pointer;font-weight:900;color:#1a1200;background:linear-gradient(135deg,#ffd34d,#ff8a3d)}
+.mm{color:var(--mut);font-size:13px;min-height:18px}
+@media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.boards{gap:8px}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.card.spin,.slot.can,.flash.go,.p{animation:none}}
+</style>
+</head>
+<body>
+<div class="flash" id="fl"></div>
+<main>
+<h1>Build Your Anime Character</h1>
+<p class="sub" id="msg"></p>
+<section class="arena" id="arena">
+  <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
+</section>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button></div>
+<section class="res" id="res"><div class="over" id="rows"></div><div class="fin" id="fin"></div></section>
+<section class="boards" id="boards"></section>
+<details class="mgr" id="mgr"><summary>🖼️ Quản lý ảnh nhân vật</summary>
+<select id="ms" aria-label="Chọn nhân vật"></select>
+<div class="pv" id="mp"></div>
+<input type="text" id="mu" placeholder="Dán URL ảnh hoặc đường dẫn ./assets/anime-images/...">
+<div><button id="mua">Áp dụng URL</button><label class="fbtn">Chọn ảnh từ thiết bị<input type="file" id="mf" accept="image/*" hidden></label><button id="mr" style="background:#3a2e57;color:var(--tx)">Khôi phục mặc định</button><button id="mx">Xuất cấu hình ảnh (JSON)</button><button id="mi">Nhập JSON</button></div>
+<textarea id="mj" placeholder='Dán JSON dạng {"Goku":"https://..."} rồi bấm Nhập JSON'></textarea>
+<p class="mm" id="mm"></p></details>
+</main>
+<script id="characters-data">
+/* KHO DỮ LIỆU MỞ RỘNG. Mỗi nhân vật: Tên|Emoji|Series|Str,Spd,Hax,Dura,IQ (thang 0-100). Cách nhau bằng dấu ;
+   Muốn thêm: nối thêm một chuỗi mới vào mảng. Tên trùng nhân vật đã có sẽ tự bị bỏ qua. */
+var CHARACTER_DATA_EXTRA=[
+"Gohan|📚|Dragon Ball|90,92,80,88,75;Piccolo|👽|Dragon Ball|80,82,75,80,85;Frieza|🧊|Dragon Ball|92,94,88,92,85;Cell|🪲|Dragon Ball|90,92,85,90,80;Majin Buu|🍬|Dragon Ball|90,88,90,100,30;Krillin|🔆|Dragon Ball|45,55,40,50,70;Beerus|😼|Dragon Ball|100,100,100,100,80",
+"Sanji|🦵|One Piece|80,90,50,75,65;Nami|🌩️|One Piece|25,40,60,35,85;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|98,70,95,95,70;Kaido|🐲|One Piece|98,75,90,100,60;Nico Robin|🌸|One Piece|40,50,75,40,95",
+"Kakashi|📖|Naruto|65,85,90,65,90;Minato|💛|Naruto|70,100,92,65,95;Jiraiya|🐸|Naruto|70,75,85,70,85;Rock Lee|🥋|Naruto|75,90,10,70,55;Obito|🌀|Naruto|75,85,95,80,80;Pain|🕳️|Naruto|80,85,92,78,85;Hashirama|🌳|Naruto|92,85,95,90,85;Gaara|🏜️|Naruto|70,72,88,90,80",
+"Byakuya|🌸|Bleach|80,90,88,80,85;Kenpachi|🪓|Bleach|90,85,55,92,60;Yamamoto|🌋|Bleach|92,85,95,88,92;Renji|🐍|Bleach|70,78,70,70,65;Uryu|🏹|Bleach|50,72,80,50,85",
+"Yuji Itadori|🐯|Jujutsu Kaisen|82,85,60,88,45;Megumi|🐺|Jujutsu Kaisen|55,70,85,60,85;Nanami|🕶️|Jujutsu Kaisen|75,78,62,72,80;Mahito|🧬|Jujutsu Kaisen|70,75,88,75,60",
+"Zenitsu|🌟|Demon Slayer|60,92,55,60,50;Inosuke|🐗|Demon Slayer|70,80,40,75,35;Muzan|🩸|Demon Slayer|88,88,92,98,95;Rengoku|🔥|Demon Slayer|75,85,65,78,70;Akaza|🥊|Demon Slayer|88,90,78,88,70;Nezuko|🎋|Demon Slayer|75,85,70,80,45",
+"Deku|💚|My Hero Academia|85,85,70,78,70;Bakugo|💥|My Hero Academia|70,82,70,70,75;Todoroki|❄️|My Hero Academia|70,78,85,72,80;Shigaraki|🖐️|My Hero Academia|70,75,92,80,75",
+"Mikasa|🧣|Attack on Titan|70,90,10,65,70;Armin|🧠|Attack on Titan|20,25,70,25,95;Reiner|🛡️|Attack on Titan|75,60,70,95,55",
+"Edward Elric|⚙️|Fullmetal Alchemist|55,75,85,60,90;Roy Mustang|🧤|Fullmetal Alchemist|50,60,88,55,85;Alphonse|🪖|Fullmetal Alchemist|70,60,80,85,80",
+"Hisoka|🃏|Hunter x Hunter|70,82,85,75,90;Kurapika|⛓️|Hunter x Hunter|60,80,88,60,92;Meruem|🐜|Hunter x Hunter|92,95,92,95,100;Netero|🙏|Hunter x Hunter|88,98,80,85,90",
+"Natsu|🔥|Fairy Tail|80,82,78,82,50;Erza|🛡️|Fairy Tail|70,80,75,72,75;Gray|🧊|Fairy Tail|62,72,75,65,70;Zeref|🌑|Fairy Tail|75,75,98,100,98",
+"Saber|🗡️|Fate|80,85,75,75,70;Gilgamesh|🏺|Fate|88,88,100,85,85;Archer|🎯|Fate|70,78,85,70,88;Heracles|💪|Fate|95,80,70,100,40",
+"Kirito|🖤|Sword Art Online|60,85,40,60,75;Asuna|⚡|Sword Art Online|55,88,35,55,75",
+"Subaru|⏪|Re:Zero|20,25,80,35,70;Emilia|❄️|Re:Zero|45,55,90,65,70",
+"Kazuma|🎲|Konosuba|25,35,40,30,80;Megumin|💣|Konosuba|20,25,92,25,60",
+"Mob|🧒|Mob Psycho 100|85,80,98,90,60;Reigen|🧂|Mob Psycho 100|10,20,5,20,92",
+"Guts|🗡️|Berserk|82,85,40,85,60;Griffith|🦅|Berserk|75,85,82,70,90",
+"Denji|🪚|Chainsaw Man|65,75,60,80,30;Makima|🎀|Chainsaw Man|70,75,100,100,95;Power|🩸|Chainsaw Man|70,75,70,65,25",
+"Loid|🕶️|Spy x Family|65,80,10,60,95;Yor|🌹|Spy x Family|75,90,10,70,55",
+"Senku|🧪|Dr. Stone|12,15,25,12,100;Kaneki|👁️|Tokyo Ghoul|78,85,70,85,75;Spike|🚀|Cowboy Bebop|45,70,5,45,75;DIO|🕐|JoJo|88,88,98,95,90",
+"Genos|🤖|One Punch Man|85,90,60,80,75;Garou|👺|One Punch Man|90,92,70,90,70;Tatsumaki|🌪️|One Punch Man|40,70,95,60,80;Mumen Rider|🚲|One Punch Man|10,15,5,15,40",
+"Yami|🌑|Black Clover|82,80,70,82,70;Yuno|🌿|Black Clover|70,82,85,68,80;Esdeath|❄️|Akame ga Kill|80,88,85,80,75;Gintoki|🍓|Gintama|70,85,10,70,80",
+"Yusuke Urameshi|👊|Yu Yu Hakusho|82,85,75,80,60;Hiei|🔥|Yu Yu Hakusho|75,92,75,70,70;Eva-01|🟣|Evangelion|90,80,92,92,40",
+"Hinata Shoyo|🏐|Haikyuu|20,45,5,20,55;Kuroko|🏀|Kuroko no Basket|20,45,10,20,75;Okabe|📞|Steins Gate|10,12,20,10,88;Homura|⏳|Madoka Magica|15,40,85,20,80"
+];
+</script>
+<script>
+const K=["Strength","Speed","Hax (Ability)","Dura","IQ"];
+const C="Goku|🐉|Dragon Ball|95,95,85,90,60;Saitama|👊|One Punch Man|100,90,40,100,50;Naruto|🍥|Naruto|80,85,90,80,65;Luffy|🏴‍☠️|One Piece|88,82,80,92,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|70,92,10,60,80;Gojo|👁️|Jujutsu Kaisen|75,90,100,85,90;Sukuna|👹|Jujutsu Kaisen|90,88,98,92,85;Ichigo|🗡️|Bleach|85,88,86,82,60;Eren|🦶|Attack on Titan|88,75,80,85,70;Giyu|🌊|Demon Slayer|70,85,60,70,70;Tanjiro|🔥|Demon Slayer|65,78,60,72,65;Zoro|🗡️|One Piece|87,85,55,88,50;Sasuke|⚡|Naruto|78,92,92,75,80;Itachi|🌑|Naruto|70,88,95,70,95;Madara|🔴|Naruto|90,88,98,90,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|85,85,92,100,75;Meliodas|😈|Seven Deadly Sins|88,86,88,84,70;Escanor|☀️|Seven Deadly Sins|99,80,90,90,60;Killua|🌩️|Hunter x Hunter|55,95,60,60,88;Gon|🌱|Hunter x Hunter|80,82,50,70,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|88,90,100,95,95;Ainz|💀|Overlord|60,50,100,90,98;All Might|💪|My Hero Academia|96,92,50,90,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|82,85,88,80,85;Kenshin|🏮|Rurouni Kenshin|65,92,40,60,75;Toji|🏹|Jujutsu Kaisen|88,96,5,85,78;Aizen|🦋|Bleach|80,85,98,88,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
+const mk=s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}};
+(typeof CHARACTER_DATA_EXTRA!=="undefined"?CHARACTER_DATA_EXTRA:[]).flatMap(g=>g.split(";")).forEach(s=>{const c=mk(s);if(c.s.length===5&&!C.some(x=>x.n===c.n))C.push(c)});
+const $=id=>document.getElementById(id);
+const EM=["🔥","⚡","💥","✨","⚔️","👑"];
+let pool,S,cur,lock,busy,phase;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+function init(){
+  pool=[...C];S={A:Array(5).fill(null),B:Array(5).fill(null)};
+  cur=null;lock={A:false,B:false};busy=false;phase="draw";
+  $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
+  card("A",null);card("B",null);render();
+}
+let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
+const imgOf=c=>IM[c.n]||c.image;
+function hue(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return h}
+function art(c,noImg){const src=noImg?"":imgOf(c);return `<div class="art" style="--h:${hue(c.n)}"><div class="fb"><span>${c.e}</span><b>${c.n}</b><small>${c.se}</small></div>${src?`<img src="${src.replace(/"/g,"&quot;")}" alt="${c.n}" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</div>`}
+const ms=$("ms"),mm=t=>$("mm").textContent=t;
+ms.innerHTML=C.map(c=>`<option>${c.n}</option>`).join("");
+function pv(){const c=C.find(x=>x.n===ms.value);$("mp").innerHTML=art(c);const v=IM[c.n];$("mu").value=v&&!v.startsWith("data:")?v:""}
+function setImg(v){IM[ms.value]=v;try{localStorage.setItem("ayc_imgs",JSON.stringify(IM))}catch(e){mm("Không lưu được vào bộ nhớ thiết bị (đầy hoặc bị chặn). Ảnh chỉ dùng tạm.")}pv();if(cur&&!busy){card("A",cur.A);card("B",cur.B)}}
+ms.onchange=pv;
+$("mua").onclick=()=>{const v=$("mu").value.trim();if(v){setImg(v);mm("Đã gán URL. Nếu ảnh không tải được, thẻ tự tạo sẽ được dùng thay thế.")}};
+$("mf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);setImg(cv.toDataURL("image/jpeg",.82));mm("Đã gán ảnh từ thiết bị.")};im.onerror=()=>mm("Không đọc được ảnh này.");im.src=r.result};r.readAsDataURL(f);e.target.value=""};
+$("mr").onclick=()=>{delete IM[ms.value];setImg(undefined);delete IM[ms.value];try{localStorage.setItem("ayc_imgs",JSON.stringify(IM))}catch(e){}pv();mm("Đã khôi phục ảnh mặc định.")};
+$("mx").onclick=()=>{const o={};C.forEach(c=>o[c.n]=imgOf(c));const t=JSON.stringify(o,null,2);$("mj").value=t;$("mj").select();try{navigator.clipboard.writeText(t).then(()=>mm("Đã sao chép JSON vào clipboard."),()=>mm("Hãy sao chép JSON trong ô bên dưới."))}catch(e){mm("Hãy sao chép JSON trong ô bên dưới.")}};
+$("mi").onclick=()=>{try{const o=JSON.parse($("mj").value);let n=0;for(const k in o){if(C.some(c=>c.n===k)&&typeof o[k]==="string"&&o[k]){IM[k]=o[k];n++}}localStorage.setItem("ayc_imgs",JSON.stringify(IM));pv();mm("Đã nhập "+n+" ảnh.")}catch(e){mm("JSON không hợp lệ hoặc không lưu được.")}};
+$("arena").onclick=e=>{const b=e.target.closest(".ib");if(b){ms.value=b.dataset.n;$("mgr").open=true;pv();$("mgr").scrollIntoView({behavior:"smooth"})}};
+function card(s,c,spin){
+  const el=$("c"+s);
+  el.innerHTML=c?`${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${s==="A"?"Bên Trái":"Bên Phải"}</div>`;
+}
+function render(){
+  const ready=phase==="draw"&&!busy&&!cur;
+  $("go").disabled=!ready;
+  $("msg").textContent=phase!=="draw"?"So sánh 5 ô và tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
+  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(Boolean).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;return `<button class="slot ${c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}<small>${c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
+}
+function burst(el){
+  for(let i=0;i<14;i++){const p=document.createElement("span");p.className="p";p.textContent=rnd(EM);
+    p.style.setProperty("--x",(Math.random()*240-120)+"px");p.style.setProperty("--y",(Math.random()*200-100)+"px");p.style.setProperty("--r",(Math.random()*360)+"deg");
+    el.appendChild(p);setTimeout(()=>p.remove(),950);}
+}
+function flash(){const f=$("fl");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+function rollBoth(){
+  if(busy||cur||phase!=="draw"||pool.length<2)return;
+  busy=true;render();
+  const a=rnd(pool);const b=rnd(pool.filter(x=>x!==a));
+  ["A","B"].forEach(s=>{const e=$("c"+s);e.classList.remove("boom");e.classList.add("spin");const bo=document.createElement("span");bo.className="bolt";bo.textContent="⚡";bo.style.left=(s==="A"?"10%":"70%");e.appendChild(bo)});
+  const t=setInterval(()=>{["A","B"].forEach(s=>{card(s,rnd(pool),true);$("c"+s).classList.add("spin");if(Math.random()<.5)burst($("c"+s))});},90);
+  setTimeout(()=>{
+    clearInterval(t);
+    cur={A:a,B:b};pool=pool.filter(x=>x!==a&&x!==b);
+    ["A","B"].forEach(s=>{const e=$("c"+s);e.classList.remove("spin");card(s,cur[s]);e.classList.add("boom");burst(e)});
+    flash();busy=false;render();
+  },1500);
+}
+function place(s,i){
+  if(!cur||lock[s]||busy||S[s][i])return;
+  S[s][i]=cur[s];lock[s]=true;
+  if(lock.A&&lock.B){
+    cur=null;lock={A:false,B:false};
+    card("A",null);card("B",null);
+    if(S.A.every(Boolean)&&S.B.every(Boolean)){phase="cmp";render();setTimeout(compare,700);return}
+  }
+  render();
+}
+function compare(){
+  $("arena").style.display="none";$("go").disabled=true;
+  const R=$("res");R.style.display="block";
+  let wa=0,wb=0,ta=0,tb=0;
+  const rows=K.map((k,i)=>{const x=S.A[i],y=S.B[i],u=x.s[i],v=y.s[i];ta+=u;tb+=v;
+    return {k,x,y,u,v}});
+  $("rows").innerHTML=rows.map(r=>`<div class="row"><div data-w="${+(r.u>r.v)}"><span class="th">${art(r.x)}</span>${r.x.n} (<span class="v" data-v="${r.u}">???</span>)</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(r.v>r.u)}">(<span class="v" data-v="${r.v}">???</span>) ${r.y.n}<span class="th">${art(r.y)}</span></div></div>`).join("");
+  const els=[...document.querySelectorAll(".row")];
+  els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
+  rows.forEach(r=>{if(r.u>r.v)wa++;else if(r.v>r.u)wb++});
+  setTimeout(()=>{
+    let t;
+    if(wa!==wb)t=wa>wb?"🏆 BÊN TRÁI THẮNG!":"🏆 BÊN PHẢI THẮNG!";
+    else t=ta>tb?"🏆 BÊN TRÁI THẮNG (hòa ô, hơn tổng điểm)!":tb>ta?"🏆 BÊN PHẢI THẮNG (hòa ô, hơn tổng điểm)!":"🤝 HÒA HOÀN TOÀN!";
+    const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Ô thắng ${wa} - ${wb} · Tổng điểm ${ta} - ${tb}</div>`;f.style.display="block";
+    flash();burst(f);
+  },5*700+500);
+}
+$("go").onclick=rollBoth;
+$("rs").onclick=init;
+$("boards").onclick=e=>{const b=e.target.closest(".slot");if(b)place(b.dataset.s,+b.dataset.i)};
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();rollBoth()}});
+init();pv();
+</script>
+</body>
+</html>
