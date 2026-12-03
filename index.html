@@ -21,12 +21,6 @@ h1{font:900 clamp(22px,5vw,36px)/1.1 Impact,"Arial Black",sans-serif;text-align:
 .card .nm{font:900 20px Impact,sans-serif;margin-top:6px}
 .card .se{color:var(--mut);font-size:13px}
 .card .st{font-size:12px;color:var(--mut);margin-top:6px}
-.card.spin{animation:hue .35s linear infinite;box-shadow:0 0 30px var(--gold)}
-.card.spin::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:radial-gradient(ellipse at 50% 100%,#ff8a00cc,#ff2d0066 50%,transparent 70%);animation:fl .18s ease-in-out infinite alternate;pointer-events:none}
-.card.boom{animation:boom .6s ease-out}
-@keyframes hue{to{filter:hue-rotate(360deg) saturate(1.8)}}
-@keyframes fl{to{transform:scaleY(1.25) translateY(-4px);opacity:.7}}
-@keyframes boom{0%{transform:scale(.8)}50%{transform:scale(1.12);box-shadow:0 0 50px var(--gold)}100%{transform:scale(1)}}
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
 .flash.go{animation:fz .5s}
 @keyframes fz{0%{opacity:.85}15%{opacity:.1}30%{opacity:.7}100%{opacity:0}}
@@ -66,140 +60,392 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 .fbtn{display:inline-block;border-radius:14px;cursor:pointer;font-weight:900;color:#1a1200;background:linear-gradient(135deg,#ffd34d,#ff8a3d)}
 .mm{color:var(--mut);font-size:13px;min-height:18px}
 @media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.boards{gap:8px}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.card.spin,.slot.can,.flash.go,.p{animation:none}}
+@media(prefers-reduced-motion:reduce){.slot.can,.flash.go,.p{animation:none}}
 body{overflow-x:hidden}
-/* ===== RARITY EFFECT SYSTEM: wrapper .card-effect > .fx (các lớp hiệu ứng) + .cc (thẻ) ===== */
+/* ===== GACHA FX ARCHITECTURE (bước 2: chỉ khung, chưa có hiệu ứng trang trí) ===== */
 .rb{display:inline-block;font:800 11px/1 sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-bottom:6px;background:#475569;color:#e2e8f0}
 .rb-uncommon{background:#16a34a;color:#dcfce7}.rb-rare{background:#0284c7;color:#f0f9ff}
 .rb-epic{background:linear-gradient(90deg,#9333ea,#f97316);color:#fff}
 .rb-legendary{background:linear-gradient(90deg,#FF304F,#A020F0,#FFD76A);color:#fff}
+/* Biến CSS mặc định + theo bậc. --fx-suspense/--fx-reveal do controller ghi từ RARITY_EFFECTS */
+:root{--fx-suspense:0ms;--fx-reveal:0ms;--fx-idle-cycle:3s;--fx-primary:#A0A0A0;--fx-secondary:#FFFFFF;--fx-accent:#A0A0A0;--fx-glow:0;--fx-particles:0;--fx-ease-reveal:linear}
+.rarity-common{--fx-primary:#A0A0A0;--fx-secondary:#FFFFFF;--fx-glow:0;--fx-particles:0}
+.rarity-uncommon{--fx-primary:#55D98A;--fx-secondary:#8FF0B4;--fx-glow:.35;--fx-particles:0;--fx-idle-cycle:3.5s;--fx-ease-reveal:cubic-bezier(.22,1,.36,1)}
+.rarity-rare{--fx-primary:#35AFFF;--fx-secondary:#55E8FF;--fx-glow:.85;--fx-particles:5;--fx-idle-cycle:3s;--fx-ease-reveal:cubic-bezier(.22,1,.36,1)}
+.rarity-epic{--fx-primary:#A855F7;--fx-secondary:#FF8A36;--fx-glow:.7;--fx-particles:8;--fx-idle-cycle:2.5s;--fx-ease-reveal:cubic-bezier(.16,1,.3,1)}
+.card.epic-infernal{--fx-primary:#FF7B32;--fx-secondary:#F04DFF}
+.rarity-legendary{--fx-primary:#FF304F;--fx-secondary:#A020F0;--fx-accent:#FFD76A;--fx-glow:.8;--fx-particles:14;--fx-idle-cycle:3.2s;--fx-ease-reveal:cubic-bezier(.22,1,.36,1)}
+/* Bảo vệ layout: lớp hiệu ứng nằm ngoài luồng, không bắt chuột */
 .fx{position:absolute;inset:-18%;pointer-events:none;z-index:-1}
-.fx>*{position:absolute;pointer-events:none;will-change:transform,opacity}
-.cc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateX(-130%);background:linear-gradient(100deg,transparent 35%,var(--sw,#fff7) 50%,transparent 65%)}
-/* màu & thông số theo bậc */
-.rarity-uncommon{--c1:#55D98A;--ao:.35}
-.rarity-rare{--c1:#35AFFF;--c2:#55E8FF;--ao:.6;--sw:#55E8FFaa}
-.rarity-epic{--c1:#A855F7;--c2:#FF8A36;--ao:.7;--sw:#FF8A36aa}
-.card.epic-infernal{--c1:#FF7B32;--c2:#F04DFF}
-.rarity-legendary{--c1:#FF304F;--c2:#A020F0;--c3:#FFD76A;--ao:.8;--sw:#FFD76Add}
-/* COMMON: tĩnh tuyệt đối (không gắn animation/pseudo) */
-.card.rarity-common .cc{border-color:#A0A0A0;box-shadow:none}
-.card.rarity-uncommon .cc{border-color:var(--c1);box-shadow:0 0 10px #55D98A55}
-.card.rarity-rare .cc{border-color:var(--c1);box-shadow:0 0 14px #35AFFF77}
-.card.rarity-epic .cc{border-color:var(--c1);box-shadow:0 0 16px var(--c1),0 0 28px #FF8A3655}
-.card.rarity-legendary .cc{border-color:var(--c3);box-shadow:0 0 0 2px var(--c1),0 0 20px var(--c1),0 0 40px #A020F088}
-/* lớp dùng chung */
-.l-aura{inset:6%;border-radius:50%;background:radial-gradient(closest-side,var(--c1),transparent);opacity:0}
-.l-ring{inset:3%;border:2px solid var(--c2,var(--c1));border-radius:50%;opacity:0}
-.l-flame{left:6%;right:6%;bottom:0;height:70%;border-radius:50% 50% 0 0;transform-origin:50% 100%;opacity:0;background:radial-gradient(ellipse at 50% 100%,var(--c2),var(--c1) 45%,transparent 72%)}
-.l-flame.f2{left:-4%;right:30%;height:52%}
-.l-burst{inset:10%;border-radius:50%;border:3px solid var(--c2,var(--c1));opacity:0}
-.pa{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:#fff;box-shadow:0 0 6px 2px var(--c2,var(--c1))}
-.pa.v{background:#c084fc}.pa.g{background:#FFD76A}.pa.r{background:#FF304F}.pa.o{background:#FF8A36}
-.l-bolt{inset:0;width:100%;height:100%;fill:none;stroke:#FF1744;stroke-width:2.5;stroke-linejoin:miter;overflow:visible}
-.l-bolt path{vector-effect:non-scaling-stroke;opacity:0}
-.l-back{inset:-40%;opacity:0;background:radial-gradient(closest-side,#120817f2,#12081700)}
-.l-core{left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;border-radius:50%;opacity:0;background:radial-gradient(#fff,#FFD76A 40%,transparent 70%)}
-/* --- Suspense / Reveal / Idle: aura --- */
-.is-suspense .l-aura{animation:aIn var(--sus) ease-out forwards}
-.is-revealing .l-aura{animation:aRv var(--rev) ease-out forwards}
-.is-idle .l-aura{opacity:var(--ao);animation:breath 3.5s ease-in-out infinite}
-/* --- UNCOMMON --- */
-.rarity-uncommon.is-revealing .cc{animation:rvU var(--rev) cubic-bezier(.22,1,.36,1)}
-/* --- RARE --- */
-.rarity-rare.is-suspense .l-ring{animation:rIn var(--sus) ease-out forwards}
-.rarity-rare.is-revealing .l-ring{animation:rOut var(--rev) ease-out forwards}
-.rarity-rare.is-idle .l-ring{opacity:.25;animation:breath 3s ease-in-out infinite}
-.rarity-rare.is-suspense .cc::after{opacity:1;animation:sweep1 calc(var(--sus)*.4) calc(var(--sus)*.4) ease-in-out both}
-.rarity-rare.is-revealing .cc,.rarity-epic.is-revealing .cc::after{opacity:1}
-.rarity-rare.is-revealing .cc::after,.rarity-epic.is-revealing .cc::after{opacity:1;animation:sweep1 var(--rev) .15s ease-in-out both}
-.rarity-rare.is-revealing .cc{animation:rvR var(--rev) cubic-bezier(.22,1,.36,1)}
-.rarity-rare.is-idle .cc::after{opacity:1;animation:sweep 6s 1.5s infinite}
-.rarity-rare .pa{animation:tw var(--t) var(--d) ease-in-out infinite}
-/* --- EPIC --- */
-.rarity-epic.is-suspense .l-aura{animation:eAura var(--sus) forwards}
-.rarity-epic.is-suspense .l-ring{animation:rIn var(--sus) ease-out forwards}
-.rarity-epic.is-suspense .l-flame{animation:fRise var(--sus) forwards}
-.rarity-epic.is-suspense .pa{animation:gather var(--sus) var(--d) ease-in both}
-.rarity-epic.is-revealing .l-flame{animation:fFlare var(--rev) ease-out forwards}
-.rarity-epic.is-revealing .l-burst{animation:bst var(--rev) ease-out forwards}
-.rarity-epic.is-revealing .l-ring{animation:rOut var(--rev) ease-out forwards}
-.rarity-epic.is-revealing .pa,.rarity-epic.is-idle .pa,.rarity-legendary.is-revealing .pa,.rarity-legendary.is-idle .pa{animation:rise var(--t) var(--d) ease-out infinite}
-.rarity-epic.is-revealing .cc{animation:rvE var(--rev) cubic-bezier(.16,1,.3,1)}
-.rarity-epic.is-idle .l-flame{opacity:.55;animation:fIdle 2.4s ease-in-out infinite alternate}
-.rarity-epic.is-idle .l-flame.f2{animation-duration:3.1s;animation-direction:alternate-reverse}
-.rarity-epic.is-idle .l-ring{border-style:dashed;opacity:.35;animation:spin1 9s linear infinite}
-.rarity-epic.is-idle .cc::after{opacity:1;animation:sweep 5s 1s infinite}
-/* --- LEGENDARY: chuỗi Suspense (4 pha) -> Divine Explosion -> Slow Reveal -> Divine Idle --- */
-.rarity-legendary .l-aura.a1{--c1:#A020F0}.rarity-legendary .l-aura.a3{--c1:#FFD76A;inset:26%}
-.rarity-legendary .l-ring{border-color:#A020F0;border-width:3px}.rarity-legendary .l-ring.r2{inset:14%;border-color:#FFD76A;border-style:dashed;border-width:2px}
-.rarity-legendary .l-flame{background:radial-gradient(ellipse at 50% 100%,#d070ff,#A020F0 45%,transparent 72%)}
-.rarity-legendary .l-burst{border-color:#FFD76A;border-width:4px}
-.rarity-legendary.is-suspense .fx{animation:fxk var(--sus)}
-.rarity-legendary.is-suspense .l-back{animation:bk var(--sus) forwards}
-.rarity-legendary.is-revealing .l-back{opacity:1;animation:bkOut var(--rev) forwards}
-.rarity-legendary.is-suspense .l-aura{animation:lgA var(--sus) forwards}
-.rarity-legendary.is-suspense .l-aura.a2{animation-delay:calc(var(--sus)*.12);animation-duration:calc(var(--sus)*.88)}
-.rarity-legendary.is-suspense .l-aura.a3{animation-delay:calc(var(--sus)*.35);animation-duration:calc(var(--sus)*.65)}
-.rarity-legendary.is-revealing .l-aura.a3{animation:aFlash var(--rev) ease-out forwards}
-.rarity-legendary.is-suspense .l-ring{animation:lgR1 var(--sus) cubic-bezier(.1,.7,.3,1) forwards}
-.rarity-legendary.is-suspense .l-ring.r2{animation-name:lgR2}
-.rarity-legendary.is-revealing .l-ring{animation:rOut var(--rev) ease-out forwards}
-.rarity-legendary.is-idle .l-ring{opacity:.4;animation:spin1 14s linear infinite}.rarity-legendary.is-idle .l-ring.r2{animation:spin1 22s linear infinite reverse}
-.rarity-legendary.is-suspense .l-bolt path{animation:bz var(--sus) steps(1) forwards}
-.rarity-legendary.is-suspense .l-bolt path+path{animation-delay:calc(var(--sus)*.03)}
-.rarity-legendary.is-revealing .l-bolt path{animation:bzR var(--rev) steps(1) forwards}
-.rarity-legendary.is-idle .l-bolt path{animation:bzI 7s steps(1) infinite}.rarity-legendary.is-idle .l-bolt path+path{animation-delay:-3s}.rarity-legendary.is-idle .l-bolt .b3{animation-delay:-5s}
-.rarity-legendary.is-suspense .l-flame{animation:lgF var(--sus) forwards}
-.rarity-legendary.is-revealing .l-flame{animation:fFlare var(--rev) ease-out forwards}
-.rarity-legendary.is-idle .l-flame{opacity:.6;animation:fIdle 2.6s ease-in-out infinite alternate}.rarity-legendary.is-idle .l-flame.f2{animation-duration:3.4s;animation-direction:alternate-reverse}
-.rarity-legendary.is-suspense .l-core{animation:lgCore var(--sus) forwards}
-.rarity-legendary.is-revealing .l-core{animation:coreX var(--rev) ease-out forwards}
-.rarity-legendary.is-idle .l-core{opacity:.3;transform:scale(2.2);animation:coreI 4s ease-in-out infinite}
-.rarity-legendary.is-revealing .l-burst{animation:lgB var(--rev) ease-out forwards}
-.rarity-legendary.is-revealing .l-burst.b2{border-color:#FF304F;animation:lgB2 calc(var(--rev)*.35) calc(var(--rev)*.65) ease-out both}
-.rarity-legendary.is-suspense .pa{animation:gather var(--sus) calc(var(--sus)*.3) ease-in both}
-.rarity-legendary.is-revealing .cc{animation:lgRv var(--rev) cubic-bezier(.22,1,.36,1)}
-.rarity-legendary.is-idle .cc::after{opacity:1;animation:sweep 8.5s 2s infinite}
-@keyframes aIn{from{opacity:0;transform:scale(.6)}to{opacity:var(--ao);transform:scale(1)}}
-@keyframes aRv{from{opacity:1;transform:scale(1.35)}to{opacity:var(--ao);transform:scale(1)}}
-@keyframes aFlash{0%{opacity:1;transform:scale(2.6)}20%{opacity:.9;transform:scale(2)}100%{opacity:.5;transform:scale(1)}}
-@keyframes breath{50%{opacity:calc(var(--ao) + .15);transform:scale(1.05)}}
-@keyframes sweep{0%{transform:translateX(-130%)}12%,100%{transform:translateX(130%)}}
-@keyframes sweep1{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
-@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.4)}}
-@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
-@keyframes gather{0%{opacity:0;transform:translate(calc(var(--s)*14),calc(var(--s)*-12))}100%{opacity:1;transform:none}}
-@keyframes rIn{0%{opacity:0;transform:scale(1.35)}60%{opacity:.8}100%{opacity:.5;transform:scale(.95)}}
-@keyframes rOut{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
-@keyframes spin1{to{transform:rotate(360deg)}}
-@keyframes eAura{0%{opacity:0;transform:scale(.5)}35%{opacity:.5;transform:scale(.9)}75%{opacity:.9;transform:scale(1.12)}88%{opacity:.95;transform:scale(1.15)}95%{opacity:.1;transform:scale(.8)}100%{opacity:.9;transform:scale(1)}}
-@keyframes fRise{0%,35%{opacity:0;transform:scaleY(.2)}75%{opacity:.8;transform:scaleY(1)}100%{opacity:1;transform:scaleY(1.15)}}
-@keyframes fFlare{0%{opacity:1;transform:scaleY(1.45)}100%{opacity:.6;transform:scaleY(1)}}
-@keyframes fIdle{to{transform:scaleY(1.12) translateX(3%);opacity:.8}}
-@keyframes bst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
-@keyframes rvU{from{opacity:0;transform:scale(.96)}}
-@keyframes rvR{0%{opacity:0;transform:scale(.82)}70%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
-@keyframes rvE{0%{opacity:0;transform:scale(.7) rotate(-3deg)}55%{opacity:1;transform:scale(1.07) rotate(1deg)}100%{transform:none}}
-@keyframes lgRv{0%,17%{opacity:0;transform:translateY(40px) scale(.6) rotate(-5deg)}65%{opacity:1;transform:scale(1.05) rotate(2deg)}82%{transform:scale(.985)}100%{transform:none}}
-@keyframes lgA{0%{opacity:0;transform:scale(.3)}24%{opacity:.3;transform:scale(.6)}56%{opacity:.65;transform:scale(.9)}84%{opacity:.9;transform:scale(1.2)}92%{opacity:.9;transform:scale(.85)}100%{opacity:1;transform:scale(.8)}}
-@keyframes lgR1{0%{opacity:0;transform:scale(1.5) rotate(0)}30%{opacity:.8}100%{opacity:.9;transform:scale(.85) rotate(300deg)}}
-@keyframes lgR2{0%{opacity:0;transform:scale(1.2) rotate(0)}30%{opacity:.8}100%{opacity:.9;transform:scale(.7) rotate(-540deg)}}
-@keyframes bz{0%,55%{opacity:0}58%{opacity:1}60%{opacity:0}66%{opacity:.9}68%{opacity:0}74%{opacity:1}77%{opacity:.2}80%{opacity:1}84%{opacity:0}88%{opacity:1}92%{opacity:0}100%{opacity:0}}
-@keyframes bzR{0%{opacity:1}12%{opacity:0}20%{opacity:1}35%{opacity:0}50%{opacity:.8}65%{opacity:0}100%{opacity:0}}
-@keyframes bzI{0%,90%{opacity:0}91%{opacity:1}92%{opacity:0}94%{opacity:.9}96%{opacity:0}100%{opacity:0}}
-@keyframes lgF{0%,56%{opacity:0;transform:scaleY(.2)}84%{opacity:.85;transform:scaleY(1)}100%{opacity:1;transform:scaleY(1.1)}}
-@keyframes lgCore{0%{opacity:0;transform:scale(.2)}56%{opacity:.5;transform:scale(.6)}84%{opacity:.9;transform:scale(1.2)}94%{opacity:1;transform:scale(.3)}100%{opacity:1;transform:scale(.15)}}
-@keyframes coreX{0%{opacity:1;transform:scale(.2)}17%{opacity:1;transform:scale(3.5)}100%{opacity:0;transform:scale(5)}}
-@keyframes coreI{50%{opacity:.5;transform:scale(2.6)}}
-@keyframes lgB{0%{opacity:1;transform:scale(.2)}25%{opacity:.9;transform:scale(2)}100%{opacity:0;transform:scale(2.6)}}
-@keyframes lgB2{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(2.2)}}
-@keyframes bk{0%{opacity:0}15%,90%{opacity:1}100%{opacity:.6}}
-@keyframes bkOut{to{opacity:0}}
-@keyframes fxk{0%,66%,74%,100%{transform:none}70%{transform:translate(3px,-2px)}78%{transform:translate(-3px,2px)}}
-@media(max-width:620px){.fx{inset:-10%}.l-flame.f2,.l-ring.r2{display:none}}
-/* Tắt riêng từng lớp: ví dụ .rarity-legendary .l-bolt{display:none} */
-@media(prefers-reduced-motion:reduce){.fx *,.cc,.cc::after{animation:none!important}.fx>*{opacity:0!important}.rarity-uncommon .l-aura{opacity:.3!important}}
+.fxm{position:absolute;inset:0;display:block;pointer-events:none}
+@media(max-width:620px){.fx{inset:-10%}}
+/* Trạng thái: hidden che nội dung thẻ nhưng giữ nguyên kích thước */
+.card.is-hidden .cc>*{visibility:hidden}
+/* Chế độ kiểm tra: thêm ?fxdebug=1 vào URL để thấy bậc + trạng thái trên mỗi thẻ */
+body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);position:absolute;left:6px;top:6px;z-index:5;font:11px monospace;background:#000b;color:#7CFC8A;padding:2px 6px;border-radius:6px;pointer-events:none}
+/* ===== STEP 3 — COMMON: tĩnh tuyệt đối ===== */
+.card.rarity-common,.card.rarity-common *,.card.rarity-common *::before,.card.rarity-common *::after{animation:none!important;transition:none!important}
+.card.rarity-common .fx{display:none}
+.card.rarity-common .cc{border-color:var(--fx-primary)}
+/* ===== STEP 3 — UNCOMMON: Emerald / Nature / Soft Energy (mỗi module một khối CSS) ===== */
+.rarity-uncommon .fxm{opacity:0}
+/* 1. emerald-bloom: vùng sáng nở nhẹ phía sau thẻ */
+.fxm-emerald-bloom{inset:4%;border-radius:50%;background:radial-gradient(closest-side,var(--fx-primary),transparent)}
+.rarity-uncommon.is-suspense .fxm-emerald-bloom{animation:fxUBloomIn var(--fx-suspense) ease-out both}
+.rarity-uncommon.is-revealing .fxm-emerald-bloom{animation:fxUBloomRv var(--fx-reveal) var(--fx-ease-reveal) both}
+.rarity-uncommon.is-idle .fxm-emerald-bloom{opacity:calc(var(--fx-glow)*.85)}
+/* 2. emerald-border: viền xanh lá (vòng ngoài sáng dần khi chờ + đổi màu viền thẻ khi lộ diện) */
+.fxm-emerald-border{inset:calc(13.2% - 3px);border:2px solid var(--fx-primary);border-radius:21px}
+.rarity-uncommon.is-suspense .fxm-emerald-border{animation:fxUBorderIn var(--fx-suspense) ease-out both}
+.rarity-uncommon.is-revealing .fxm-emerald-border{animation:fxUBorderRv var(--fx-reveal) ease-out both}
+.rarity-uncommon.is-idle .fxm-emerald-border{opacity:.5}
+.card.fx-emerald-border.is-revealing .cc,.card.fx-emerald-border.is-idle .cc{border-color:var(--fx-primary);box-shadow:0 0 8px #55D98A55}
+/* 3. soft-reveal: thẻ fade + scale 0.96 -> 1 (chỉ transform/opacity trên .cc, không đổi layout) */
+.card.fx-soft-reveal.is-revealing .cc{animation:fxUReveal var(--fx-reveal) var(--fx-ease-reveal) both}
+/* 4. petal-sparks: 2-3 đốm sáng nhỏ trôi ở rìa thẻ (nằm ngoài vùng ảnh) */
+.rarity-uncommon .fxm-petal-sparks{opacity:1}
+.ps{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--fx-secondary);box-shadow:0 0 6px 2px var(--fx-primary);opacity:0}
+.rarity-uncommon.is-revealing .ps,.rarity-uncommon.is-idle .ps{animation:fxUPetal var(--t) var(--d) ease-in-out infinite}
+/* 5. corner-bloom: ánh sáng nhỏ tại 4 góc thẻ (thẻ nằm ở 13.2% / 86.8% của lớp .fx) */
+.fxm-corner-bloom{background:radial-gradient(circle 16px at 13.2% 13.2%,var(--fx-secondary),transparent),radial-gradient(circle 16px at 86.8% 13.2%,var(--fx-secondary),transparent),radial-gradient(circle 16px at 13.2% 86.8%,var(--fx-secondary),transparent),radial-gradient(circle 16px at 86.8% 86.8%,var(--fx-secondary),transparent)}
+.rarity-uncommon.is-revealing .fxm-corner-bloom{animation:fxUCornerRv var(--fx-reveal) ease-out both}
+.rarity-uncommon.is-idle .fxm-corner-bloom{opacity:.5;animation:fxUCorner 4.2s ease-in-out infinite alternate}
+/* 6. emerald-breath: viền sáng dịu thở theo --fx-idle-cycle (3.5s) */
+.fxm-emerald-breath{inset:calc(13.2% - 4px);border-radius:22px;box-shadow:0 0 12px 3px var(--fx-primary)}
+.rarity-uncommon.is-revealing .fxm-emerald-breath{animation:fxUCornerRv var(--fx-reveal) ease-out both}
+.rarity-uncommon.is-idle .fxm-emerald-breath{opacity:.3;animation:fxUBreath var(--fx-idle-cycle) ease-in-out infinite}
+@keyframes fxUBloomIn{from{opacity:0;transform:scale(.6)}to{opacity:var(--fx-glow);transform:scale(1)}}
+@keyframes fxUBloomRv{0%{opacity:var(--fx-glow);transform:scale(1)}50%{opacity:calc(var(--fx-glow)*1.15);transform:scale(1.07)}100%{opacity:calc(var(--fx-glow)*.85);transform:scale(1)}}
+@keyframes fxUBorderIn{from{opacity:0}to{opacity:.8}}
+@keyframes fxUBorderRv{from{opacity:.8}to{opacity:.5}}
+@keyframes fxUReveal{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes fxUPetal{0%{opacity:0;transform:translate(0,6px) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-26px) scale(1)}}
+@keyframes fxUCornerRv{from{opacity:0}to{opacity:.5}}
+@keyframes fxUCorner{from{opacity:.5}to{opacity:.8}}
+@keyframes fxUBreath{0%,100%{opacity:.3}50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.rarity-uncommon .fxm,.rarity-uncommon .ps,.rarity-uncommon .cc{animation:none!important}.rarity-uncommon .ps{display:none}}
+/* ===== STEP 4 — RARE: Azure / Crystal / Arcane / Starlight (mỗi module một khối CSS) ===== */
+.rarity-rare .fxm{opacity:0}
+.rarity-rare .fxm-resonance-motes,.rarity-rare .fxm-crystal-orbit,.rarity-rare .fxm-crystal-shards,.rarity-rare .fxm-star-glints{opacity:1}
+/* SUSPENSE 1+2: crystal-ring — vòng lục giác tinh thể hiện ra, xoay nhẹ, rồi thu nhỏ (3: energy lock) */
+.fxm-crystal-ring{color:var(--fx-secondary)}
+.fxm-crystal-ring svg{display:block;width:100%;height:100%;overflow:visible}
+.fxm-crystal-ring polygon{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:1 1}
+.fxm-crystal-ring .hx2{stroke:var(--fx-primary);stroke-width:1.5;opacity:.7}
+.fxm-crystal-ring .hx3{stroke:#fff;stroke-width:3;stroke-dasharray:.1 .9;opacity:0}
+.rarity-rare.is-suspense .fxm-crystal-ring{animation:fxRRing var(--fx-suspense) ease-in-out both}
+.rarity-rare.is-suspense .fxm-crystal-ring .hx1,.rarity-rare.is-suspense .fxm-crystal-ring .hx2{animation:fxRDraw calc(var(--fx-suspense)*.4) ease-out both}
+.rarity-rare.is-suspense .fxm-crystal-ring .hx3{animation:fxRFlow calc(var(--fx-suspense)*.6) calc(var(--fx-suspense)*.3) ease-in-out both}
+.rarity-rare.is-revealing .fxm-crystal-ring{animation:fxRRingOut calc(var(--fx-reveal)*.6) ease-out both}
+/* SUSPENSE 2: resonance-motes — điểm sáng tụ về tâm */
+.mt{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--fx-secondary);box-shadow:0 0 6px 2px var(--fx-primary);opacity:0}
+.rarity-rare.is-suspense .mt{animation:fxRMote var(--fx-suspense) var(--d) ease-in both}
+/* SUSPENSE 3: energy-lock — viền thẻ sáng mạnh trước reveal */
+.fxm-energy-lock{inset:calc(13.2% - 3px);border:3px solid var(--fx-secondary);border-radius:21px;box-shadow:0 0 16px 2px var(--fx-primary)}
+.rarity-rare.is-suspense .fxm-energy-lock{animation:fxRLock var(--fx-suspense) ease-in both}
+.rarity-rare.is-revealing .fxm-energy-lock{animation:fxRLockOut var(--fx-reveal) ease-out both}
+.rarity-rare.is-idle .fxm-energy-lock{opacity:.35}
+.card.fx-energy-lock.is-revealing .cc,.card.fx-energy-lock.is-idle .cc{border-color:var(--fx-secondary);box-shadow:0 0 12px #35AFFF88}
+/* REVEAL 1: crystal-burst — vòng sáng Cyan bung ra */
+.fxm-crystal-burst{inset:12%;border:3px solid var(--fx-secondary);border-radius:50%}
+.rarity-rare.is-revealing .fxm-crystal-burst{animation:fxRBurst calc(var(--fx-reveal)*.85) ease-out both}
+/* REVEAL 2: card-flip — lật 3D rotateY -90deg -> 0 (perspective đặt trên wrapper, không đổi layout) */
+.card.fx-card-flip{perspective:900px}
+.card.fx-card-flip.is-revealing .cc{backface-visibility:hidden;animation:fxRFlip var(--fx-reveal) var(--fx-ease-reveal) both}
+/* REVEAL 3 + IDLE 3: holo-sweep (chéo, khi lộ diện) và holo-foil (ngang, 7s/lần) dùng .cc::after, không chạy cùng lúc */
+.card.fx-holo-sweep .cc::after,.card.fx-holo-foil .cc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateX(-130%);background:linear-gradient(115deg,transparent 38%,#55E8FF73 50%,transparent 62%)}
+.card.fx-holo-sweep.is-revealing .cc::after{opacity:1;animation:fxRSweep calc(var(--fx-reveal)*.7) calc(var(--fx-reveal)*.3) ease-in-out both}
+.card.fx-holo-foil.is-idle .cc::after{opacity:1;background:linear-gradient(100deg,transparent 40%,#55E8FF55 50%,transparent 60%);animation:fxRFoil 7s 1.2s ease-in-out infinite}
+/* REVEAL 4: crystal-shards — 4-6 mảnh SVG tỏa ra */
+.sh{position:absolute;left:50%;top:50%;width:14px;height:22px;margin:-11px 0 0 -7px;fill:var(--fx-secondary);stroke:var(--fx-primary);stroke-width:.8;opacity:0}
+.rarity-rare.is-revealing .sh{animation:fxRShard calc(var(--fx-reveal)*.9) ease-out both}
+/* IDLE 1: azure-aura — hào quang xanh dương pulse nhẹ */
+.fxm-azure-aura{inset:-2%;border-radius:50%;background:radial-gradient(closest-side,var(--fx-primary),transparent)}
+.rarity-rare.is-revealing .fxm-azure-aura{animation:fxRAuraRv var(--fx-reveal) ease-out both}
+.rarity-rare.is-idle .fxm-azure-aura{opacity:var(--fx-glow);animation:fxRAura var(--fx-idle-cycle) ease-in-out infinite}
+/* IDLE 2: crystal-orbit — 2-3 điểm sáng quay quanh thẻ (đi vòng ra phía sau thẻ) */
+.orb{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}
+.orb i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--fx-secondary);box-shadow:0 0 10px 3px var(--fx-primary)}
+.rarity-rare.is-idle .orb{opacity:1;animation:fxROx var(--p) var(--dx) ease-in-out infinite alternate}
+.rarity-rare.is-idle .orb i{animation:fxROy var(--p) var(--dy) ease-in-out infinite alternate}
+/* IDLE 4: star-glints — điểm sáng hình sao nhỏ ở các góc */
+.gl{position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0}
+.rarity-rare.is-idle .gl{animation:fxRGlint 3.6s var(--d) ease-in-out infinite}
+@keyframes fxRRing{0%{opacity:0;transform:scale(1.25)}30%{opacity:1;transform:scale(1.12)}75%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(.9)}}
+@keyframes fxRDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fxRFlow{0%{opacity:0;stroke-dashoffset:0}10%,90%{opacity:1}100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes fxRRingOut{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.25)}}
+@keyframes fxRMote{0%{opacity:0;transform:translate(var(--sx),var(--sy))}30%{opacity:1}100%{opacity:.9;transform:translate(0,0) scale(.5)}}
+@keyframes fxRLock{0%,70%{opacity:0}100%{opacity:1}}
+@keyframes fxRLockOut{from{opacity:1}to{opacity:.35}}
+@keyframes fxRBurst{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes fxRFlip{0%{transform:rotateY(-90deg)}70%{transform:rotateY(6deg)}100%{transform:rotateY(0)}}
+@keyframes fxRSweep{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@keyframes fxRFoil{0%{transform:translateX(-130%)}14%,100%{transform:translateX(130%)}}
+@keyframes fxRShard{0%{opacity:1;transform:translate(calc(var(--tx)*.45),calc(var(--ty)*.45)) rotate(var(--a)) scale(.7)}60%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--a)) scale(1)}}
+@keyframes fxRAuraRv{from{opacity:1;transform:scale(1.35)}to{opacity:var(--fx-glow);transform:scale(1)}}
+@keyframes fxRAura{0%,100%{opacity:var(--fx-glow);transform:scale(1)}50%{opacity:calc(var(--fx-glow)*.7);transform:scale(1.04)}}
+@keyframes fxROx{from{transform:translateX(calc(var(--ax)*-1))}to{transform:translateX(var(--ax))}}
+@keyframes fxROy{from{transform:translateY(calc(var(--ay)*-1))}to{transform:translateY(var(--ay))}}
+@keyframes fxRIn{from{opacity:0}to{opacity:1}}
+@keyframes fxRGlint{0%,60%,100%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1;transform:scale(1) rotate(45deg)}42%{opacity:0;transform:scale(.4) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.rarity-rare .fxm,.rarity-rare .mt,.rarity-rare .sh,.rarity-rare .orb,.rarity-rare .orb i,.rarity-rare .gl,.card.fx-card-flip .cc,.rarity-rare .cc::after{animation:none!important}.rarity-rare .mt,.rarity-rare .sh,.rarity-rare .orb,.rarity-rare .gl{display:none}.rarity-rare .fxm-azure-aura{opacity:var(--fx-glow)!important}}
+/* ===== STEP 5 — EPIC: INFERNAL REIGN (Crimson / Orange / Fire). Chỉ scope .rarity-epic; mỗi module một khối ===== */
+.rarity-epic{--ie-r:#FF2A1F;--ie-o:#FF7B32;--ie-y:#FFB347;--ie-off:13.2%}
+@media(max-width:620px){.rarity-epic{--ie-off:8.33%}}
+.rarity-epic .fxm{opacity:0}.rarity-epic .fxm-ie-embers{opacity:1}
+.rb-epic{background:linear-gradient(90deg,#c1121f,#ff7b32);color:#fff}
+.card.rarity-epic .cc{border-color:var(--ie-o)}
+/* 1. backdrop: tối nhẹ (suspense P1), tan khi reveal */
+.fxm-ie-backdrop{inset:-30%;background:radial-gradient(closest-side,#2b0408e6,#1203040a 80%,transparent)}
+.rarity-epic.is-suspense .fxm-ie-backdrop{animation:ieBd var(--fx-suspense) ease-out both}
+.rarity-epic.is-revealing .fxm-ie-backdrop{animation:ieBdOut var(--fx-reveal) ease-out both}
+/* 2. heat: ánh đỏ dâng (P1) -> bùng (P4) -> xung nhiệt 3s/lần khi idle */
+.fxm-ie-heat{inset:-4%;border-radius:50%;background:radial-gradient(closest-side,#ff2a1fe6,#ff7b3273 55%,transparent 76%)}
+.rarity-epic.is-suspense .fxm-ie-heat{animation:ieHeatS var(--fx-suspense) ease-in both}
+.rarity-epic.is-revealing .fxm-ie-heat{animation:ieHeatR var(--fx-reveal) ease-out both}
+.rarity-epic.is-idle .fxm-ie-heat{opacity:.45;animation:ieHeat 3s ease-in-out infinite}
+/* 3. ring: vòng lửa xoay (P2), mở rộng (P4), bung ra (reveal). Hai vòng: liền + răng cưa, ngược chiều */
+.fxm-ie-ring{inset:auto;left:50%;top:50%;height:110%;aspect-ratio:1;translate:-50% -50%}
+.fxm-ie-ring b{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.fxm-ie-ring .r1{background:conic-gradient(var(--ie-r),var(--ie-y) 20%,var(--ie-r) 40%,#7a0a12 60%,var(--ie-o) 80%,var(--ie-r))}
+.fxm-ie-ring .r2{inset:-4%;background:repeating-conic-gradient(var(--ie-o) 0 5deg,transparent 5deg 11deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.rarity-epic.is-suspense .fxm-ie-ring{animation:ieRingS var(--fx-suspense) ease-out both}
+.rarity-epic.is-revealing .fxm-ie-ring{animation:ieRingR var(--fx-reveal) ease-out both}
+.rarity-epic.is-suspense .fxm-ie-ring .r1,.rarity-epic.is-revealing .fxm-ie-ring .r1{animation:ieSpin 5s linear infinite}
+.rarity-epic.is-suspense .fxm-ie-ring .r2,.rarity-epic.is-revealing .fxm-ie-ring .r2{animation:ieSpin 8s linear infinite reverse}
+/* 4. flames: lưỡi lửa SVG (hai bên + phía sau), mỗi lưỡi lắc/nghiêng riêng như lửa thật */
+.fxm-ie-flames{transform-origin:50% 100%}
+.fxm-ie-flames .ft{position:absolute;transform-origin:50% 100%;animation:ieLick var(--t) ease-in-out var(--d) infinite alternate}
+.rarity-epic.is-suspense .fxm-ie-flames{animation:ieFlS var(--fx-suspense) ease-in both}
+.rarity-epic.is-revealing .fxm-ie-flames{animation:ieFlR var(--fx-reveal) ease-out both}
+.rarity-epic.is-idle .fxm-ie-flames{opacity:1}
+/* 5. border: khung viền đỏ/cam phát sáng */
+.fxm-ie-border{inset:calc(var(--ie-off) - 3px);border-radius:21px;border:2px solid var(--ie-o);box-shadow:0 0 16px 2px var(--ie-r),inset 0 0 12px var(--ie-r)}
+.rarity-epic.is-suspense .fxm-ie-border{animation:ieBorS var(--fx-suspense) ease-in both}
+.rarity-epic.is-revealing .fxm-ie-border{animation:ieBorR var(--fx-reveal) ease-out both}
+.rarity-epic.is-idle .fxm-ie-border{opacity:.85;animation:ieBor var(--fx-idle-cycle) ease-in-out infinite}
+/* 6. arc: vệt năng lượng cam chạy dọc một phần cạnh thẻ (idle) */
+.fxm-ie-arc{inset:calc(var(--ie-off) - 2px)}
+.fxm-ie-arc svg{width:100%;height:100%;overflow:visible}
+.fxm-ie-arc rect{fill:none;stroke-linecap:round;stroke-dasharray:.16 .84}
+.fxm-ie-arc .a0{stroke:var(--ie-r);stroke-width:2.6;opacity:.45}.fxm-ie-arc .a1{stroke:var(--ie-y);stroke-width:.8}
+.rarity-epic.is-idle .fxm-ie-arc{opacity:1}
+.rarity-epic.is-idle .fxm-ie-arc rect{animation:ieArc 4.5s linear infinite}
+/* 7. embers: số hạt cố định (PC 10 / mobile 6), tăng dần trong suspense nhờ delay */
+.fxm-ie-embers b{position:absolute;left:var(--x);bottom:var(--y);width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:radial-gradient(circle,#ffe2a0,var(--ie-o) 55%,transparent 72%)}
+.rarity-epic.is-suspense .fxm-ie-embers b{animation:ieEmber var(--t) var(--d) infinite}
+.rarity-epic.is-revealing .fxm-ie-embers b,.rarity-epic.is-idle .fxm-ie-embers b{animation:ieEmber var(--t) calc(var(--d)*.3) infinite}
+/* 8. ignite: bùng sáng đỏ/cam cuối suspense (không phủ toàn màn hình) */
+.fxm-ie-ignite{background:radial-gradient(closest-side,#fff0c0,#ff9a3c 30%,#ff2a1f 55%,transparent 78%)}
+.rarity-epic.is-suspense .fxm-ie-ignite{animation:ieIgS var(--fx-suspense) ease-out both}
+.rarity-epic.is-revealing .fxm-ie-ignite{animation:ieIgR var(--fx-reveal) ease-out both}
+/* 9. burst: vụ nổ lửa từ tâm (reveal 1) */
+.fxm-ie-burst{inset:18%;border-radius:50%;background:radial-gradient(closest-side,#ffd27aeb,#ff5a2a99 50%,transparent 74%)}
+.fxm-ie-burst::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--ie-o)}
+.rarity-epic.is-revealing .fxm-ie-burst{animation:ieBurst var(--fx-reveal) ease-out both}
+/* 10. shock: xung chấn (nhẹ cuối suspense; mạnh lúc thẻ chạm vị trí) — chỉ transform + opacity */
+.fxm-ie-shock{inset:var(--ie-off);border-radius:21px;border:3px solid var(--ie-o);box-shadow:0 0 10px var(--ie-r)}
+.rarity-epic.is-suspense .fxm-ie-shock{animation:ieShS var(--fx-suspense) ease-out both}
+.rarity-epic.is-revealing .fxm-ie-shock{animation:ieShR var(--fx-reveal) ease-out both}
+/* 11. card-entrance: thẻ đi từ dưới lên, scale .72 -> 1, impact nhẹ */
+.card.fx-ie-enter.is-hidden .cc,.card.fx-ie-enter.is-suspense .cc{opacity:0}
+.card.fx-ie-enter.is-revealing .cc{animation:ieEnter var(--fx-reveal) var(--fx-ease-reveal) both}
+@keyframes ieBd{0%{opacity:0}23%,100%{opacity:.9}}
+@keyframes ieBdOut{from{opacity:.9}to{opacity:0}}
+@keyframes ieHeatS{0%{opacity:0;transform:scale(.5)}23%{opacity:.4;transform:scale(.85)}53%{opacity:.55;transform:scale(.95)}83%{opacity:.85;transform:scale(1.05)}100%{opacity:1;transform:scale(1.2)}}
+@keyframes ieHeatR{0%{opacity:1;transform:scale(1.3)}100%{opacity:.45;transform:scale(1)}}
+@keyframes ieHeat{0%,100%{opacity:.3;transform:scale(.98)}50%{opacity:.7;transform:scale(1.05)}}
+@keyframes ieRingS{0%,18%{opacity:0;transform:scale(1.15)}35%{opacity:.9;transform:scale(1)}83%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:scale(1.2)}}
+@keyframes ieRingR{0%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes ieSpin{to{transform:rotate(360deg)}}
+@keyframes ieFlS{0%,50%{opacity:0;transform:scaleY(.1)}83%{opacity:.9;transform:scaleY(.85)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes ieFlR{0%{opacity:.7;transform:scaleY(.9)}30%{opacity:1;transform:scaleY(1.3)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes ieLick{0%{transform:scale(.9,.82) skewX(-5deg)}35%{transform:scale(1.05,1.1) skewX(4deg)}70%{transform:scale(.95,.95) skewX(-3deg)}100%{transform:scale(1.02,1.18) skewX(6deg)}}
+@keyframes ieBorS{0%,23%{opacity:0}53%{opacity:.35}83%,100%{opacity:1}}
+@keyframes ieBorR{from{opacity:1}to{opacity:.85}}
+@keyframes ieBor{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes ieArc{to{stroke-dashoffset:-1}}
+@keyframes ieEmber{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),calc(var(--rise)*-1)) scale(.25)}}
+@keyframes ieIgS{0%,82%{opacity:0;transform:scale(.7)}92%{opacity:.85;transform:scale(1)}100%{opacity:.2;transform:scale(1.15)}}
+@keyframes ieIgR{0%{opacity:.5;transform:scale(1.1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes ieBurst{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes ieShS{0%,86%{opacity:0;transform:scale(1)}90%{opacity:.6}100%{opacity:0;transform:scale(1.15)}}
+@keyframes ieShR{0%,52%{opacity:0;transform:scale(1)}58%{opacity:.9}100%{opacity:0;transform:scale(1.45)}}
+@keyframes ieEnter{0%{opacity:0;transform:translateY(26%) scale(.72)}30%{opacity:1}58%{transform:translateY(-2%) scale(1.04)}78%{transform:translateY(0) scale(.99)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rarity-epic .fxm,.rarity-epic .ft,.rarity-epic .fxm b,.rarity-epic .fxm rect,.card.fx-ie-enter .cc{animation:none!important}.rarity-epic .fxm-ie-embers,.rarity-epic .fxm-ie-arc,.rarity-epic .fxm-ie-ring,.rarity-epic .fxm-ie-burst,.rarity-epic .fxm-ie-shock,.rarity-epic .fxm-ie-ignite,.rarity-epic .fxm-ie-backdrop{display:none}}
+/* ===== STEP 6A — LEGENDARY SUSPENSE: PURPLE INFERNO (Abyssal / Dark Fantasy). Chỉ scope .rarity-legendary =====
+   Điều khiển: module lg-phase ghi data-lg-phase (1..5, gap) lên thẻ theo EFX.legendary.phases; CSS chỉ đọc phase.
+   Mỗi phase đặt biến (--au-o, --fb-s, --a1...); layer dùng transition với --pd/--pe của phase đó. */
+.card.rarity-legendary{--pd:.25s;--pe:ease-out;--sp:1}
+.rarity-legendary .fxm{transition:transform var(--pd) var(--pe),opacity var(--pd) var(--pe)}
+.card.rarity-legendary[data-lg-phase="1"]{--pd:650ms;--pe:cubic-bezier(.3,.6,.4,1);--sp:1;--bd:.9;--au-o:.45;--au-s:.45;--core-o:.25;--core-s:.3;--fb-o:0;--fb-s:.05;--fs-o:0;--fs-s:.05;--fc-o:0;--fc-s:.05;--ring-o:0;--ring-s:1.3;--a1:0deg;--a2:0deg;--a3:0deg;--pt-o:1;--pt-k:.75;--ln-o:0;--bl-o:0}
+.card.rarity-legendary[data-lg-phase="2"]{--pd:700ms;--pe:cubic-bezier(.2,.7,.3,1);--sp:1;--bd:.95;--au-o:.7;--au-s:.85;--core-o:.3;--core-s:.4;--fb-o:.85;--fb-s:.6;--fs-o:.8;--fs-s:.55;--fc-o:0;--fc-s:.05;--ring-o:.85;--ring-s:1.05;--a1:120deg;--a2:-90deg;--a3:150deg;--pt-o:1;--pt-k:.5;--ln-o:0;--bl-o:0}
+.card.rarity-legendary[data-lg-phase="3"]{--pd:750ms;--pe:ease-in-out;--sp:.85;--bd:1;--au-o:.85;--au-s:.95;--core-o:.35;--core-s:.45;--fb-o:.9;--fb-s:.75;--fs-o:.85;--fs-s:.7;--fc-o:.35;--fc-s:.4;--ring-o:.9;--ring-s:1;--a1:300deg;--a2:-240deg;--a3:360deg;--pt-o:1;--pt-k:.35;--ln-o:.7;--bl-o:1}
+.card.rarity-legendary[data-lg-phase="4"]{--pd:750ms;--pe:cubic-bezier(.55,.05,.9,.6);--sp:.55;--bd:1;--au-o:1;--au-s:1.15;--core-o:.5;--core-s:.6;--fb-o:1;--fb-s:1.15;--fs-o:1;--fs-s:1.25;--fc-o:1;--fc-s:1.05;--ring-o:1;--ring-s:1;--a1:900deg;--a2:-870deg;--a3:1080deg;--pt-o:1;--pt-k:.12;--ln-o:1;--bl-o:1}
+.card.rarity-legendary[data-lg-phase="5"]{--pd:550ms;--pe:cubic-bezier(.1,.8,.2,1);--sp:2.4;--bd:1;--au-o:.8;--au-s:.55;--core-o:.95;--core-s:1;--fb-o:.5;--fb-s:.3;--fs-o:.5;--fs-s:.3;--fc-o:.6;--fc-s:.3;--ring-o:.7;--ring-s:.55;--a1:960deg;--a2:-930deg;--a3:1140deg;--pt-o:.6;--pt-k:.04;--ln-o:0;--bl-o:0}
+.card.rarity-legendary[data-lg-phase="gap"]{--pd:130ms;--pe:linear;--sp:2.4;--bd:1;--au-o:.8;--au-s:.55;--core-o:1;--core-s:1;--fb-o:.35;--fb-s:.2;--fs-o:.35;--fs-s:.2;--fc-o:.3;--fc-s:.2;--ring-o:.5;--ring-s:.55;--a1:960deg;--a2:-930deg;--a3:1140deg;--pt-o:0;--pt-k:.04;--ln-o:0;--bl-o:0}
+/* thẻ ẩn suốt suspense (giữ nguyên kích thước) */
+.card.fx-lg-hold.is-hidden .cc,.card.fx-lg-hold.is-suspense .cc{opacity:0}
+/* backdrop + aura + core */
+.fxm-backdrop{inset:-35%;background:radial-gradient(closest-side,#0a0314f2,#12081ccc 60%,transparent);opacity:var(--bd,0)}
+.fxm-aura{inset:-26%;border-radius:50%;background:radial-gradient(closest-side,#c15bff,#7a1fd6 40%,#3b0b73 62%,transparent 76%);opacity:var(--au-o,0);transform:scale(var(--au-s,.45))}
+.fxm-core{inset:30%;border-radius:50%;background:radial-gradient(closest-side,#fff,#f0d8ff 22%,#b45cff 52%,transparent 74%);opacity:var(--core-o,0);transform:scale(var(--core-s,.3))}
+/* ring: 3 vòng vuông-tròn, xoay ngược chiều nhau; góc đích theo phase, P5 ease-out gần như dừng */
+.fxm-ring{inset:auto;left:50%;top:50%;height:112%;aspect-ratio:1;translate:-50% -50%;opacity:var(--ring-o,0);transform:scale(var(--ring-s,1.3))}
+.fxm-ring b{position:absolute;border-radius:50%;transition:transform var(--pd) var(--pe);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px))}
+.fxm-ring .r1{inset:0;--w:6px;background:conic-gradient(#a020f0,#e9c8ff 20%,#a020f0 40%,#4c1d95 60%,#c15bff 80%,#a020f0);transform:rotate(var(--a1,0deg))}
+.fxm-ring .r2{inset:-5%;--w:4px;background:repeating-conic-gradient(#d8a8ff 0 6deg,transparent 6deg 12deg);transform:rotate(var(--a2,0deg))}
+.fxm-ring .r3{inset:10%;--w:3px;background:conic-gradient(#7a1fd6,transparent 30%,#e9c8ff 55%,transparent 80%,#7a1fd6);transform:rotate(var(--a3,0deg))}
+/* flame: 3 layer tách riêng (back / side / core), lưỡi lửa SVG nằm phía sau thẻ (fx z-index:-1) */
+.fxm-flame-back,.fxm-flame-side,.fxm-flame-core{transform-origin:50% 100%}
+.fxm-flame-back{opacity:var(--fb-o,0);transform:scaleY(var(--fb-s,.05))}
+.fxm-flame-side{opacity:var(--fs-o,0);transform:scaleY(var(--fs-s,.05))}
+.fxm-flame-core{opacity:var(--fc-o,0);transform:scaleY(var(--fc-s,.05))}
+.fxm .ft{position:absolute;transform-origin:50% 100%}
+.card.rarity-legendary[data-lg-phase] .fxm .ft{animation:lgLick calc(var(--t)*var(--sp,1)) ease-in-out var(--d) infinite alternate}
+.card.rarity-legendary[data-lg-phase="gap"] .fxm .ft,.card.rarity-legendary[data-lg-phase="gap"] .ln i{animation-play-state:paused}
+/* energy lines hội tụ + sấm đen (chuẩn bị) */
+.fxm-lines{opacity:var(--ln-o,0)}
+.ln{position:absolute;left:50%;top:50%;width:46%;height:2px;overflow:hidden;transform-origin:0 50%;transform:rotate(var(--a))}
+.ln i{display:block;width:34%;height:100%;background:linear-gradient(90deg,transparent,#d9a8ff,#fff)}
+.card.rarity-legendary[data-lg-phase] .ln i{animation:lgLn calc(var(--t)*var(--sp,1)) linear var(--d) infinite}
+.fxm-lightning{opacity:var(--bl-o,0);inset:-12% -16%}
+.fxm-lightning svg{width:100%;height:100%;overflow:visible}
+.bolt{opacity:0}.bolt path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bolt .g{stroke:#CFA8FF;stroke-width:8px;opacity:.55}.bolt .h{stroke:#F2DFFF;stroke-width:5.4px}.bolt .k{stroke:#080610;stroke-width:3px}
+.card.rarity-legendary[data-lg-phase="3"] .bolt{animation:lgBolt 1.1s steps(1,end) calc(var(--i)*.17s) infinite}
+.card.rarity-legendary[data-lg-phase="4"] .bolt{animation:lgBolt .5s steps(1,end) calc(var(--i)*.09s) infinite}
+/* particles: hội tụ về tâm, P4 tăng tốc (ease-in), P5 giảm tốc */
+.fxm-particles b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff,#c58cff 45%,transparent 72%);opacity:var(--pt-o,0);transform:translate(calc(var(--x)*var(--pt-k,1)),calc(var(--y)*var(--pt-k,1)));transition:transform var(--pd) var(--pe),opacity var(--pd) var(--pe)}
+@keyframes lgLick{0%{transform:scale(.9,.84) skewX(-6deg)}35%{transform:scale(1.06,1.1) skewX(5deg)}70%{transform:scale(.94,.96) skewX(-4deg)}100%{transform:scale(1.03,1.2) skewX(7deg)}}
+@keyframes lgLn{from{transform:translateX(300%)}to{transform:translateX(-20%)}}
+@keyframes lgBolt{0%{opacity:0}12%{opacity:.6}20%{opacity:0}35%{opacity:.45}42%{opacity:0}60%{opacity:1}68%{opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rarity-legendary .fxm,.rarity-legendary .fxm *{animation:none!important;transition:none!important}.rarity-legendary .fxm{display:none}}
+/* ===== STEP 6B — BLACK THUNDER: 3 path trùng hình (halo #CFA8FF / outline #F2DFFF / lõi đen #080610) =====
+   Kích hoạt theo phase: P3 = tia phụ A (báo hiệu), P4 = tia chính M rồi tia phụ B (dư chấn). Mỗi lượt ~440ms, kết thúc trước khi phase đổi. */
+.fxm-thunder{inset:0}
+.th{opacity:0}
+.th path{fill:none;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:butt}
+.th .o{stroke:#CFA8FF;stroke-linejoin:round;opacity:.55}
+.th .m{stroke:#F2DFFF;stroke-linejoin:miter;stroke-miterlimit:10}
+.th .k{stroke:#080610;stroke-linejoin:miter;stroke-miterlimit:10}
+.th-imp{position:absolute;width:var(--sz);height:var(--sz);margin:calc(var(--sz)/-2) 0 0 calc(var(--sz)/-2);border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#F2DFFF 20%,#CFA8FF 40%,#8a2be2 62%,transparent 75%)}
+.th-imp::after{content:"";position:absolute;inset:8%;border-radius:50%;border:3px solid #CFA8FF}
+.card.rarity-legendary[data-lg-phase="3"] .th-a{animation:lgTh .44s linear .25s both}
+.card.rarity-legendary[data-lg-phase="3"] .th-a path{animation:lgDraw .44s linear .25s both}
+.card.rarity-legendary[data-lg-phase="3"] .th-imp.th-a{animation:lgImp .4s ease-out .39s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-m{animation:lgTh .44s linear .18s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-m path{animation:lgDraw .44s linear .18s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-imp.th-m{animation:lgImp .46s ease-out .32s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-b{animation:lgTh .44s linear .28s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-b path{animation:lgDraw .44s linear .28s both}
+.card.rarity-legendary[data-lg-phase="4"] .th-imp.th-b{animation:lgImp .4s ease-out .42s both}
+@keyframes lgTh{0%{opacity:0}3%{opacity:1}32%{opacity:1}38%{opacity:.3}46%{opacity:.9}58%{opacity:0}100%{opacity:0}}
+@keyframes lgDraw{0%{stroke-dashoffset:1}30%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes lgImp{0%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)}}
+/* ===== STEP 6C — LEGENDARY REVEAL (1600ms) & IDLE: DIVINE VOID. Chỉ scope .rarity-legendary =====
+   REVEAL: 1 Void Break 0-200 | 2 Black Thunder 200-400 | 3 Card Entrance 400-1050 | 4 Divine Impact 1050-1350 | 5 Stabilization 1350-1600.
+   Mọi animation reveal gắn với .is-revealing + delay tuyệt đối (ms) => rời is-revealing (skip/cancel/đổi rarity) là tự dừng sạch. */
+.card.rarity-legendary [class*="fxm-lg-"]{transition:none}
+.card.rarity-legendary.is-revealing .cc,.card.rarity-legendary.is-idle .cc{border-color:#FFD76A;box-shadow:0 0 0 2px #7a1fd6,0 0 18px #a020f099}
+.card.rarity-legendary.is-idle :is(.fxm-backdrop,.fxm-aura,.fxm-ring,.fxm-flame-back,.fxm-flame-side,.fxm-flame-core,.fxm-lines,.fxm-lightning,.fxm-thunder,.fxm-core,.fxm-particles){display:none}
+/* 1. Void Break */
+.lgv-b{position:absolute;left:50%;top:50%;width:55%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#e9c8ff 18%,#b45cff 45%,#5b1db5 68%,transparent 78%)}
+.lgv-r{position:absolute;left:50%;top:50%;width:50%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid #CFA8FF;opacity:0}
+.lgv-r2{border-color:#a020f0;border-width:2px}
+.card.rarity-legendary.is-revealing .lgv-b{animation:lgVoid .6s ease-out both}
+.card.rarity-legendary.is-revealing .lgv-r{animation:lgVoidR .7s ease-out both}
+.card.rarity-legendary.is-revealing .lgv-r2{animation-delay:.08s}
+/* 2. Black Thunder Strike (dùng lại style .th/.th-imp của 6B) */
+.card.rarity-legendary.is-revealing .th-s{animation:lgStrike .4s linear .2s both}
+.card.rarity-legendary.is-revealing .th-s path{animation:lgDraw .3s linear .2s both}
+.card.rarity-legendary.is-revealing .th-imp.th-s{animation:lgImp .5s ease-out .3s both}
+/* 3. Card Entrance: scale .55 -> 1, từ dưới lên, xoay -7deg -> 0, flip 3D vừa phải */
+.card.fx-lg-entrance.is-revealing .cc{backface-visibility:hidden;animation:lgEnter 650ms cubic-bezier(.16,.84,.3,1) 400ms both}
+/* 4. Divine Impact: flash + 2 vòng vàng/tím + hạt tỏa ra + lửa tím bùng (lg-inferno) */
+.lgi-f{position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#FFD76A 25%,#c15bff 55%,transparent 75%)}
+.lgi-r{position:absolute;left:50%;top:50%;width:55%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:5px solid #FFD76A;opacity:0}
+.lgi-r2{border-color:#c15bff;border-width:3px}
+.lgp{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 6px 2px var(--c);opacity:0}
+.card.rarity-legendary.is-revealing .lgi-f{animation:lgFlash .35s ease-out 1.05s both}
+.card.rarity-legendary.is-revealing .lgi-r{animation:lgRing .55s ease-out 1.05s both}
+.card.rarity-legendary.is-revealing .lgi-r2{animation-delay:1.12s}
+.card.rarity-legendary.is-revealing .lgp{animation:lgBurstP .5s ease-out calc(1.05s + var(--d)) both}
+/* IDLE 1 + lửa bùng ở Divine Impact: lg-inferno (giữ nhận diện lửa tím từ reveal sang idle) */
+.fxm-lg-inferno{opacity:0;transform-origin:50% 100%}
+.card.rarity-legendary.is-revealing .fxm-lg-inferno{animation:lgInfRv 1.6s ease-out both}
+.card.rarity-legendary.is-idle .fxm-lg-inferno{opacity:.62;animation:lgInfIdle 3.2s ease-in-out infinite alternate}
+.card.rarity-legendary.is-revealing .fxm-lg-inferno .ft,.card.rarity-legendary.is-idle .fxm-lg-inferno .ft{animation:lgLick var(--t) ease-in-out var(--d) infinite alternate}
+/* IDLE 3: lg-aura 3 lớp (Deep Violet / Magenta / Golden Core viền thẻ) */
+.lga{position:absolute;opacity:0}
+.lga-1{inset:-7%;border-radius:50%;--o:.75;--bp:5.2s;background:radial-gradient(closest-side,#5b1db5,#2a0a5e 55%,transparent 78%)}
+.lga-2{inset:3%;border-radius:50%;--o:.55;--bp:4.1s;background:radial-gradient(closest-side,#e04bff,#a21caf 50%,transparent 74%)}
+.lga-3{inset:calc(13.2% - 4px);border-radius:21px;--o:.8;--bp:3.4s;box-shadow:0 0 22px 6px #FFD76Acc,inset 0 0 14px 2px #FFD76A66}
+.card.rarity-legendary.is-revealing .lga{animation:lgAuIn .5s ease-out 1.05s both}
+.card.rarity-legendary.is-idle .lga{opacity:var(--o);animation:lgBreath var(--bp) ease-in-out infinite alternate}
+/* IDLE 4: lg-frag mảnh năng lượng tối lơ lửng; IDLE 5: lg-sparks hạt tím/vàng/trắng */
+.fxm-lg-frag b{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);background:linear-gradient(135deg,#0a0314,#4c1d95 60%,#c15bff);clip-path:polygon(50% 0,100% 38%,78% 100%,18% 86%,0 30%);opacity:0;transition:opacity .6s}
+.card.rarity-legendary.is-idle .fxm-lg-frag b{opacity:.9;animation:lgFloat var(--t) ease-in-out var(--d) infinite alternate}
+.fxm-lg-sparks b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 6px 2px var(--c);opacity:0}
+.card.rarity-legendary.is-idle .fxm-lg-sparks b{animation:lgSpk var(--t) ease-out var(--d) infinite}
+/* IDLE 2 / 6 / 7: sự kiện ngẫu nhiên do JS lên lịch (không bao giờ chồng nhau) */
+.lgb{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:lgStrike .5s linear both}
+.lgb path{fill:none;stroke-dasharray:1;stroke-dashoffset:1;stroke-linejoin:round;animation:lgDraw .3s linear both}
+.lgb .o{stroke:#CFA8FF;opacity:.55}.lgb .m{stroke:#F2DFFF}.lgb .k{stroke:#080610}
+.lgr{position:absolute;width:var(--w);height:var(--h);left:var(--x);top:var(--y);opacity:0;transform:scale(.2) rotate(var(--r));animation:lgRift 1.7s ease-out both}
+.lgr svg{width:100%;height:100%;overflow:visible}
+.lgr polygon{fill:#05010c;stroke:#e9c8ff;stroke-width:1.6px;vector-effect:non-scaling-stroke;stroke-linejoin:miter}
+.lgr .gl{fill:none;stroke:#c15bff;stroke-width:7px;opacity:.5}
+.card.fx-lg-foil .cc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateX(-140%);background:linear-gradient(115deg,transparent 42%,#FFD76A77 47.5%,#ffffffaa 50%,#e9c8ff77 52.5%,transparent 58%)}
+.card.fx-lg-foil.lg-foil-go .cc::after{animation:lgFoil .95s ease-in-out both}
+@keyframes lgVoid{0%{opacity:0;transform:scale(.1)}12%{opacity:1;transform:scale(.55)}33%{opacity:.9;transform:scale(1.3)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes lgVoidR{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes lgStrike{0%{opacity:0}4%{opacity:1}40%{opacity:1}50%{opacity:.25}60%{opacity:.9}100%{opacity:0}}
+@keyframes lgEnter{0%{opacity:0;transform:perspective(900px) translateY(42px) scale(.55) rotate(-7deg) rotateY(-50deg)}35%{opacity:.7}70%{opacity:1;transform:perspective(900px) translateY(6px) scale(.97) rotate(-1.5deg) rotateY(-10deg)}100%{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotate(0) rotateY(0)}}
+@keyframes lgFlash{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(1.4)}}
+@keyframes lgRing{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2)}}
+@keyframes lgBurstP{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.4)}}
+@keyframes lgInfRv{0%,65%{opacity:0;transform:scaleY(.3)}70%{opacity:1;transform:scaleY(1.12)}84%{opacity:.95;transform:scaleY(1.05)}100%{opacity:.62;transform:scaleY(1)}}
+@keyframes lgInfIdle{from{transform:scaleY(1)}to{transform:scaleY(1.06)}}
+@keyframes lgAuIn{from{opacity:0}to{opacity:var(--o)}}
+@keyframes lgBreath{from{opacity:var(--o);transform:scale(1)}to{opacity:calc(var(--o)*.7);transform:scale(1.05)}}
+@keyframes lgFloat{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes lgSpk{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-60px)}}
+@keyframes lgRift{0%{opacity:0;transform:scale(.2) rotate(var(--r))}15%{opacity:1;transform:scale(1) rotate(var(--r))}70%{opacity:.9}100%{opacity:0;transform:scale(.9) rotate(var(--r))}}
+@keyframes lgFoil{from{opacity:1;transform:translateX(-140%)}to{opacity:1;transform:translateX(140%)}}
+@media(prefers-reduced-motion:reduce){.rarity-legendary .cc,.rarity-legendary .cc::after{animation:none!important}}
+/* ===== LEGENDARY VARIANT: BLACK THUNDER (#080610 lõi / #F2DFFF viền / #CFA8FF hào quang). Chỉ scope .lgx-thunder ===== */
+.card.rarity-legendary [class*="fxm-bt-"]{transition:none}
+.card.lgx-thunder .fxm-backdrop{background:radial-gradient(closest-side,#05030cf5,#0b0618d0 60%,transparent)}
+.card.lgx-thunder .fxm-aura{background:radial-gradient(closest-side,#CFA8FF,#7a5cc0 38%,#2a1850 62%,transparent 76%)}
+.card.lgx-thunder .fxm-core{background:radial-gradient(closest-side,#080610,#080610 30%,#F2DFFF 44%,#CFA8FF 56%,transparent 74%)}
+.card.lgx-thunder .fxm-ring .r1{background:conic-gradient(#CFA8FF,#F2DFFF 20%,#7a5cc0 40%,#2a1850 60%,#CFA8FF 80%,#CFA8FF)}
+.card.lgx-thunder .fxm-ring .r2{background:repeating-conic-gradient(#CFA8FF 0 6deg,transparent 6deg 12deg)}
+.card.lgx-thunder .fxm-ring .r3{background:conic-gradient(#7a5cc0,transparent 30%,#F2DFFF 55%,transparent 80%,#7a5cc0)}
+.card.lgx-thunder .ln i{background:linear-gradient(90deg,transparent,#CFA8FF,#fff)}
+.card.lgx-thunder .fxm-particles b{background:radial-gradient(circle,#fff,#CFA8FF 45%,transparent 72%)}
+.card.rarity-legendary.lgx-thunder.is-revealing .cc,.card.rarity-legendary.lgx-thunder.is-idle .cc{border-color:#F2DFFF;box-shadow:0 0 0 2px #080610,0 0 18px #CFA8FFaa}
+.btf-f{position:absolute;inset:-10%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#F2DFFF 22%,#CFA8FF 48%,#2a1850 66%,transparent 78%)}
+.btf-r{position:absolute;left:50%;top:50%;width:50%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #F2DFFF;opacity:0}
+.card.rarity-legendary.is-revealing .btf-f{animation:lgVoid .5s ease-out both}
+.card.rarity-legendary.is-revealing .btf-r{animation:lgVoidR .7s ease-out both}
+.card.lgx-thunder .lgi-f{background:radial-gradient(closest-side,#fff,#F2DFFF 25%,#CFA8FF 55%,transparent 75%)}
+.card.lgx-thunder .lgi-r{border-color:#F2DFFF}.card.lgx-thunder .lgi-r2{border-color:#CFA8FF}
+.card.lgx-thunder .lga-1{background:radial-gradient(closest-side,#4a3a80,#1a1038 55%,transparent 78%)}
+.card.lgx-thunder .lga-2{background:radial-gradient(closest-side,#CFA8FF,#6d4aa8 50%,transparent 74%)}
+.card.lgx-thunder .lga-3{box-shadow:0 0 22px 6px #CFA8FFcc,inset 0 0 14px 2px #F2DFFF66}
+.card.lgx-thunder.fx-lg-foil .cc::after{background:linear-gradient(115deg,transparent 42%,#CFA8FF77 47.5%,#F2DFFFaa 50%,#CFA8FF77 52.5%,transparent 58%)}
+.btc{position:absolute;left:8%;right:8%;top:-6%;height:24%;border-radius:50%;opacity:0;--o:.45;background:radial-gradient(closest-side,#CFA8FFaa,#4a3a8099 55%,transparent)}
+.card.lgx-thunder.is-suspense .btc{animation:btCloudIn var(--fx-suspense) ease-in both}
+.card.rarity-legendary.is-revealing .btc{animation:lgAuIn .5s ease-out 1.05s both}
+.card.rarity-legendary.is-idle .btc{opacity:.45;animation:lgBreath 4.5s ease-in-out infinite alternate}
+.card.bt-zap.is-idle .btc{animation:btZap .5s linear both}
+.fxm-bt-sparks b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 6px 2px var(--c);opacity:0}
+.card.rarity-legendary.is-idle .fxm-bt-sparks b{animation:btBlink var(--t) steps(1,end) var(--d) infinite}
+@keyframes btCloudIn{from{opacity:0}to{opacity:.5}}
+@keyframes btZap{0%{opacity:.45}10%{opacity:1}30%{opacity:.5}50%{opacity:.95}100%{opacity:.45}}
+@keyframes btBlink{0%,100%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1.3)}16%{opacity:0}30%{opacity:.8}38%{opacity:0}}
 </style>
 </head>
 <body>
@@ -344,7 +590,7 @@ function compare(){
 $("go").onclick=rollBoth;
 $("rs").onclick=init;
 $("boards").onclick=e=>{const b=e.target.closest(".slot");if(b)place(b.dataset.s,+b.dataset.i)};
-document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();rollBoth()}});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();if(busy&&window.AyCFX)AyCFX.skipAll();else rollBoth()}});
 init();pv();
 </script><script>
 (async function loadDefaultAvatars() {
@@ -415,42 +661,270 @@ function pickChar(pool,tier,ex){
   }
   return ok[0];
 }
-/* ===== THỜI GIAN HIỆU ỨNG (ms) — chỉnh tại đây ===== */
+/* ===== THỜI GIAN HIỆU ỨNG (ms) — nguồn cấu hình duy nhất, chỉnh tại đây ===== */
 const EFX=window.RARITY_EFFECTS={
-  common:{suspense:0,reveal:0},uncommon:{suspense:300,reveal:450},rare:{suspense:750,reveal:700},
-  epic:{suspense:1300,reveal:850},legendary:{suspense:2500,reveal:1150}
+  common:{suspense:0,reveal:0},uncommon:{suspense:400,reveal:450},rare:{suspense:850,reveal:700},
+  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
 };
-const TM={A:[],B:[]},mob=()=>matchMedia("(max-width:620px)").matches,reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-const rn=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
-function clear(s){ // dọn timeout + toàn bộ lớp hiệu ứng của 1 bên
-  TM[s].forEach(clearTimeout);TM[s]=[];
-  const el=$("c"+s);el.className="card "+s;const fx=el.querySelector(".fx");if(fx)fx.innerHTML="";
-}
-function parts(n,cls){let h="";for(let i=0;i<n;i++)h+=`<i class="pa ${cls[i%cls.length]}" style="--x:${rn(5,95)}%;--y:${rn(8,92)}%;--d:${rn(0,3)}s;--t:${rn(2,4)}s;--s:${rn(3,6)}px"></i>`;return h}
-const BOLT='<svg class="l-bolt" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 0 22 24 8 40 24 64 12 82 20 100"/><path d="M94 0 80 20 96 44 78 66 90 84 82 100"/><path class="b3" d="M30 0 38 14 28 26"/></svg>';
-function layers(r){
-  const m=mob()?.5:1;
-  if(r==="uncommon")return'<i class="l-aura"></i>';
-  if(r==="rare")return'<i class="l-aura"></i><i class="l-ring"></i>'+parts(Math.round(5*m),["w"]);
-  if(r==="epic")return'<i class="l-aura"></i><i class="l-ring"></i><i class="l-flame"></i><i class="l-flame f2"></i><i class="l-burst"></i>'+parts(Math.round(8*m),["o","v"]);
-  return'<i class="l-back"></i><i class="l-aura a1"></i><i class="l-aura a2"></i><i class="l-aura a3"></i><i class="l-ring"></i><i class="l-ring r2"></i><i class="l-flame"></i><i class="l-flame f2"></i>'+BOLT+'<i class="l-core"></i><i class="l-burst"></i><i class="l-burst b2"></i>'+parts(Math.round(14*m),["v","g","r","w"]);
-}
-/* Luồng: kết quả đã xác định -> Common hiện ngay; còn lại is-suspense -> is-revealing -> is-idle */
+/* ===== ANIMATION CONTROLLER (window.AyCFX) =====
+   Vòng đời mỗi bên: (không có) -> is-hidden -> is-suspense -> is-revealing -> is-idle
+   Common: is-hidden -> is-idle ngay trong cùng một nhịp (0 ms).
+   Mỗi lần play() đều cancel() lượt cũ trước; mọi timer đều kiểm tra token nên lượt cũ không thể chạy tiếp. */
+const FX=window.AyCFX=(function(){
+  const RAR=["common","uncommon","rare","epic","legendary"],ST=["is-hidden","is-suspense","is-revealing","is-idle"];
+  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder"]},WEIGHTS={legendary:{"lgx-inferno":.5,"lgx-thunder":.5}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
+  const pickW=(L,w)=>{if(!w)return L[Math.floor(Math.random()*L.length)];let t=0;L.forEach(k=>t+=w[k]||0);let x=Math.random()*t;for(const k of L){x-=w[k]||0;if(x<0)return k}return L[0]};
+  const mods=new Map(),off=new Set(),subs=[],run={};
+  const dbg=/[?&]fxdebug=1/.test(location.search);if(dbg)document.body.classList.add("fx-debug");
+  const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,mobile=()=>matchMedia("(max-width:620px)").matches;
+  const frame=f=>typeof requestAnimationFrame==="function"?requestAnimationFrame(()=>f()):setTimeout(f,0);
+  const safe=(f)=>{try{f()}catch(e){console.error("[FX]",e)}};
+  const emit=(ev,d)=>subs.forEach(f=>safe(()=>f(ev,d)));
+  const R=s=>run[s]||(run[s]={side:s,el:null,rarity:null,state:null,timers:[],token:0,mods:[],done:null,skip:null});
+  const active=(r,v)=>[...mods.values()].filter(m=>m.rarities.includes(r)&&(!m.variant||m.variant===v)&&!off.has(m.name));   // module có .variant chỉ chạy đúng biến thể đó
+  function register(m){ // module: {name, rarities, mount(ctx), enter(state,ctx), unmount(ctx)}
+    if(!m||!m.name)throw new Error("Module cần có name");
+    mods.set(m.name,Object.assign({rarities:RAR.slice(),mount(){},enter(){},unmount(){}},m));return api;
+  }
+  function setState(r,to){
+    if(r.state===to)return;const from=r.state;
+    ST.forEach(c=>r.el.classList.remove(c));r.el.classList.add(to);r.state=to;r.el.dataset.fxState=to;
+    r.mods.forEach(x=>safe(()=>x.m.enter(to,x.ctx)));
+    emit("state",{side:r.side,rarity:r.rarity,from,to});if(dbg)console.log("[FX]",r.side,r.rarity,from||"-","→",to);
+  }
+  function cancel(side){ // hủy: dừng timer, gỡ module, xóa class/biến, vô hiệu mọi callback cũ
+    const r=R(side),el=r.el||$("c"+side);r.token++;
+    r.timers.forEach(clearTimeout);r.timers=[];r.mods.forEach(x=>safe(()=>x.m.unmount(x.ctx)));r.mods=[];
+    r.done=null;r.skip=null;r.state=null;r.rarity=null;r.variant=null;r.el=el;
+    if(el){const fx=el.querySelector(".fx");if(fx)fx.innerHTML="";el.className="card "+side;
+      delete el.dataset.fxState;delete el.dataset.rarity;el.style.removeProperty("--fx-suspense");el.style.removeProperty("--fx-reveal")}
+    emit("cancel",{side});
+  }
+  function play(side,o){ // o: {rarity, onStart(el), onReveal(el), onDone()}
+    cancel(side);
+    const r=R(side),tok=r.token,el=$("c"+side),rar=EFX[o.rarity]?o.rarity:"common",fast=reduce();
+    let vr=null;if(VARIANTS[rar]){const L=VARIANTS[rar];vr=forced[rar]&&L.includes(forced[rar])?forced[rar]:pickW(L,WEIGHTS[rar])}   // mỗi lượt chọn đúng 1 biến thể
+    const E=Object.assign({},EFX[rar],vr&&EFX[rar].variants?EFX[rar].variants[vr]:null);
+    const sus=fast?Math.min(E.suspense,300):E.suspense,rev=fast?0:E.reveal;
+    r.el=el;r.rarity=rar;r.done=o.onDone||null;
+    if(typeof shell==="function")shell(el);
+    el.className="card "+side+" card-effect rarity-"+rar;el.dataset.rarity=rar;
+    if(vr)el.classList.add(vr);r.variant=vr;
+    el.style.setProperty("--fx-suspense",sus+"ms");el.style.setProperty("--fx-reveal",rev+"ms");
+    const fx=el.querySelector(".fx");fx.innerHTML="";
+    r.mods=active(rar,vr).map(m=>{
+      const layer=document.createElement("i");layer.className="fxm fxm-"+m.name;layer.dataset.module=m.name;fx.appendChild(layer);
+      const ctx={side,el,fx,layer,rarity:rar,variant:vr,mobile:mobile(),config:E};safe(()=>m.mount(ctx));return{m,ctx};
+    });
+    const T=(f,t)=>r.timers.push(setTimeout(()=>{if(r.token===tok)f()},t));
+    const finish=()=>{if(r.token!==tok||r.state==="is-idle")return;setState(r,"is-idle");
+      const d=r.done;r.done=null;emit("done",{side,rarity:rar});if(d)d()};
+    const reveal=()=>{if(r.token!==tok)return;setState(r,"is-revealing");if(o.onReveal)o.onReveal(el);rev>0?T(finish,rev):finish()};
+    r.skip=()=>{ // bỏ qua: nhảy thẳng tới kết quả + idle, vẫn gọi onDone đúng 1 lần
+      if(r.token!==tok||!r.state||r.state==="is-idle")return;
+      r.timers.forEach(clearTimeout);r.timers=[];
+      if(r.state!=="is-revealing"){setState(r,"is-revealing");if(o.onReveal)o.onReveal(el)}
+      emit("skip",{side,rarity:rar});finish();
+    };
+    setState(r,"is-hidden");
+    if(sus===0&&rev===0){if(o.onReveal)o.onReveal(el);finish();return}       // Common: hiện ngay
+    frame(()=>{if(r.token!==tok)return;setState(r,"is-suspense");if(o.onStart)o.onStart(el);T(reveal,sus)});
+  }
+  const api={RARITIES:RAR,STATES:ST,config:EFX,debug:dbg,play,cancel,register,
+    cancelAll:()=>["A","B"].forEach(cancel),
+    skip:s=>{const r=run[s];if(r&&r.skip)r.skip()},skipAll:()=>["A","B"].forEach(s=>api.skip(s)),
+    getState:s=>{const r=run[s];return{side:s,rarity:r?r.rarity:null,variant:r?r.variant:null,state:r?r.state:null}},
+    isBusy:()=>["A","B"].some(s=>run[s]&&run[s].state&&run[s].state!=="is-idle"),
+    modules:()=>[...mods.keys()],modulesFor:(r,v)=>active(r,v).map(m=>m.name),variants:r=>(VARIANTS[r]||[]).slice(),forceVariant:(r,v)=>{if(v)forced[r]=v;else delete forced[r]},setVariantWeights:(r,w)=>{WEIGHTS[r]=w},
+    setModuleEnabled:(n,on)=>{on?off.delete(n):off.add(n)},on:f=>{subs.push(f)}};
+  return api;
+})();
+/* ===== MODULES: mỗi hiệu ứng là một module độc lập, đăng ký riêng, có thể bật/tắt bằng
+   AyCFX.setModuleEnabled(tên,false). Hiện là khung rỗng; bước sau thêm hiệu ứng vào mount/enter/unmount.
+   Hợp đồng: mount(ctx) khi bắt đầu lượt; enter(state,ctx) mỗi lần đổi trạng thái; unmount(ctx) khi kết thúc/hủy.
+   ctx = {side, el, fx, layer (phần tử DOM riêng của module), rarity, mobile, config}. */
+FX.register({name:"sweep",rarities:["legendary"]});
+FX.register({name:"burst",rarities:["legendary"]});
+/* ----- LEGENDARY SUSPENSE (Purple Inferno): module riêng; thứ tự đăng ký = thứ tự layer. Phase do lg-phase điều khiển ----- */
+const LG_S=["M26 0C22 14 12 22 16 38C19 50 8 56 6 72C4 88 12 100 22 100C32 100 38 88 36 72C34 58 30 52 31 40C32 26 30 12 26 0Z","M14 0C16 12 12 22 18 30C20 22 24 14 26 2C32 18 38 34 36 60C35 84 28 100 20 100C10 100 4 84 4 62C4 40 12 30 14 0Z"];
+function lgFlame(c,key,stops,T){ // T: [x%,w%,h%,bottom%] — lưỡi ngoài + lõi sáng (bản thu nhỏ 55%), mỗi lưỡi lắc nhịp riêng
+  const id="lg"+key+c.side,g=(n,s)=>`<linearGradient id="${id}${n}" x1="0" y1="1" x2="0" y2="0">${s}</linearGradient>`;
+  let h=`<svg width="0" height="0" style="position:absolute"><defs>${g("o",stops[0])}${g("i",stops[1])}</defs></svg>`;
+  T.forEach((t,i)=>{h+=`<svg class="ft" viewBox="0 0 40 100" preserveAspectRatio="none" style="left:${t[0].toFixed(1)}%;bottom:${t[3]}%;width:${t[1].toFixed(1)}%;height:${t[2]}%;--t:${rnd1(.8,1.4)}s;--d:${rnd1(0,.5)}s"><path d="${LG_S[i%2]}" fill="url(#${id}o)"/><path transform="translate(20 100) scale(.55) translate(-20 -100)" d="${LG_S[i%2]}" fill="url(#${id}i)"/></svg>`});
+  c.layer.innerHTML=h}
+const lgStop=(a,b,z)=>`<stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${z}" stop-opacity="0"/>`;
+FX.register({name:"backdrop",rarities:["legendary"]});
+FX.register({name:"aura",rarities:["legendary"]});
+FX.register({name:"ring",rarities:["legendary"],mount(c){c.layer.innerHTML='<b class="r1"></b><b class="r2"></b><b class="r3"></b>'}});
+FX.register({name:"flame-back",rarities:["legendary"],variant:"lgx-inferno",mount(c){lgFlame(c,"B",[lgStop("#6d28d9","#4c1d95","#1e0538"),lgStop("#d8b4fe","#9333ea","#4c1d95")],
+  [[10,22,26,-6],[28,20,34,-6],[44,20,40,-6],[60,20,34,-6],[76,20,28,-6]])}});     // 5 lưỡi lớn phía dưới, tối + sâu
+FX.register({name:"flame-side",rarities:["legendary"],variant:"lgx-inferno",mount(c){const k=c.mobile?.63:1,L=[60,85,70,48],T=[];
+  L.forEach((h,i)=>{T.push([i*3.5*k,9*k,h,-2]);T.push([100-i*3.5*k-9*k,9*k,L[3-i],-2])});                  // 4 lưỡi mỗi bên
+  lgFlame(c,"S",[lgStop("#c084fc","#8b2be2","#4c1d95"),lgStop("#f3e4ff","#c15bff","#8b2be2")],T)}});
+FX.register({name:"flame-core",rarities:["legendary"],variant:"lgx-inferno",mount(c){lgFlame(c,"C",[lgStop("#ffffff","#e9c8ff","#a855f7"),lgStop("#ffffff","#f3e4ff","#c15bff")],
+  [[30,12,34,-2],[44,12,44,-2],[58,12,36,-2],[72,10,28,-2]])}});                                                // lõi trắng-tím, bùng ở Divine Overload
+FX.register({name:"lines",rarities:["legendary"],mount(c){const n=c.mobile?6:10;let h="";
+  for(let i=0;i<n;i++)h+=`<div class="ln" style="--a:${(i*360/n+Math.random()*20).toFixed(0)}deg;--t:${rnd1(.8,1.3)}s;--d:${rnd1(0,.8)}s"><i></i></div>`;c.layer.innerHTML=h}});
+FX.register({name:"lightning",rarities:["legendary"],variant:"lgx-thunder",mount(c){const P=["M10 8 6 22 11 34 5 48 10 60 6 74 11 88","M8 14 3 30 9 44 4 58 8 78","M90 8 94 24 89 36 95 50 90 64 94 78 89 92","M92 20 98 36 91 52 96 70 92 86"];
+  c.layer.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+P.map((d,i)=>`<g class="bolt" style="--i:${i}"><path class="g" d="${d}"/><path class="h" d="${d}"/><path class="k" d="${d}"/></g>`).join("")+'</svg>'}});
+function lgZig(x0,y0,x1,y1,n,amp){ // đường ziczac từ trên xuống, góc gãy sắc (lệch trái/phải luân phiên)
+  const P=[[x0,y0]];
+  for(let i=1;i<n;i++){const t=i/n;P.push([x0+(x1-x0)*t+(i%2?1:-1)*amp*(.6+Math.random()*.8)*(1-t*.3),y0+(y1-y0)*t+(Math.random()-.5)*((y1-y0)/n)*.5])}
+  P.push([x1,y1]);return "M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
+FX.register({name:"thunder",rarities:["legendary"],variant:"lgx-thunder",mount(c){ // tia chính M + phụ A (+ B trên PC); toạ độ px theo kích thước layer nên nét không méo
+  const W=c.fx.clientWidth||400,H=c.fx.clientHeight||260,k=c.mobile?.85:1,am=Math.max(W*.06,c.mobile?22:0),r=Math.random,mx=W*(.5+(r()-.5)*.08);
+  const B=[["m",lgZig(W*(.46+r()*.08),-H*.45,mx,H*.5,9,am),[18,7.6,3.6],mx,H*.5,150],
+           ["a",lgZig(W*.28,-H*.3,W*.34,H*.58,6,am*.6),[10,4.8,2],W*.34,H*.58,90]];
+  if(!c.mobile)B.push(["b",lgZig(W*.72,-H*.3,W*.66,H*.46,6,W*.035),[10,4.8,2],W*.66,H*.46,90]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible">`,im="";
+  B.forEach(b=>{const[o,m,kk]=b[2].map(v=>(v*k).toFixed(1));
+    s+=`<g class="th th-${b[0]}"><path class="o" pathLength="1" style="stroke-width:${o}px" d="${b[1]}"/><path class="m" pathLength="1" style="stroke-width:${m}px" d="${b[1]}"/><path class="k" pathLength="1" style="stroke-width:${kk}px" d="${b[1]}"/></g>`;
+    im+=`<i class="th-imp th-${b[0]}" style="left:${b[3].toFixed(0)}px;top:${b[4].toFixed(0)}px;--sz:${Math.round(b[5]*k)}px"></i>`});
+  c.layer.innerHTML=s+"</svg>"+im}});
+FX.register({name:"core",rarities:["legendary"]});
+FX.register({name:"particles",rarities:["legendary"],mount(c){const n=c.mobile?9:16,w=c.fx.clientWidth||400,h=c.fx.clientHeight||260;let s="";
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,r=.55+Math.random()*.45;s+=`<b style="--x:${Math.round(Math.cos(a)*w/2*r)}px;--y:${Math.round(Math.sin(a)*h/2*r)}px;--s:${rnd1(3,7)}px"></b>`}
+  c.layer.innerHTML=s}});
+FX.register({name:"lg-card-hold",rarities:["legendary"],mount(c){c.el.classList.add("fx-lg-hold")},unmount(c){c.el.classList.remove("fx-lg-hold")}});
+FX.register({name:"lg-phase",rarities:["legendary"],   // state controller con: is-suspense -> data-lg-phase 1..5 + gap; rời suspense/hủy thì xóa phase + timer
+  enter(st,c){(c.pt||[]).forEach(clearTimeout);c.pt=[];
+    if(st==="is-suspense"){c.el.dataset.lgPhase="1";c.config.phases.forEach(p=>c.pt.push(setTimeout(()=>{c.el.dataset.lgPhase=p[1]},p[0])))}
+    else delete c.el.dataset.lgPhase},
+  unmount(c){(c.pt||[]).forEach(clearTimeout);c.pt=[];delete c.el.dataset.lgPhase}});
+/* ----- UNCOMMON (Emerald / Nature / Soft Energy): mỗi hiệu ứng là một module riêng, tắt được độc lập ----- */
+const rnd1=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
+FX.register({name:"emerald-bloom",rarities:["uncommon"]});                       // 1. vùng sáng nở sau thẻ (CSS .fxm-emerald-bloom)
+FX.register({name:"emerald-border",rarities:["uncommon"],                         // 2. viền xanh lá
+  mount(c){c.el.classList.add("fx-emerald-border")},unmount(c){c.el.classList.remove("fx-emerald-border")}});
+FX.register({name:"soft-reveal",rarities:["uncommon"],                            // 3. fade + scale mượt khi lộ diện
+  mount(c){c.el.classList.add("fx-soft-reveal")},unmount(c){c.el.classList.remove("fx-soft-reveal")}});
+FX.register({name:"petal-sparks",rarities:["uncommon"],mount(c){                  // 4. 2-3 đốm sáng ở rìa thẻ
+  const n=c.mobile?2:3;let h="";
+  for(let i=0;i<n;i++){const k=i%3,x=k===0?rnd1(3,11):k===1?rnd1(89,97):rnd1(30,70),y=k===2?rnd1(3,10):rnd1(15,85);
+    h+=`<b class="ps" style="left:${x}%;top:${y}%;--dx:${rnd1(-10,10)}px;--d:${rnd1(0,2)}s;--t:${rnd1(3.2,4.4)}s"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"corner-bloom",rarities:["uncommon"]});                         // 5. ánh sáng nhỏ ở góc thẻ
+FX.register({name:"emerald-breath",rarities:["uncommon"]});                       // 6. viền sáng thở 3,5 giây
+/* ----- RARE (Azure / Crystal / Arcane / Starlight): 11 module riêng, tắt được độc lập. Không lửa, không sét ----- */
+FX.register({name:"crystal-ring",rarities:["rare"],mount(c){c.layer.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="hx1" pathLength="1" points="20,6 80,6 94,20 94,80 80,94 20,94 6,80 6,20"/><polygon class="hx2" pathLength="1" points="22,10 78,10 90,22 90,78 78,90 22,90 10,78 10,22"/><polygon class="hx3" pathLength="1" points="20,6 80,6 94,20 94,80 80,94 20,94 6,80 6,20"/></svg>'}}); // suspense 1-2-3
+const edge=(c,deg,k)=>{const w=c.fx.clientWidth||400,h=c.fx.clientHeight||260,r=deg*Math.PI/180,cx=Math.cos(r),cy=Math.sin(r),t=Math.min((w/2)/Math.max(Math.abs(cx),1e-6),(h/2)/Math.max(Math.abs(cy),1e-6))*k;return[Math.round(cx*t),Math.round(cy*t)]};
+FX.register({name:"resonance-motes",rarities:["rare"],mount(c){                   // suspense 2: điểm sáng từ biên tụ về tâm (6, mobile 4)
+  const n=c.mobile?4:6;let h="";
+  for(let i=0;i<n;i++){const [x,y]=edge(c,i*360/n+Math.random()*30,1);h+=`<b class="mt" style="--sx:${x}px;--sy:${y}px;--d:${rnd1(0,.2)}s"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"energy-lock",rarities:["rare"],                                 // suspense 3: viền thẻ sáng mạnh
+  mount(c){c.el.classList.add("fx-energy-lock")},unmount(c){c.el.classList.remove("fx-energy-lock")}});
+FX.register({name:"crystal-burst",rarities:["rare"]});                              // reveal 1: vòng Cyan bung ra
+FX.register({name:"card-flip",rarities:["rare"],                                    // reveal 2: lật 3D
+  mount(c){c.el.classList.add("fx-card-flip")},unmount(c){c.el.classList.remove("fx-card-flip")}});
+FX.register({name:"holo-sweep",rarities:["rare"],                                   // reveal 3: vệt Cyan chéo (pseudo-element)
+  mount(c){c.el.classList.add("fx-holo-sweep")},unmount(c){c.el.classList.remove("fx-holo-sweep")}});
+FX.register({name:"crystal-shards",rarities:["rare"],mount(c){                      // reveal 4: 5 mảnh SVG bay ra khỏi biên thẻ (mobile 4)
+  const n=c.mobile?4:5;let h="";
+  for(let i=0;i<n;i++){const d=i*360/n+Math.random()*40-20,[x,y]=edge(c,d,1.12);h+=`<svg class="sh" viewBox="0 0 10 16" style="--a:${Math.round(d+90)}deg;--tx:${x}px;--ty:${y}px"><path d="M5 0 10 6 5 16 0 6Z"/></svg>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"azure-aura",rarities:["rare"]});                                 // idle 1: hào quang pulse
+FX.register({name:"crystal-orbit",rarities:["rare"],mount(c){                       // idle 2: 3 điểm sáng quỹ đạo elip quanh thẻ (mobile 2)
+  const n=c.mobile?2:3,w=c.fx.clientWidth||400,h2=c.fx.clientHeight||260,P=[3.5,4.6,5.8];let h="";
+  for(let i=0;i<n;i++){const ph=-(i*1.3),s=i%2?-1:1;
+    h+=`<div class="orb" style="--ax:${Math.round(w*(.44-i*.03))}px;--ay:${Math.round(h2*(.44-i*.03))}px;--p:${P[i]}s;--dx:${ph}s;--dy:${(ph-s*P[i]/2).toFixed(2)}s"><i></i></div>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"holo-foil",rarities:["rare"],                                    // idle 3: vệt sáng ngang 7s/lần
+  mount(c){c.el.classList.add("fx-holo-foil")},unmount(c){c.el.classList.remove("fx-holo-foil")}});
+FX.register({name:"star-glints",rarities:["rare"],mount(c){                         // idle 4: 4 điểm sáng sao ở góc
+  const P=[[10,10],[90,10],[10,90],[90,90]];let h="";
+  P.forEach((p,i)=>{h+=`<b class="gl" style="--x:${p[0]+Math.random()*3-1.5}%;--y:${p[1]+Math.random()*3-1.5}%;--d:${rnd1(0,3)}s"></b>`});
+  c.layer.innerHTML=h}});
+/* ----- EPIC (Infernal Reign): 11 module riêng, tắt được độc lập (AyCFX.setModuleEnabled("ie-...",false)) ----- */
+FX.register({name:"ie-backdrop",rarities:["epic"]});
+FX.register({name:"ie-heat",rarities:["epic"]});
+FX.register({name:"ie-ring",rarities:["epic"],mount(c){c.layer.innerHTML='<b class="r1"></b><b class="r2"></b>'}});
+FX.register({name:"ie-flames",rarities:["epic"],mount(c){ // lưỡi lửa SVG: cong ngọn + lõi vàng; mỗi lưỡi có nhịp lắc riêng
+  const s=c.side,k=c.mobile?.63:1,fx=x=>(x<50?x*k:100-(100-x)*k).toFixed(1);
+  const OUT="M22 0C21 18 38 30 37 58C36 82 28 100 20 100C10 100 3 84 3 62C3 44 10 38 14 26C17 17 20 10 22 0Z",IN="M21 38C21 50 30 56 29 72C28 90 24 100 20 100C14 100 11 88 11 74C11 62 17 58 19 50C20 45 21 42 21 38Z";
+  const T=[[1,8,40,11,1,0],[4.5,9,54,11,.8,.25],[9,7,34,11,1.2,.1],[91,8,40,11,1.1,.15],[86.5,9,54,11,.9,.4],[85,7,34,11,1.3,.05],
+    [22,16,26,3,1.4,.2],[38,16,30,3,1.1,.5],[54,16,28,3,1.3,.1],[70,16,26,3,1,.35]]; // 3 trái + 3 phải + 4 phía sau
+  let h=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ieO${s}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7b32"/><stop offset=".45" stop-color="#ff2a1f"/><stop offset="1" stop-color="#8a0a14" stop-opacity="0"/></linearGradient><linearGradient id="ieI${s}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe08a"/><stop offset=".6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff7b32" stop-opacity="0"/></linearGradient></defs></svg>`;
+  T.forEach((t,i)=>{const back=i>=6,w=back?t[1]:t[1]*k;h+=`<svg class="ft" viewBox="0 0 40 100" preserveAspectRatio="none" style="left:${back?t[0]:fx(t[0])}%;bottom:${t[3]}%;width:${w.toFixed(1)}%;height:${t[2]}%;--t:${t[4]}s;--d:${t[5]}s"><path d="${OUT}" fill="url(#ieO${s})"/><path d="${IN}" fill="url(#ieI${s})"/></svg>`});
+  c.layer.innerHTML=h}});
+FX.register({name:"ie-border",rarities:["epic"]});
+FX.register({name:"ie-arc",rarities:["epic"],mount(c){c.layer.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="a0" x="1" y="1" width="98" height="98" rx="7" pathLength="1"/><rect class="a1" x="1" y="1" width="98" height="98" rx="7" pathLength="1"/></svg>'}});
+FX.register({name:"ie-embers",rarities:["epic"],mount(c){ // 10 hạt (mobile 6), bay lên ở hai bên và dưới thẻ
+  const n=c.mobile?6:10,k=c.mobile?.63:1;let h="";
+  for(let i=0;i<n;i++){const m=i%5,bot=m===4,x=bot?rnd1(18,82):m<2?(rnd1(1,11)*k).toFixed(1):(100-rnd1(1,11)*k).toFixed(1),y=bot?rnd1(0,6):rnd1(10,60);
+    h+=`<b style="--x:${x}%;--y:${y}%;--dx:${rnd1(-14,14)}px;--rise:${rnd1(60,110)}px;--s:${rnd1(3,6)}px;--t:${rnd1(1.8,3)}s;--d:${rnd1(0,1.1)}s"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"ie-ignite",rarities:["epic"]});
+FX.register({name:"ie-burst",rarities:["epic"]});
+FX.register({name:"ie-shock",rarities:["epic"]});
+FX.register({name:"ie-card-entrance",rarities:["epic"],mount(c){c.el.classList.add("fx-ie-enter")},unmount(c){c.el.classList.remove("fx-ie-enter")}});
+/* ===== STEP 6C — LEGENDARY REVEAL & IDLE (mỗi hiệu ứng một module riêng, tắt được độc lập: AyCFX.setModuleEnabled("lg-...",false)) =====
+   Thứ tự đăng ký = thứ tự layer (sau = nằm trên). Sự kiện ngẫu nhiên (sét/rift/foil) dùng chung bộ lịch chống chồng: mỗi sự kiện chiếm "ô thời gian" + 1,5s nghỉ. */
+const lgR=(a,b)=>a+Math.random()*(b-a),lgRed=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const lgStopT=c=>{(c.ts||[]).forEach(clearTimeout);c.ts=[]};
+function lgEvent(c,dur,fire){const q=c.el._lgq||(c.el._lgq={until:0}),n=Date.now();if(n<q.until)return false;q.until=n+dur+1500;fire();return true}
+function lgLoop(c,mn,mx,dur,fire){const go=w=>{c.ts=c.ts.slice(-2);c.ts.push(setTimeout(()=>{go(lgEvent(c,dur,fire)?lgR(mn,mx)*1000:lgR(500,1200))},w))};go(lgR(mn,mx)*1000)}
+const lgIdleMod=(name,variant,start)=>FX.register({name,rarities:["legendary"],variant,
+  enter(st,c){lgStopT(c);c.layer.innerHTML=c.base||"";if(st==="is-idle"&&!lgRed())start(c)},unmount(c){lgStopT(c)}});
+FX.register({name:"lg-aura",rarities:["legendary"],variant:"lgx-inferno",mount(c){c.layer.innerHTML='<i class="lga lga-1"></i><i class="lga lga-2"></i><i class="lga lga-3"></i>'}});
+FX.register({name:"lg-inferno",rarities:["legendary"],variant:"lgx-inferno",mount(c){const T=[],L=[[9,5,50],[12,5,62]].slice(0,c.mobile?1:2);   // lưỡi lửa bám sát cạnh thẻ (nửa sau thẻ, nửa lộ ra), không có lửa phía dưới
+  L.forEach(t=>{T.push([t[0],t[1],t[2],10]);T.push([100-t[0]-t[1],t[1],t[2],10])});
+  [[30,14,7,86],[48,14,9,86],[64,14,7,86]].forEach(t=>T.push(t));                // vương miện lửa phía trên thẻ
+  lgFlame(c,"I",[lgStop("#7c2bd9","#a020f0","#3b0b73"),lgStop("#f3e4ff","#c15bff","#8b2be2")],T)}});
+FX.register({name:"lg-frag",rarities:["legendary"],variant:"lgx-inferno",mount(c){const n=c.mobile?4:5;let h="";                   // 4-6 mảnh năng lượng tối
+  for(let i=0;i<n;i++){const l=i%2,x=l?lgR(91,101):lgR(-2,8);h+=`<b style="--x:${x.toFixed(1)}%;--y:${lgR(10,88).toFixed(1)}%;--w:${Math.round(lgR(8,14))}px;--h:${Math.round(lgR(12,20))}px;--dx:${Math.round(lgR(-14,14))}px;--dy:${Math.round(lgR(-18,18))}px;--r:${Math.round(lgR(-40,40))}deg;--t:${lgR(6,9).toFixed(1)}s;--d:-${lgR(0,6).toFixed(1)}s"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"lg-sparks",rarities:["legendary"],variant:"lgx-inferno",mount(c){const n=c.mobile?6:11,C=["#c15bff","#FFD76A","#ffffff"];let h="";   // 8-12 hạt tím/vàng/trắng
+  for(let i=0;i<n;i++)h+=`<b style="--x:${lgR(3,97).toFixed(1)}%;--y:${lgR(55,98).toFixed(1)}%;--s:${Math.round(lgR(3,6))}px;--c:${C[i%3]};--dx:${Math.round(lgR(-14,14))}px;--t:${lgR(3,5).toFixed(1)}s;--d:${lgR(0,4).toFixed(1)}s"></b>`;
+  c.layer.innerHTML=h}});
+FX.register({name:"lg-void",rarities:["legendary"],variant:"lgx-inferno",mount(c){c.layer.innerHTML='<i class="lgv-b"></i><i class="lgv-r"></i><i class="lgv-r lgv-r2"></i>'}});   // reveal 1
+FX.register({name:"bt-strike",rarities:["legendary"],variant:"lgx-thunder",mount(c){                                                                          // reveal 2
+  const W=c.fx.clientWidth||400,H=c.fx.clientHeight||260,k=c.mobile?.85:1,mx=W*(.5+(Math.random()-.5)*.06),
+    d=lgZig(W*(.47+Math.random()*.06),-H*.5,mx,H*.5,9,Math.max(W*.06,c.mobile?22:0)),[o,m,kk]=[26,11,5].map(v=>(v*k).toFixed(1));
+  c.layer.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><g class="th th-s"><path class="o" pathLength="1" style="stroke-width:${o}px" d="${d}"/><path class="m" pathLength="1" style="stroke-width:${m}px" d="${d}"/><path class="k" pathLength="1" style="stroke-width:${kk}px" d="${d}"/></g></svg><i class="th-imp th-s" style="left:${mx.toFixed(0)}px;top:${(H*.5).toFixed(0)}px;--sz:${Math.round(210*k)}px"></i>`}});
+FX.register({name:"lg-entrance",rarities:["legendary"],mount(c){c.el.classList.add("fx-lg-entrance")},unmount(c){c.el.classList.remove("fx-lg-entrance")}});   // reveal 3
+const lgImpact=(name,variant,C)=>FX.register({name,rarities:["legendary"],variant,mount(c){const n=c.mobile?8:14;                  // reveal 4
+  let h='<i class="lgi-f"></i><i class="lgi-r"></i><i class="lgi-r lgi-r2"></i>';
+  for(let i=0;i<n;i++){const[x,y]=edge(c,i*360/n+lgR(-10,10),lgR(1,1.2));h+=`<i class="lgp" style="--tx:${x}px;--ty:${y}px;--s:${Math.round(lgR(4,8))}px;--c:${C[i%3]};--d:${lgR(0,.08).toFixed(2)}s"></i>`}
+  c.layer.innerHTML=h}});
+const lgBolt=(W,H,side)=>{const l=side==="B",x0=W*(l?lgR(.05,.1):lgR(.9,.95)),d=lgZig(x0,-H*.08,x0+(l?-1:1)*W*.01,H*.92,8,W*.025);   // chỉ phía trong thẻ (phía ngoài sát mép trang)
+          // idle 2: tia sét đen ở rìa thẻ
+  return `<svg class="lgb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path class="o" pathLength="1" style="stroke-width:9px" d="${d}"/><path class="m" pathLength="1" style="stroke-width:5px" d="${d}"/><path class="k" pathLength="1" style="stroke-width:2.6px" d="${d}"/></svg>`};
+/* ===== LEGENDARY — 2 BIẾN THỂ ĐỘC LẬP, random 50/50 mỗi lượt Legendary (AyCFX.setVariantWeights / forceVariant) =====
+   lgx-inferno = PURPLE INFERNO
+     suspense: backdrop, aura, ring, lines, core, particles, flame-back/side/core
+     reveal  : lg-void (nổ năng lượng), lg-entrance, lg-impact, lg-inferno (lửa bùng)
+     idle    : lg-inferno, lg-aura, lg-sparks (tàn lửa), lg-frag + lg-rift (năng lượng hư không), lg-foil
+   lgx-thunder = BLACK THUNDER
+     suspense: backdrop, aura, ring, lines, core, particles (tông tím nhạt) + lightning, thunder
+     reveal  : bt-flash, bt-strike (sét đen giáng xuống), lg-entrance, bt-impact, bt-cloud, bt-aura
+     idle    : bt-lightning (+ bt-cloud chớp theo tia), bt-aura, bt-sparks, lg-foil
+   Module không có variant (lg-phase, lg-card-hold, lg-entrance, lg-foil) dùng chung. Thêm biến thể mới: thêm tên vào VARIANTS + gán variant cho module. */
+lgImpact("lg-impact","lgx-inferno",["#c15bff","#FFD76A","#ffffff"]);
+lgImpact("bt-impact","lgx-thunder",["#CFA8FF","#F2DFFF","#ffffff"]);
+FX.register({name:"bt-cloud",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="btc"></i>'}});        // mây giông phía trên thẻ
+FX.register({name:"bt-flash",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="btf-f"></i><i class="btf-r"></i>'}});   // reveal 1
+FX.register({name:"bt-aura",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="lga lga-1"></i><i class="lga lga-2"></i><i class="lga lga-3"></i>'}});
+FX.register({name:"bt-sparks",rarities:["legendary"],variant:"lgx-thunder",mount(c){const n=c.mobile?6:10,C=["#CFA8FF","#F2DFFF","#ffffff"];let h="";   // tia điện nhấp nháy
+  for(let i=0;i<n;i++)h+=`<b style="--x:${lgR(3,97).toFixed(1)}%;--y:${lgR(8,96).toFixed(1)}%;--s:${Math.round(lgR(2,4))}px;--c:${C[i%3]};--t:${lgR(2.5,4).toFixed(1)}s;--d:${lgR(0,3).toFixed(1)}s"></b>`;
+  c.layer.innerHTML=h}});
+lgIdleMod("bt-lightning","lgx-thunder",c=>{const W=c.fx.clientWidth||400,H=c.fx.clientHeight||260;      // sét đen từ trên xuống, 1-2 lần / 8-12s, cách nhau ≥4,5s
+  const win=()=>{c.ts=c.ts.slice(-8);const len=lgR(8,12),T=[lgR(1,len*.4)];if(Math.random()<.5)T.push(Math.min(len-1,T[0]+lgR(3,len*.5)));
+    const fire=n=>{const ok=Date.now()-(c.lb||-1e9)>=4500&&lgEvent(c,520,()=>{c.lb=Date.now();c.layer.innerHTML=lgBolt(W,H,c.side);c.el.classList.add("bt-zap");
+      c.ts.push(setTimeout(()=>{c.layer.innerHTML="";c.el.classList.remove("bt-zap")},700))});if(!ok&&n<4)c.ts.push(setTimeout(()=>fire(n+1),lgR(600,1400)))};
+    T.forEach(t=>c.ts.push(setTimeout(()=>fire(0),t*1000)));c.ts.push(setTimeout(win,len*1000))};win()});
+lgIdleMod("lg-rift","lgx-inferno",c=>{const W=c.fx.clientWidth||400,H=c.fx.clientHeight||260;                     // idle 6: vết nứt không gian, 10-15s/lần
+  lgLoop(c,10,15,1700,()=>{const l=c.side==="B";c.layer.innerHTML=`<div class="lgr" style="--x:${(l?lgR(3,9):lgR(89,95)).toFixed(1)}%;--y:${lgR(18,70).toFixed(1)}%;--w:${Math.round(W*.05)}px;--h:${Math.round(H*.22)}px;--r:${Math.round(lgR(-25,25))}deg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="gl" points="50,0 58,22 46,40 60,62 48,80 52,100 42,80 54,60 40,40 52,20"/><polygon points="50,0 58,22 46,40 60,62 48,80 52,100 42,80 54,60 40,40 52,20"/></svg></div>`;
+    c.ts.push(setTimeout(()=>{c.layer.innerHTML=""},1800))})});
+FX.register({name:"lg-foil",rarities:["legendary"],mount(c){c.el.classList.add("fx-lg-foil")},                  // idle 7: vệt vàng-trắng chéo, 8-10s/lần
+  enter(st,c){lgStopT(c);c.el.classList.remove("lg-foil-go");if(st==="is-idle"&&!lgRed())lgLoop(c,8,10,950,()=>{c.el.classList.remove("lg-foil-go");void c.el.offsetWidth;c.el.classList.add("lg-foil-go");c.ts.push(setTimeout(()=>c.el.classList.remove("lg-foil-go"),1000))})},
+  unmount(c){lgStopT(c);c.el.classList.remove("fx-lg-foil","lg-foil-go")}});
+/* ===== CẦU NỐI VỚI GACHA/GAME (giữ nguyên tên G.play / G.clear) ===== */
+function clear(s){FX.cancel(s)}
 function play(s,c,done){
-  clear(s);const el=$("c"+s),r=rarityOf(c),E=EFX[r];
-  el.className="card "+s+" card-effect rarity-"+r;
-  if(r==="common"){card(s,c);done();return}      // 0 ms, không class trạng thái, không animation
-  el.style.setProperty("--sus",E.suspense+"ms");el.style.setProperty("--rev",E.reveal+"ms");
-  if(r==="epic")el.classList.add(Math.random()<.5?"epic-violet":"epic-infernal");
-  const cc=shell(el);el.querySelector(".fx").innerHTML=layers(r);
-  cc.innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>';
-  const T=(f,t)=>TM[s].push(setTimeout(f,t));
-  if(reduce()){T(()=>{card(s,c);el.classList.add("is-idle");done()},Math.min(E.suspense,300));return}
-  el.classList.add("is-suspense");
-  T(()=>{
-    el.classList.replace("is-suspense","is-revealing");card(s,c);
-    T(()=>{el.classList.replace("is-revealing","is-idle");done()},E.reveal);
-  },E.suspense);
+  FX.play(s,{rarity:rarityOf(c),
+    onStart:el=>{shell(el).innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>'},
+    onReveal:()=>card(s,c),onDone:done});
 }
 function showPity(){
   const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
