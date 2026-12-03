@@ -539,7 +539,7 @@ function card(s,c,spin){
 function render(){
   const ready=phase==="draw"&&!busy&&!cur;
   $("go").disabled=!ready;
-  $("msg").textContent=phase!=="draw"?"So sánh 5 ô và tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
+  $("msg").textContent=phase!=="draw"?"So sánh tổng điểm 5 ô để tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
   $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(Boolean).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;return `<button class="slot ${c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}<small>${c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
 }
 function burst(el){
@@ -569,6 +569,12 @@ function place(s,i){
   }
   render();
 }
+/* Luật thắng: (1) tổng điểm 5 ô cao hơn thắng; (2) chỉ khi tổng bằng nhau mới xét số ô thắng; (3) bằng cả hai = hòa */
+function verdict(ta,tb,wa,wb){
+  if(ta!==tb)return{side:ta>tb?"A":"B",reason:"total"};
+  if(wa!==wb)return{side:wa>wb?"A":"B",reason:"wins"};
+  return{side:"draw",reason:"draw"};
+}
 function compare(){
   $("arena").style.display="none";$("go").disabled=true;
   const R=$("res");R.style.display="block";
@@ -580,10 +586,11 @@ function compare(){
   els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
   rows.forEach(r=>{if(r.u>r.v)wa++;else if(r.v>r.u)wb++});
   setTimeout(()=>{
-    let t;
-    if(wa!==wb)t=wa>wb?"🏆 BÊN TRÁI THẮNG!":"🏆 BÊN PHẢI THẮNG!";
-    else t=ta>tb?"🏆 BÊN TRÁI THẮNG (hòa ô, hơn tổng điểm)!":tb>ta?"🏆 BÊN PHẢI THẮNG (hòa ô, hơn tổng điểm)!":"🤝 HÒA HOÀN TOÀN!";
-    const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Ô thắng ${wa} - ${wb} · Tổng điểm ${ta} - ${tb}</div>`;f.style.display="block";
+    const v=verdict(ta,tb,wa,wb),t=v.side==="draw"?"🤝 HÒA HOÀN TOÀN!":v.side==="A"?"🏆 BÊN TRÁI THẮNG!":"🏆 BÊN PHẢI THẮNG!";
+    const why=v.reason==="total"?`Thắng do tổng điểm cao hơn (${Math.max(ta,tb)} so với ${Math.min(ta,tb)})`
+      :v.reason==="wins"?`Tổng điểm bằng nhau (${ta}), thắng do thắng nhiều chỉ số hơn (${Math.max(wa,wb)} so với ${Math.min(wa,wb)})`
+      :`Tổng điểm bằng nhau (${ta}) và số chỉ số thắng cũng bằng nhau (${wa})`;
+    const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Tổng điểm: Trái ${ta} - Phải ${tb} · Chỉ số thắng: Trái ${wa} - Phải ${wb}</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">${why}</div>`;f.style.display="block";
     flash();burst(f);
   },5*700+500);
 }
@@ -616,8 +623,7 @@ init();pv();
 const CFG=window.GACHA_CONFIG={
   rates:{common:.35,uncommon:.30,rare:.22,epic:.10,legendary:.03},      // tỉ lệ quay mỗi bậc (tổng = 1)
   pity:{softStart:2,epicStep:.06,legendStep:.02,hardAt:5,persist:false}, // xem ghi chú bên dưới
-  tierShare:{legendary:.08,epic:.17,rare:.25,uncommon:.28,common:.22},  // tỉ lệ nhân vật mỗi bậc trong kho
-  overrides:{} // ép bậc theo tên, ví dụ {"Goku":"legendary"}
+  thresholds:{legendary:420,epic:370,rare:330,uncommon:300}            // độ hiếm theo TỔNG 5 chỉ số: tổng >= ngưỡng thì đạt bậc đó; dưới 300 = Common
 };
 /* Pity (mỗi bên Trái/Phải tính riêng): sau softStart lượt trượt, mỗi lượt cộng thêm epicStep/legendStep
    cho Epic/Legendary (trừ từ Common...). Trượt hardAt lượt liên tiếp thì lượt kế chắc chắn Epic+.
@@ -628,17 +634,12 @@ const KEY="ayc_gacha_pity2";
 let P={A:0,B:0};
 if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-// Bậc của nhân vật cố định theo tên (không phụ thuộc chỉ số nên không lộ sức mạnh)
-const hash=t=>{let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
-let MAP=null;
-function build(){ // chia kho theo đúng tierShare: xếp theo hash tên rồi cắt lát
-  const L=[...C].sort((a,b)=>hash(a.n)-hash(b.n));MAP={};let i=0,cum=0;
-  ORDER.forEach(t=>{cum+=CFG.tierShare[t];const e=Math.round(cum*L.length);for(;i<e;i++)MAP[L[i].n]=t});
-}
+// Bậc của nhân vật = f(tổng 5 chỉ số gốc). Đây là căn cứ duy nhất: không hash tên, không c.rarity, không overrides.
+function statTotal(c){return(c.s||[]).reduce((a,b)=>a+(+b||0),0)}
 function rarityOf(c){
-  if(c.rarity)return String(c.rarity).toLowerCase();
-  if(CFG.overrides[c.n])return CFG.overrides[c.n];
-  if(!MAP)build();return MAP[c.n]||"common";
+  const t=statTotal(c);
+  for(const r of ORDER)if(r!=="common"&&t>=CFG.thresholds[r])return r;
+  return"common";
 }
 function rates(side){
   const n=P[side],p=CFG.pity,r={...CFG.rates};
@@ -865,7 +866,7 @@ const lgStopT=c=>{(c.ts||[]).forEach(clearTimeout);c.ts=[]};
 function lgEvent(c,dur,fire){const q=c.el._lgq||(c.el._lgq={until:0}),n=Date.now();if(n<q.until)return false;q.until=n+dur+1500;fire();return true}
 function lgLoop(c,mn,mx,dur,fire){const go=w=>{c.ts=c.ts.slice(-2);c.ts.push(setTimeout(()=>{go(lgEvent(c,dur,fire)?lgR(mn,mx)*1000:lgR(500,1200))},w))};go(lgR(mn,mx)*1000)}
 const lgIdleMod=(name,variant,start)=>FX.register({name,rarities:["legendary"],variant,
-  enter(st,c){lgStopT(c);c.layer.innerHTML=c.base||"";if(st==="is-idle"&&!lgRed())start(c)},unmount(c){lgStopT(c)}});
+  enter(st,c){lgStopT(c);c.layer.innerHTML=c.base||"";if(st==="is-idle"){c.el._lgq={until:0};if(!lgRed())start(c)}},unmount(c){lgStopT(c)}});   // mỗi lượt idle bắt đầu với hàng đợi sự kiện mới
 FX.register({name:"lg-aura",rarities:["legendary"],variant:"lgx-inferno",mount(c){c.layer.innerHTML='<i class="lga lga-1"></i><i class="lga lga-2"></i><i class="lga lga-3"></i>'}});
 FX.register({name:"lg-inferno",rarities:["legendary"],variant:"lgx-inferno",mount(c){const T=[],L=[[9,5,50],[12,5,62]].slice(0,c.mobile?1:2);   // lưỡi lửa bám sát cạnh thẻ (nửa sau thẻ, nửa lộ ra), không có lửa phía dưới
   L.forEach(t=>{T.push([t[0],t[1],t[2],10]);T.push([100-t[0]-t[1],t[1],t[2],10])});
@@ -917,7 +918,7 @@ lgIdleMod("lg-rift","lgx-inferno",c=>{const W=c.fx.clientWidth||400,H=c.fx.clien
   lgLoop(c,10,15,1700,()=>{const l=c.side==="B";c.layer.innerHTML=`<div class="lgr" style="--x:${(l?lgR(3,9):lgR(89,95)).toFixed(1)}%;--y:${lgR(18,70).toFixed(1)}%;--w:${Math.round(W*.05)}px;--h:${Math.round(H*.22)}px;--r:${Math.round(lgR(-25,25))}deg"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="gl" points="50,0 58,22 46,40 60,62 48,80 52,100 42,80 54,60 40,40 52,20"/><polygon points="50,0 58,22 46,40 60,62 48,80 52,100 42,80 54,60 40,40 52,20"/></svg></div>`;
     c.ts.push(setTimeout(()=>{c.layer.innerHTML=""},1800))})});
 FX.register({name:"lg-foil",rarities:["legendary"],mount(c){c.el.classList.add("fx-lg-foil")},                  // idle 7: vệt vàng-trắng chéo, 8-10s/lần
-  enter(st,c){lgStopT(c);c.el.classList.remove("lg-foil-go");if(st==="is-idle"&&!lgRed())lgLoop(c,8,10,950,()=>{c.el.classList.remove("lg-foil-go");void c.el.offsetWidth;c.el.classList.add("lg-foil-go");c.ts.push(setTimeout(()=>c.el.classList.remove("lg-foil-go"),1000))})},
+  enter(st,c){lgStopT(c);c.el.classList.remove("lg-foil-go");if(st==="is-idle")c.el._lgq={until:0};if(st==="is-idle"&&!lgRed())lgLoop(c,8,10,950,()=>{c.el.classList.remove("lg-foil-go");void c.el.offsetWidth;c.el.classList.add("lg-foil-go");c.ts.push(setTimeout(()=>c.el.classList.remove("lg-foil-go"),1000))})},
   unmount(c){lgStopT(c);c.el.classList.remove("fx-lg-foil","lg-foil-go")}});
 /* ===== CẦU NỐI VỚI GACHA/GAME (giữ nguyên tên G.play / G.clear) ===== */
 function clear(s){FX.cancel(s)}
@@ -931,7 +932,7 @@ function showPity(){
   el.textContent="Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
-  rarityOf,pickTier,pickChar,play,clear,showPity,config:CFG,
+  rarityOf,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
   label:c=>LABEL[rarityOf(c)],
   getPity:()=>({...P}),
   resetGame(){if(!CFG.pity.persist)P={A:0,B:0};showPity()},
