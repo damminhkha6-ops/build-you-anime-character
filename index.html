@@ -472,35 +472,35 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 /* KHO DỮ LIỆU MỞ RỘNG. Mỗi nhân vật: Tên|Emoji|Series|Str,Spd,Hax,Dura,IQ (thang 0-100). Cách nhau bằng dấu ;
    Muốn thêm: nối thêm một chuỗi mới vào mảng. Tên trùng nhân vật đã có sẽ tự bị bỏ qua. */
 var CHARACTER_DATA_EXTRA=[
-"Gohan|📚|Dragon Ball|90,92,80,88,75;Piccolo|👽|Dragon Ball|84,82,75,86,85;Frieza|🧊|Dragon Ball|92,94,88,92,85;Cell|🪲|Dragon Ball|90,92,85,90,80;Majin Buu|🍬|Dragon Ball|90,88,90,90,30;Krillin|🔆|Dragon Ball|45,55,40,50,70;Beerus|😼|Dragon Ball|100,100,100,100,80",
-"Sanji|🦵|One Piece|75,80,50,70,65;Nami|🌩️|One Piece|25,40,60,35,80;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|75,70,95,95,70;Kaido|🐲|One Piece|86,75,90,80,60;Nico Robin|🌸|One Piece|40,50,75,40,85",
-"Kakashi|📖|Naruto|65,85,90,65,80;Minato|💛|Naruto|70,90,92,65,85;Jiraiya|🐸|Naruto|70,75,85,70,85;Rock Lee|🥋|Naruto|75,70,10,70,55;Obito|🌀|Naruto|75,80,95,80,80;Pain|🕳️|Naruto|60,60,92,78,85;Hashirama|🌳|Naruto|80,80,95,75,85;Gaara|🏜️|Naruto|70,72,88,70,80",
-"Byakuya|🌸|Bleach|75,85,88,75,85;Kenpachi|🪓|Bleach|80,85,55,92,60;Yamamoto|🌋|Bleach|85,85,95,88,92;Renji|🐍|Bleach|70,78,70,70,65;Uryu|🏹|Bleach|50,72,80,50,85",
-"Yuji Itadori|🐯|Jujutsu Kaisen|57,85,60,75,45;Megumi|🐺|Jujutsu Kaisen|55,70,85,60,77;Nanami|🕶️|Jujutsu Kaisen|50,55,62,60,75;Mahito|🧬|Jujutsu Kaisen|50,53,88,60,60",
-"Zenitsu|🌟|Demon Slayer|52,82,55,60,50;Inosuke|🐗|Demon Slayer|54,60,40,60,35;Muzan|🩸|Demon Slayer|65,75,92,80,70;Rengoku|🔥|Demon Slayer|50,55,65,55,70;Akaza|🥊|Demon Slayer|55,58,78,73,70;Nezuko|🎋|Demon Slayer|55,58,70,73,45",
-"Deku|💚|My Hero Academia|85,85,70,78,70;Bakugo|💥|My Hero Academia|70,82,70,70,75;Todoroki|❄️|My Hero Academia|70,78,85,72,80;Shigaraki|🖐️|My Hero Academia|70,75,92,80,75",
-"Mikasa|🧣|Attack on Titan|70,80,10,65,70;Armin|🧠|Attack on Titan|20,25,70,25,80;Reiner|🛡️|Attack on Titan|75,60,70,75,55",
-"Edward Elric|⚙️|Fullmetal Alchemist|55,75,85,60,90;Roy Mustang|🧤|Fullmetal Alchemist|50,60,88,55,85;Alphonse|🪖|Fullmetal Alchemist|70,60,80,85,80",
-"Hisoka|🃏|Hunter x Hunter|70,82,85,75,90;Kurapika|⛓️|Hunter x Hunter|60,80,88,60,92;Meruem|🐜|Hunter x Hunter|92,95,92,95,100;Netero|🙏|Hunter x Hunter|88,98,80,85,90",
-"Natsu|🔥|Fairy Tail|80,82,78,82,50;Erza|🛡️|Fairy Tail|70,80,75,72,75;Gray|🧊|Fairy Tail|62,72,75,65,70;Zeref|🌑|Fairy Tail|75,75,98,100,98",
-"Saber|🗡️|Fate|80,85,75,75,70;Gilgamesh|🏺|Fate|88,88,100,85,85;Archer|🎯|Fate|70,78,85,70,88;Heracles|💪|Fate|95,80,70,100,40",
-"Kirito|🖤|Sword Art Online|60,85,40,60,75;Asuna|⚡|Sword Art Online|55,88,35,55,75",
-"Subaru|⏪|Re:Zero|20,25,80,35,70;Emilia|❄️|Re:Zero|45,55,90,65,70",
+"Gohan|📚|Dragon Ball|90,92,80,88,75;Piccolo|👽|Dragon Ball|89,87,75,89,85;Frieza|🧊|Dragon Ball|92,94,88,92,85;Cell|🪲|Dragon Ball|90,92,85,90,80;Majin Buu|🍬|Dragon Ball|90,88,90,90,30;Krillin|🔆|Dragon Ball|45,55,40,50,70;Beerus|😼|Dragon Ball|100,100,100,100,80",
+"Sanji|🦵|One Piece|70,80,50,70,65;Nami|🌩️|One Piece|25,40,60,35,80;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|73,70,95,95,70;Kaido|🐲|One Piece|80,60,90,80,60;Nico Robin|🌸|One Piece|40,50,75,40,85",
+"Kakashi|📖|Naruto|65,75,90,65,80;Minato|💛|Naruto|67,85,92,65,85;Jiraiya|🐸|Naruto|55,54,85,40,75;Rock Lee|🥋|Naruto|59,60,10,60,55;Obito|🌀|Naruto|55,50,95,73,80;Pain|🕳️|Naruto|60,60,92,65,85;Hashirama|🌳|Naruto|72,80,95,75,85;Gaara|🏜️|Naruto|55,53,88,60,80",
+"Byakuya|🌸|Bleach|75,85,80,75,85;Kenpachi|🪓|Bleach|80,85,55,85,60;Yamamoto|🌋|Bleach|85,80,95,82,92;Renji|🐍|Bleach|72,68,70,65,65;Uryu|🏹|Bleach|50,65,80,50,85",
+"Yuji Itadori|🐯|Jujutsu Kaisen|57,63,60,60,45;Megumi|🐺|Jujutsu Kaisen|55,58,85,40,77;Nanami|🕶️|Jujutsu Kaisen|50,55,62,57,75;Mahito|🧬|Jujutsu Kaisen|50,53,88,60,60",
+"Zenitsu|🌟|Demon Slayer|52,80,55,50,50;Inosuke|🐗|Demon Slayer|54,60,40,50,35;Muzan|🩸|Demon Slayer|65,60,92,75,70;Rengoku|🔥|Demon Slayer|50,55,65,50,70;Akaza|🥊|Demon Slayer|55,58,78,70,70;Nezuko|🎋|Demon Slayer|55,58,70,70,45",
+"Deku|💚|My Hero Academia|65,55,70,40,70;Bakugo|💥|My Hero Academia|65,57,70,45,75;Todoroki|❄️|My Hero Academia|60,56,85,44,80;Shigaraki|🖐️|My Hero Academia|65,60,92,53,75",
+"Mikasa|🧣|Attack on Titan|60,60,10,50,70;Armin|🧠|Attack on Titan|20,25,70,25,80;Reiner|🛡️|Attack on Titan|60,50,70,65,55",
+"Edward Elric|⚙️|Fullmetal Alchemist|55,55,85,40,90;Roy Mustang|🧤|Fullmetal Alchemist|50,55,88,50,85;Alphonse|🪖|Fullmetal Alchemist|50,60,80,45,80",
+"Hisoka|🃏|Hunter x Hunter|60,60,85,50,90;Kurapika|⛓️|Hunter x Hunter|60,60,88,60,92;Meruem|🐜|Hunter x Hunter|70,70,92,73,90;Netero|🙏|Hunter x Hunter|70,72,80,68,90",
+"Natsu|🔥|Fairy Tail|70,64,78,72,50;Erza|🛡️|Fairy Tail|70,70,75,72,75;Gray|🧊|Fairy Tail|62,66,75,65,70;Zeref|🌑|Fairy Tail|73,70,98,100,98",
+"Saber|🗡️|Fate|75,76,75,70,70;Gilgamesh|🏺|Fate|80,76,100,80,85;Archer|🎯|Fate|70,78,85,70,88;Heracles|💪|Fate|78,75,70,80,40",
+"Kirito|🖤|Sword Art Online|53,53,40,49,75;Asuna|⚡|Sword Art Online|51,55,35,47,75",
+"Subaru|⏪|Re:Zero|20,25,80,35,70;Emilia|❄️|Re:Zero|45,55,90,45,70",
 "Kazuma|🎲|Konosuba|25,35,40,30,80;Megumin|💣|Konosuba|20,25,92,25,60",
-"Mob|🧒|Mob Psycho 100|85,80,98,90,60;Reigen|🧂|Mob Psycho 100|10,20,5,20,92",
-"Guts|🗡️|Berserk|82,85,40,85,60;Griffith|🦅|Berserk|75,85,82,70,90",
-"Denji|🪚|Chainsaw Man|65,75,60,80,30;Makima|🎀|Chainsaw Man|70,75,100,100,95;Power|🩸|Chainsaw Man|70,75,70,65,25",
-"Loid|🕶️|Spy x Family|65,80,10,60,95;Yor|🌹|Spy x Family|75,90,10,70,55",
-"Senku|🧪|Dr. Stone|12,15,25,12,100;Kaneki|👁️|Tokyo Ghoul|78,85,70,85,75;Spike|🚀|Cowboy Bebop|45,70,5,45,75;DIO|🕐|JoJo|88,88,98,95,90",
-"Genos|🤖|One Punch Man|85,90,60,80,75;Garou|👺|One Punch Man|90,92,70,90,70;Tatsumaki|🌪️|One Punch Man|40,70,95,60,80;Mumen Rider|🚲|One Punch Man|10,15,5,15,40",
-"Yami|🌑|Black Clover|82,80,70,82,70;Yuno|🌿|Black Clover|70,82,85,68,80;Esdeath|❄️|Akame ga Kill|80,88,85,80,75;Gintoki|🍓|Gintama|70,85,10,70,80",
-"Yusuke Urameshi|👊|Yu Yu Hakusho|82,85,75,80,60;Hiei|🔥|Yu Yu Hakusho|75,92,75,70,70;Eva-01|🟣|Evangelion|90,80,92,92,40",
-"Hinata Shoyo|🏐|Haikyuu|20,45,5,20,55;Kuroko|🏀|Kuroko no Basket|20,45,10,20,75;Okabe|📞|Steins Gate|10,12,20,10,88;Homura|⏳|Madoka Magica|15,40,85,20,80"
+"Mob|🧒|Mob Psycho 100|75,70,98,75,60;Reigen|🧂|Mob Psycho 100|10,20,5,20,92",
+"Guts|🗡️|Berserk|60,65,40,65,60;Griffith|🦅|Berserk|62,65,82,60,90",
+"Denji|🪚|Chainsaw Man|63,63,60,50,30;Makima|🎀|Chainsaw Man|60,65,100,40,95;Power|🩸|Chainsaw Man|60,55,70,55,25",
+"Loid|🕶️|Spy x Family|40,50,10,40,95;Yor|🌹|Spy x Family|45,50,10,50,55",
+"Senku|🧪|Dr. Stone|12,15,25,12,100;Kaneki|👁️|Tokyo Ghoul|60,60,70,60,75;Spike|🚀|Cowboy Bebop|45,50,5,45,75;DIO|🕐|JoJo|69,58,98,55,90",
+"Genos|🤖|One Punch Man|70,60,60,55,75;Garou|👺|One Punch Man|75,78,100,78,70;Tatsumaki|🌪️|One Punch Man|40,60,95,50,80;Mumen Rider|🚲|One Punch Man|10,15,5,15,40",
+"Yami|🌑|Black Clover|65,62,70,60,70;Yuno|🌿|Black Clover|59,62,85,55,80;Esdeath|❄️|Akame ga Kill|60,58,85,50,75;Gintoki|🍓|Gintama|60,65,10,60,80",
+"Yusuke Urameshi|👊|Yu Yu Hakusho|45,45,75,50,60;Hiei|🔥|Yu Yu Hakusho|45,52,75,50,70;Eva-01|🟣|Evangelion|55,40,62,52,40",
+"Hinata Shoyo|🏐|Haikyuu|20,25,5,20,55;Kuroko|🏀|Kuroko no Basket|20,35,10,20,75;Okabe|📞|Steins Gate|10,12,20,10,88;Homura|⏳|Madoka Magica|15,40,85,20,80"
 ];
 </script>
 <script>
 const K=["Strength","Speed","Hax (Ability)","Dura","IQ"];
-const C="Goku|🐉|Dragon Ball|95,95,85,90,60;Saitama|👊|One Punch Man|100,90,40,100,50;Naruto|🍥|Naruto|80,85,90,80,65;Luffy|🏴‍☠️|One Piece|88,82,80,92,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|70,92,10,60,80;Gojo|👁️|Jujutsu Kaisen|75,90,100,85,90;Sukuna|👹|Jujutsu Kaisen|90,88,98,92,85;Ichigo|🗡️|Bleach|85,88,86,82,60;Eren|🦶|Attack on Titan|88,75,80,85,70;Giyu|🌊|Demon Slayer|70,85,60,70,70;Tanjiro|🔥|Demon Slayer|65,78,60,72,65;Zoro|🗡️|One Piece|87,85,55,88,50;Sasuke|⚡|Naruto|78,92,92,75,80;Itachi|🌑|Naruto|70,88,95,70,95;Madara|🔴|Naruto|90,88,98,90,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|85,85,92,100,75;Meliodas|😈|Seven Deadly Sins|88,86,88,84,70;Escanor|☀️|Seven Deadly Sins|99,80,90,90,60;Killua|🌩️|Hunter x Hunter|55,95,60,60,88;Gon|🌱|Hunter x Hunter|80,82,50,70,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|88,90,100,95,95;Ainz|💀|Overlord|60,50,100,90,98;All Might|💪|My Hero Academia|96,92,50,90,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|82,85,88,80,85;Kenshin|🏮|Rurouni Kenshin|65,92,40,60,75;Toji|🏹|Jujutsu Kaisen|88,96,5,85,78;Aizen|🦋|Bleach|80,85,98,88,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
+const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,90,40,100,50;Naruto|🍥|Naruto|65,60,90,65,65;Luffy|🏴‍☠️|One Piece|65,65,80,75,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,65,100,75,90;Sukuna|👹|Jujutsu Kaisen|75,65,98,75,85;Ichigo|🗡️|Bleach|80,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,92,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|88,90,100,95,95;Ainz|💀|Overlord|60,50,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|80,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
 const mk=s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}};
 (typeof CHARACTER_DATA_EXTRA!=="undefined"?CHARACTER_DATA_EXTRA:[]).flatMap(g=>g.split(";")).forEach(s=>{const c=mk(s);if(c.s.length===5&&!C.some(x=>x.n===c.n))C.push(c)});
 const $=id=>document.getElementById(id);
