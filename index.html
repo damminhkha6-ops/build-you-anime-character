@@ -1795,10 +1795,10 @@ showPity();
   const ASC=["common","uncommon","rare","epic","legendary"];
   // Tỷ lệ thành công — chỉnh tại đây
   const UPGRADE_RATES=window.UPGRADE_RATES={
-    common:0.80,    // → Uncommon
-    uncommon:0.65,  // → Rare
-    rare:0.45,      // → Epic
-    epic:0.25,      // → Legendary
+    common:0.70,    // → Uncommon
+    uncommon:0.55,  // → Rare
+    rare:0.35,      // → Epic
+    epic:0.15,      // → Legendary
     legendary:0
   };
   function thresholds(){
@@ -1871,15 +1871,11 @@ showPity();
     }
     return s.map(clamp);
   }
-  function fmtStats(s){
-    return K.map((k,i)=>k.split(" ")[0]+": "+s[i]).join("  ·  ")+"\nTổng: "+total(s);
-  }
-  function fmtDelta(before,after){
-    return K.map((k,i)=>{
-      const d=after[i]-before[i];
-      const sign=d>0?"+"+d:(""+d);
-      return k.split(" ")[0]+": "+before[i]+" → "+after[i]+" ("+sign+")";
-    }).join("\n")+"\nTổng: "+total(before)+" → "+total(after);
+  // Chỉ hiện tổng điểm thay đổi — KHÔNG lộ 5 chỉ số chi tiết
+  function fmtTotalDelta(before,after,oldR,newR){
+    const d=total(after)-total(before);
+    const sign=d>0?"+":"";
+    return `Rarity: <b>${oldR}</b> → <b>${newR}</b>\n${sign}${d} TOTAL POINTS`;
   }
 
   let state=null; // {A:{c,failed,locked,done}, B:{...}, onDone}
@@ -1903,65 +1899,86 @@ showPity();
   function renderSide(side){
     const el=$("upg"+side);if(!el||!state)return;
     const st=state[side],c=st.c;
-    const r=trueR(c),sum=total(c.s),nr=nextRarity(r);
+    const r=trueR(c),nr=nextRarity(r);
     const rate=nr?Math.round((UPGRADE_RATES[r]||0)*100):0;
     let banner="",bcls="";
-    if(st.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
+    if(st.busy){banner="ĐANG MỞ THẺ…";bcls=""}
+    else if(st.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
     else if(st.lastResult==="fail"){banner="UPGRADE FAILED — DOWNGRADE";bcls="fail"}
     else if(r==="legendary"){banner="MAX RARITY";bcls="max"}
     const canUp=!st.failed&&!st.done&&nr&&!st.busy;
     const canKeep=!st.done&&!st.busy;
+    // Ẩn toàn bộ chỉ số chi tiết & tổng điểm tuyệt đối — chỉ hiện rarity + delta tổng (nếu có)
+    let meta="";
+    if(st.lastResult){
+      meta=st.lastDelta||"";
+    }else{
+      meta=`Rarity hiện tại: <b>${r}</b>${nr?` · có thể lên <b>${nr}</b> (${rate}%)`:""}`;
+    }
     el.innerHTML=`
       <h3>${side==="A"?"Bên Trái":"Bên Phải"} — ${c.n} ${c.e||""}</h3>
       <div class="upg-banner ${bcls}">${banner}</div>
-      <div class="upg-meta">Rarity: <b>${r}</b>${nr?` → có thể lên <b>${nr}</b> (${rate}%)`:""}<br>Tổng chỉ số: <b>${sum}</b></div>
-      <div class="upg-stats">${st.lastDelta||fmtStats(c.s)}</div>
+      <div class="upg-meta">${meta}</div>
       <div class="upg-actions">
         <button type="button" class="up" data-act="up" data-side="${side}" ${canUp?"":"disabled"}>⚡ UPGRADE</button>
         <button type="button" class="keep" data-act="keep" data-side="${side}" ${canKeep?"":"disabled"}>${st.failed||r==="legendary"?"✓ DÙNG THẺ NÀY":"✓ KEEP CARD"}</button>
       </div>
-      ${st.failed?'<div class="upg-meta" style="margin-top:6px;color:#ff7b32">Không thể Upgrade lại thẻ này.</div>':""}
+      ${st.failed&&!st.busy?'<div class="upg-meta" style="margin-top:6px;color:#ff7b32">Không thể Upgrade lại thẻ này.</div>':""}
       ${st.done?'<div class="upg-meta" style="margin-top:6px;color:#55D98A">Đã khóa thẻ — chờ bên kia...</div>':""}
     `;
-    el.classList.remove("upg-flash");void el.offsetWidth;el.classList.add("upg-flash");
+    if(!st.busy){el.classList.remove("upg-flash");void el.offsetWidth;el.classList.add("upg-flash")}
+  }
+  function playRevealFX(side,c,done){
+    // Tái sử dụng hệ thống FX mở thẻ theo rarity mới (G.play → AyCFX)
+    if(window.G&&typeof G.play==="function"){
+      G.play(side,c,()=>{if(done)done()});
+    }else if(window.AyCFX&&typeof AyCFX.play==="function"){
+      const rar=(window.G&&G.trueRarityOf)?G.trueRarityOf(c):trueR(c);
+      AyCFX.play(side,{rarity:rar,onReveal:()=>{if(typeof card==="function")card(side,c)},onDone:done});
+    }else{
+      if(typeof card==="function")card(side,c);
+      if(done)done();
+    }
   }
   function doUpgrade(side){
     if(!state||state[side].done||state[side].failed||state[side].busy)return;
     const st=state[side],c=st.c;
     const r=trueR(c),nr=nextRarity(r);
     if(!nr)return;
-    st.busy=true;renderSide(side);
+    st.busy=true;st.lastResult=null;st.lastDelta=null;renderSide(side);
     const rate=UPGRADE_RATES[r]||0;
     const success=Math.random()<rate;
     const before=c.s.slice();
-    setTimeout(()=>{
-      if(success){
-        const [lo,hi]=rangeOf(nr);
-        c.s=adjustStats(c.s.slice(),lo,hi);
-        // xóa fakeRarity nếu có
-        delete c.fakeRarity;
-        st.lastResult="ok";
-        st.lastDelta=fmtDelta(before,c.s);
-        // cập nhật thẻ arena
-        if(typeof card==="function")card(side,c);
+    const oldR=r;
+    // Áp dụng thay đổi chỉ số trước, rồi chạy FX rarity mới; chỉ hiện kết quả sau khi FX xong
+    let newR=oldR;
+    if(success){
+      const [lo,hi]=rangeOf(nr);
+      c.s=adjustStats(c.s.slice(),lo,hi);
+      delete c.fakeRarity;
+      newR=trueR(c);
+      st.lastResult="ok";
+      st.lastDelta=fmtTotalDelta(before,c.s,oldR,newR);
+    }else{
+      if(r==="common"){
+        c.s=c.s.map(v=>clamp(v-10));
       }else{
-        // DOWNGRADE
-        if(r==="common"){
-          c.s=c.s.map(v=>clamp(v-10));
-        }else{
-          const pr=prevRarity(r);
-          const [lo,hi]=rangeOf(pr);
-          c.s=adjustStats(c.s.slice(),lo,hi);
-        }
-        delete c.fakeRarity;
-        st.failed=true;
-        st.lastResult="fail";
-        st.lastDelta=fmtDelta(before,c.s);
-        if(typeof card==="function")card(side,c);
+        const pr=prevRarity(r);
+        const [lo,hi]=rangeOf(pr);
+        c.s=adjustStats(c.s.slice(),lo,hi);
       }
+      delete c.fakeRarity;
+      newR=trueR(c);
+      st.failed=true;
+      st.lastResult="fail";
+      st.lastDelta=fmtTotalDelta(before,c.s,oldR,newR);
+    }
+    // Chạy hiệu ứng mở thẻ theo rarity SAU thay đổi; khóa nút đến khi xong
+    playRevealFX(side,c,()=>{
+      if(!state||!state[side])return;
       st.busy=false;
       renderSide(side);
-    },380);
+    });
   }
   function doKeep(side){
     if(!state||state[side].done||state[side].busy)return;
