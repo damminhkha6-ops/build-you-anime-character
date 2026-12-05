@@ -10,7 +10,7 @@
  *   </script>
  *
  * - c.avatar luôn có giá trị: ban đầu là thẻ SVG tự sinh (không bao giờ vỡ khung), sau khi tải xong là URL ảnh thật.
- * - Kết quả được lưu trong localStorage nên lần sau không gọi API lại (tải đầu tiên khoảng 1.5 phút do giới hạn tốc độ).
+ * - Kết quả được lưu trong localStorage nên lần sau không gọi API lại.
  * - Ghép vào app "Build Your Anime Character" (trường image dùng tên nhân vật n):
  *     C.forEach(c => { const m = CharacterAvatars.characters.find(x => x.name === c.n); if (m) c.image = m.avatar; });
  * - CharacterAvatars.toImageMap() trả về { "Goku": "https://...", ... } để dán vào ô "Nhập JSON" của app.
@@ -93,7 +93,6 @@
   const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 
-  // Ảnh dự phòng: thẻ SVG tự sinh (tên viết tắt, màu theo tên, series)
   function fallback(c) {
     const h = hue(c.name);
     const ini = c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase().replace(/[<>&]/g, "");
@@ -120,23 +119,31 @@
     tries = tries || 3;
     for (let i = 0; i < tries; i++) {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 10000);
+      const t = setTimeout(() => {
+        try { ctl.abort(new Error("Request timeout")); } catch (_) { ctl.abort(); }
+      }, 15000);
       try {
         const r = await fetch(url, Object.assign({}, opts, { signal: ctl.signal }));
         clearTimeout(t);
-        if (r.status === 429) { await sleep((+r.headers.get("Retry-After") || 2) * 1000 + 500 * i); continue; }
+        if (r.status === 429) {
+          await sleep((+r.headers.get("Retry-After") || 3) * 1000 + 800 * i);
+          continue;
+        }
         if (!r.ok) throw new Error("HTTP " + r.status);
         return await r.json();
       } catch (e) {
         clearTimeout(t);
-        if (i === tries - 1) throw e;
-        await sleep(1000 * (i + 1));
+        const isAbort = e && (e.name === "AbortError" || /abort/i.test(String(e.message || "")));
+        if (i === tries - 1) {
+          if (isAbort) return null;
+          throw e;
+        }
+        await sleep(1200 * (i + 1));
       }
     }
-    throw new Error("Bị giới hạn tốc độ");
+    return null;
   }
 
-  // AniList: lấy 10 kết quả, ưu tiên nhân vật có xuất hiện trong đúng series
   const AL_QUERY = "query($s:String){Page(perPage:10){characters(search:$s,sort:SEARCH_MATCH){image{large} media(perPage:6){nodes{title{romaji english}}}}}}";
   async function fromAniList(c) {
     const j = await getJSON("https://graphql.anilist.co", {
@@ -144,6 +151,7 @@
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ query: AL_QUERY, variables: { s: SEARCH[c.name] || c.name } })
     });
+    if (!j) return null;
     const list = ((j.data && j.data.Page && j.data.Page.characters) || [])
       .filter(x => x.image && x.image.large && !/default/.test(x.image.large));
     const full = norm(c.series), first = norm(c.series.split(/[ :]/)[0]);
@@ -157,25 +165,24 @@
     return pick ? pick.image.large : null;
   }
 
-  // Jikan (MyAnimeList): dự phòng, chọn kết quả nhiều lượt yêu thích nhất
   async function fromJikan(c) {
     const j = await getJSON("https://api.jikan.moe/v4/characters?limit=5&order_by=favorites&sort=desc&q=" +
       encodeURIComponent(SEARCH[c.name] || c.name));
+    if (!j) return null;
     const x = (j.data || []).find(d => d.images && d.images.jpg && d.images.jpg.image_url && !/questionmark/.test(d.images.jpg.image_url));
     return x ? x.images.jpg.image_url : null;
   }
 
-  // Lấy URL ảnh của 1 nhân vật: AniList trước, lỗi hoặc không có thì Jikan; không được thì trả null
   async function fetchAvatar(c) {
     try { const u = await fromAniList(c); if (u) return u; } catch (e) {}
+    await sleep(400);
     try { const u = await fromJikan(c); if (u) return u; } catch (e) {}
     return null;
   }
 
-  // Tải ảnh cho cả danh sách (tuần tự để không vượt giới hạn tốc độ của API)
   async function loadAvatars(o) {
     o = o || {};
-    const list = o.list || characters, delay = o.delay == null ? 700 : o.delay;
+    const list = o.list || characters, delay = o.delay == null ? 900 : o.delay;
     let done = 0;
     for (const c of list) {
       if (!o.force && cache[c.id]) c.avatar = cache[c.id];
@@ -189,10 +196,12 @@
     return list;
   }
 
-  // { "Goku": "https://...", ... } chỉ gồm nhân vật đã có ảnh thật
   function toImageMap() {
     const o = {};
-    characters.forEach(c => { if (cache[c.id]) o[c.name] = cache[c.id]; });
+    characters.forEach(c => {
+      if (cache[c.id]) o[c.name] = cache[c.id];
+      else if (c.avatar && !c.avatar.startsWith("data:image/svg+xml")) o[c.name] = c.avatar;
+    });
     return o;
   }
 
