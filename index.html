@@ -704,10 +704,25 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{display:none}
 .card.lgx-eclipse .cc,.card.lgx-chrono .cc,.card.lgx-eclipse .cc::before,.card.lgx-chrono .cc::before,.card.lgx-chrono .cc::after{animation:none!important}
 }
-/* ===== CHẾ ĐỘ ONLY LEGENDARY: nút #legMode (tắt = tím tối như #rs, bật = vàng/tím nổi bật) ===== */
+/* ===== CHẾ ĐỘ ONLY LEGENDARY / BUGS EVERYWHERE: nút #legMode ===== */
 #legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
+#legMode.bugs{background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
+/* ===== BUGS EVERYWHERE — GLITCH OVERLAY ===== */
+.bug-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(5,3,8,.55)}
+.bug-overlay.show{opacity:1;pointer-events:auto}
+.bug-panel{position:relative;max-width:min(92vw,420px);padding:18px 20px;border-radius:14px;background:#0a0612ee;border:2px solid #ff2a1f;box-shadow:0 0 0 1px #ff7b32,0 0 28px #ff2a1f99,inset 0 0 40px #ff2a1f22;color:#f4effc;text-align:center;font:15px/1.45 "Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+.bug-panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,#ff2a1f08 2px,#ff2a1f08 3px);pointer-events:none;animation:bugScan 2.2s linear infinite}
+.bug-title{font:900 13px/1 Impact,sans-serif;letter-spacing:2px;color:#ff7b32;margin:0 0 6px;text-transform:uppercase}
+.bug-name{font:900 clamp(20px,5vw,28px)/1.1 Impact,sans-serif;color:#ff2a1f;margin:0 0 8px;text-shadow:2px 0 #00e5ff,-2px 0 #ff2a1f}
+.bug-desc{color:#a89cc4;font-size:13px;margin:0 0 10px}
+.bug-detail{background:#12081ccc;border-radius:10px;padding:10px;font-size:13px;text-align:left;white-space:pre-line}
+.bug-detail b{color:#ffd34d}
+.bug-panel.glitch{animation:bugGlitch .45s steps(2,end) 3}
+@keyframes bugScan{to{background-position:0 40px}}
+@keyframes bugGlitch{0%,100%{transform:none;filter:none}20%{transform:translate(-3px,1px);filter:hue-rotate(90deg)}40%{transform:translate(3px,-1px);filter:hue-rotate(-60deg)}60%{transform:translate(-2px,0);filter:none}80%{transform:translate(2px,1px)}}
+@media(prefers-reduced-motion:reduce){.bug-panel::before,.bug-panel.glitch{animation:none!important}}
 /* ===== ABYSSAL ECLIPSE — FULLSCREEN SCREEN-DARKEN (module ec-screen) =====
    Overlay gắn thẳng vào <body> (position:fixed) nên không bị .card/.cc/.fx (overflow, isolation, transform) cắt. Nằm DƯỚI thẻ đang kích hoạt
    (thẻ được nâng z-index:7 bằng class fx-ec-lift) nên corona/đĩa/ribbons vẫn sáng như cũ, còn phần còn lại của trang tối xuống mờ phía sau. */
@@ -718,6 +733,14 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 </head>
 <body>
 <div class="flash" id="fl"></div>
+<div class="bug-overlay" id="bugOverlay" aria-live="assertive" hidden>
+  <div class="bug-panel" id="bugPanel">
+    <div class="bug-title">SYSTEM ERROR</div>
+    <div class="bug-name" id="bugName"></div>
+    <div class="bug-desc" id="bugDesc"></div>
+    <div class="bug-detail" id="bugDetail"></div>
+  </div>
+</div>
 <main>
 <h1>Build Your Anime Character</h1>
 <p class="sub" id="msg"></p>
@@ -774,7 +797,7 @@ var CHARACTER_DATA_EXTRA=[
 ];
 </script>
 <script>
-const K=["Strength","Speed","Hax (Ability)","Dura","IQ"];
+const K=window.STAT_KEYS=["Strength","Speed","Hax (Ability)","Dura","IQ"];
 const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,100,40,100,50;Naruto|🍥|Naruto|70,75,90,75,65;Luffy|🏴‍☠️|One Piece|70,75,80,75,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,65,100,75,90;Sukuna|👹|Jujutsu Kaisen|75,65,98,75,85;Ichigo|🗡️|Bleach|88,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,92,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|88,90,100,95,95;Ainz|💀|Overlord|60,50,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|100,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
 const mk=s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}};
 (typeof CHARACTER_DATA_EXTRA!=="undefined"?CHARACTER_DATA_EXTRA:[]).flatMap(g=>g.split(";")).forEach(s=>{const c=mk(s);if(c.s.length===5&&!C.some(x=>x.n===c.n))C.push(c)});
@@ -823,6 +846,10 @@ function burst(el){
     el.appendChild(p);setTimeout(()=>p.remove(),950);}
 }
 function flash(){const f=$("fl");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+function cloneChar(c){
+  if(!c)return c;
+  return Object.assign({},c,{s:(c.s||[]).slice(),fakeRarity:c.fakeRarity||null,_bug:null});
+}
 function rollBoth(){
   if(busy||cur||phase!=="draw"||pool.length<2)return;
   busy=true;render();
@@ -831,7 +858,13 @@ function rollBoth(){
   let left=2;
   ["A","B"].forEach(s=>G.play(s,pk[s],()=>{
     if(--left)return;
-    cur={A:a,B:b};pool=pool.filter(x=>x!==a&&x!==b);busy=false;render();G.showPity();
+    // Clone so Bugs Everywhere never mutates original character data in the pool
+    cur={A:cloneChar(a),B:cloneChar(b)};
+    pool=pool.filter(x=>x!==a&&x!==b);
+    busy=false;render();G.showPity();
+    if(typeof window.AyC_Bugs==="object"&&window.AyC_Bugs.tryAfterRoll){
+      window.AyC_Bugs.tryAfterRoll(cur);
+    }
   }));
 }
 function place(s,i){
@@ -907,12 +940,19 @@ const ORDER=["legendary","epic","rare","uncommon","common"];
 const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
 const KEY="ayc_gacha_pity2";
 let P={A:0,B:0};
-let LEG=false;   // chế độ ONLY LEGENDARY (giữ nguyên khi bấm "Chơi lại"; chỉ đổi qua nút #legMode / G.setLegendaryOnly)
+let MODE="normal";   // "normal" | "legendary" | "bugs" — giữ khi Chơi lại; chỉ đổi qua nút #legMode
 if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // Bậc của nhân vật = f(tổng 5 chỉ số gốc). Đây là căn cứ duy nhất: không hash tên, không c.rarity, không overrides.
+// fakeRarity (nếu có) chỉ dùng để hiển thị tạm trong Bugs Everywhere — không ảnh hưởng rarity gốc.
 function statTotal(c){return(c.s||[]).reduce((a,b)=>a+(+b||0),0)}
 function rarityOf(c){
+  if(c&&c.fakeRarity)return c.fakeRarity;
+  const t=statTotal(c);
+  for(const r of ORDER)if(r!=="common"&&t>=CFG.thresholds[r])return r;
+  return"common";
+}
+function trueRarityOf(c){
   const t=statTotal(c);
   for(const r of ORDER)if(r!=="common"&&t>=CFG.thresholds[r])return r;
   return"common";
@@ -925,7 +965,7 @@ function rates(side){
   return r;
 }
 function pickTier(side){
-  if(LEG){P[side]=0;savePity();return"legendary"}   // ONLY LEGENDARY: luôn Legendary, pity về 0
+  if(MODE==="legendary"){P[side]=0;savePity();return"legendary"}   // ONLY LEGENDARY: luôn Legendary, pity về 0
   const n=P[side],p=CFG.pity;let t="common";
   if(n>=p.hardAt)t=Math.random()*(CFG.rates.epic+CFG.rates.legendary)<CFG.rates.legendary?"legendary":"epic";
   else{const r=rates(side);let x=Math.random(),a=0;for(const k of ORDER){a+=r[k];if(x<a){t=k;break}}}
@@ -933,8 +973,8 @@ function pickTier(side){
 }
 function pickChar(pool,tier,ex){
   const ok=pool.filter(c=>c!==ex);
-  if(LEG){ // ONLY LEGENDARY: ngẫu nhiên trong nhóm legendary còn lại; hết thì lấy ngẫu nhiên trong nhóm có statTotal cao nhất
-    const L=ok.filter(c=>rarityOf(c)==="legendary");
+  if(MODE==="legendary"){ // ONLY LEGENDARY: ngẫu nhiên trong nhóm legendary còn lại; hết thì lấy ngẫu nhiên trong nhóm có statTotal cao nhất
+    const L=ok.filter(c=>trueRarityOf(c)==="legendary");
     if(L.length)return L[Math.floor(Math.random()*L.length)];
     if(!ok.length)return undefined;
     const top=Math.max(...ok.map(statTotal)),T=ok.filter(c=>statTotal(c)===top);
@@ -943,7 +983,7 @@ function pickChar(pool,tier,ex){
   const i=ORDER.indexOf(tier);
   for(let d=0;d<ORDER.length;d++)for(const j of[i-d,i+d]){
     if(j<0||j>=ORDER.length)continue;
-    const b=ok.filter(c=>rarityOf(c)===ORDER[j]);if(b.length)return b[Math.floor(Math.random()*b.length)];
+    const b=ok.filter(c=>trueRarityOf(c)===ORDER[j]);if(b.length)return b[Math.floor(Math.random()*b.length)];
   }
   return ok[0];
 }
@@ -1310,25 +1350,229 @@ function play(s,c,done){
     onStart:el=>{shell(el).innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>'},
     onReveal:()=>card(s,c),onDone:done});
 }
-function setLegendaryOnly(on){ // bật/tắt chế độ + cập nhật nút và dòng pity; không đụng tới lượt đang rút/đang chờ đặt
-  LEG=!!on;const b=$("legMode");
-  if(b){b.classList.toggle("on",LEG);b.setAttribute("aria-pressed",String(LEG));b.textContent=LEG?"👑 Mode: ONLY LEGENDARY":"👑 Mode: Thường"}
-  showPity();return LEG;
+function setMode(m){ // "normal" | "legendary" | "bugs" — không đụng tới lượt đang rút/đang chờ đặt
+  if(m!=="normal"&&m!=="legendary"&&m!=="bugs")m="normal";
+  MODE=m;
+  const b=$("legMode");
+  if(b){
+    b.classList.toggle("on",MODE==="legendary");
+    b.classList.toggle("bugs",MODE==="bugs");
+    b.setAttribute("aria-pressed",String(MODE!=="normal"));
+    b.textContent=MODE==="legendary"?"👑 Mode: ONLY LEGENDARY":MODE==="bugs"?"🐛 Mode: BUGS EVERYWHERE":"👑 Mode: Thường";
+  }
+  showPity();
+  return MODE;
+}
+function cycleMode(){
+  const next=MODE==="normal"?"legendary":MODE==="legendary"?"bugs":"normal";
+  return setMode(next);
+}
+function setLegendaryOnly(on){ // tương thích cũ
+  return setMode(on?"legendary":"normal");
 }
 function showPity(){
   const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
-  el.textContent=(LEG?"👑 ONLY LEGENDARY · ":"")+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
+  const prefix=MODE==="legendary"?"👑 ONLY LEGENDARY · ":MODE==="bugs"?"🐛 BUGS EVERYWHERE · ":"";
+  el.textContent=prefix+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
-  rarityOf,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
-  setLegendaryOnly,isLegendaryOnly:()=>LEG,
+  rarityOf,trueRarityOf,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
+  setMode,cycleMode,setLegendaryOnly,isLegendaryOnly:()=>MODE==="legendary",getMode:()=>MODE,
   label:c=>LABEL[rarityOf(c)],
   getPity:()=>({...P}),
   resetGame(){if(!CFG.pity.persist)P={A:0,B:0};showPity()},
   resetPity(){P={A:0,B:0};savePity();showPity()}
 };
 showPity();
-{const b=$("legMode");if(b)b.onclick=()=>{setLegendaryOnly(!LEG);b.blur()}}   // blur: phím Space sau đó vẫn quay/skip như bình thường
+{const b=$("legMode");if(b)b.onclick=()=>{cycleMode();b.blur()}}   // blur: phím Space sau đó vẫn quay/skip như bình thường
+})();
+</script>
+<script>
+/* ===== BUGS EVERYWHERE MODE — independent module =====
+   Only active when G.getMode() === "bugs". Does not touch normal / legendary modes.
+   All 6 bugs operate on temporary clones created in rollBoth; originals in pool stay pure. */
+(function initBugsEverywhere(){
+  const K=window.STAT_KEYS||["Strength","Speed","Hax (Ability)","Dura","IQ"];
+  const BUG_NAMES=["Fake Identity","Card Exchange","Weakening","Stat Corruption","Mutation","Data Infection"];
+  const BUG_DESCS={
+    "Fake Identity":"Epic/Legendary card is visually disguised as Common or Uncommon.",
+    "Card Exchange":"The two drawn cards are swapped between Left and Right.",
+    "Weakening":"One side loses 10 points on every stat (min 0).",
+    "Stat Corruption":"Two random stats on one side are swapped.",
+    "Mutation":"One side gains +20 on one stat and −20 on another.",
+    "Data Infection":"Each side overwrites one of its stats with the other side’s corresponding value."
+  };
+  // Chance a bug appears after a successful dual roll (randomized each time for surprise)
+  function willBugAppear(){
+    // Variable range ~35–65 % so it never feels fixed
+    return Math.random() < (0.35 + Math.random()*0.30);
+  }
+  function pickBug(){
+    return BUG_NAMES[Math.floor(Math.random()*BUG_NAMES.length)];
+  }
+  function showBugUI(name, detail, affected){
+    const ov=$("bugOverlay"), panel=$("bugPanel"), nm=$("bugName"), ds=$("bugDesc"), dt=$("bugDetail");
+    if(!ov||!panel)return;
+    nm.textContent="BUG DETECTED: "+name.toUpperCase();
+    ds.textContent=BUG_DESCS[name]||"";
+    dt.innerHTML=detail||"";
+    ov.hidden=false;
+    ov.classList.add("show");
+    panel.classList.remove("glitch");
+    void panel.offsetWidth;
+    panel.classList.add("glitch");
+    // auto-hide after short display
+    clearTimeout(showBugUI._t);
+    showBugUI._t=setTimeout(()=>{
+      ov.classList.remove("show");
+      setTimeout(()=>{ov.hidden=true;panel.classList.remove("glitch")},280);
+    },3800);
+  }
+  function fmtStat(v){return Math.max(0,Math.min(100,Math.round(+v||0)))}
+  function reRarity(c){
+    // After stat change, clear any previous fake and let true total decide (except Fake Identity which sets fake)
+    if(!c.fakeRarity) delete c.fakeRarity;
+    // visual rarity badge will be refreshed by card() when needed
+  }
+  /* ---------- individual bug implementations ---------- */
+  function bugFakeIdentity(cur){
+    // Prefer a side that actually drew Epic/Legendary; otherwise random side if both qualify or none
+    const sides=["A","B"].filter(s=>{
+      const r=G.trueRarityOf(cur[s]);
+      return r==="epic"||r==="legendary";
+    });
+    if(!sides.length)return null; // cannot apply — no high rarity card
+    const s=sides[Math.floor(Math.random()*sides.length)];
+    const fake=Math.random()<0.5?"common":"uncommon";
+    const before=G.trueRarityOf(cur[s]);
+    cur[s].fakeRarity=fake;
+    // Re-render the revealed card so badge + border match the fake rarity
+    if(typeof card==="function")card(s,cur[s]);
+    // Also force CSS class on the live element for visual consistency + strip leftover FX layers
+    const el=$("c"+s);
+    if(el){
+      el.classList.remove("rarity-common","rarity-uncommon","rarity-rare","rarity-epic","rarity-legendary");
+      el.classList.add("rarity-"+fake);
+      // strip legendary/epic variant classes that would keep fancy FX
+      ["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono","epic-infernal"].forEach(v=>el.classList.remove(v));
+      const fx=el.querySelector(".fx");if(fx)fx.innerHTML="";
+      const badge=el.querySelector(".rb");
+      if(badge){badge.className="rb rb-"+fake;badge.textContent=G.label(cur[s])}
+    }
+    return {
+      name:"Fake Identity",
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${cur[s].n})\nRarity gốc: <b>${before}</b> → hiển thị giả: <b>${fake}</b>\n(Chỉ số gốc không bị thay đổi)`
+    };
+  }
+  function bugCardExchange(cur){
+    const tmp=cur.A;cur.A=cur.B;cur.B=tmp;
+    if(typeof card==="function"){card("A",cur.A);card("B",cur.B)}
+    return {
+      name:"Card Exchange",
+      detail:`Hai thẻ đã được tráo đổi.\nTrái nhận: <b>${cur.A.n}</b>\nPhải nhận: <b>${cur.B.n}</b>`
+    };
+  }
+  function bugWeakening(cur){
+    const s=Math.random()<0.5?"A":"B";
+    const c=cur[s], before=c.s.slice();
+    c.s=c.s.map(v=>fmtStat(v-10));
+    reRarity(c);
+    if(typeof card==="function")card(s,c);
+    const lines=K.map((k,i)=>`${k}: ${before[i]} → <b>${c.s[i]}</b>`).join("\n");
+    return {
+      name:"Weakening",
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n}) bị suy yếu!\n${lines}`
+    };
+  }
+  function bugStatCorruption(cur){
+    const s=Math.random()<0.5?"A":"B";
+    const c=cur[s];
+    let i=Math.floor(Math.random()*5),j=Math.floor(Math.random()*5);
+    while(j===i)j=Math.floor(Math.random()*5);
+    const before=[c.s[i],c.s[j]];
+    const t=c.s[i];c.s[i]=c.s[j];c.s[j]=t;
+    reRarity(c);
+    if(typeof card==="function")card(s,c);
+    return {
+      name:"Stat Corruption",
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\n${K[i]}: ${before[0]} ↔ ${K[j]}: ${before[1]}\nSau: ${K[i]}=<b>${c.s[i]}</b>, ${K[j]}=<b>${c.s[j]}</b>`
+    };
+  }
+  function bugMutation(cur){
+    const s=Math.random()<0.5?"A":"B";
+    const c=cur[s];
+    // pick two distinct indices; retry if resulting values would be illegal (clamp is safe, but prefer valid)
+    let up,dn,tries=0;
+    do{
+      up=Math.floor(Math.random()*5);dn=Math.floor(Math.random()*5);
+      tries++;
+    }while((up===dn||(c.s[up]+20>100&&c.s[dn]-20<0))&&tries<20);
+    if(up===dn){up=0;dn=1}
+    const before=[c.s[up],c.s[dn]];
+    c.s[up]=fmtStat(c.s[up]+20);
+    c.s[dn]=fmtStat(c.s[dn]-20);
+    reRarity(c);
+    if(typeof card==="function")card(s,c);
+    return {
+      name:"Mutation",
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\n${K[up]}: ${before[0]} → <b>${c.s[up]}</b> (+20)\n${K[dn]}: ${before[1]} → <b>${c.s[dn]}</b> (−20)`
+    };
+  }
+  function bugDataInfection(cur){
+    const ia=Math.floor(Math.random()*5);
+    let ib=Math.floor(Math.random()*5);
+    // independent; can be same or different index
+    const aBefore=cur.A.s[ia], bBefore=cur.B.s[ib];
+    // A takes B’s value for ia; B takes A’s (original) value for ib
+    const aOrigForB=cur.A.s[ib]; // use original before any overwrite
+    cur.A.s[ia]=fmtStat(cur.B.s[ia]); // note: if ia===ib we already have B’s current
+    // careful order: copy B’s original for the index of A first
+    // re-do cleanly:
+    const aS=cur.A.s.slice(), bS=cur.B.s.slice();
+    cur.A.s[ia]=fmtStat(bS[ia]);
+    cur.B.s[ib]=fmtStat(aS[ib]);
+    reRarity(cur.A);reRarity(cur.B);
+    if(typeof card==="function"){card("A",cur.A);card("B",cur.B)}
+    return {
+      name:"Data Infection",
+      detail:`Cả hai bên bị nhiễm dữ liệu.\nTrái ${K[ia]}: ${aS[ia]} → <b>${cur.A.s[ia]}</b> (lấy từ Phải)\nPhải ${K[ib]}: ${bS[ib]} → <b>${cur.B.s[ib]}</b> (lấy từ Trái)`
+    };
+  }
+  const BUG_FN={
+    "Fake Identity":bugFakeIdentity,
+    "Card Exchange":bugCardExchange,
+    "Weakening":bugWeakening,
+    "Stat Corruption":bugStatCorruption,
+    "Mutation":bugMutation,
+    "Data Infection":bugDataInfection
+  };
+  function tryAfterRoll(cur){
+    if(!cur||!window.G||G.getMode()!=="bugs")return;
+    if(!willBugAppear())return;
+    // small delay so the reveal animation settles
+    setTimeout(()=>{
+      if(!cur||G.getMode()!=="bugs")return;
+      // try up to a few times if a bug cannot apply (e.g. Fake Identity with no epic/leg)
+      let result=null,name=null;
+      for(let attempt=0;attempt<6;attempt++){
+        name=pickBug();
+        result=BUG_FN[name](cur);
+        if(result)break;
+      }
+      if(!result)return;
+      showBugUI(result.name, result.detail);
+      // mark for debugging
+      cur.A._bug=result.name;cur.B._bug=result.name;
+      if(typeof render==="function")render();
+    },420);
+  }
+  // public API
+  window.AyC_Bugs={
+    tryAfterRoll,
+    names:BUG_NAMES.slice(),
+    // force a specific bug (for testing) — only works in bugs mode
+    force(name,cur){if(G.getMode()!=="bugs"||!BUG_FN[name])return null;return BUG_FN[name](cur||window.cur)}
+  };
 })();
 </script>
 </body>
