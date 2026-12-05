@@ -748,7 +748,11 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<details class="mgr" id="bugLogPanel" style="display:none;margin-top:8px"><summary>📋 Lịch sử Bug trong trận này</summary>
+<div id="bugLogList" style="font-size:13px;max-height:220px;overflow:auto;padding:6px 0"></div>
+<p class="mm" style="margin:4px 0 0">Chỉ hiện trong mode Bugs Everywhere. Bấm Chơi lại để xóa lịch sử.</p>
+</details>
 <section class="res" id="res"><div class="over" id="rows"></div><div class="fin" id="fin"></div></section>
 <section class="boards" id="boards"></section>
 <details class="mgr" id="mgr"><summary>🖼️ Quản lý ảnh nhân vật</summary>
@@ -811,6 +815,7 @@ function init(){
   cur=null;lock={A:false,B:false};busy=false;phase="draw";
   $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
   card("A",null);card("B",null);render();typeof G!=="undefined"&&G.resetGame();
+  if(window.AyC_Bugs&&AyC_Bugs.clearHistory)AyC_Bugs.clearHistory();
 }
 let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
 const imgOf=c=>IM[c.n]||c.image;
@@ -1410,7 +1415,35 @@ showPity();
   function pickBug(){
     return BUG_NAMES[Math.floor(Math.random()*BUG_NAMES.length)];
   }
-  function showBugUI(name, detail, affected){
+  const bugHistory=[]; // lịch sử bug trong trận hiện tại
+  function pushBugHistory(name, detail){
+    const t=new Date();
+    const time=t.getHours().toString().padStart(2,"0")+":"+t.getMinutes().toString().padStart(2,"0")+":"+t.getSeconds().toString().padStart(2,"0");
+    bugHistory.unshift({name,detail,time});
+    if(bugHistory.length>20)bugHistory.pop();
+    renderBugLog();
+  }
+  function renderBugLog(){
+    const btn=$("bugLogBtn"), cnt=$("bugLogCount"), list=$("bugLogList"), panel=$("bugLogPanel");
+    if(!btn||!list)return;
+    const show=G.getMode&&G.getMode()==="bugs";
+    btn.style.display=show?"inline-block":"none";
+    if(panel)panel.style.display=show?"":"none";
+    cnt.textContent=bugHistory.length?`(${bugHistory.length})`:"";
+    if(!bugHistory.length){
+      list.innerHTML='<span style="color:var(--mut)">Chưa có bug nào trong trận này.</span>';
+      return;
+    }
+    list.innerHTML=bugHistory.map((b,i)=>`<div style="border-bottom:1px solid var(--line);padding:8px 4px${i===0?";background:#ff2a1f14":""}">
+      <div style="font-weight:900;color:#ff7b32">${b.time} · ${b.name}</div>
+      <div style="margin-top:4px;white-space:pre-line;color:var(--tx)">${b.detail}</div>
+    </div>`).join("");
+  }
+  function clearBugHistory(){
+    bugHistory.length=0;
+    renderBugLog();
+  }
+  function showBugUI(name, detail){
     const ov=$("bugOverlay"), panel=$("bugPanel"), nm=$("bugName"), ds=$("bugDesc"), dt=$("bugDetail");
     if(!ov||!panel)return;
     nm.textContent="BUG DETECTED: "+name.toUpperCase();
@@ -1421,12 +1454,13 @@ showPity();
     panel.classList.remove("glitch");
     void panel.offsetWidth;
     panel.classList.add("glitch");
+    pushBugHistory(name, detail);
     // auto-hide after short display
     clearTimeout(showBugUI._t);
     showBugUI._t=setTimeout(()=>{
       ov.classList.remove("show");
       setTimeout(()=>{ov.hidden=true;panel.classList.remove("glitch")},280);
-    },3800);
+    },4200);
   }
   function fmtStat(v){return Math.max(0,Math.min(100,Math.round(+v||0)))}
   function reRarity(c){
@@ -1474,14 +1508,13 @@ showPity();
   }
   function bugWeakening(cur){
     const s=Math.random()<0.5?"A":"B";
-    const c=cur[s], before=c.s.slice();
+    const c=cur[s];
     c.s=c.s.map(v=>fmtStat(v-10));
     reRarity(c);
     if(typeof card==="function")card(s,c);
-    const lines=K.map((k,i)=>`${k}: ${before[i]} → <b>${c.s[i]}</b>`).join("\n");
     return {
       name:"Weakening",
-      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n}) bị suy yếu!\n${lines}`
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n}) bị suy yếu!\nTất cả 5 chỉ số đều <b>−10</b> (không thấp hơn 0).`
     };
   }
   function bugStatCorruption(cur){
@@ -1489,13 +1522,12 @@ showPity();
     const c=cur[s];
     let i=Math.floor(Math.random()*5),j=Math.floor(Math.random()*5);
     while(j===i)j=Math.floor(Math.random()*5);
-    const before=[c.s[i],c.s[j]];
     const t=c.s[i];c.s[i]=c.s[j];c.s[j]=t;
     reRarity(c);
     if(typeof card==="function")card(s,c);
     return {
       name:"Stat Corruption",
-      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\n${K[i]}: ${before[0]} ↔ ${K[j]}: ${before[1]}\nSau: ${K[i]}=<b>${c.s[i]}</b>, ${K[j]}=<b>${c.s[j]}</b>`
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\nHai chỉ số bị tráo đổi: <b>${K[i]}</b> ↔ <b>${K[j]}</b>`
     };
   }
   function bugMutation(cur){
@@ -1508,26 +1540,18 @@ showPity();
       tries++;
     }while((up===dn||(c.s[up]+20>100&&c.s[dn]-20<0))&&tries<20);
     if(up===dn){up=0;dn=1}
-    const before=[c.s[up],c.s[dn]];
     c.s[up]=fmtStat(c.s[up]+20);
     c.s[dn]=fmtStat(c.s[dn]-20);
     reRarity(c);
     if(typeof card==="function")card(s,c);
     return {
       name:"Mutation",
-      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\n${K[up]}: ${before[0]} → <b>${c.s[up]}</b> (+20)\n${K[dn]}: ${before[1]} → <b>${c.s[dn]}</b> (−20)`
+      detail:`<b>${s==="A"?"Bên Trái":"Bên Phải"}</b> (${c.n})\n<b>${K[up]}</b> +20 · <b>${K[dn]}</b> −20`
     };
   }
   function bugDataInfection(cur){
     const ia=Math.floor(Math.random()*5);
     let ib=Math.floor(Math.random()*5);
-    // independent; can be same or different index
-    const aBefore=cur.A.s[ia], bBefore=cur.B.s[ib];
-    // A takes B’s value for ia; B takes A’s (original) value for ib
-    const aOrigForB=cur.A.s[ib]; // use original before any overwrite
-    cur.A.s[ia]=fmtStat(cur.B.s[ia]); // note: if ia===ib we already have B’s current
-    // careful order: copy B’s original for the index of A first
-    // re-do cleanly:
     const aS=cur.A.s.slice(), bS=cur.B.s.slice();
     cur.A.s[ia]=fmtStat(bS[ia]);
     cur.B.s[ib]=fmtStat(aS[ib]);
@@ -1535,7 +1559,7 @@ showPity();
     if(typeof card==="function"){card("A",cur.A);card("B",cur.B)}
     return {
       name:"Data Infection",
-      detail:`Cả hai bên bị nhiễm dữ liệu.\nTrái ${K[ia]}: ${aS[ia]} → <b>${cur.A.s[ia]}</b> (lấy từ Phải)\nPhải ${K[ib]}: ${bS[ib]} → <b>${cur.B.s[ib]}</b> (lấy từ Trái)`
+      detail:`Cả hai bên bị nhiễm dữ liệu.\nTrái: <b>${K[ia]}</b> bị ghi đè bởi giá trị của Phải\nPhải: <b>${K[ib]}</b> bị ghi đè bởi giá trị của Trái`
     };
   }
   const BUG_FN={
@@ -1570,9 +1594,20 @@ showPity();
   window.AyC_Bugs={
     tryAfterRoll,
     names:BUG_NAMES.slice(),
+    clearHistory:clearBugHistory,
+    renderLog:renderBugLog,
+    getHistory:()=>bugHistory.slice(),
     // force a specific bug (for testing) — only works in bugs mode
     force(name,cur){if(G.getMode()!=="bugs"||!BUG_FN[name])return null;return BUG_FN[name](cur||window.cur)}
   };
+  // UI wiring
+  {const b=$("bugLogBtn");if(b)b.onclick=()=>{const p=$("bugLogPanel");if(p){p.open=!p.open;if(p.open)renderBugLog()}}}
+  // cập nhật hiển thị log khi đổi mode
+  const _origSetMode=window.G&&G.setMode;
+  if(typeof _origSetMode==="function"){
+    G.setMode=function(m){const r=_origSetMode.call(G,m);renderBugLog();return r};
+  }
+  renderBugLog();
 })();
 </script>
 </body>
