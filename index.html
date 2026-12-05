@@ -566,7 +566,6 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse[data-lg-phase="3"]{--ecb:.92;--ecs:1;--ecss:1;--ecr:1;--ecrs:1;--ecrib:.92;--ecm:1;--ecf:.12;--ecfs:.75}
 .card.lgx-eclipse[data-lg-phase="4"]{--ecb:1;--ecs:1;--ecss:1.08;--ecr:1;--ecrs:1.06;--ecrib:1;--ecm:1;--ecf:.28;--ecfs:.9}
 .card.lgx-eclipse[data-lg-phase="5"],.card.lgx-eclipse[data-lg-phase="gap"]{--ecb:1;--ecs:1;--ecss:.4;--ecr:1;--ecrs:.48;--ecrib:.62;--ecm:.4;--ecf:1;--ecfs:1.05}
-.card.lgx-eclipse .fxm-ec-backdrop{inset:-42%;opacity:var(--ecb,0);background:radial-gradient(closest-side,transparent 0 16%,#050308c7 58%,#050308f5 100%)}
 .card.lgx-eclipse .fxm-ec-corona,.card.lgx-eclipse .fxm-ec-sun,.card.lgx-eclipse .fxm-ec-flare{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
 .card.lgx-eclipse .fxm-ec-corona{height:124%;opacity:var(--ecr,0);transform:scale(var(--ecrs,.6))}
 .card.lgx-eclipse .fxm-ec-corona b,.card.lgx-eclipse .fxm-ec-corona .acc{position:absolute;border-radius:50%}
@@ -593,7 +592,6 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse .fxm-ec-wave i{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #D71935;opacity:0;box-shadow:0 0 16px #FF4B35}
 .card.lgx-eclipse .fxm-ec-wave .w2{border-color:#050308;border-width:8px;box-shadow:0 0 10px #8B0000}
 .card.lgx-eclipse .fxm-ec-wave .w3{width:72%;border-width:5px;border-color:#FF4B35;background:radial-gradient(closest-side,transparent 64%,#D7193533 76%,transparent 84%);box-shadow:0 0 22px #8B0000,inset 0 0 14px #D71935}
-.card.lgx-eclipse.is-revealing .fxm-ec-backdrop{animation:ecFade 1s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ec-sun{animation:ecSunRv .9s cubic-bezier(.3,.05,.2,1) both}
 .card.lgx-eclipse.is-revealing .fxm-ec-corona{animation:ecCoronaRv 1.35s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ec-ribbons{animation:ecRibRv .85s ease-out both}
@@ -605,7 +603,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse.is-revealing .fxm-ec-wave .w3{animation:ecRing 1.15s ease-out .04s both}
 .card.fx-ec-enter.is-revealing .cc{animation:ecEnter .74s cubic-bezier(.16,1,.3,1) .24s both}
 .card.lgx-eclipse.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,#FFD6D6cc,#FF4B3588 42%,transparent 72%);animation:lxTint .65s ease-out .3s both}
-.card.lgx-eclipse.is-idle .fxm-ec-backdrop,.card.lgx-eclipse.is-idle .fxm-ec-ribbons,.card.lgx-eclipse.is-idle .fxm-ec-flare,.card.lgx-eclipse.is-idle .fxm-ec-wave{display:none}
+.card.lgx-eclipse.is-idle .fxm-ec-ribbons,.card.lgx-eclipse.is-idle .fxm-ec-flare,.card.lgx-eclipse.is-idle .fxm-ec-wave{display:none}
 .card.lgx-eclipse.is-idle .fxm-ec-sun{opacity:.95;transform:scale(1)}
 .card.lgx-eclipse.is-idle .fxm-ec-corona{opacity:.82;transform:scale(.78);animation:ecBreath 4.8s ease-in-out infinite}
 .card.lgx-eclipse.is-idle .fxm-ec-motes{opacity:1}
@@ -710,6 +708,12 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 #legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
+/* ===== ABYSSAL ECLIPSE — FULLSCREEN SCREEN-DARKEN (module ec-screen) =====
+   Overlay gắn thẳng vào <body> (position:fixed) nên không bị .card/.cc/.fx (overflow, isolation, transform) cắt. Nằm DƯỚI thẻ đang kích hoạt
+   (thẻ được nâng z-index:7 bằng class fx-ec-lift) nên corona/đĩa/ribbons vẫn sáng như cũ, còn phần còn lại của trang tối xuống mờ phía sau. */
+.ec-screen{position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100vh;height:100dvh;z-index:6;pointer-events:none;background:#050308;opacity:0;transition:opacity .65s ease-out;will-change:opacity}
+.card.fx-ec-lift{z-index:7}
+@media(prefers-reduced-motion:reduce){.ec-screen{display:none}}
 </style>
 </head>
 <body>
@@ -1220,7 +1224,6 @@ lgVar("cs-flash","lgx-cosmic",c=>{c.layer.innerHTML='<i class="csf f1"></i><i cl
 lgVar("cs-enter","lgx-cosmic",null,lgCls("fx-cs-enter"));
 /* ===== LEGENDARY 5 & 6: ABYSSAL ECLIPSE (lgx-eclipse / ec-*) và CHRONO FRACTURE (lgx-chrono / ch-*).
    Module riêng, chỉ chạy đúng variant. Dùng chung lg-phase + lg-card-hold. Không sửa hiệu ứng cũ. ===== */
-lgVar("ec-backdrop","lgx-eclipse");
 lgVar("ec-ribbons","lgx-eclipse",c=>{const n=c.mobile?3:5;let h="";
   for(let i=0;i<n;i++)h+=`<i style="--w:${lgR(34,50).toFixed(0)}%;--t:${lgR(9,14).toFixed(1)}s;--d:-${lgR(0,6).toFixed(1)}s;--u:${lgR(1.4,2.2).toFixed(1)}s"><b></b></i>`;
   c.layer.innerHTML=h});
@@ -1233,6 +1236,36 @@ lgVar("ec-motes","lgx-eclipse",c=>{const n=c.mobile?6:11,w=c.fx.clientWidth||400
 lgVar("ec-flare","lgx-eclipse");
 lgVar("ec-wave","lgx-eclipse",c=>{c.layer.innerHTML='<i class="w1"></i><i class="w2"></i><i class="w3"></i>'});
 lgVar("ec-enter","lgx-eclipse",null,lgCls("fx-ec-enter"));
+/* ec-screen: overlay toàn màn hình của Abyssal Eclipse. Một phần tử duy nhất (.ec-screen) trong <body>, dùng chung cho cả hai bên:
+   mỗi bên đang chạy eclipse đăng ký tâm riêng (getBoundingClientRect của thẻ, cập nhật khi resize/scroll) qua mask radial; hai tâm gộp bằng mask-composite:intersect.
+   Độ tối theo data-lg-phase của lg-phase (1..5/gap), mờ dần lúc reveal, gỡ ngay khi idle / skip / cancel (unmount). */
+const ECS=(function(){
+  const act={},TBL={"1":[.45,650],"2":[.7,700],"3":[.85,750],"4":[.92,750],"5":[.95,550],"gap":[.95,130],"rv":[0,1000]};   // phase -> [độ tối, ms chuyển]
+  let el=null,raf=0;
+  const sides=()=>Object.keys(act);
+  function apply(){if(!el)return;let o=0,d=300;sides().forEach(s=>{const t=TBL[act[s].ph]||[0,0];if(t[0]>=o){o=t[0];d=t[1]}});el.style.transitionDuration=d+"ms";el.style.opacity=o}
+  function place(){raf=0;if(!el)return;
+    const g=sides().map(s=>{const r=act[s].el.getBoundingClientRect(),m=Math.max(r.width,r.height);
+      return`radial-gradient(circle at ${(r.left+r.width/2).toFixed(0)}px ${(r.top+r.height/2).toFixed(0)}px,rgba(0,0,0,.5) 0,rgba(0,0,0,.5) ${(m*.35).toFixed(0)}px,#000 ${(m*1.25).toFixed(0)}px)`}).join(",");
+    const st=el.style;st.webkitMaskImage=g;st.maskImage=g;st.webkitMaskComposite="source-in";st.maskComposite="intersect"}
+  const sched=()=>{if(!raf)raf=requestAnimationFrame(place)};
+  const bind=on=>{const f=on?"addEventListener":"removeEventListener";window[f]("resize",sched);window[f]("scroll",sched,{passive:true});if(window.visualViewport)visualViewport[f]("resize",sched)};
+  function drop(s){const a=act[s];if(!a)return;a.mo.disconnect();delete act[s];
+    if(!sides().length){bind(false);if(raf)cancelAnimationFrame(raf);raf=0;if(el)el.remove();el=null}else{place();apply()}}
+  return{
+    add(c){
+      if(act[c.side])drop(c.side);
+      if(!el){document.querySelectorAll(".ec-screen").forEach(n=>n.remove());el=document.createElement("div");el.className="ec-screen";el.setAttribute("aria-hidden","true");document.body.appendChild(el);bind(true)}
+      const s=c.side,mo=new MutationObserver(()=>{const a=act[s];if(a&&a.st==="is-suspense"&&c.el.dataset.lgPhase){a.ph=c.el.dataset.lgPhase;apply()}});
+      mo.observe(c.el,{attributes:true,attributeFilter:["data-lg-phase"]});act[s]={el:c.el,ph:"off",st:"is-hidden",mo};place()},
+    state(c,st){const a=act[c.side];if(!a)return;a.st=st;
+      if(st==="is-idle"){drop(c.side);return}
+      a.ph=st==="is-suspense"?(c.el.dataset.lgPhase||"1"):st==="is-revealing"?"rv":"off";place();apply()},
+    remove:drop,count:()=>sides().length
+  };
+})();
+lgVar("ec-screen","lgx-eclipse",c=>ECS.add(c),{enter:(st,c)=>ECS.state(c,st),unmount:c=>ECS.remove(c.side)});
+lgVar("ec-lift","lgx-eclipse",null,lgCls("fx-ec-lift"));
 function chCrack(x0,y0,x1,y1){const P=[[x0,y0]],n=5;
   for(let i=1;i<n;i++){const t=i/n;P.push([x0+(x1-x0)*t+(i%2?1:-1)*lgR(1.2,3.4),y0+(y1-y0)*t+lgR(-2.2,2.2)])}
   P.push([x1,y1]);return "M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
