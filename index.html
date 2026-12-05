@@ -556,6 +556,156 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 @keyframes csCoreR{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(3)}}
 @keyframes csEnter{0%{opacity:0;transform:scale(.7)}22%{opacity:1;transform:scale(.97) translate(-3px,1px)}30%{transform:scale(.99) translate(3px,-1px)}38%{transform:translate(-2px,1px)}46%{transform:translate(2px,0)}54%{transform:translate(-1px,0)}62%,100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card.lgx-divine .fxm,.card.lgx-cosmic .fxm{display:none}.card.lgx-divine .cc,.card.lgx-cosmic .cc,.card.lgx-divine .cc::before,.card.lgx-cosmic .cc::before{animation:none!important}}
+/* ===== LEGENDARY 5 — ABYSSAL ECLIPSE (lgx-eclipse): nhật thực hư không, đen/đỏ thẫm. Chỉ scope .card.lgx-eclipse ===== */
+.card.lgx-eclipse,.card.lgx-chrono{--vo:13.2%}
+@media(max-width:620px){.card.lgx-eclipse,.card.lgx-chrono{--vo:8.33%}}
+.card.rarity-legendary.lgx-eclipse.is-revealing .cc,.card.rarity-legendary.lgx-eclipse.is-idle .cc{border-color:#D71935;box-shadow:0 0 0 2px #050308,0 0 16px #8B0000cc}
+.card.lgx-eclipse.is-revealing .fxm,.card.lgx-eclipse.is-idle .fxm,.card.lgx-chrono.is-revealing .fxm,.card.lgx-chrono.is-idle .fxm{transition:none}
+.card.lgx-eclipse[data-lg-phase="1"]{--ecb:.5;--ecs:.28;--ecss:.36;--ecr:.05;--ecrs:.72;--ecrib:0;--ecm:.2;--ecf:0;--ecfs:.45}
+.card.lgx-eclipse[data-lg-phase="2"]{--ecb:.78;--ecs:.8;--ecss:.82;--ecr:.7;--ecrs:.92;--ecrib:.5;--ecm:.6;--ecf:0;--ecfs:.55}
+.card.lgx-eclipse[data-lg-phase="3"]{--ecb:.92;--ecs:1;--ecss:1;--ecr:1;--ecrs:1;--ecrib:.92;--ecm:1;--ecf:.12;--ecfs:.75}
+.card.lgx-eclipse[data-lg-phase="4"]{--ecb:1;--ecs:1;--ecss:1.08;--ecr:1;--ecrs:1.06;--ecrib:1;--ecm:1;--ecf:.28;--ecfs:.9}
+.card.lgx-eclipse[data-lg-phase="5"],.card.lgx-eclipse[data-lg-phase="gap"]{--ecb:1;--ecs:1;--ecss:.4;--ecr:1;--ecrs:.48;--ecrib:.62;--ecm:.4;--ecf:1;--ecfs:1.05}
+.card.lgx-eclipse .fxm-ec-backdrop{inset:-42%;opacity:var(--ecb,0);background:radial-gradient(closest-side,transparent 0 16%,#050308c7 58%,#050308f5 100%)}
+.card.lgx-eclipse .fxm-ec-corona,.card.lgx-eclipse .fxm-ec-sun,.card.lgx-eclipse .fxm-ec-flare{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
+.card.lgx-eclipse .fxm-ec-corona{height:124%;opacity:var(--ecr,0);transform:scale(var(--ecrs,.6))}
+.card.lgx-eclipse .fxm-ec-corona b,.card.lgx-eclipse .fxm-ec-corona .acc{position:absolute;border-radius:50%}
+.card.lgx-eclipse .acc{left:50%;top:50%;width:128%;height:30%;translate:-50% -50%;background:radial-gradient(closest-side,transparent 56%,#8B0000aa 74%,#FF4B3533 84%,transparent 90%)}
+.card.lgx-eclipse .c1{inset:0;background:conic-gradient(#8B0000,#FF4B35 14%,#8B0000 30%,#050308 48%,#D71935 68%,#FF4B35 82%,#8B0000);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px))}
+.card.lgx-eclipse .c2{inset:9%;background:repeating-conic-gradient(#FF4B35 0 3.5deg,transparent 3.5deg 16deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));opacity:.8}
+.card.lgx-eclipse[data-lg-phase] .c1,.card.lgx-eclipse.is-revealing .c1,.card.lgx-eclipse.is-idle .c1{animation:vxSpin 26s linear infinite}
+.card.lgx-eclipse[data-lg-phase] .c2,.card.lgx-eclipse.is-revealing .c2,.card.lgx-eclipse.is-idle .c2{animation:vxSpin 42s linear infinite reverse}
+.card.lgx-eclipse .fxm-ec-sun{height:72%;opacity:var(--ecs,0);transform:scale(var(--ecss,.35))}
+.card.lgx-eclipse .disk{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,#050308 0 76%,#1a0508 100%);box-shadow:0 0 28px 8px #050308}
+.card.lgx-eclipse .limb{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(#8B0000,#FF4B35 12%,#FFD6D6 22%,#D71935 38%,#8B0000 55%,#FF4B35 74%,#8B0000);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3px))}
+.card.lgx-eclipse[data-lg-phase] .limb,.card.lgx-eclipse.is-revealing .limb,.card.lgx-eclipse.is-idle .limb{animation:vxSpin 22s linear infinite}
+.card.lgx-eclipse .fxm-ec-ribbons{opacity:var(--ecrib,0)}
+.card.lgx-eclipse .fxm-ec-ribbons i{position:absolute;left:50%;top:50%;width:var(--w);height:8px;margin-top:-4px;transform-origin:0 50%}
+.card.lgx-eclipse .fxm-ec-ribbons b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,transparent,#050308 12%,#8B0000 48%,#D71935 78%,transparent);transform-origin:18% 50%}
+.card.lgx-eclipse[data-lg-phase] .fxm-ec-ribbons i,.card.lgx-eclipse.is-revealing .fxm-ec-ribbons i{animation:vxSpin var(--t) linear var(--d) infinite}
+.card.lgx-eclipse[data-lg-phase] .fxm-ec-ribbons b,.card.lgx-eclipse.is-revealing .fxm-ec-ribbons b{animation:ecUndulate var(--u) ease-in-out var(--d) infinite alternate}
+.card.lgx-eclipse .fxm-ec-motes b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#FFD6D6,#FF4B35 48%,transparent 72%);opacity:0}
+.card.lgx-eclipse[data-lg-phase] .fxm-ec-motes{opacity:var(--ecm,0)}
+.card.lgx-eclipse[data-lg-phase] .fxm-ec-motes b{animation:ecSuck var(--t) linear var(--d) infinite}
+.card.lgx-eclipse[data-lg-phase="4"] .fxm-ec-motes b{animation-duration:calc(var(--t)*.6)}
+.card.lgx-eclipse[data-lg-phase="5"] .fxm-ec-motes b,.card.lgx-eclipse[data-lg-phase="gap"] .fxm-ec-motes b{animation-duration:calc(var(--t)*.38)}
+.card.lgx-eclipse .fxm-ec-flare{height:90%;border-radius:50%;opacity:var(--ecf,0);transform:scale(var(--ecfs,.4));background:radial-gradient(closest-side,#FFD6D6,#FF4B35 28%,#8B0000 56%,transparent 74%)}
+.card.lgx-eclipse .fxm-ec-wave i{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #D71935;opacity:0;box-shadow:0 0 16px #FF4B35}
+.card.lgx-eclipse .fxm-ec-wave .w2{border-color:#050308;border-width:8px;box-shadow:0 0 10px #8B0000}
+.card.lgx-eclipse .fxm-ec-wave .w3{width:72%;border-width:5px;border-color:#FF4B35;background:radial-gradient(closest-side,transparent 64%,#D7193533 76%,transparent 84%);box-shadow:0 0 22px #8B0000,inset 0 0 14px #D71935}
+.card.lgx-eclipse.is-revealing .fxm-ec-backdrop{animation:ecFade 1s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-sun{animation:ecSunRv .9s cubic-bezier(.3,.05,.2,1) both}
+.card.lgx-eclipse.is-revealing .fxm-ec-corona{animation:ecCoronaRv 1.35s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-ribbons{animation:ecRibRv .85s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-motes{opacity:1}
+.card.lgx-eclipse.is-revealing .fxm-ec-motes b{animation:ecOut .75s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-flare{animation:ecFlareRv .7s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-wave .w1{animation:ecRing .72s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ec-wave .w2{animation:ecRing .88s ease-out .06s both}
+.card.lgx-eclipse.is-revealing .fxm-ec-wave .w3{animation:ecRing 1.15s ease-out .04s both}
+.card.fx-ec-enter.is-revealing .cc{animation:ecEnter .74s cubic-bezier(.16,1,.3,1) .24s both}
+.card.lgx-eclipse.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,#FFD6D6cc,#FF4B3588 42%,transparent 72%);animation:lxTint .65s ease-out .3s both}
+.card.lgx-eclipse.is-idle .fxm-ec-backdrop,.card.lgx-eclipse.is-idle .fxm-ec-ribbons,.card.lgx-eclipse.is-idle .fxm-ec-flare,.card.lgx-eclipse.is-idle .fxm-ec-wave{display:none}
+.card.lgx-eclipse.is-idle .fxm-ec-sun{opacity:.95;transform:scale(1)}
+.card.lgx-eclipse.is-idle .fxm-ec-corona{opacity:.82;transform:scale(.78);animation:ecBreath 4.8s ease-in-out infinite}
+.card.lgx-eclipse.is-idle .fxm-ec-motes{opacity:1}
+.card.lgx-eclipse.is-idle .fxm-ec-motes b{animation:ecDrift calc(var(--t)*2.6) ease-in-out var(--d) infinite alternate}
+@keyframes ecUndulate{from{transform:scaleX(.62) skewX(-10deg)}to{transform:scaleX(1) skewX(12deg)}}
+@keyframes ecSuck{0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1)}14%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.15)}}
+@keyframes ecDrift{from{opacity:.25;transform:rotate(var(--a)) translateX(var(--orb)) scale(.7)}to{opacity:.85;transform:rotate(calc(var(--a) + 32deg)) translateX(calc(var(--orb)*.82)) scale(1)}}
+@keyframes ecOut{0%{opacity:1;transform:translate(calc(var(--sx)*.15),calc(var(--sy)*.15)) scale(1)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.35)}}
+@keyframes ecFade{from{opacity:1}to{opacity:0}}
+@keyframes ecSunRv{0%{opacity:1;transform:scale(.4)}18%{opacity:1;transform:scale(.14)}50%{opacity:.2;transform:scale(1.2)}100%{opacity:.95;transform:scale(1)}}
+@keyframes ecCoronaRv{0%{opacity:1;transform:scale(.48)}28%{opacity:1;transform:scale(1.55)}62%{opacity:.15;transform:scale(1.95)}100%{opacity:.82;transform:scale(.78)}}
+@keyframes ecRibRv{0%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.7) rotate(20deg)}}
+@keyframes ecFlareRv{0%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.85)}}
+@keyframes ecRing{0%{opacity:.95;transform:scale(.22)}100%{opacity:0;transform:scale(2.25)}}
+@keyframes ecEnter{0%{opacity:0;transform:scale(.58)}60%{opacity:1;transform:scale(1.045)}100%{opacity:1;transform:none}}
+@keyframes ecBreath{from{opacity:.5}to{opacity:.92}}
+@keyframes lxTint{0%,100%{opacity:0}40%{opacity:.8}}
+/* ===== LEGENDARY 6 — CHRONO FRACTURE (lgx-chrono): đồng hồ thời gian + tinh thể cyan. Chỉ scope .card.lgx-chrono ===== */
+.card.rarity-legendary.lgx-chrono.is-revealing .cc,.card.rarity-legendary.lgx-chrono.is-idle .cc{border-color:#00E5FF;box-shadow:0 0 0 2px #176B91,0 0 16px #00E5FFaa}
+.card.lgx-chrono[data-lg-phase="1"]{--chb:.4;--chr:.32;--chrs:1.38;--chh:.2;--chc:.12;--chf:0;--che:.12;--ch-spin:18s;--ch-spin2:13s;--h1:4.6s;--h2:2.5s}
+.card.lgx-chrono[data-lg-phase="2"]{--chb:.62;--chr:.78;--chrs:1.08;--chh:.85;--chc:.5;--chf:.15;--che:.5;--ch-spin:8s;--ch-spin2:5.4s;--h1:2s;--h2:1s}
+.card.lgx-chrono[data-lg-phase="3"]{--chb:.78;--chr:.95;--chrs:.9;--chh:1;--chc:.85;--chf:.6;--che:.85;--ch-spin:3.3s;--ch-spin2:2.1s;--h1:.82s;--h2:.4s}
+.card.lgx-chrono[data-lg-phase="4"]{--chb:.9;--chr:1;--chrs:.6;--chh:1;--chc:1;--chf:.95;--che:1;--ch-spin:1.1s;--ch-spin2:.68s;--h1:.3s;--h2:.15s}
+.card.lgx-chrono[data-lg-phase="5"],.card.lgx-chrono[data-lg-phase="gap"]{--chb:.95;--chr:1;--chrs:.38;--chh:1;--chc:1;--chf:1;--che:.3;--ch-spin:18s;--ch-spin2:13s;--h1:4s;--h2:2s}
+.card.lgx-chrono .fxm-ch-veil{inset:-36%;opacity:var(--chb,0);background:radial-gradient(closest-side,#071820ee,#03080ee0 60%,transparent 82%)}
+.card.lgx-chrono .fxm-ch-clock{inset:auto;left:50%;top:50%;height:132%;aspect-ratio:1;translate:-50% -50%;opacity:var(--chr,0);transform:scale(var(--chrs,1.35))}
+.card.lgx-chrono .fxm-ch-clock b{position:absolute;border-radius:50%}
+.card.lgx-chrono .d0{inset:0;background:repeating-conic-gradient(#00E5FF 0 .55deg,transparent .55deg 6deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 2px))}
+.card.lgx-chrono .d1{inset:8%;background:repeating-conic-gradient(#F2FCFF 0 1.6deg,transparent 1.6deg 30deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px))}
+.card.lgx-chrono .d2{inset:21%;border:1px solid #9BF6FFbb;box-shadow:0 0 14px #00E5FF55,inset 0 0 12px #176B9166}
+.card.lgx-chrono .hub{position:absolute;left:50%;top:50%;width:8px;height:8px;translate:-50% -50%;border-radius:50%;background:#F2FCFF;box-shadow:0 0 10px #00E5FF}
+.card.lgx-chrono[data-lg-phase] .d0{animation:vxSpin var(--ch-spin,18s) linear infinite}
+.card.lgx-chrono[data-lg-phase] .d1{animation:vxSpin var(--ch-spin2,12s) linear infinite reverse}
+.card.lgx-chrono[data-lg-phase] .d2{animation:vxSpin var(--ch-spin,18s) linear infinite reverse}
+.card.lgx-chrono[data-lg-phase="5"] .fxm-ch-clock b,.card.lgx-chrono[data-lg-phase="gap"] .fxm-ch-clock b,.card.lgx-chrono.is-revealing .fxm-ch-clock b{animation:none}
+.card.lgx-chrono .fxm-ch-hands{inset:auto;left:50%;top:50%;width:68%;aspect-ratio:1;translate:-50% -50%;opacity:var(--chh,0)}
+.card.lgx-chrono .fxm-ch-hands .h{position:absolute;left:50%;top:50%;width:2px;height:44%;transform-origin:50% 100%;translate:-50% -100%;border-radius:2px;background:linear-gradient(#F2FCFF,#00E5FF);box-shadow:0 0 8px #00E5FF}
+.card.lgx-chrono .fxm-ch-hands .h2{height:30%;width:3px;background:linear-gradient(#F2FCFF,#9DCEFF)}
+.card.lgx-chrono[data-lg-phase] .h1{animation:vxSpin var(--h1,4s) linear infinite}
+.card.lgx-chrono[data-lg-phase] .h2{animation:vxSpin var(--h2,1.6s) linear infinite}
+.card.lgx-chrono[data-lg-phase="5"] .h,.card.lgx-chrono[data-lg-phase="gap"] .h,.card.lgx-chrono.is-revealing .h{animation:none}
+.card.lgx-chrono .fxm-ch-echo{opacity:var(--che,0)}
+.card.lgx-chrono .fxm-ch-echo i{position:absolute;inset:var(--vo,13.2%);border-radius:18px;border:2px solid #00E5FF;background:linear-gradient(160deg,#00E5FF18,transparent 62%);box-shadow:inset 0 0 14px #00E5FF44;opacity:0}
+.card.lgx-chrono[data-lg-phase] .fxm-ch-echo i{opacity:var(--o);animation:chEcho 1.7s ease-in-out var(--d) infinite alternate}
+.card.lgx-chrono .fxm-ch-crystals{opacity:var(--chc,0)}
+.card.lgx-chrono .fxm-ch-crystals b{position:absolute;width:var(--s);height:calc(var(--s)*1.55);margin:calc(var(--s)*-.75) 0 0 calc(var(--s)/-2);background:linear-gradient(165deg,#F2FCFF,#00E5FF 42%,#176B91);clip-path:polygon(50% 0,100% 32%,80% 100%,20% 100%,0 32%);opacity:0}
+.card.lgx-chrono .fxm-ch-crystals b:nth-child(3n){background:linear-gradient(165deg,#F2FCFF,#9BF6FF 48%,#176B91)}
+.card.lgx-chrono .fxm-ch-crystals b:nth-child(3n+1){background:linear-gradient(200deg,#F2FCFF,#9DCEFF 40%,#176B91)}
+.card.lgx-chrono[data-lg-phase] .fxm-ch-crystals b{opacity:.92;animation:chHover 2.7s ease-in-out var(--d) infinite alternate}
+.card.lgx-chrono .fxm-ch-cracks{opacity:var(--chf,0)}
+.card.lgx-chrono .fxm-ch-cracks svg{width:100%;height:100%;overflow:visible}
+.card.lgx-chrono .fxm-ch-cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1}
+.card.lgx-chrono .fxm-ch-cracks .g{stroke:#00E5FF;stroke-width:4px;opacity:.4}
+.card.lgx-chrono .fxm-ch-cracks .k{stroke:#F2FCFF;stroke-width:1.3px}
+.card.lgx-chrono[data-lg-phase="3"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="4"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="5"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="gap"] .fxm-ch-cracks path{animation:chDraw .85s ease-out both}
+.card.lgx-chrono .fxm-ch-wave i{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #00E5FF;opacity:0;box-shadow:0 0 16px #00E5FF,inset 0 0 10px #9BF6FF}
+.card.lgx-chrono .fxm-ch-wave .cw2{width:34%;border-color:#F2FCFF;border-width:2px}
+.card.lgx-chrono.is-revealing .fxm-ch-veil{animation:ecFade 1.05s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-ch-clock{animation:chClockRv 1.25s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-ch-hands{animation:ecFade .35s ease-out .05s both}
+.card.lgx-chrono.is-revealing .fxm-ch-echo{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-ch-echo i{animation:chEchoOut .62s ease-out var(--d) both}
+.card.lgx-chrono.is-revealing .fxm-ch-crystals{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-ch-crystals b{animation:chShatter 1.05s cubic-bezier(.2,.75,.2,1) var(--d) both}
+.card.lgx-chrono.is-revealing .fxm-ch-cracks{opacity:1;animation:ecFade .95s ease-out .15s both}
+.card.lgx-chrono.is-revealing .fxm-ch-cracks path{animation:chCrackPop .7s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-ch-wave .cw{animation:chRing .78s ease-out .1s both}
+.card.lgx-chrono.is-revealing .fxm-ch-wave .cw2{animation:chRing .66s ease-out .2s both}
+.card.fx-ch-enter.is-revealing .cc{animation:chEnter .8s cubic-bezier(.16,.84,.3,1) .16s both}
+.card.lgx-chrono.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,#F2FCFFcc,#00E5FF66 46%,transparent 72%);animation:lxTint .5s ease-out .18s both}
+.card.lgx-chrono.is-idle .fxm-ch-veil,.card.lgx-chrono.is-idle .fxm-ch-hands,.card.lgx-chrono.is-idle .fxm-ch-echo,.card.lgx-chrono.is-idle .fxm-ch-cracks,.card.lgx-chrono.is-idle .fxm-ch-wave{display:none}
+.card.lgx-chrono.is-idle .fxm-ch-clock{opacity:.62;transform:scale(.72)}
+.card.lgx-chrono.is-idle .d0{animation:vxSpin 34s linear infinite}
+.card.lgx-chrono.is-idle .d1{animation:vxSpin 52s linear infinite reverse}
+.card.lgx-chrono.is-idle .d2{opacity:.4;animation:none}
+.card.lgx-chrono.is-idle .fxm-ch-crystals{opacity:1}
+.card.lgx-chrono.is-idle .fxm-ch-crystals b{animation:chFade .7s ease-out var(--d) both,chHover 5.6s ease-in-out var(--d) infinite alternate}
+.card.lgx-chrono.is-idle .fxm-ch-crystals b:nth-child(n+5){display:none}
+.card.lgx-chrono.is-idle .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#9BF6FF77 50%,transparent 58%);transform:translateX(-140%);animation:chSweep 8.6s ease-in-out infinite}
+@keyframes chEcho{from{transform:translate(var(--dx),var(--dy)) scale(.97)}to{transform:translate(calc(var(--dx)*1.65),calc(var(--dy)*1.45)) scale(1.03)}}
+@keyframes chEchoOut{0%{opacity:var(--o);transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35)) scale(.9)}100%{opacity:0;transform:translate(calc(var(--dx)*2.4),calc(var(--dy)*2.2)) scale(1.08)}}
+@keyframes chHover{from{transform:translate(0,0) rotate(var(--r))}to{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + 16deg))}}
+@keyframes chShatter{0%{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}42%{opacity:1;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r) + 80deg)) scale(1.08)}100%{opacity:0;transform:translate(0,0) rotate(var(--r)) scale(.2)}}
+@keyframes chFade{from{opacity:0}to{opacity:.88}}
+@keyframes chDraw{from{stroke-dashoffset:1;opacity:.3}to{stroke-dashoffset:0;opacity:1}}
+@keyframes chCrackPop{0%{stroke-dashoffset:0;opacity:1}45%{opacity:1}100%{opacity:0}}
+@keyframes chClockRv{0%{opacity:1;transform:scale(.38)}22%{opacity:1;transform:scale(.38)}68%{opacity:.12;transform:scale(1.12)}100%{opacity:.62;transform:scale(.72)}}
+@keyframes chRing{0%{opacity:1;transform:scale(.18)}100%{opacity:0;transform:scale(2.15)}}
+@keyframes chEnter{0%{opacity:0;transform:scale(.74) translate(-10px,4px)}30%{opacity:.8;transform:scale(.92) translate(7px,-3px)}52%{opacity:1;transform:scale(1.03) translate(-2px,1px)}100%{opacity:1;transform:none}}
+@keyframes chSweep{0%,72%{transform:translateX(-140%);opacity:0}80%{opacity:1}94%,100%{transform:translateX(140%);opacity:0}}
+@media(max-width:620px){
+.card.lgx-chrono.is-idle .fxm-ch-crystals b:nth-child(n+4){display:none}
+.card.lgx-chrono .fxm-ch-hands{width:76%}
+.card.lgx-eclipse.is-idle .fxm-ec-corona{transform:scale(.9)}
+.card.lgx-chrono.is-idle .fxm-ch-clock{transform:scale(.8)}
+}
+@media(prefers-reduced-motion:reduce){
+.card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{display:none}
+.card.lgx-eclipse .cc,.card.lgx-chrono .cc,.card.lgx-eclipse .cc::before,.card.lgx-chrono .cc::before,.card.lgx-chrono .cc::after{animation:none!important}
+}
 /* ===== CHẾ ĐỘ ONLY LEGENDARY: nút #legMode (tắt = tím tối như #rs, bật = vàng/tím nổi bật) ===== */
 #legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
@@ -796,7 +946,7 @@ function pickChar(pool,tier,ex){
 /* ===== THỜI GIAN HIỆU ỨNG (ms) — nguồn cấu hình duy nhất, chỉnh tại đây ===== */
 const EFX=window.RARITY_EFFECTS={
   common:{suspense:0,reveal:0},uncommon:{suspense:400,reveal:450},rare:{suspense:850,reveal:700},
-  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{},"lgx-divine":{},"lgx-cosmic":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
+  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{},"lgx-divine":{},"lgx-cosmic":{},"lgx-eclipse":{},"lgx-chrono":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
 };
 /* ===== ANIMATION CONTROLLER (window.AyCFX) =====
    Vòng đời mỗi bên: (không có) -> is-hidden -> is-suspense -> is-revealing -> is-idle
@@ -804,7 +954,7 @@ const EFX=window.RARITY_EFFECTS={
    Mỗi lần play() đều cancel() lượt cũ trước; mọi timer đều kiểm tra token nên lượt cũ không thể chạy tiếp. */
 const FX=window.AyCFX=(function(){
   const RAR=["common","uncommon","rare","epic","legendary"],ST=["is-hidden","is-suspense","is-revealing","is-idle"];
-  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic"]},WEIGHTS={legendary:{"lgx-inferno":.25,"lgx-thunder":.25,"lgx-divine":.25,"lgx-cosmic":.25}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
+  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono"]},WEIGHTS={legendary:{"lgx-inferno":.166667,"lgx-thunder":.166667,"lgx-divine":.166667,"lgx-cosmic":.166667,"lgx-eclipse":.166667,"lgx-chrono":.166665}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
   const pickW=(L,w)=>{if(!w)return L[Math.floor(Math.random()*L.length)];let t=0;L.forEach(k=>t+=w[k]||0);let x=Math.random()*t;for(const k of L){x-=w[k]||0;if(x<0)return k}return L[0]};
   const mods=new Map(),off=new Set(),subs=[],run={},SKIP={};   // SKIP[biến thể] = tên module dùng chung bị bỏ qua
   const dbg=/[?&]fxdebug=1/.test(location.search);if(dbg)document.body.classList.add("fx-debug");
@@ -1022,7 +1172,7 @@ const lgImpact=(name,variant,C)=>FX.register({name,rarities:["legendary"],varian
 const lgBolt=(W,H,side)=>{const l=side==="B",x0=W*(l?lgR(.05,.1):lgR(.9,.95)),d=lgZig(x0,-H*.08,x0+(l?-1:1)*W*.01,H*.92,8,W*.025);   // chỉ phía trong thẻ (phía ngoài sát mép trang)
           // idle 2: tia sét đen ở rìa thẻ
   return `<svg class="lgb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path class="o" pathLength="1" style="stroke-width:9px" d="${d}"/><path class="m" pathLength="1" style="stroke-width:5px" d="${d}"/><path class="k" pathLength="1" style="stroke-width:2.6px" d="${d}"/></svg>`};
-/* ===== LEGENDARY — 2 BIẾN THỂ ĐỘC LẬP, random 50/50 mỗi lượt Legendary (AyCFX.setVariantWeights / forceVariant) =====
+/* ===== LEGENDARY — biến thể độc lập (AyCFX.setVariantWeights / forceVariant). Xác suất ở WEIGHTS, không gắn cứng 50/50. =====
    lgx-inferno = PURPLE INFERNO
      suspense: backdrop, aura, ring, lines, core, particles, flame-back/side/core
      reveal  : lg-void (nổ năng lượng), lg-entrance, lg-impact, lg-inferno (lửa bùng)
@@ -1035,9 +1185,9 @@ const lgBolt=(W,H,side)=>{const l=side==="B",x0=W*(l?lgR(.05,.1):lgR(.9,.95)),d=
 /* ===== LEGENDARY VARIANT 3 & 4: DIVINE ASCENSION (lgx-divine) và COSMIC COLLAPSE (lgx-cosmic) =====
    Mỗi biến thể = bộ module riêng (dv-* / cs-*) có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
    Dùng chung duy nhất lg-phase (đồng hồ phase) và lg-card-hold (ẩn thẻ lúc suspense); mọi layer tím của Inferno/Thunder bị bỏ qua qua FX.skipFor.
-   Chọn ngẫu nhiên 25% mỗi biến thể nằm trong engine (WEIGHTS.legendary), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
+   Chọn ngẫu nhiên đều 6 biến thể Legendary trong engine (WEIGHTS.legendary ≈ 16.67% mỗi cái), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
 const LG_SHARED=["sweep","burst","backdrop","aura","ring","lines","core","particles","lg-entrance","lg-foil"];
-FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED);
+FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED).skipFor("lgx-eclipse",LG_SHARED).skipFor("lgx-chrono",LG_SHARED);
 const lgVar=(name,variant,mount,extra)=>FX.register(Object.assign({name,rarities:["legendary"],variant,mount:mount||function(){}},extra||{}));
 const lgCls=cls=>({mount(c){c.el.classList.add(cls)},unmount(c){c.el.classList.remove(cls)}});
 /* --- DIVINE ASCENSION: thứ tự đăng ký = thứ tự layer --- */
@@ -1068,6 +1218,39 @@ lgVar("cs-core","lgx-cosmic");
 lgVar("cs-wave","lgx-cosmic");
 lgVar("cs-flash","lgx-cosmic",c=>{c.layer.innerHTML='<i class="csf f1"></i><i class="csf f2"></i>'});
 lgVar("cs-enter","lgx-cosmic",null,lgCls("fx-cs-enter"));
+/* ===== LEGENDARY 5 & 6: ABYSSAL ECLIPSE (lgx-eclipse / ec-*) và CHRONO FRACTURE (lgx-chrono / ch-*).
+   Module riêng, chỉ chạy đúng variant. Dùng chung lg-phase + lg-card-hold. Không sửa hiệu ứng cũ. ===== */
+lgVar("ec-backdrop","lgx-eclipse");
+lgVar("ec-ribbons","lgx-eclipse",c=>{const n=c.mobile?3:5;let h="";
+  for(let i=0;i<n;i++)h+=`<i style="--w:${lgR(34,50).toFixed(0)}%;--t:${lgR(9,14).toFixed(1)}s;--d:-${lgR(0,6).toFixed(1)}s;--u:${lgR(1.4,2.2).toFixed(1)}s"><b></b></i>`;
+  c.layer.innerHTML=h});
+lgVar("ec-corona","lgx-eclipse",c=>{c.layer.innerHTML='<b class="acc"></b><b class="spin c1"></b><b class="spin c2"></b>'});
+lgVar("ec-sun","lgx-eclipse",c=>{c.layer.innerHTML='<i class="disk"></i><i class="limb"></i>'});
+lgVar("ec-motes","lgx-eclipse",c=>{const n=c.mobile?6:11,w=c.fx.clientWidth||400,h=c.fx.clientHeight||260,orb=Math.round(Math.min(w,h)*(c.mobile?0.3:0.36));let s="";
+  for(let i=0;i<n;i++){const a=lgR(0,6.283),r=lgR(.55,.98);
+    s+=`<b style="--sx:${Math.round(Math.cos(a)*w/2*r)}px;--sy:${Math.round(Math.sin(a)*h/2*r)}px;--a:${Math.round(a*57.3)}deg;--orb:${orb}px;--s:${Math.round(lgR(3,6))}px;--t:${lgR(1.5,2.5).toFixed(2)}s;--d:-${lgR(0,2).toFixed(2)}s"></b>`}
+  c.layer.innerHTML=s});
+lgVar("ec-flare","lgx-eclipse");
+lgVar("ec-wave","lgx-eclipse",c=>{c.layer.innerHTML='<i class="w1"></i><i class="w2"></i><i class="w3"></i>'});
+lgVar("ec-enter","lgx-eclipse",null,lgCls("fx-ec-enter"));
+function chCrack(x0,y0,x1,y1){const P=[[x0,y0]],n=5;
+  for(let i=1;i<n;i++){const t=i/n;P.push([x0+(x1-x0)*t+(i%2?1:-1)*lgR(1.2,3.4),y0+(y1-y0)*t+lgR(-2.2,2.2)])}
+  P.push([x1,y1]);return "M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
+lgVar("ch-veil","lgx-chrono");
+lgVar("ch-clock","lgx-chrono",c=>{c.layer.innerHTML='<b class="d0"></b><b class="d1"></b><b class="d2"></b><i class="hub"></i>'});
+lgVar("ch-echo","lgx-chrono",c=>{const G=c.mobile?[[-12,7,.42,0],[12,-6,.28,.18]]:[[-16,8,.5,0],[15,-7,.34,.14],[-6,-13,.22,.28]];
+  c.layer.innerHTML=G.map(g=>`<i style="--dx:${g[0]}px;--dy:${g[1]}px;--o:${g[2]};--d:${g[3]}s"></i>`).join("")});
+lgVar("ch-crystals","lgx-chrono",c=>{const n=c.mobile?5:8;let h="";
+  for(let i=0;i<n;i++){const a=(i/n)*6.2832+lgR(-.2,.2),x=50+Math.cos(a)*lgR(34,44),y=50+Math.sin(a)*lgR(30,42);
+    h+=`<b style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--tx:${Math.round(Math.cos(a)*lgR(80,140))}px;--ty:${Math.round(Math.sin(a)*lgR(70,120))}px;--dx:${Math.round(Math.cos(a)*12)}px;--dy:${Math.round(Math.sin(a)*14)}px;--r:${Math.round(a*57.3)}deg;--s:${Math.round(lgR(c.mobile?8:10,c.mobile?12:16))}px;--d:${(i*.045).toFixed(2)}s"></b>`}
+  c.layer.innerHTML=h});
+lgVar("ch-cracks","lgx-chrono",c=>{const n=c.mobile?4:7;let d="";
+  for(let i=0;i<n;i++){const a=i/n*6.283+lgR(-.25,.25),r1=lgR(40,48),p=chCrack(50+Math.cos(a)*6,50+Math.sin(a)*6,50+Math.cos(a)*r1,50+Math.sin(a)*r1);
+    d+=`<path class="g" pathLength="1" d="${p}"/><path class="k" pathLength="1" d="${p}"/>`}
+  c.layer.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${d}</svg>`});
+lgVar("ch-hands","lgx-chrono",c=>{c.layer.innerHTML='<i class="h h1"></i><i class="h h2"></i>'});
+lgVar("ch-wave","lgx-chrono",c=>{c.layer.innerHTML='<i class="cw"></i><i class="cw cw2"></i>'});
+lgVar("ch-enter","lgx-chrono",null,lgCls("fx-ch-enter"));
 lgImpact("lg-impact","lgx-inferno",["#c15bff","#FFD76A","#ffffff"]);
 lgImpact("bt-impact","lgx-thunder",["#CFA8FF","#F2DFFF","#ffffff"]);
 FX.register({name:"bt-cloud",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="btc"></i>'}});        // mây giông phía trên thẻ
