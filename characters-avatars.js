@@ -1,6 +1,6 @@
 /*
  * characters-avatars.js
- * 124 nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
+ * 154 nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
  *
  * Cách dùng (chạy trong trình duyệt):
  *   <script src="characters-avatars.js"></script>
@@ -20,11 +20,11 @@
 
   // Series -> danh sách nhân vật
   const RAW = {
-    "Dragon Ball": ["Goku", "Vegeta", "Gohan", "Piccolo", "Frieza", "Cell", "Majin Buu", "Krillin", "Beerus"],
+    "Dragon Ball": ["Goku", "Vegeta", "Gohan", "Piccolo", "Frieza", "Cell", "Majin Buu", "Krillin", "Beerus", "Jiren"],
     "One Piece": ["Luffy", "Zoro", "Sanji", "Nami", "Usopp", "Whitebeard", "Kaido", "Nico Robin"],
     "Naruto": ["Naruto", "Sasuke", "Itachi", "Madara", "Kakashi", "Minato", "Jiraiya", "Rock Lee", "Obito", "Pain", "Hashirama", "Gaara"],
     "Bleach": ["Ichigo", "Aizen", "Byakuya", "Kenpachi", "Yamamoto", "Renji", "Uryu"],
-    "Jujutsu Kaisen": ["Gojo", "Sukuna", "Toji", "Yuji Itadori", "Megumi", "Nanami", "Mahito"],
+    "Jujutsu Kaisen": ["Gojo", "Sukuna", "Toji", "Yuji Itadori", "Megumi", "Nanami", "Mahito", "Yuta", "Hakari"],
     "Demon Slayer": ["Giyu", "Tanjiro", "Zenitsu", "Inosuke", "Muzan", "Rengoku", "Akaza", "Nezuko"],
     "My Hero Academia": ["All Might", "Deku", "Bakugo", "Todoroki", "Shigaraki"],
     "Attack on Titan": ["Levi", "Eren", "Mikasa", "Armin", "Reiner"],
@@ -47,7 +47,10 @@
     "JoJo": ["Jotaro", "DIO"],
     "Hellsing": ["Alucard"],
     "Code Geass": ["Lelouch"],
-    "Slime": ["Rimuru"],
+    "Slime": ["Rimuru", "Benimaru", "Hakurou", "Shion", "Souei", "Shuna", "Guy Crimson", "Rudra", "Chronoa", "Velzard", "Velgrynd", "Veldora", "Veldanava", "Ivarage", "Feldway", "Diablo", "Testarossa", "Carrera", "Ultima", "Geld", "Milim", "Dino", "Cornu", "Tatsuya Kondou"],
+    "Demon King Academy": ["Anos"],
+    "Frieren": ["Frieren", "Fern"],
+    "Fire Force": ["Shinra"],
     "Overlord": ["Ainz"],
     "Rurouni Kenshin": ["Kenshin"],
     "Dr. Stone": ["Senku"],
@@ -80,6 +83,7 @@
     "Power": "Power Chainsaw Man", "Loid": "Loid Forger", "Yor": "Yor Forger", "Jotaro": "Jotaro Kujo",
     "Lelouch": "Lelouch Lamperouge", "Rimuru": "Rimuru Tempest", "Ainz": "Ainz Ooal Gown", "Kenshin": "Kenshin Himura",
     "Senku": "Senku Ishigami", "Kaneki": "Ken Kaneki", "Spike": "Spike Spiegel", "Gintoki": "Gintoki Sakata",
+    "Veldora": "Veldora Tempest", "Milim": "Milim Nava", "Anos": "Anos Voldigoad", "Yuta": "Yuuta Okkotsu", "Hakari": "Kinji Hakari", "Shinra": "Shinra Kusakabe",
     "Eva-01": "Evangelion Unit-01", "Hinata Shoyo": "Shouyou Hinata", "Kuroko": "Tetsuya Kuroko", "Okabe": "Rintarou Okabe", "Homura": "Homura Akemi"
   };
 
