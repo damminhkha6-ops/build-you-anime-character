@@ -446,6 +446,120 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 @keyframes btCloudIn{from{opacity:0}to{opacity:.5}}
 @keyframes btZap{0%{opacity:.45}10%{opacity:1}30%{opacity:.5}50%{opacity:.95}100%{opacity:.45}}
 @keyframes btBlink{0%,100%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1.3)}16%{opacity:0}30%{opacity:.8}38%{opacity:0}}
+/* ===== LEGENDARY VARIANT 3: DIVINE ASCENSION (thần quang giáng thế — đen/vàng) và 4: COSMIC COLLAPSE (vũ trụ sụp đổ — xanh/tím) =====
+   Chỉ scope .card.lgx-divine / .card.lgx-cosmic. Suspense dùng data-lg-phase của lg-phase (biến theo phase + --pd/--pe dùng chung);
+   reveal dùng delay tuyệt đối gắn với .is-revealing; idle chỉ còn viền tĩnh (hiệu ứng "trở về bình thường"). */
+.card.lgx-divine,.card.lgx-cosmic{--vo:13.2%}
+@media(max-width:620px){.card.lgx-divine,.card.lgx-cosmic{--vo:8.33%}}
+.card.rarity-legendary.lgx-divine.is-revealing .cc,.card.rarity-legendary.lgx-divine.is-idle .cc{border-color:#FFD76A;box-shadow:0 0 0 2px #6b4a00,0 0 16px #ffd76acc}
+.card.rarity-legendary.lgx-cosmic.is-revealing .cc,.card.rarity-legendary.lgx-cosmic.is-idle .cc{border-color:#8fe3ff;box-shadow:0 0 0 2px #1b1f6b,0 0 18px #7c4dffcc}
+.card.lgx-divine .cc::before,.card.lgx-cosmic .cc::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+.card.lgx-divine .cc::before{background:radial-gradient(closest-side,transparent 35%,#ffe9a0aa 80%,#fff6d0cc)}
+.card.lgx-cosmic .cc::before{background:radial-gradient(closest-side,transparent 35%,#8fe3ff88 80%,#d9e8ffcc)}
+.card.lgx-divine.is-revealing .cc::before{animation:vxFlash .55s ease-in-out 1s both}
+.card.lgx-cosmic.is-revealing .cc::before{animation:vxFlash .4s ease-in-out 1.25s both}
+@keyframes vxFlash{0%,100%{opacity:0}40%{opacity:1}}
+@keyframes vxSpin{to{transform:rotate(360deg)}}
+@keyframes vxFade{from{opacity:1}to{opacity:0}}
+/* ---------- DIVINE ASCENSION ---------- */
+.card.lgx-divine[data-lg-phase="1"]{--dvb:.55;--dvh:.25;--dvhs:.5;--dvr:0;--dvrs:.3;--dvm:0;--dvbm:0;--dvbo:0;--dvc:.15;--dvcs:.3}
+.card.lgx-divine[data-lg-phase="2"]{--dvb:.75;--dvh:.6;--dvhs:.85;--dvr:.35;--dvrs:.6;--dvm:.6;--dvbm:0;--dvbo:0;--dvc:.25;--dvcs:.45}
+.card.lgx-divine[data-lg-phase="3"]{--dvb:.85;--dvh:.8;--dvhs:1;--dvr:.6;--dvrs:.85;--dvm:1;--dvbm:.25;--dvbo:.4;--dvc:.4;--dvcs:.6}
+.card.lgx-divine[data-lg-phase="4"]{--dvb:.95;--dvh:1;--dvhs:1.12;--dvr:.9;--dvrs:1.1;--dvm:1;--dvbm:.7;--dvbo:.8;--dvc:.65;--dvcs:.8}
+.card.lgx-divine[data-lg-phase="5"],.card.lgx-divine[data-lg-phase="gap"]{--dvb:1;--dvh:.9;--dvhs:.78;--dvr:1;--dvrs:.6;--dvm:.8;--dvbm:1;--dvbo:1;--dvc:1;--dvcs:1}
+.fxm-dv-backdrop{inset:-45% -35%;opacity:var(--dvb,0);background:radial-gradient(closest-side,#3a2a06,#0b0803f2 62%,transparent)}
+.fxm-dv-halo,.fxm-dv-rays{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
+.fxm-dv-halo{height:120%;opacity:var(--dvh,0);transform:scale(var(--dvhs,.5))}
+.fxm-dv-halo b,.fxm-dv-rays b{position:absolute;border-radius:50%}
+.fxm-dv-halo .h1{inset:0;background:radial-gradient(closest-side,transparent 70%,#ffd76a55 80%,#fff0b0 86%,#ffd76a 90%,transparent 100%)}
+.fxm-dv-halo .h2{inset:-12%;background:radial-gradient(closest-side,transparent 78%,#ffd76a33 90%,transparent)}
+.fxm-dv-halo .h3{inset:8%;background:repeating-conic-gradient(#ffe9a0 0 .8deg,transparent .8deg 6deg);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%);mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%)}
+.fxm-dv-rays{height:150%;opacity:var(--dvr,0);transform:scale(var(--dvrs,.3))}
+.fxm-dv-rays b{inset:0;-webkit-mask:radial-gradient(closest-side,transparent 12%,#000 28%,transparent 72%);mask:radial-gradient(closest-side,transparent 12%,#000 28%,transparent 72%)}
+.fxm-dv-rays .r1{background:repeating-conic-gradient(#ffd76a88 0 3deg,transparent 3deg 14deg)}
+.fxm-dv-rays .r2{inset:6%;background:repeating-conic-gradient(#fff3c477 0 1.5deg,transparent 1.5deg 9deg)}
+.card.lgx-divine[data-lg-phase] .fxm-dv-halo .h3,.card.lgx-divine.is-revealing .fxm-dv-halo .h3,.card.lgx-divine[data-lg-phase] .fxm-dv-rays .r1,.card.lgx-divine.is-revealing .fxm-dv-rays .r1{animation:vxSpin 50s linear infinite}
+.card.lgx-divine[data-lg-phase] .fxm-dv-rays .r2,.card.lgx-divine.is-revealing .fxm-dv-rays .r2{animation:vxSpin 38s linear infinite reverse}
+.fxm-dv-beam{inset:-50% 37% 30%;transform-origin:50% 0;opacity:var(--dvbo,0);transform:scaleY(var(--dvbm,0));background:linear-gradient(to bottom,transparent,#fff6cc99 35%,#ffd76ae6 75%,#fffbe0 92%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.fxm-dv-core{inset:auto;left:50%;top:50%;height:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:var(--dvc,0);transform:scale(var(--dvcs,.3));background:radial-gradient(closest-side,#fff,#fff3c4 25%,#ffd76a 50%,transparent 74%)}
+.fxm-dv-motes{opacity:var(--dvm,0)}
+.fxm-dv-motes b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff,#ffd76a 50%,transparent 72%)}
+.card.lgx-divine[data-lg-phase] .fxm-dv-motes b,.card.lgx-divine.is-revealing .fxm-dv-motes b{animation:dvRise var(--t) linear var(--d) infinite}
+.fxm-dv-glow{inset:var(--vo);border-radius:21px;opacity:0;box-shadow:0 0 50px 16px #ffd76acc,0 0 100px 30px #ffb30055}
+.dvf{position:absolute;inset:-20%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fffbe6,#ffe08a 28%,#ffb300aa 55%,transparent 76%)}
+.dvr{position:absolute;left:50%;top:50%;width:55%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #FFD76A;opacity:0}
+.dvr2{border-width:2px;border-color:#fff3c4}
+/* reveal 1600ms: 0 Radiance Burst | 200-1200 giáng thế | 1000-1600 thẻ phát sáng rồi trở về bình thường */
+.card.lgx-divine.is-revealing .fxm-dv-backdrop{animation:vxFade 1.2s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-halo{animation:dvHaloR 1.5s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-rays{animation:dvRaysR 1.5s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-beam{animation:dvBeamR .7s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-core{animation:dvCoreR .9s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-motes{animation:vxFade 1.2s ease-out both}
+.card.lgx-divine.is-revealing .fxm-dv-glow{animation:dvGlow .6s ease-in-out 1s both}
+.card.lgx-divine.is-revealing .dvf{animation:dvFlash .5s ease-out both}
+.card.lgx-divine.is-revealing .dvr{animation:dvRingOut .8s ease-out both}
+.card.lgx-divine.is-revealing .dvr2{animation-delay:.1s}
+.card.fx-dv-enter.is-revealing .cc{animation:dvEnter 1s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes dvRise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}50%{transform:translate(calc(var(--dx)*-.6),calc(var(--rise)*-.5))}85%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),calc(var(--rise)*-1)) scale(.3)}}
+@keyframes dvHaloR{0%{opacity:1;transform:scale(.75)}20%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes dvRaysR{0%{opacity:1;transform:scale(.6)}25%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(2)}}
+@keyframes dvBeamR{0%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scale(2.2,1)}}
+@keyframes dvCoreR{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(3)}}
+@keyframes dvGlow{0%,100%{opacity:0}40%{opacity:1}}
+@keyframes dvFlash{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(1.4)}}
+@keyframes dvRingOut{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2)}}
+@keyframes dvEnter{0%{opacity:0;transform:translateY(-34%) scale(.82)}60%{opacity:1;transform:translateY(3%) scale(1.02)}100%{opacity:1;transform:none}}
+/* ---------- COSMIC COLLAPSE ---------- */
+.card.lgx-cosmic[data-lg-phase="1"]{--csb:.8;--csv:.25;--csvs:.5;--cso:0;--csos:1.4;--csw:0;--csws:.5;--csc:.1;--cscs:.2}
+.card.lgx-cosmic[data-lg-phase="2"]{--csb:.9;--csv:.7;--csvs:.85;--cso:.8;--csos:1.15;--csw:0;--csws:.6;--csc:.2;--cscs:.3}
+.card.lgx-cosmic[data-lg-phase="3"]{--csb:.95;--csv:.9;--csvs:1.05;--cso:1;--csos:1;--csw:.5;--csws:.9;--csc:.3;--cscs:.4}
+.card.lgx-cosmic[data-lg-phase="4"]{--csb:1;--csv:1;--csvs:1.5;--cso:1;--csos:.9;--csw:.9;--csws:1.5;--csc:.5;--cscs:.5}
+.card.lgx-cosmic[data-lg-phase="5"],.card.lgx-cosmic[data-lg-phase="gap"]{--csb:1;--csv:.8;--csvs:.25;--cso:.8;--csos:.3;--csw:.3;--csws:.3;--csc:1;--cscs:1}
+.fxm-cs-space{inset:-45% -35%;opacity:var(--csb,0);background:radial-gradient(closest-side,#04061a,#050724e6 60%,transparent)}
+.fxm-cs-space::before,.fxm-cs-space::after{content:"";position:absolute;inset:0}
+.fxm-cs-space::before{background:radial-gradient(1.5px 1.5px at 8% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 70%,#bfe9ff 50%,transparent),radial-gradient(1.5px 1.5px at 35% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 52% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 66% 82%,#d9c8ff 50%,transparent),radial-gradient(1px 1px at 78% 40%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 90% 64%,#bfe9ff 50%,transparent)}
+.fxm-cs-space::after{background:radial-gradient(1px 1px at 15% 45%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 88%,#d9c8ff 50%,transparent),radial-gradient(1px 1px at 44% 55%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 60% 25%,#bfe9ff 50%,transparent),radial-gradient(1px 1px at 72% 70%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 85% 15%,#fff 50%,transparent),radial-gradient(1px 1px at 95% 85%,#bfe9ff 50%,transparent);animation:csTwinkle 3s ease-in-out infinite alternate}
+.fxm-cs-vortex,.fxm-cs-orbit,.fxm-cs-warp,.fxm-cs-wave{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
+.fxm-cs-vortex{height:150%;opacity:var(--csv,0);transform:perspective(900px) rotateX(52deg) scale(var(--csvs,.5))}
+.fxm-cs-vortex svg{position:absolute;inset:0;width:100%;height:100%}
+.card.lgx-cosmic[data-lg-phase] .fxm-cs-vortex .cva,.card.lgx-cosmic.is-revealing .fxm-cs-vortex .cva{animation:vxSpin 14s linear infinite}
+.card.lgx-cosmic[data-lg-phase] .fxm-cs-vortex .cvb,.card.lgx-cosmic.is-revealing .fxm-cs-vortex .cvb{animation:vxSpin 26s linear infinite reverse}
+.fxm-cs-orbit{height:150%;opacity:var(--cso,0);transform:perspective(900px) rotateX(58deg) scale(var(--csos,1.4))}
+.fxm-cs-orbit b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%)}
+.fxm-cs-orbit b.sh{width:calc(var(--s)*1.2);height:calc(var(--s)*2.2);border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--c)}
+.card.lgx-cosmic[data-lg-phase] .fxm-cs-orbit b,.card.lgx-cosmic.is-revealing .fxm-cs-orbit b{animation:csOrb var(--t) linear var(--d) infinite}
+.fxm-cs-warp{height:120%;opacity:var(--csw,0);transform:scale(var(--csws,.5))}
+.fxm-cs-warp i{position:absolute;inset:0;border-radius:50%;border:1.5px solid #8fe3ffaa;opacity:0}
+.card.lgx-cosmic[data-lg-phase] .fxm-cs-warp i{animation:csWarp 2.4s ease-in infinite}
+.fxm-cs-warp i:nth-child(2){animation-delay:-.8s!important}.fxm-cs-warp i:nth-child(3){animation-delay:-1.6s!important}
+.fxm-cs-core{inset:auto;left:50%;top:50%;height:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:var(--csc,0);transform:scale(var(--cscs,.2));background:radial-gradient(closest-side,#fff,#bfe9ff 22%,#7c4dff 50%,transparent 74%)}
+.fxm-cs-wave{height:110%;border-radius:50%;opacity:0;border:5px solid #8fe3ff;box-shadow:0 0 18px #7c4dff,inset 0 0 18px #7c4dff}
+.csf{position:absolute;inset:-20%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#bfe9ff 22%,#7c4dff 50%,#3da5ff44 68%,transparent 78%)}
+.card.lgx-cosmic[data-lg-phase="5"] .fxm-cs-wave{animation:csWave .6s ease-out both}
+/* reveal 1600ms: 0 sóng + lóe xanh tím, vortex bung ra | 150-1250 thẻ xuất hiện rung nhẹ | 1250 lóe sáng ngắn rồi bình thường */
+.card.lgx-cosmic.is-revealing .fxm-cs-space{animation:vxFade 1.3s ease-out both}
+.card.lgx-cosmic.is-revealing .fxm-cs-vortex{animation:csVortexR 1.1s ease-in both}
+.card.lgx-cosmic.is-revealing .fxm-cs-orbit{animation:csOrbR 1s ease-out both}
+.card.lgx-cosmic.is-revealing .fxm-cs-warp{animation:vxFade .7s ease-out both}
+.card.lgx-cosmic.is-revealing .fxm-cs-core{animation:csCoreR .8s ease-out both}
+.card.lgx-cosmic.is-revealing .fxm-cs-wave{animation:csWave .8s ease-out both}
+.card.lgx-cosmic.is-revealing .csf.f1{animation:dvFlash .5s ease-out both}
+.card.lgx-cosmic.is-revealing .csf.f2{animation:dvFlash .45s ease-out 1.25s both}
+.card.fx-cs-enter.is-revealing .cc{animation:csEnter 1.1s ease-out .15s both}
+@keyframes csTwinkle{from{opacity:.25}to{opacity:1}}
+@keyframes csOrb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+@keyframes csWarp{0%{opacity:0;transform:scale(.4)}25%{opacity:.8}100%{opacity:0;transform:scale(1.8)}}
+@keyframes csWave{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(2)}}
+@keyframes csVortexR{0%{opacity:.8;transform:perspective(900px) rotateX(52deg) scale(.25)}30%{opacity:1;transform:perspective(900px) rotateX(52deg) scale(1.6)}100%{opacity:0;transform:perspective(900px) rotateX(52deg) scale(2.4)}}
+@keyframes csOrbR{0%{opacity:.8;transform:perspective(900px) rotateX(58deg) scale(.3)}40%{opacity:1;transform:perspective(900px) rotateX(58deg) scale(1.3)}100%{opacity:0;transform:perspective(900px) rotateX(58deg) scale(1.7)}}
+@keyframes csCoreR{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(3)}}
+@keyframes csEnter{0%{opacity:0;transform:scale(.7)}22%{opacity:1;transform:scale(.97) translate(-3px,1px)}30%{transform:scale(.99) translate(3px,-1px)}38%{transform:translate(-2px,1px)}46%{transform:translate(2px,0)}54%{transform:translate(-1px,0)}62%,100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card.lgx-divine .fxm,.card.lgx-cosmic .fxm{display:none}.card.lgx-divine .cc,.card.lgx-cosmic .cc,.card.lgx-divine .cc::before,.card.lgx-cosmic .cc::before{animation:none!important}}
+/* ===== CHẾ ĐỘ ONLY LEGENDARY: nút #legMode (tắt = tím tối như #rs, bật = vàng/tím nổi bật) ===== */
+#legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
+#legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
+@media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -457,7 +571,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button></div>
 <section class="res" id="res"><div class="over" id="rows"></div><div class="fin" id="fin"></div></section>
 <section class="boards" id="boards"></section>
 <details class="mgr" id="mgr"><summary>🖼️ Quản lý ảnh nhân vật</summary>
@@ -639,6 +753,7 @@ const ORDER=["legendary","epic","rare","uncommon","common"];
 const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
 const KEY="ayc_gacha_pity2";
 let P={A:0,B:0};
+let LEG=false;   // chế độ ONLY LEGENDARY (giữ nguyên khi bấm "Chơi lại"; chỉ đổi qua nút #legMode / G.setLegendaryOnly)
 if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // Bậc của nhân vật = f(tổng 5 chỉ số gốc). Đây là căn cứ duy nhất: không hash tên, không c.rarity, không overrides.
@@ -656,13 +771,22 @@ function rates(side){
   return r;
 }
 function pickTier(side){
+  if(LEG){P[side]=0;savePity();return"legendary"}   // ONLY LEGENDARY: luôn Legendary, pity về 0
   const n=P[side],p=CFG.pity;let t="common";
   if(n>=p.hardAt)t=Math.random()*(CFG.rates.epic+CFG.rates.legendary)<CFG.rates.legendary?"legendary":"epic";
   else{const r=rates(side);let x=Math.random(),a=0;for(const k of ORDER){a+=r[k];if(x<a){t=k;break}}}
   P[side]=(t==="epic"||t==="legendary")?0:n+1;savePity();return t;
 }
 function pickChar(pool,tier,ex){
-  const ok=pool.filter(c=>c!==ex),i=ORDER.indexOf(tier);
+  const ok=pool.filter(c=>c!==ex);
+  if(LEG){ // ONLY LEGENDARY: ngẫu nhiên trong nhóm legendary còn lại; hết thì lấy ngẫu nhiên trong nhóm có statTotal cao nhất
+    const L=ok.filter(c=>rarityOf(c)==="legendary");
+    if(L.length)return L[Math.floor(Math.random()*L.length)];
+    if(!ok.length)return undefined;
+    const top=Math.max(...ok.map(statTotal)),T=ok.filter(c=>statTotal(c)===top);
+    return T[Math.floor(Math.random()*T.length)];
+  }
+  const i=ORDER.indexOf(tier);
   for(let d=0;d<ORDER.length;d++)for(const j of[i-d,i+d]){
     if(j<0||j>=ORDER.length)continue;
     const b=ok.filter(c=>rarityOf(c)===ORDER[j]);if(b.length)return b[Math.floor(Math.random()*b.length)];
@@ -672,7 +796,7 @@ function pickChar(pool,tier,ex){
 /* ===== THỜI GIAN HIỆU ỨNG (ms) — nguồn cấu hình duy nhất, chỉnh tại đây ===== */
 const EFX=window.RARITY_EFFECTS={
   common:{suspense:0,reveal:0},uncommon:{suspense:400,reveal:450},rare:{suspense:850,reveal:700},
-  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
+  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{},"lgx-divine":{},"lgx-cosmic":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
 };
 /* ===== ANIMATION CONTROLLER (window.AyCFX) =====
    Vòng đời mỗi bên: (không có) -> is-hidden -> is-suspense -> is-revealing -> is-idle
@@ -680,16 +804,16 @@ const EFX=window.RARITY_EFFECTS={
    Mỗi lần play() đều cancel() lượt cũ trước; mọi timer đều kiểm tra token nên lượt cũ không thể chạy tiếp. */
 const FX=window.AyCFX=(function(){
   const RAR=["common","uncommon","rare","epic","legendary"],ST=["is-hidden","is-suspense","is-revealing","is-idle"];
-  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder"]},WEIGHTS={legendary:{"lgx-inferno":.5,"lgx-thunder":.5}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
+  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic"]},WEIGHTS={legendary:{"lgx-inferno":.25,"lgx-thunder":.25,"lgx-divine":.25,"lgx-cosmic":.25}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
   const pickW=(L,w)=>{if(!w)return L[Math.floor(Math.random()*L.length)];let t=0;L.forEach(k=>t+=w[k]||0);let x=Math.random()*t;for(const k of L){x-=w[k]||0;if(x<0)return k}return L[0]};
-  const mods=new Map(),off=new Set(),subs=[],run={};
+  const mods=new Map(),off=new Set(),subs=[],run={},SKIP={};   // SKIP[biến thể] = tên module dùng chung bị bỏ qua
   const dbg=/[?&]fxdebug=1/.test(location.search);if(dbg)document.body.classList.add("fx-debug");
   const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,mobile=()=>matchMedia("(max-width:620px)").matches;
   const frame=f=>typeof requestAnimationFrame==="function"?requestAnimationFrame(()=>f()):setTimeout(f,0);
   const safe=(f)=>{try{f()}catch(e){console.error("[FX]",e)}};
   const emit=(ev,d)=>subs.forEach(f=>safe(()=>f(ev,d)));
   const R=s=>run[s]||(run[s]={side:s,el:null,rarity:null,state:null,timers:[],token:0,mods:[],done:null,skip:null});
-  const active=(r,v)=>[...mods.values()].filter(m=>m.rarities.includes(r)&&(!m.variant||m.variant===v)&&!off.has(m.name));   // module có .variant chỉ chạy đúng biến thể đó
+  const active=(r,v)=>[...mods.values()].filter(m=>m.rarities.includes(r)&&(!m.variant||m.variant===v)&&!(SKIP[v]&&SKIP[v].has(m.name))&&!off.has(m.name));   // module có .variant chỉ chạy đúng biến thể đó
   function register(m){ // module: {name, rarities, mount(ctx), enter(state,ctx), unmount(ctx)}
     if(!m||!m.name)throw new Error("Module cần có name");
     mods.set(m.name,Object.assign({rarities:RAR.slice(),mount(){},enter(){},unmount(){}},m));return api;
@@ -744,7 +868,7 @@ const FX=window.AyCFX=(function(){
     getState:s=>{const r=run[s];return{side:s,rarity:r?r.rarity:null,variant:r?r.variant:null,state:r?r.state:null}},
     isBusy:()=>["A","B"].some(s=>run[s]&&run[s].state&&run[s].state!=="is-idle"),
     modules:()=>[...mods.keys()],modulesFor:(r,v)=>active(r,v).map(m=>m.name),variants:r=>(VARIANTS[r]||[]).slice(),forceVariant:(r,v)=>{if(v)forced[r]=v;else delete forced[r]},setVariantWeights:(r,w)=>{WEIGHTS[r]=w},
-    setModuleEnabled:(n,on)=>{on?off.delete(n):off.add(n)},on:f=>{subs.push(f)}};
+    skipFor:(v,names)=>{SKIP[v]=new Set(names);return api},setModuleEnabled:(n,on)=>{on?off.delete(n):off.add(n)},on:f=>{subs.push(f)}};
   return api;
 })();
 /* ===== MODULES: mỗi hiệu ứng là một module độc lập, đăng ký riêng, có thể bật/tắt bằng
@@ -908,6 +1032,42 @@ const lgBolt=(W,H,side)=>{const l=side==="B",x0=W*(l?lgR(.05,.1):lgR(.9,.95)),d=
      reveal  : bt-flash, bt-strike (sét đen giáng xuống), lg-entrance, bt-impact, bt-cloud, bt-aura
      idle    : bt-lightning (+ bt-cloud chớp theo tia), bt-aura, bt-sparks, lg-foil
    Module không có variant (lg-phase, lg-card-hold, lg-entrance, lg-foil) dùng chung. Thêm biến thể mới: thêm tên vào VARIANTS + gán variant cho module. */
+/* ===== LEGENDARY VARIANT 3 & 4: DIVINE ASCENSION (lgx-divine) và COSMIC COLLAPSE (lgx-cosmic) =====
+   Mỗi biến thể = bộ module riêng (dv-* / cs-*) có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
+   Dùng chung duy nhất lg-phase (đồng hồ phase) và lg-card-hold (ẩn thẻ lúc suspense); mọi layer tím của Inferno/Thunder bị bỏ qua qua FX.skipFor.
+   Chọn ngẫu nhiên 25% mỗi biến thể nằm trong engine (WEIGHTS.legendary), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
+const LG_SHARED=["sweep","burst","backdrop","aura","ring","lines","core","particles","lg-entrance","lg-foil"];
+FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED);
+const lgVar=(name,variant,mount,extra)=>FX.register(Object.assign({name,rarities:["legendary"],variant,mount:mount||function(){}},extra||{}));
+const lgCls=cls=>({mount(c){c.el.classList.add(cls)},unmount(c){c.el.classList.remove(cls)}});
+/* --- DIVINE ASCENSION: thứ tự đăng ký = thứ tự layer --- */
+lgVar("dv-backdrop","lgx-divine");
+lgVar("dv-halo","lgx-divine",c=>{c.layer.innerHTML='<b class="h2"></b><b class="h1"></b><b class="h3"></b>'});
+lgVar("dv-rays","lgx-divine",c=>{c.layer.innerHTML='<b class="r1"></b><b class="r2"></b>'});
+lgVar("dv-beam","lgx-divine");
+lgVar("dv-core","lgx-divine");
+lgVar("dv-motes","lgx-divine",c=>{const n=c.mobile?8:14;let h="";                                   // 14 hạt vàng (mobile 8) bay lên, nhịp riêng
+  for(let i=0;i<n;i++){const t=lgR(2.4,4);h+=`<b style="--x:${lgR(6,94).toFixed(1)}%;--y:${lgR(40,98).toFixed(1)}%;--s:${Math.round(lgR(3,6))}px;--dx:${Math.round(lgR(-18,18))}px;--rise:${Math.round(lgR(70,140))}px;--t:${t.toFixed(1)}s;--d:-${lgR(0,t).toFixed(1)}s"></b>`}
+  c.layer.innerHTML=h});
+lgVar("dv-glow","lgx-divine");
+lgVar("dv-flash","lgx-divine",c=>{c.layer.innerHTML='<i class="dvf"></i><i class="dvr"></i><i class="dvr dvr2"></i>'});
+lgVar("dv-enter","lgx-divine",null,lgCls("fx-dv-enter"));
+/* --- COSMIC COLLAPSE --- */
+function csArm(rot){const P=[];for(let i=0;i<=44;i++){const t=i/44*7.54,r=4*Math.exp(.42*t);P.push([100+r*Math.cos(t+rot),100+r*Math.sin(t+rot)])}return"M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
+lgVar("cs-space","lgx-cosmic");
+lgVar("cs-vortex","lgx-cosmic",c=>{                                                                    // xoáy thiên hà: 3 nhánh xoắn × 3 lớp (quầng/giữa/lõi) + lớp bụi quay ngược
+  const id="csg"+c.side,A=[["#7c4dff","#3da5ff"],["#3da5ff","#8fe3ff"],["#b44dff","#7c4dff"]];let a="",d="";
+  A.forEach((k,i)=>{const p=csArm(i*2.0944);a+=`<path d="${p}" fill="none" stroke="${k[0]}" stroke-width="9" stroke-linecap="round" opacity=".25"/><path d="${p}" fill="none" stroke="${k[1]}" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="${p}" fill="none" stroke="#e6f4ff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>`});
+  for(let i=0;i<14;i++){const t=lgR(0,6.283),r=lgR(30,95);d+=`<circle cx="${(100+r*Math.cos(t)).toFixed(1)}" cy="${(100+r*Math.sin(t)).toFixed(1)}" r="${lgR(.8,1.5).toFixed(1)}" fill="#fff"/>`}
+  c.layer.innerHTML=`<svg class="cva" viewBox="0 0 200 200"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#4b2fb5" stop-opacity=".7"/><stop offset=".6" stop-color="#1b1f6b" stop-opacity=".35"/><stop offset="1" stop-color="#1b1f6b" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#${id})"/>${a}</svg><svg class="cvb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="none" stroke="#8fe3ff" stroke-width=".8" stroke-dasharray="2 7" opacity=".5"/><circle cx="100" cy="100" r="88" fill="none" stroke="#b44dff" stroke-width=".8" stroke-dasharray="1 9" opacity=".5"/>${d}</svg>`});
+lgVar("cs-orbit","lgx-cosmic",c=>{const n=c.mobile?7:12,H=c.fx.clientHeight||260,C=["#ffffff","#bfe9ff","#b44dff","#8fe3ff"];let h="";   // 12 sao/mảnh (mobile 7) quay trên quỹ đạo elip nghiêng 3D
+  for(let i=0;i<n;i++){const t=lgR(5,11);h+=`<b class="${i%4===3?"sh":""}" style="--r:${Math.round(H*.75*lgR(.4,1))}px;--s:${Math.round(lgR(3,7))}px;--c:${C[i%4]};--t:${t.toFixed(1)}s;--d:-${lgR(0,t).toFixed(1)}s"></b>`}
+  c.layer.innerHTML=h});
+lgVar("cs-warp","lgx-cosmic",c=>{c.layer.innerHTML="<i></i><i></i><i></i>"});
+lgVar("cs-core","lgx-cosmic");
+lgVar("cs-wave","lgx-cosmic");
+lgVar("cs-flash","lgx-cosmic",c=>{c.layer.innerHTML='<i class="csf f1"></i><i class="csf f2"></i>'});
+lgVar("cs-enter","lgx-cosmic",null,lgCls("fx-cs-enter"));
 lgImpact("lg-impact","lgx-inferno",["#c15bff","#FFD76A","#ffffff"]);
 lgImpact("bt-impact","lgx-thunder",["#CFA8FF","#F2DFFF","#ffffff"]);
 FX.register({name:"bt-cloud",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="btc"></i>'}});        // mây giông phía trên thẻ
@@ -934,18 +1094,25 @@ function play(s,c,done){
     onStart:el=>{shell(el).innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>'},
     onReveal:()=>card(s,c),onDone:done});
 }
+function setLegendaryOnly(on){ // bật/tắt chế độ + cập nhật nút và dòng pity; không đụng tới lượt đang rút/đang chờ đặt
+  LEG=!!on;const b=$("legMode");
+  if(b){b.classList.toggle("on",LEG);b.setAttribute("aria-pressed",String(LEG));b.textContent=LEG?"👑 Mode: ONLY LEGENDARY":"👑 Mode: Thường"}
+  showPity();return LEG;
+}
 function showPity(){
   const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
-  el.textContent="Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
+  el.textContent=(LEG?"👑 ONLY LEGENDARY · ":"")+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
   rarityOf,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
+  setLegendaryOnly,isLegendaryOnly:()=>LEG,
   label:c=>LABEL[rarityOf(c)],
   getPity:()=>({...P}),
   resetGame(){if(!CFG.pity.persist)P={A:0,B:0};showPity()},
   resetPity(){P={A:0,B:0};savePity();showPity()}
 };
 showPity();
+{const b=$("legMode");if(b)b.onclick=()=>{setLegendaryOnly(!LEG);b.blur()}}   // blur: phím Space sau đó vẫn quay/skip như bình thường
 })();
 </script>
 </body>
