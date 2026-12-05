@@ -274,6 +274,117 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 @keyframes ieShR{0%,52%{opacity:0;transform:scale(1)}58%{opacity:.9}100%{opacity:0;transform:scale(1.45)}}
 @keyframes ieEnter{0%{opacity:0;transform:translateY(26%) scale(.72)}30%{opacity:1}58%{transform:translateY(-2%) scale(1.04)}78%{transform:translateY(0) scale(.99)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.rarity-epic .fxm,.rarity-epic .ft,.rarity-epic .fxm b,.rarity-epic .fxm rect,.card.fx-ie-enter .cc{animation:none!important}.rarity-epic .fxm-ie-embers,.rarity-epic .fxm-ie-arc,.rarity-epic .fxm-ie-ring,.rarity-epic .fxm-ie-burst,.rarity-epic .fxm-ie-shock,.rarity-epic .fxm-ie-ignite,.rarity-epic .fxm-ie-backdrop{display:none}}
+/* ===== RARE VARIANTS 2 & 3: Azure Burst + Blue Lightning (scope .rare-azure-burst / .rare-blue-lightning) ===== */
+.card.rare-azure-burst,.card.rare-blue-lightning{--fx-primary:#35AFFF;--fx-secondary:#55E8FF}
+.rarity-rare.rare-azure-burst .fxm,.rarity-rare.rare-blue-lightning .fxm{opacity:0}
+/* --- Azure Burst --- */
+.fxm-ab-wave{inset:8%;border-radius:50%;border:3px solid var(--fx-secondary);box-shadow:0 0 18px #35AFFF88}
+.rarity-rare.rare-azure-burst.is-revealing .fxm-ab-wave{animation:abWave calc(var(--fx-reveal)*.9) ease-out both}
+.fxm-ab-glow{inset:-6%;border-radius:50%;background:radial-gradient(closest-side,#35AFFF99,transparent 72%)}
+.rarity-rare.rare-azure-burst.is-suspense .fxm-ab-glow{animation:abGlowIn var(--fx-suspense) ease-out both}
+.rarity-rare.rare-azure-burst.is-revealing .fxm-ab-glow{animation:abGlowRv var(--fx-reveal) ease-out both}
+.rarity-rare.rare-azure-burst.is-idle .fxm-ab-glow{opacity:.45;animation:abIdle 3s ease-in-out infinite}
+.fxm-ab-border{inset:calc(13.2% - 3px);border-radius:21px;border:2px solid var(--fx-secondary);box-shadow:0 0 14px #35AFFFaa}
+.rarity-rare.rare-azure-burst.is-suspense .fxm-ab-border{animation:abBorIn var(--fx-suspense) ease-out both}
+.rarity-rare.rare-azure-burst.is-revealing .fxm-ab-border,.rarity-rare.rare-azure-burst.is-idle .fxm-ab-border{opacity:.85}
+.card.rare-azure-burst.is-revealing .cc,.card.rare-azure-burst.is-idle .cc{border-color:var(--fx-secondary);box-shadow:0 0 12px #35AFFF88}
+.fxm-ab-sparks b{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--fx-primary);opacity:0}
+.rarity-rare.rare-azure-burst.is-revealing .fxm-ab-sparks b{animation:abSpark calc(var(--fx-reveal)*.95) ease-out both}
+.card.fx-ab-enter.is-revealing .cc{animation:abEnter var(--fx-reveal) var(--fx-ease-reveal) both}
+.fxm-ab-flash{inset:10%;border-radius:50%;background:radial-gradient(closest-side,#fff,#55E8FFcc 40%,transparent 70%);opacity:0}
+.rarity-rare.rare-azure-burst.is-revealing .fxm-ab-flash{animation:abFlash calc(var(--fx-reveal)*.55) ease-out both}
+@keyframes abWave{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes abGlowIn{from{opacity:0;transform:scale(.6)}to{opacity:.7;transform:scale(1)}}
+@keyframes abGlowRv{0%{opacity:.9;transform:scale(1.15)}100%{opacity:.45;transform:scale(1)}}
+@keyframes abIdle{0%,100%{opacity:.35}50%{opacity:.55}}
+@keyframes abBorIn{from{opacity:0}to{opacity:.85}}
+@keyframes abSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.4)}}
+@keyframes abEnter{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes abFlash{0%{opacity:0;transform:scale(.4)}30%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}
+/* --- Blue Lightning --- */
+.fxm-bl-border{inset:calc(13.2% - 3px);border-radius:21px;border:2px solid #55E8FF;box-shadow:0 0 12px #35AFFFcc,inset 0 0 10px #35AFFF44}
+.rarity-rare.rare-blue-lightning.is-suspense .fxm-bl-border{animation:blBor var(--fx-suspense) ease-in both}
+.rarity-rare.rare-blue-lightning.is-revealing .fxm-bl-border,.rarity-rare.rare-blue-lightning.is-idle .fxm-bl-border{opacity:.8;animation:blFlicker 2.4s ease-in-out infinite}
+.card.rare-blue-lightning.is-revealing .cc,.card.rare-blue-lightning.is-idle .cc{border-color:#55E8FF;box-shadow:0 0 10px #35AFFF99}
+.fxm-bl-bolts{inset:0}
+.fxm-bl-bolts svg{width:100%;height:100%;overflow:visible}
+.blb{opacity:0}
+.blb path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.blb .o{stroke:#35AFFF;stroke-width:3px;opacity:.55}
+.blb .k{stroke:#E0F7FF;stroke-width:1.4px}
+.rarity-rare.rare-blue-lightning.is-suspense .blb,.rarity-rare.rare-blue-lightning.is-revealing .blb{animation:blBolt .55s steps(1,end) calc(var(--i)*.12s) both}
+.fxm-bl-flash{inset:15%;border-radius:50%;background:radial-gradient(closest-side,#E0F7FF,#35AFFF88 45%,transparent 70%);opacity:0}
+.rarity-rare.rare-blue-lightning.is-revealing .fxm-bl-flash{animation:abFlash calc(var(--fx-reveal)*.5) ease-out both}
+.card.fx-bl-enter.is-revealing .cc{animation:blShake var(--fx-reveal) ease-out both}
+@keyframes blBor{0%,40%{opacity:0}100%{opacity:.8}}
+@keyframes blFlicker{0%,100%{opacity:.65}40%{opacity:1}70%{opacity:.75}}
+@keyframes blBolt{0%{opacity:0}8%{opacity:1}28%{opacity:.3}40%{opacity:.9}60%{opacity:0}100%{opacity:0}}
+@keyframes blShake{0%{opacity:0;transform:translate(-2px,1px) scale(.96)}20%{opacity:1;transform:translate(2px,-1px)}40%{transform:translate(-1px,0)}60%{transform:translate(1px,0)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+.rarity-rare.rare-azure-burst .fxm,.rarity-rare.rare-blue-lightning .fxm,.card.fx-ab-enter .cc,.card.fx-bl-enter .cc{animation:none!important}
+.rarity-rare.rare-azure-burst .fxm-ab-sparks,.rarity-rare.rare-blue-lightning .fxm-bl-bolts{display:none}
+}
+/* ===== EPIC VARIANTS 2 & 3: Purple Nova + Arcane Portal ===== */
+.card.epic-purple-nova,.card.epic-arcane-portal{--fx-primary:#A855F7;--fx-secondary:#E9C8FF}
+.rarity-epic.epic-purple-nova .fxm,.rarity-epic.epic-arcane-portal .fxm{opacity:0}
+/* --- Purple Nova --- */
+.fxm-pn-core{inset:22%;border-radius:50%;background:radial-gradient(closest-side,#fff,#E9C8FF 30%,#A855F7 60%,transparent 75%)}
+.rarity-epic.epic-purple-nova.is-suspense .fxm-pn-core{animation:pnCoreS var(--fx-suspense) ease-in both}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-core{animation:pnCoreR var(--fx-reveal) ease-out both}
+.fxm-pn-ring{inset:0;pointer-events:none}
+.fxm-pn-ring .r0{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid #C15BFF;box-shadow:0 0 20px #A855F7;opacity:0}
+.fxm-pn-ring .r1{height:112%;border-width:2px;border-color:#E9C8FF;box-shadow:none}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-ring .r0{animation:pnRing var(--fx-reveal) ease-out both}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-ring .r1{animation:pnRing var(--fx-reveal) ease-out calc(var(--fx-reveal)*.08) both}
+.fxm-pn-aura{inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#A855F7aa,transparent 70%)}
+.rarity-epic.epic-purple-nova.is-suspense .fxm-pn-aura{animation:abGlowIn var(--fx-suspense) ease-out both}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-aura{animation:pnAuraR var(--fx-reveal) ease-out both}
+.rarity-epic.epic-purple-nova.is-idle .fxm-pn-aura{opacity:.5;animation:abIdle 2.6s ease-in-out infinite}
+.fxm-pn-border{inset:calc(13.2% - 3px);border-radius:21px;border:2px solid #C15BFF;box-shadow:0 0 16px #A855F7cc}
+.rarity-epic.epic-purple-nova.is-suspense .fxm-pn-border{animation:abBorIn var(--fx-suspense) ease-out both}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-border,.rarity-epic.epic-purple-nova.is-idle .fxm-pn-border{opacity:.9}
+.card.epic-purple-nova.is-revealing .cc,.card.epic-purple-nova.is-idle .cc{border-color:#C15BFF;box-shadow:0 0 14px #A855F7aa}
+.fxm-pn-sparks b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 6px 2px var(--c);opacity:0}
+.rarity-epic.epic-purple-nova.is-revealing .fxm-pn-sparks b{animation:abSpark calc(var(--fx-reveal)*.9) ease-out both}
+.card.fx-pn-enter.is-revealing .cc{animation:pnEnter var(--fx-reveal) var(--fx-ease-reveal) both}
+@keyframes pnCoreS{0%{opacity:0;transform:scale(.2)}60%{opacity:.6;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+@keyframes pnCoreR{0%{opacity:1;transform:scale(1)}40%{opacity:.9;transform:scale(1.6)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes pnRing{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes pnAuraR{0%{opacity:1;transform:scale(1.2)}100%{opacity:.5;transform:scale(1)}}
+@keyframes pnEnter{0%{opacity:0;transform:scale(.7)}55%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
+/* --- Arcane Portal --- */
+.fxm-ap-portal{inset:auto;left:50%;top:50%;height:130%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:conic-gradient(from 0deg,#4c1d95,#A855F7,#E9C8FF,#7c3aed,#4c1d95);
+  -webkit-mask:radial-gradient(farthest-side,transparent 58%,#000 62%,#000 78%,transparent 82%);
+  mask:radial-gradient(farthest-side,transparent 58%,#000 62%,#000 78%,transparent 82%);opacity:0}
+.rarity-epic.epic-arcane-portal.is-suspense .fxm-ap-portal{animation:apPortalS var(--fx-suspense) ease-out both,apSpin 6s linear infinite}
+.rarity-epic.epic-arcane-portal.is-revealing .fxm-ap-portal{animation:apPortalR var(--fx-reveal) ease-out both,apSpin 6s linear infinite}
+.fxm-ap-runes{inset:5%;border-radius:50%;border:1.5px dashed #E9C8FF66;opacity:0}
+.rarity-epic.epic-arcane-portal.is-suspense .fxm-ap-runes{animation:apRunes var(--fx-suspense) ease-out both}
+.rarity-epic.epic-arcane-portal.is-revealing .fxm-ap-runes{animation:apRunesOut var(--fx-reveal) ease-out both}
+.fxm-ap-lines{opacity:0}
+.fxm-ap-lines i{position:absolute;left:50%;top:50%;width:42%;height:2px;transform-origin:0 50%;transform:rotate(var(--a));background:linear-gradient(90deg,transparent,#E9C8FF,#fff);opacity:.7}
+.rarity-epic.epic-arcane-portal.is-suspense .fxm-ap-lines{opacity:1}
+.rarity-epic.epic-arcane-portal.is-suspense .fxm-ap-lines i{animation:apLine var(--fx-suspense) ease-in both}
+.rarity-epic.epic-arcane-portal.is-revealing .fxm-ap-lines{animation:vxFade .4s ease-out both}
+.fxm-ap-flash{inset:12%;border-radius:50%;background:radial-gradient(closest-side,#fff,#C15BFFcc 35%,transparent 70%);opacity:0}
+.rarity-epic.epic-arcane-portal.is-revealing .fxm-ap-flash{animation:abFlash calc(var(--fx-reveal)*.6) ease-out both}
+.fxm-ap-border{inset:calc(13.2% - 3px);border-radius:21px;border:2px solid #C15BFF;box-shadow:0 0 14px #A855F7bb}
+.rarity-epic.epic-arcane-portal.is-revealing .fxm-ap-border,.rarity-epic.epic-arcane-portal.is-idle .fxm-ap-border{opacity:.85}
+.card.epic-arcane-portal.is-revealing .cc,.card.epic-arcane-portal.is-idle .cc{border-color:#C15BFF;box-shadow:0 0 12px #A855F799}
+.card.fx-ap-enter.is-revealing .cc{animation:apEnter var(--fx-reveal) var(--fx-ease-reveal) both}
+@keyframes apPortalS{0%{opacity:0;transform:scale(.4) rotate(0)}40%{opacity:.7;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@keyframes apPortalR{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes apSpin{to{transform:rotate(360deg)}}
+@keyframes apRunes{from{opacity:0;transform:scale(.7) rotate(-20deg)}to{opacity:.7;transform:scale(1) rotate(0)}}
+@keyframes apRunesOut{from{opacity:.7}to{opacity:0;transform:scale(1.2) rotate(25deg)}}
+@keyframes apLine{from{opacity:0;transform:rotate(var(--a)) scaleX(.2)}to{opacity:.8;transform:rotate(var(--a)) scaleX(1)}}
+@keyframes apEnter{0%{opacity:0;transform:scale(.65) rotate(-4deg)}60%{opacity:1;transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes vxFade{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+.rarity-epic.epic-purple-nova .fxm,.rarity-epic.epic-arcane-portal .fxm,.card.fx-pn-enter .cc,.card.fx-ap-enter .cc{animation:none!important}
+.rarity-epic.epic-purple-nova .fxm-pn-sparks,.rarity-epic.epic-arcane-portal .fxm-ap-lines{display:none}
+}
 /* ===== STEP 6A — LEGENDARY SUSPENSE: PURPLE INFERNO (Abyssal / Dark Fantasy). Chỉ scope .rarity-legendary =====
    Điều khiển: module lg-phase ghi data-lg-phase (1..5, gap) lên thẻ theo EFX.legendary.phases; CSS chỉ đọc phase.
    Mỗi phase đặt biến (--au-o, --fb-s, --a1...); layer dùng transition với --pd/--pe của phase đó. */
@@ -1049,7 +1160,15 @@ const EFX=window.RARITY_EFFECTS={
    Mỗi lần play() đều cancel() lượt cũ trước; mọi timer đều kiểm tra token nên lượt cũ không thể chạy tiếp. */
 const FX=window.AyCFX=(function(){
   const RAR=["common","uncommon","rare","epic","legendary"],ST=["is-hidden","is-suspense","is-revealing","is-idle"];
-  const VARIANTS={epic:["epic-infernal"],legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono"]},WEIGHTS={legendary:{"lgx-inferno":.166667,"lgx-thunder":.166667,"lgx-divine":.166667,"lgx-cosmic":.166667,"lgx-eclipse":.166667,"lgx-chrono":.166665}},forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
+  const VARIANTS={
+    rare:["rare-classic","rare-azure-burst","rare-blue-lightning"],
+    epic:["epic-infernal","epic-purple-nova","epic-arcane-portal"],
+    legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono"]
+  },WEIGHTS={
+    rare:{"rare-classic":.3333,"rare-azure-burst":.3333,"rare-blue-lightning":.3334},
+    epic:{"epic-infernal":.3333,"epic-purple-nova":.3333,"epic-arcane-portal":.3334},
+    legendary:{"lgx-inferno":.166667,"lgx-thunder":.166667,"lgx-divine":.166667,"lgx-cosmic":.166667,"lgx-eclipse":.166667,"lgx-chrono":.166665}
+  },forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
   const pickW=(L,w)=>{if(!w)return L[Math.floor(Math.random()*L.length)];let t=0;L.forEach(k=>t+=w[k]||0);let x=Math.random()*t;for(const k of L){x-=w[k]||0;if(x<0)return k}return L[0]};
   const mods=new Map(),off=new Set(),subs=[],run={},SKIP={};   // SKIP[biến thể] = tên module dùng chung bị bỏ qua
   const dbg=/[?&]fxdebug=1/.test(location.search);if(dbg)document.body.classList.add("fx-debug");
@@ -1235,6 +1354,54 @@ FX.register({name:"ie-ignite",rarities:["epic"]});
 FX.register({name:"ie-burst",rarities:["epic"]});
 FX.register({name:"ie-shock",rarities:["epic"]});
 FX.register({name:"ie-card-entrance",rarities:["epic"],mount(c){c.el.classList.add("fx-ie-enter")},unmount(c){c.el.classList.remove("fx-ie-enter")}});
+/* ===== RARE / EPIC VARIANTS — skip module cũ khi dùng biến thể mới; đăng ký module mới ===== */
+const RARE_CLASSIC_MODS=["crystal-ring","resonance-motes","energy-lock","crystal-burst","card-flip","holo-sweep","crystal-shards","azure-aura","crystal-orbit","holo-foil","star-glints"];
+const EPIC_CLASSIC_MODS=["ie-backdrop","ie-heat","ie-ring","ie-flames","ie-border","ie-arc","ie-embers","ie-ignite","ie-burst","ie-shock","ie-card-entrance"];
+FX.skipFor("rare-azure-burst",RARE_CLASSIC_MODS).skipFor("rare-blue-lightning",RARE_CLASSIC_MODS);
+FX.skipFor("epic-purple-nova",EPIC_CLASSIC_MODS).skipFor("epic-arcane-portal",EPIC_CLASSIC_MODS);
+/* Rare Effect 2 — Azure Burst */
+FX.register({name:"ab-glow",rarities:["rare"],variant:"rare-azure-burst"});
+FX.register({name:"ab-border",rarities:["rare"],variant:"rare-azure-burst"});
+FX.register({name:"ab-wave",rarities:["rare"],variant:"rare-azure-burst"});
+FX.register({name:"ab-flash",rarities:["rare"],variant:"rare-azure-burst"});
+FX.register({name:"ab-sparks",rarities:["rare"],variant:"rare-azure-burst",mount(c){
+  const n=c.mobile?5:8;let h="";
+  for(let i=0;i<n;i++){const a=(i/n)*6.283+Math.random()*.3,d=40+Math.random()*55;
+    h+=`<b style="--tx:${Math.round(Math.cos(a)*d)}px;--ty:${Math.round(Math.sin(a)*d)}px"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"ab-enter",rarities:["rare"],variant:"rare-azure-burst",mount(c){c.el.classList.add("fx-ab-enter")},unmount(c){c.el.classList.remove("fx-ab-enter")}});
+/* Rare Effect 3 — Blue Lightning */
+FX.register({name:"bl-border",rarities:["rare"],variant:"rare-blue-lightning"});
+FX.register({name:"bl-bolts",rarities:["rare"],variant:"rare-blue-lightning",mount(c){
+  const W=c.fx.clientWidth||400,H=c.fx.clientHeight||260,n=c.mobile?3:4;
+  const zig=(x0,y0,x1,y1)=>{const P=[[x0,y0]];for(let i=1;i<5;i++){const t=i/5;P.push([x0+(x1-x0)*t+(i%2?1:-1)*(8+Math.random()*10),y0+(y1-y0)*t])}P.push([x1,y1]);return"M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")};
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  for(let i=0;i<n;i++){const side=i%2,x0=side?W*0.08:W*0.92,x1=side?W*0.2:W*0.8,y0=H*(0.15+Math.random()*0.2),y1=H*(0.55+Math.random()*0.3);
+    const d=zig(x0,y0,x1,y1);s+=`<g class="blb" style="--i:${i}"><path class="o" d="${d}"/><path class="k" d="${d}"/></g>`}
+  c.layer.innerHTML=s+"</svg>"}});
+FX.register({name:"bl-flash",rarities:["rare"],variant:"rare-blue-lightning"});
+FX.register({name:"bl-enter",rarities:["rare"],variant:"rare-blue-lightning",mount(c){c.el.classList.add("fx-bl-enter")},unmount(c){c.el.classList.remove("fx-bl-enter")}});
+/* Epic Effect 2 — Purple Nova */
+FX.register({name:"pn-aura",rarities:["epic"],variant:"epic-purple-nova"});
+FX.register({name:"pn-core",rarities:["epic"],variant:"epic-purple-nova"});
+FX.register({name:"pn-ring",rarities:["epic"],variant:"epic-purple-nova",mount(c){c.layer.innerHTML='<i class="r0"></i><i class="r0 r1"></i>'}});
+FX.register({name:"pn-border",rarities:["epic"],variant:"epic-purple-nova"});
+FX.register({name:"pn-sparks",rarities:["epic"],variant:"epic-purple-nova",mount(c){
+  const n=c.mobile?7:12,C=["#A855F7","#E9C8FF","#ffffff"];let h="";
+  for(let i=0;i<n;i++){const a=(i/n)*6.283+Math.random()*.25,d=50+Math.random()*70;
+    h+=`<b style="--tx:${Math.round(Math.cos(a)*d)}px;--ty:${Math.round(Math.sin(a)*d)}px;--s:${Math.round(3+Math.random()*4)}px;--c:${C[i%3]}"></b>`}
+  c.layer.innerHTML=h}});
+FX.register({name:"pn-enter",rarities:["epic"],variant:"epic-purple-nova",mount(c){c.el.classList.add("fx-pn-enter")},unmount(c){c.el.classList.remove("fx-pn-enter")}});
+/* Epic Effect 3 — Arcane Portal */
+FX.register({name:"ap-portal",rarities:["epic"],variant:"epic-arcane-portal"});
+FX.register({name:"ap-runes",rarities:["epic"],variant:"epic-arcane-portal"});
+FX.register({name:"ap-lines",rarities:["epic"],variant:"epic-arcane-portal",mount(c){
+  const n=c.mobile?6:10;let h="";
+  for(let i=0;i<n;i++)h+=`<i style="--a:${(i*360/n+Math.random()*12).toFixed(0)}deg"></i>`;
+  c.layer.innerHTML=h}});
+FX.register({name:"ap-flash",rarities:["epic"],variant:"epic-arcane-portal"});
+FX.register({name:"ap-border",rarities:["epic"],variant:"epic-arcane-portal"});
+FX.register({name:"ap-enter",rarities:["epic"],variant:"epic-arcane-portal",mount(c){c.el.classList.add("fx-ap-enter")},unmount(c){c.el.classList.remove("fx-ap-enter")}});
 /* ===== STEP 6C — LEGENDARY REVEAL & IDLE (mỗi hiệu ứng một module riêng, tắt được độc lập: AyCFX.setModuleEnabled("lg-...",false)) =====
    Thứ tự đăng ký = thứ tự layer (sau = nằm trên). Sự kiện ngẫu nhiên (sét/rift/foil) dùng chung bộ lịch chống chồng: mỗi sự kiện chiếm "ô thời gian" + 1,5s nghỉ. */
 const lgR=(a,b)=>a+Math.random()*(b-a),lgRed=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1561,7 +1728,7 @@ showPity();
       el.classList.remove("rarity-common","rarity-uncommon","rarity-rare","rarity-epic","rarity-legendary");
       el.classList.add("rarity-"+fake);
       // strip legendary/epic variant classes that would keep fancy FX
-      ["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono","epic-infernal"].forEach(v=>el.classList.remove(v));
+      ["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono","epic-infernal","epic-purple-nova","epic-arcane-portal","rare-classic","rare-azure-burst","rare-blue-lightning"].forEach(v=>el.classList.remove(v));
       const fx=el.querySelector(".fx");if(fx)fx.innerHTML="";
       const badge=el.querySelector(".rb");
       if(badge){badge.className="rb rb-"+fake;badge.textContent=G.label(cur[s])}
