@@ -708,7 +708,30 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 #legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
 #legMode.bugs{background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88}
+#legMode.upgrade{background:linear-gradient(135deg,#34c8ff,#1a6bff);color:#fff;box-shadow:0 4px 0 #0a3a8a,0 0 14px #34c8ff88}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
+/* ===== UPGRADE OR DOWNGRADE PANEL ===== */
+.upg-wrap{display:none;margin:10px 0 14px;background:var(--panel);border:2px solid #34c8ff;border-radius:16px;padding:12px}
+.upg-wrap.on{display:block}
+.upg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upg-side{border:2px solid var(--line);border-radius:14px;padding:10px;background:#120d1f}
+.upg-side.A{border-color:var(--a)}.upg-side.B{border-color:var(--b)}
+.upg-side h3{margin:0 0 6px;font-size:15px}
+.upg-side.A h3{color:var(--a)}.upg-side.B h3{color:var(--b)}
+.upg-meta{font-size:13px;color:var(--mut);margin-bottom:8px}
+.upg-meta b{color:var(--tx)}
+.upg-stats{font:12px/1.5 monospace;background:#0a0612;border-radius:8px;padding:8px;margin-bottom:8px;white-space:pre-line}
+.upg-actions{display:flex;flex-wrap:wrap;gap:6px}
+.upg-actions button{flex:1;min-width:110px;padding:10px 12px;font-size:13px}
+.upg-actions .keep{background:#3a2e57;color:var(--tx);box-shadow:0 3px 0 #1b1430}
+.upg-actions .up{background:linear-gradient(135deg,#34c8ff,#1a6bff);color:#fff;box-shadow:0 3px 0 #0a3a8a}
+.upg-actions .up:disabled,.upg-actions button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+.upg-banner{text-align:center;font:900 14px Impact,sans-serif;letter-spacing:1px;margin-bottom:8px;min-height:20px}
+.upg-banner.ok{color:#55D98A}.upg-banner.fail{color:#ff2a1f}.upg-banner.max{color:var(--gold)}
+.upg-flash{animation:upgPulse .5s ease-out}
+@keyframes upgPulse{0%{filter:brightness(1.6)}100%{filter:none}}
+@media(max-width:620px){.upg-grid{grid-template-columns:1fr}.upg-actions button{min-width:0}}
+@media(prefers-reduced-motion:reduce){.upg-flash{animation:none}}
 /* ===== BUGS EVERYWHERE — GLITCH OVERLAY ===== */
 .bug-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(5,3,8,.55)}
 .bug-overlay.show{opacity:1;pointer-events:auto}
@@ -749,6 +772,13 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
 <div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<section class="upg-wrap" id="upgWrap" aria-live="polite">
+  <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
+  <div class="upg-grid">
+    <div class="upg-side A" id="upgA"></div>
+    <div class="upg-side B" id="upgB"></div>
+  </div>
+</section>
 <details class="mgr" id="bugLogPanel" style="display:none;margin-top:8px"><summary>📋 Lịch sử Bug trong trận này</summary>
 <div id="bugLogList" style="font-size:13px;max-height:220px;overflow:auto;padding:6px 0"></div>
 <p class="mm" style="margin:4px 0 0">Chỉ hiện trong mode Bugs Everywhere. Bấm Chơi lại để xóa lịch sử.</p>
@@ -815,7 +845,11 @@ function init(){
   cur=null;lock={A:false,B:false};busy=false;phase="draw";
   $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
   card("A",null);card("B",null);render();typeof G!=="undefined"&&G.resetGame();
-  if(window.AyC_Bugs&&AyC_Bugs.clearHistory)AyC_Bugs.clearHistory();
+  if(window.AyC_Bugs){
+    if(AyC_Bugs.clearHistory)AyC_Bugs.clearHistory();
+    if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();
+  }
+  if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
 }
 let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
 const imgOf=c=>IM[c.n]||c.image;
@@ -867,7 +901,10 @@ function rollBoth(){
     cur={A:cloneChar(a),B:cloneChar(b)};
     pool=pool.filter(x=>x!==a&&x!==b);
     busy=false;render();G.showPity();
-    if(typeof window.AyC_Bugs==="object"&&window.AyC_Bugs.tryAfterRoll){
+    if(window.G&&G.getMode&&G.getMode()==="upgrade"&&window.AyC_Upgrade){
+      busy=true; // khóa place cho đến khi cả hai bên KEEP
+      AyC_Upgrade.start(cur,()=>{busy=false;render()});
+    }else if(typeof window.AyC_Bugs==="object"&&window.AyC_Bugs.tryAfterRoll){
       window.AyC_Bugs.tryAfterRoll(cur);
     }
   }));
@@ -878,7 +915,16 @@ function place(s,i){
   if(lock.A&&lock.B){
     cur=null;lock={A:false,B:false};
     card("A",null);card("B",null);
-    if(S.A.every(Boolean)&&S.B.every(Boolean)){phase="cmp";render();setTimeout(compare,700);return}
+    if(S.A.every(Boolean)&&S.B.every(Boolean)){
+      phase="cmp";render();
+      // Bugs Everywhere: bảo đảm đủ tối thiểu 2 bug thành công trước khi tính kết quả
+      const goCompare=()=>setTimeout(compare,700);
+      if(window.AyC_Bugs&&AyC_Bugs.ensureMinBugsBeforeCompare&&window.G&&G.getMode&&G.getMode()==="bugs"){
+        busy=true;render();
+        AyC_Bugs.ensureMinBugsBeforeCompare().then(()=>{busy=false;goCompare()}).catch(()=>{busy=false;goCompare()});
+      }else goCompare();
+      return;
+    }
   }
   render();
 }
@@ -945,7 +991,7 @@ const ORDER=["legendary","epic","rare","uncommon","common"];
 const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
 const KEY="ayc_gacha_pity2";
 let P={A:0,B:0};
-let MODE="normal";   // "normal" | "legendary" | "bugs" — giữ khi Chơi lại; chỉ đổi qua nút #legMode
+let MODE="normal";   // "normal" | "legendary" | "bugs" | "upgrade" — giữ khi Chơi lại; chỉ đổi qua nút #legMode
 if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // Bậc của nhân vật = f(tổng 5 chỉ số gốc). Đây là căn cứ duy nhất: không hash tên, không c.rarity, không overrides.
@@ -1355,29 +1401,34 @@ function play(s,c,done){
     onStart:el=>{shell(el).innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>'},
     onReveal:()=>card(s,c),onDone:done});
 }
-function setMode(m){ // "normal" | "legendary" | "bugs" — không đụng tới lượt đang rút/đang chờ đặt
-  if(m!=="normal"&&m!=="legendary"&&m!=="bugs")m="normal";
+function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade"
+  if(m!=="normal"&&m!=="legendary"&&m!=="bugs"&&m!=="upgrade")m="normal";
   MODE=m;
   const b=$("legMode");
   if(b){
     b.classList.toggle("on",MODE==="legendary");
     b.classList.toggle("bugs",MODE==="bugs");
+    b.classList.toggle("upgrade",MODE==="upgrade");
     b.setAttribute("aria-pressed",String(MODE!=="normal"));
-    b.textContent=MODE==="legendary"?"👑 Mode: ONLY LEGENDARY":MODE==="bugs"?"🐛 Mode: BUGS EVERYWHERE":"👑 Mode: Thường";
+    b.textContent=MODE==="legendary"?"👑 Mode: ONLY LEGENDARY":MODE==="bugs"?"🐛 Mode: BUGS EVERYWHERE":MODE==="upgrade"?"⚡ Mode: UPGRADE / DOWNGRADE":"👑 Mode: Thường";
   }
+  // ẩn panel upgrade khi rời mode
+  if(MODE!=="upgrade"){const w=$("upgWrap");if(w){w.classList.remove("on");w.style.display="none"}}
+  if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
   showPity();
   return MODE;
 }
 function cycleMode(){
-  const next=MODE==="normal"?"legendary":MODE==="legendary"?"bugs":"normal";
-  return setMode(next);
+  const order=["normal","legendary","bugs","upgrade"];
+  const i=order.indexOf(MODE);
+  return setMode(order[(i<0?0:i+1)%order.length]);
 }
 function setLegendaryOnly(on){ // tương thích cũ
   return setMode(on?"legendary":"normal");
 }
 function showPity(){
   const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
-  const prefix=MODE==="legendary"?"👑 ONLY LEGENDARY · ":MODE==="bugs"?"🐛 BUGS EVERYWHERE · ":"";
+  const prefix=MODE==="legendary"?"👑 ONLY LEGENDARY · ":MODE==="bugs"?"🐛 BUGS EVERYWHERE · ":MODE==="upgrade"?"⚡ UPGRADE/DOWNGRADE · ":"";
   el.textContent=prefix+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
@@ -1407,13 +1458,35 @@ showPity();
     "Mutation":"One side gains +20 on one stat and −20 on another.",
     "Data Infection":"Each side overwrites one of its stats with the other side’s corresponding value."
   };
-  // Chance a bug appears after a successful dual roll (randomized each time for surprise)
-  function willBugAppear(){
-    // Variable range ~35–65 % so it never feels fixed
-    return Math.random() < (0.35 + Math.random()*0.30);
+  /* ===== MATCH PLANNER: bảo đảm 2–4 bug thành công mỗi trận =====
+     - Khi bắt đầu trận (init): random số bug 2–4 và gán vào các lượt rút (1..5)
+     - Sau mỗi lần random xong 2 thẻ: nếu lượt này nằm trong plan → kích hoạt 1 bug
+     - Ưu tiên bug chưa dùng, không lặp liên tiếp cùng loại
+     - Chỉ đếm bug áp dụng thành công
+     - Trước khi so sánh cuối: nếu vẫn < 2 bug thành công → ép thêm bug lên thẻ đã đặt */
+  let matchPlan=null; // {targets:Set, applied, lastType, used:Set, drawCount, busy}
+  function planMatchBugs(){
+    if(!window.G||G.getMode()!=="bugs"){matchPlan=null;return}
+    const n=2+Math.floor(Math.random()*3); // 2–4
+    const slots=[1,2,3,4,5];
+    for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
+    matchPlan={
+      targets:new Set(slots.slice(0,n)),
+      applied:0,
+      lastType:null,
+      used:new Set(),
+      drawCount:0,
+      busy:false
+    };
   }
-  function pickBug(){
-    return BUG_NAMES[Math.floor(Math.random()*BUG_NAMES.length)];
+  function pickBugType(){
+    // 1) chưa dùng + khác lastType
+    // 2) bất kỳ khác lastType
+    // 3) bất kỳ
+    const pool1=BUG_NAMES.filter(n=>!matchPlan.used.has(n)&&n!==matchPlan.lastType);
+    const pool2=BUG_NAMES.filter(n=>n!==matchPlan.lastType);
+    const pool=pool1.length?pool1:pool2.length?pool2:BUG_NAMES.slice();
+    return pool[Math.floor(Math.random()*pool.length)];
   }
   const bugHistory=[]; // lịch sử bug trong trận hiện tại
   function pushBugHistory(name, detail){
@@ -1570,44 +1643,355 @@ showPity();
     "Mutation":bugMutation,
     "Data Infection":bugDataInfection
   };
+  function applyOneBug(target){
+    // target = {A,B} object (cur clones or synthetic from S)
+    if(!target||!target.A||!target.B)return null;
+    let result=null,name=null;
+    const tried=new Set();
+    for(let attempt=0;attempt<12;attempt++){
+      name=pickBugType();
+      if(tried.has(name)&&tried.size<BUG_NAMES.length)continue;
+      tried.add(name);
+      result=BUG_FN[name](target);
+      if(result)break;
+      result=null;
+    }
+    if(!result)return null;
+    if(matchPlan){
+      matchPlan.applied++;
+      matchPlan.lastType=result.name;
+      matchPlan.used.add(result.name);
+    }
+    showBugUI(result.name, result.detail);
+    target.A._bug=result.name;target.B._bug=result.name;
+    if(typeof render==="function")render();
+    return result;
+  }
   function tryAfterRoll(cur){
     if(!cur||!window.G||G.getMode()!=="bugs")return;
-    if(!willBugAppear())return;
-    // small delay so the reveal animation settles
+    if(!matchPlan)planMatchBugs();
+    if(!matchPlan)return;
+    matchPlan.drawCount++;
+    const need=matchPlan.targets.has(matchPlan.drawCount);
+    if(!need||matchPlan.busy)return;
+    matchPlan.busy=true;
+    // đợi FX reveal xong rồi mới kích hoạt
     setTimeout(()=>{
-      if(!cur||G.getMode()!=="bugs")return;
-      // try up to a few times if a bug cannot apply (e.g. Fake Identity with no epic/leg)
-      let result=null,name=null;
-      for(let attempt=0;attempt<6;attempt++){
-        name=pickBug();
-        result=BUG_FN[name](cur);
-        if(result)break;
+      if(G.getMode()!=="bugs"||!cur){if(matchPlan)matchPlan.busy=false;return}
+      applyOneBug(cur);
+      // nhả busy sau khi overlay hiện (tránh chồng)
+      setTimeout(()=>{if(matchPlan)matchPlan.busy=false},4500);
+    },480);
+  }
+  /* Ép đủ tối thiểu 2 bug trước khi so sánh — áp lên thẻ đã đặt trong S */
+  function ensureMinBugsBeforeCompare(){
+    if(!window.G||G.getMode()!=="bugs")return Promise.resolve();
+    if(!matchPlan)planMatchBugs();
+    if(!matchPlan||matchPlan.applied>=2)return Promise.resolve();
+    // Tạo target giả từ các thẻ đã đặt (lấy thẻ mới nhất mỗi bên nếu có)
+    function boardTarget(){
+      const pick=side=>{
+        const arr=(window.S&&S[side]||[]).filter(Boolean);
+        return arr.length?Object.assign({},arr[arr.length-1],{s:arr[arr.length-1].s.slice(),fakeRarity:arr[arr.length-1].fakeRarity||null}):null;
+      };
+      // Nếu chưa đủ thẻ, dùng bất kỳ thẻ đã đặt
+      let A=pick("A"),B=pick("B");
+      if(!A||!B){
+        const allA=(S&&S.A||[]).filter(Boolean);
+        const allB=(S&&S.B||[]).filter(Boolean);
+        if(!A&&allA[0])A=Object.assign({},allA[0],{s:allA[0].s.slice()});
+        if(!B&&allB[0])B=Object.assign({},allB[0],{s:allB[0].s.slice()});
       }
-      if(!result)return;
-      showBugUI(result.name, result.detail);
-      // mark for debugging
-      cur.A._bug=result.name;cur.B._bug=result.name;
-      if(typeof render==="function")render();
-    },420);
+      if(!A||!B)return null;
+      return {A,B};
+    }
+    // Ưu tiên bug luôn thành công (bỏ Fake Identity nếu cần)
+    const forceOrder=["Weakening","Stat Corruption","Mutation","Data Infection","Card Exchange","Fake Identity"];
+    return new Promise(resolve=>{
+      function next(){
+        if(!matchPlan||matchPlan.applied>=2){resolve();return}
+        const target=boardTarget();
+        if(!target){resolve();return}
+        // tạm thời ưu tiên loại chưa dùng / khác last
+        let result=null;
+        for(const name of forceOrder){
+          if(matchPlan.lastType===name&&matchPlan.used.size<forceOrder.length-1)continue;
+          // map board cards back: apply on copies then write stats into S
+          const beforeA=target.A.s.slice(),beforeB=target.B.s.slice();
+          const fakeA=target.A.fakeRarity,fakeB=target.B.fakeRarity;
+          result=BUG_FN[name](target);
+          if(!result)continue;
+          // ghi kết quả vào thẻ thật trên bàn (cùng reference name)
+          const writeBack=(side,clone)=>{
+            const arr=S[side];
+            for(let i=0;i<arr.length;i++){
+              if(arr[i]&&arr[i].n===clone.n){
+                arr[i].s=clone.s.slice();
+                if(clone.fakeRarity)arr[i].fakeRarity=clone.fakeRarity;
+                else delete arr[i].fakeRarity;
+              }
+            }
+          };
+          // Card Exchange swaps identities — need special write
+          if(name==="Card Exchange"){
+            // swap last placed of each side if possible
+            const lastA=S.A.map((c,i)=>c?i:-1).filter(i=>i>=0).pop();
+            const lastB=S.B.map((c,i)=>c?i:-1).filter(i=>i>=0).pop();
+            if(lastA!=null&&lastB!=null){
+              const t=S.A[lastA];S.A[lastA]=S.B[lastB];S.B[lastB]=t;
+            }
+          }else{
+            writeBack("A",target.A);
+            writeBack("B",target.B);
+          }
+          matchPlan.applied++;
+          matchPlan.lastType=result.name;
+          matchPlan.used.add(result.name);
+          showBugUI(result.name, result.detail+'\n<span style="color:#a89cc4">(Bug bổ sung để đủ tối thiểu 2)</span>');
+          if(typeof render==="function")render();
+          // chờ overlay rồi bug tiếp nếu cần
+          setTimeout(next,4300);
+          return;
+        }
+        resolve(); // không ép được thêm
+      }
+      next();
+    });
   }
   // public API
   window.AyC_Bugs={
     tryAfterRoll,
+    planMatchBugs,
+    ensureMinBugsBeforeCompare,
     names:BUG_NAMES.slice(),
     clearHistory:clearBugHistory,
     renderLog:renderBugLog,
     getHistory:()=>bugHistory.slice(),
-    // force a specific bug (for testing) — only works in bugs mode
+    getPlan:()=>matchPlan?{targets:[...matchPlan.targets],applied:matchPlan.applied,drawCount:matchPlan.drawCount}:null,
     force(name,cur){if(G.getMode()!=="bugs"||!BUG_FN[name])return null;return BUG_FN[name](cur||window.cur)}
   };
   // UI wiring
   {const b=$("bugLogBtn");if(b)b.onclick=()=>{const p=$("bugLogPanel");if(p){p.open=!p.open;if(p.open)renderBugLog()}}}
-  // cập nhật hiển thị log khi đổi mode
+  // cập nhật hiển thị log khi đổi mode + lên lịch bug khi vào mode bugs
   const _origSetMode=window.G&&G.setMode;
   if(typeof _origSetMode==="function"){
-    G.setMode=function(m){const r=_origSetMode.call(G,m);renderBugLog();return r};
+    G.setMode=function(m){
+      const r=_origSetMode.call(G,m);
+      if(m==="bugs")planMatchBugs();
+      else matchPlan=null;
+      renderBugLog();
+      return r;
+    };
   }
   renderBugLog();
+})();
+</script>
+<script>
+/* ===== UPGRADE OR DOWNGRADE MODE — independent module =====
+   Active only when G.getMode()==="upgrade". Uses true rarity thresholds from GACHA_CONFIG.
+   Never mutates original character pool — only clones in cur. */
+(function initUpgradeMode(){
+  const K=window.STAT_KEYS||["Strength","Speed","Hax (Ability)","Dura","IQ"];
+  const ASC=["common","uncommon","rare","epic","legendary"];
+  // Tỷ lệ thành công — chỉnh tại đây
+  const UPGRADE_RATES=window.UPGRADE_RATES={
+    common:0.80,    // → Uncommon
+    uncommon:0.65,  // → Rare
+    rare:0.45,      // → Epic
+    epic:0.25,      // → Legendary
+    legendary:0
+  };
+  function thresholds(){
+    const t=(window.GACHA_CONFIG&&GACHA_CONFIG.thresholds)||{legendary:420,epic:370,rare:330,uncommon:300};
+    return t;
+  }
+  function rangeOf(r){
+    const t=thresholds();
+    if(r==="legendary")return[t.legendary,500];
+    if(r==="epic")return[t.epic,t.legendary-1];
+    if(r==="rare")return[t.rare,t.epic-1];
+    if(r==="uncommon")return[t.uncommon,t.rare-1];
+    return[0,t.uncommon-1];
+  }
+  function nextRarity(r){
+    const i=ASC.indexOf(r);return i<0||i>=ASC.length-1?null:ASC[i+1];
+  }
+  function prevRarity(r){
+    const i=ASC.indexOf(r);return i<=0?"common":ASC[i-1];
+  }
+  function total(s){return(s||[]).reduce((a,b)=>a+(+b||0),0)}
+  function clamp(v){return Math.max(0,Math.min(100,Math.round(+v||0)))}
+  function trueR(c){return(window.G&&G.trueRarityOf)?G.trueRarityOf(c):(function(){
+    const t=total(c.s),th=thresholds();
+    if(t>=th.legendary)return"legendary";if(t>=th.epic)return"epic";if(t>=th.rare)return"rare";if(t>=th.uncommon)return"uncommon";return"common";
+  })()}
+
+  /* Phân phối chỉ số sao cho tổng nằm trong [lo, hi], mỗi chỉ số 0–100 */
+  function adjustStats(s, lo, hi){
+    s=s.map(clamp);
+    let sum=total(s);
+    // chọn mục tiêu ngẫu nhiên trong khoảng, ưu tiên gần giữa
+    const span=Math.max(0,hi-lo);
+    let target=lo+Math.floor(span*(0.25+Math.random()*0.5));
+    if(lo===0&&hi<300)target=Math.min(hi,Math.max(lo,sum-50)); // common fail: giảm rõ
+    target=Math.max(lo,Math.min(hi,target));
+    // an toàn: nếu không thể đạt (max 500), clamp
+    target=Math.max(0,Math.min(500,target));
+    let guard=0;
+    while(sum!==target&&guard++<800){
+      if(sum<target){
+        // tăng chỉ số còn room
+        const room=s.map((v,i)=>({i,r:100-v})).filter(x=>x.r>0);
+        if(!room.length)break;
+        const pick=room[Math.floor(Math.random()*room.length)];
+        const add=Math.min(pick.r,target-sum,1+Math.floor(Math.random()*3));
+        s[pick.i]+=add;sum+=add;
+      }else{
+        const room=s.map((v,i)=>({i,r:v})).filter(x=>x.r>0);
+        if(!room.length)break;
+        const pick=room[Math.floor(Math.random()*room.length)];
+        const sub=Math.min(pick.r,sum-target,1+Math.floor(Math.random()*3));
+        s[pick.i]-=sub;sum-=sub;
+      }
+    }
+    // tinh chỉnh 1 điểm nếu lệch
+    sum=total(s);
+    if(sum<lo){
+      for(let i=0;i<5&&total(s)<lo;i++)if(s[i]<100)s[i]++;
+    }
+    if(sum>hi){
+      for(let i=0;i<5&&total(s)>hi;i++)if(s[i]>0)s[i]--;
+    }
+    // fallback an toàn: ép đều nếu vẫn sai
+    sum=total(s);
+    if(sum<lo||sum>hi){
+      const mid=Math.round((lo+hi)/2);
+      const base=Math.floor(mid/5),rem=mid-base*5;
+      s=s.map((_,i)=>clamp(base+(i<rem?1:0)));
+    }
+    return s.map(clamp);
+  }
+  function fmtStats(s){
+    return K.map((k,i)=>k.split(" ")[0]+": "+s[i]).join("  ·  ")+"\nTổng: "+total(s);
+  }
+  function fmtDelta(before,after){
+    return K.map((k,i)=>{
+      const d=after[i]-before[i];
+      const sign=d>0?"+"+d:(""+d);
+      return k.split(" ")[0]+": "+before[i]+" → "+after[i]+" ("+sign+")";
+    }).join("\n")+"\nTổng: "+total(before)+" → "+total(after);
+  }
+
+  let state=null; // {A:{c,failed,locked,done}, B:{...}, onDone}
+  function reset(){
+    state=null;
+    const w=$("upgWrap");
+    if(w){w.classList.remove("on");w.style.display="none"}
+    ["upgA","upgB"].forEach(id=>{const el=$(id);if(el)el.innerHTML=""});
+  }
+  function bothDone(){
+    return state&&state.A.done&&state.B.done;
+  }
+  function finishIfReady(){
+    if(!bothDone())return;
+    const w=$("upgWrap");
+    if(w){w.classList.remove("on");setTimeout(()=>{if(w&&!w.classList.contains("on"))w.style.display="none"},200)}
+    // cur đã được chỉnh stats — gọi onDone để mở place
+    if(state.onDone)state.onDone();
+    state=null;
+  }
+  function renderSide(side){
+    const el=$("upg"+side);if(!el||!state)return;
+    const st=state[side],c=st.c;
+    const r=trueR(c),sum=total(c.s),nr=nextRarity(r);
+    const rate=nr?Math.round((UPGRADE_RATES[r]||0)*100):0;
+    let banner="",bcls="";
+    if(st.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
+    else if(st.lastResult==="fail"){banner="UPGRADE FAILED — DOWNGRADE";bcls="fail"}
+    else if(r==="legendary"){banner="MAX RARITY";bcls="max"}
+    const canUp=!st.failed&&!st.done&&nr&&!st.busy;
+    const canKeep=!st.done&&!st.busy;
+    el.innerHTML=`
+      <h3>${side==="A"?"Bên Trái":"Bên Phải"} — ${c.n} ${c.e||""}</h3>
+      <div class="upg-banner ${bcls}">${banner}</div>
+      <div class="upg-meta">Rarity: <b>${r}</b>${nr?` → có thể lên <b>${nr}</b> (${rate}%)`:""}<br>Tổng chỉ số: <b>${sum}</b></div>
+      <div class="upg-stats">${st.lastDelta||fmtStats(c.s)}</div>
+      <div class="upg-actions">
+        <button type="button" class="up" data-act="up" data-side="${side}" ${canUp?"":"disabled"}>⚡ UPGRADE</button>
+        <button type="button" class="keep" data-act="keep" data-side="${side}" ${canKeep?"":"disabled"}>${st.failed||r==="legendary"?"✓ DÙNG THẺ NÀY":"✓ KEEP CARD"}</button>
+      </div>
+      ${st.failed?'<div class="upg-meta" style="margin-top:6px;color:#ff7b32">Không thể Upgrade lại thẻ này.</div>':""}
+      ${st.done?'<div class="upg-meta" style="margin-top:6px;color:#55D98A">Đã khóa thẻ — chờ bên kia...</div>':""}
+    `;
+    el.classList.remove("upg-flash");void el.offsetWidth;el.classList.add("upg-flash");
+  }
+  function doUpgrade(side){
+    if(!state||state[side].done||state[side].failed||state[side].busy)return;
+    const st=state[side],c=st.c;
+    const r=trueR(c),nr=nextRarity(r);
+    if(!nr)return;
+    st.busy=true;renderSide(side);
+    const rate=UPGRADE_RATES[r]||0;
+    const success=Math.random()<rate;
+    const before=c.s.slice();
+    setTimeout(()=>{
+      if(success){
+        const [lo,hi]=rangeOf(nr);
+        c.s=adjustStats(c.s.slice(),lo,hi);
+        // xóa fakeRarity nếu có
+        delete c.fakeRarity;
+        st.lastResult="ok";
+        st.lastDelta=fmtDelta(before,c.s);
+        // cập nhật thẻ arena
+        if(typeof card==="function")card(side,c);
+      }else{
+        // DOWNGRADE
+        if(r==="common"){
+          c.s=c.s.map(v=>clamp(v-10));
+        }else{
+          const pr=prevRarity(r);
+          const [lo,hi]=rangeOf(pr);
+          c.s=adjustStats(c.s.slice(),lo,hi);
+        }
+        delete c.fakeRarity;
+        st.failed=true;
+        st.lastResult="fail";
+        st.lastDelta=fmtDelta(before,c.s);
+        if(typeof card==="function")card(side,c);
+      }
+      st.busy=false;
+      renderSide(side);
+    },380);
+  }
+  function doKeep(side){
+    if(!state||state[side].done||state[side].busy)return;
+    state[side].done=true;
+    renderSide(side);
+    finishIfReady();
+  }
+  function start(cur,onDone){
+    if(!cur||!cur.A||!cur.B){if(onDone)onDone();return}
+    state={
+      A:{c:cur.A,failed:false,done:false,busy:false,lastResult:null,lastDelta:null},
+      B:{c:cur.B,failed:false,done:false,busy:false,lastResult:null,lastDelta:null},
+      onDone:onDone||null
+    };
+    // nếu đã legendary sẵn — vẫn cho keep
+    const w=$("upgWrap");
+    if(w){w.style.display="block";w.classList.add("on")}
+    renderSide("A");renderSide("B");
+    // nếu msg
+    if($("msg"))$("msg").textContent="Mode Upgrade: mỗi bên chọn UPGRADE hoặc KEEP CARD trước khi đặt vào ô";
+  }
+  // event delegation
+  document.addEventListener("click",e=>{
+    const btn=e.target.closest&&e.target.closest("[data-act][data-side]");
+    if(!btn||!state)return;
+    const act=btn.dataset.act,side=btn.dataset.side;
+    if(act==="up")doUpgrade(side);
+    else if(act==="keep")doKeep(side);
+  });
+  window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,isActive:()=>!!state};
 })();
 </script>
 </body>
