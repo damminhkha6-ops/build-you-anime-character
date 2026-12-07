@@ -1,6 +1,6 @@
 /*
  * characters-avatars.js
- * 194 nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
+ * Danh sách nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
  *
  * Cách dùng (chạy trong trình duyệt):
  *   <script src="characters-avatars.js"></script>
@@ -65,9 +65,11 @@
     "Madoka Magica": ["Homura", "Madoka Kaname", "Sayaka Miki", "Mami Tomoe", "Kyoko Sakura"],
     "Date A Live": ["Shido Itsuka", "Tohka Yatogami", "Kurumi Tokisaki", "Origami Tobiichi", "Mio Takamiya"],
     "Highschool DxD": ["Issei Hyoudou", "Rias Gremory", "Vali Lucifer", "Sirzechs Lucifer", "Ophis"],
-    "Umineko": ["Battler Ushiromiya", "Beatrice", "Bernkastel", "Lambdadelta", "Featherine"],
+    "Umineko": ["Battler Ushiromiya", "Beatrice", "Bernkastel", "Lambdadelta", "Featherine", "Ange Ushiromiya", "Erika Furudo", "Dlanor A. Knox"],
     "Toriko": ["Toriko", "Zebra", "Coco", "Sunny", "Midora"],
-    "Sailor Moon": ["Sailor Moon", "Sailor Mercury", "Sailor Mars", "Sailor Venus", "Sailor Saturn"]
+    "Sailor Moon": ["Sailor Moon", "Sailor Mercury", "Sailor Mars", "Sailor Venus", "Sailor Saturn"],
+    "Gurren Lagann": ["Anti-Spiral"],
+    "Kajiri Kamui Kagura": ["Hajun"]
   };
 
   // Tên tìm kiếm đầy đủ cho các nhân vật có tên ngắn hoặc dễ nhầm
@@ -97,11 +99,14 @@
     "Shido Itsuka": "Shido Itsuka", "Tohka Yatogami": "Tohka Yatogami", "Kurumi Tokisaki": "Kurumi Tokisaki", "Origami Tobiichi": "Origami Tobiichi", "Mio Takamiya": "Mio Takamiya",
     "Issei Hyoudou": "Issei Hyoudou", "Rias Gremory": "Rias Gremory", "Vali Lucifer": "Vali Lucifer", "Sirzechs Lucifer": "Sirzechs Lucifer", "Ophis": "Ophis High School DxD",
     "Battler Ushiromiya": "Battler Ushiromiya", "Beatrice": "Beatrice Umineko", "Bernkastel": "Frederica Bernkastel", "Lambdadelta": "Lambdadelta", "Featherine": "Featherine Augustus Aurora",
+    "Ange Ushiromiya": "Ange Ushiromiya", "Erika Furudo": "Erika Furudo", "Dlanor A. Knox": "Dlanor A. Knox",
     "Toriko": "Toriko", "Zebra": "Zebra Toriko", "Coco": "Coco Toriko", "Sunny": "Sunny Toriko", "Midora": "Midora Toriko",
-    "Sailor Moon": "Usagi Tsukino", "Sailor Mercury": "Ami Mizuno", "Sailor Mars": "Rei Hino", "Sailor Venus": "Minako Aino", "Sailor Saturn": "Hotaru Tomoe"
+    "Sailor Moon": "Usagi Tsukino", "Sailor Mercury": "Ami Mizuno", "Sailor Mars": "Rei Hino", "Sailor Venus": "Minako Aino", "Sailor Saturn": "Hotaru Tomoe",
+    "Anti-Spiral": "Anti-Spiral Tengen Toppa Gurren Lagann",
+    "Hajun": "Hajun Kajiri Kamui Kagura"
   };
 
-  const CACHE_KEY = "characters_avatar_cache_v2";
+  const CACHE_KEY = "characters_avatar_cache_v3";
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
