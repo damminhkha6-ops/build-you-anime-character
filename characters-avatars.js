@@ -1,6 +1,6 @@
 /*
  * characters-avatars.js
- * 154 nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
+ * 194 nhân vật { id, name, series, avatar } + hàm tự lấy ảnh từ AniList (chính) và Jikan/MyAnimeList (dự phòng).
  *
  * Cách dùng (chạy trong trình duyệt):
  *   <script src="characters-avatars.js"></script>
@@ -33,7 +33,7 @@
     "Death Note": ["Light Yagami", "L"],
     "Fullmetal Alchemist": ["Edward Elric", "Roy Mustang", "Alphonse"],
     "Fairy Tail": ["Natsu", "Erza", "Gray", "Zeref"],
-    "Fate": ["Saber", "Gilgamesh", "Archer", "Heracles"],
+    "Fate": ["Saber", "Gilgamesh", "Archer", "Heracles", "Emiya Shirou", "Cu Chulainn", "Medusa", "Karna"],
     "Seven Deadly Sins": ["Meliodas", "Escanor"],
     "Black Clover": ["Asta", "Yami", "Yuno"],
     "Chainsaw Man": ["Denji", "Makima", "Power"],
@@ -44,13 +44,13 @@
     "Berserk": ["Guts", "Griffith"],
     "Spy x Family": ["Loid", "Yor"],
     "Yu Yu Hakusho": ["Yusuke Urameshi", "Hiei"],
-    "JoJo": ["Jotaro", "DIO"],
+    "JoJo": ["Jotaro", "DIO", "Joseph Joestar", "Giorno Giovanna", "Johnny Joestar", "Funny Valentine"],
     "Hellsing": ["Alucard"],
     "Code Geass": ["Lelouch"],
     "Slime": ["Rimuru", "Benimaru", "Hakurou", "Shion", "Souei", "Shuna", "Guy Crimson", "Rudra", "Chronoa", "Velzard", "Velgrynd", "Veldora", "Veldanava", "Ivarage", "Feldway", "Diablo", "Testarossa", "Carrera", "Ultima", "Geld", "Milim", "Dino", "Cornu", "Tatsuya Kondou"],
     "Demon King Academy": ["Anos"],
     "Frieren": ["Frieren", "Fern"],
-    "Fire Force": ["Shinra"],
+    "Fire Force": ["Shinra", "Arthur Boyle", "Benimaru Shinmon", "Sho Kusakabe", "Dragon"],
     "Overlord": ["Ainz"],
     "Rurouni Kenshin": ["Kenshin"],
     "Dr. Stone": ["Senku"],
@@ -62,7 +62,12 @@
     "Haikyuu": ["Hinata Shoyo"],
     "Kuroko no Basket": ["Kuroko"],
     "Steins Gate": ["Okabe"],
-    "Madoka Magica": ["Homura"]
+    "Madoka Magica": ["Homura", "Madoka Kaname", "Sayaka Miki", "Mami Tomoe", "Kyoko Sakura"],
+    "Date A Live": ["Shido Itsuka", "Tohka Yatogami", "Kurumi Tokisaki", "Origami Tobiichi", "Mio Takamiya"],
+    "Highschool DxD": ["Issei Hyoudou", "Rias Gremory", "Vali Lucifer", "Sirzechs Lucifer", "Ophis"],
+    "Umineko": ["Battler Ushiromiya", "Beatrice", "Bernkastel", "Lambdadelta", "Featherine"],
+    "Toriko": ["Toriko", "Zebra", "Coco", "Sunny", "Midora"],
+    "Sailor Moon": ["Sailor Moon", "Sailor Mercury", "Sailor Mars", "Sailor Venus", "Sailor Saturn"]
   };
 
   // Tên tìm kiếm đầy đủ cho các nhân vật có tên ngắn hoặc dễ nhầm
@@ -79,15 +84,24 @@
     "Killua": "Killua Zoldyck", "Gon": "Gon Freecss", "Hisoka": "Hisoka Morow", "Netero": "Isaac Netero",
     "L": "L Lawliet", "Alphonse": "Alphonse Elric", "Natsu": "Natsu Dragneel", "Erza": "Erza Scarlet", "Gray": "Gray Fullbuster",
     "Saber": "Artoria Pendragon", "Archer": "Emiya Shirou Archer", "Heracles": "Heracles Berserker",
+    "Emiya Shirou": "Shirou Emiya", "Cu Chulainn": "Cu Chulainn Fate", "Medusa": "Medusa Fate", "Karna": "Karna Fate",
     "Yami": "Yami Sukehiro", "Subaru": "Subaru Natsuki", "Kazuma": "Kazuma Satou", "Mob": "Shigeo Kageyama", "Reigen": "Arataka Reigen",
     "Power": "Power Chainsaw Man", "Loid": "Loid Forger", "Yor": "Yor Forger", "Jotaro": "Jotaro Kujo",
+    "Joseph Joestar": "Joseph Joestar", "Giorno Giovanna": "Giorno Giovanna", "Johnny Joestar": "Johnny Joestar", "Funny Valentine": "Funny Valentine",
     "Lelouch": "Lelouch Lamperouge", "Rimuru": "Rimuru Tempest", "Ainz": "Ainz Ooal Gown", "Kenshin": "Kenshin Himura",
     "Senku": "Senku Ishigami", "Kaneki": "Ken Kaneki", "Spike": "Spike Spiegel", "Gintoki": "Gintoki Sakata",
     "Veldora": "Veldora Tempest", "Milim": "Milim Nava", "Anos": "Anos Voldigoad", "Yuta": "Yuuta Okkotsu", "Hakari": "Kinji Hakari", "Shinra": "Shinra Kusakabe",
-    "Eva-01": "Evangelion Unit-01", "Hinata Shoyo": "Shouyou Hinata", "Kuroko": "Tetsuya Kuroko", "Okabe": "Rintarou Okabe", "Homura": "Homura Akemi"
+    "Arthur Boyle": "Arthur Boyle", "Benimaru Shinmon": "Benimaru Shinmon", "Sho Kusakabe": "Sho Kusakabe", "Dragon": "Dragon Fire Force",
+    "Eva-01": "Evangelion Unit-01", "Hinata Shoyo": "Shouyou Hinata", "Kuroko": "Tetsuya Kuroko", "Okabe": "Rintarou Okabe", "Homura": "Homura Akemi",
+    "Madoka Kaname": "Madoka Kaname", "Sayaka Miki": "Sayaka Miki", "Mami Tomoe": "Mami Tomoe", "Kyoko Sakura": "Kyouko Sakura",
+    "Shido Itsuka": "Shido Itsuka", "Tohka Yatogami": "Tohka Yatogami", "Kurumi Tokisaki": "Kurumi Tokisaki", "Origami Tobiichi": "Origami Tobiichi", "Mio Takamiya": "Mio Takamiya",
+    "Issei Hyoudou": "Issei Hyoudou", "Rias Gremory": "Rias Gremory", "Vali Lucifer": "Vali Lucifer", "Sirzechs Lucifer": "Sirzechs Lucifer", "Ophis": "Ophis High School DxD",
+    "Battler Ushiromiya": "Battler Ushiromiya", "Beatrice": "Beatrice Umineko", "Bernkastel": "Frederica Bernkastel", "Lambdadelta": "Lambdadelta", "Featherine": "Featherine Augustus Aurora",
+    "Toriko": "Toriko", "Zebra": "Zebra Toriko", "Coco": "Coco Toriko", "Sunny": "Sunny Toriko", "Midora": "Midora Toriko",
+    "Sailor Moon": "Usagi Tsukino", "Sailor Mercury": "Ami Mizuno", "Sailor Mars": "Rei Hino", "Sailor Venus": "Minako Aino", "Sailor Saturn": "Hotaru Tomoe"
   };
 
-  const CACHE_KEY = "characters_avatar_cache_v1";
+  const CACHE_KEY = "characters_avatar_cache_v2";
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
