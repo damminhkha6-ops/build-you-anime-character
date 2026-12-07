@@ -815,6 +815,190 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{display:none}
 .card.lgx-eclipse .cc,.card.lgx-chrono .cc,.card.lgx-eclipse .cc::before,.card.lgx-chrono .cc::before,.card.lgx-chrono .cc::after{animation:none!important}
 }
+/* ===== LEGENDARY VARIANT 7: LEVIATHAN'S WRATH — THE ABYSSAL SOVEREIGN (lgx-leviathan) =====
+   Phases: Abyss Awakening → Ocean Rupture → Leviathan Emergence → Sovereign's Roar → Tidal Devastation → Abyssal Throne.
+   Giant sea beast is the centerpiece (head/eyes/mouth/body). NOT a small swirl or recolor. */
+.card.lgx-leviathan{--lv-abyss:#010814;--lv-deep:#032a4a;--lv-mid:#0b6fa3;--lv-foam:#9eecff;--lv-glow:#2ad4ff;--lv-eye:#7afff0;--vo:13.2%}
+@media(max-width:620px){.card.lgx-leviathan{--vo:8.33%}}
+/* phase vars: abyss / column / beast / roar / tide */
+.card.lgx-leviathan[data-lg-phase="1"]{--lva:.85;--lvc:0;--lvcs:.4;--lvb:.08;--lvbs:.35;--lve:0;--lvr:0;--lvt:0;--lvp:0}
+.card.lgx-leviathan[data-lg-phase="2"]{--lva:.95;--lvc:.7;--lvcs:.85;--lvb:.25;--lvbs:.55;--lve:.2;--lvr:0;--lvt:.25;--lvp:.3}
+.card.lgx-leviathan[data-lg-phase="3"]{--lva:1;--lvc:.95;--lvcs:1.05;--lvb:.85;--lvbs:1;--lve:.75;--lvr:.35;--lvt:.45;--lvp:.55}
+.card.lgx-leviathan[data-lg-phase="4"]{--lva:1;--lvc:1;--lvcs:1.2;--lvb:1;--lvbs:1.15;--lve:1;--lvr:1;--lvt:.7;--lvp:.85}
+.card.lgx-leviathan[data-lg-phase="5"],.card.lgx-leviathan[data-lg-phase="gap"]{--lva:1;--lvc:.55;--lvcs:.7;--lvb:.7;--lvbs:.9;--lve:.55;--lvr:.4;--lvt:1;--lvp:1}
+/* 1. Abyss backdrop — deep ocean well under the card */
+.card.lgx-leviathan .fxm-lv-abyss{inset:-32%;background:
+  radial-gradient(ellipse 70% 55% at 50% 88%,#0b6fa3cc 0%,#032a4a99 35%,transparent 70%),
+  radial-gradient(closest-side,#010814f5,#021526e8 55%,transparent 80%);
+  opacity:var(--lva,0);transition:opacity var(--pd,600ms) var(--pe,ease)}
+/* 2. Ocean column rupture — vertical water surge behind card */
+.card.lgx-leviathan .fxm-lv-column{inset:auto;left:50%;bottom:8%;width:78%;height:95%;translate:-50% 0;opacity:var(--lvc,0);transform:scaleY(var(--lvcs,.4));transform-origin:50% 100%;transition:opacity var(--pd,600ms) var(--pe,ease),transform var(--pd,600ms) var(--pe,ease);filter:drop-shadow(0 0 16px #2ad4ff88)}
+.card.lgx-leviathan .fxm-lv-column .col{position:absolute;inset:0;background:
+  linear-gradient(180deg,transparent 0%,#9eecff33 12%,#2ad4ff66 28%,#0b6fa3aa 55%,#032a4acc 78%,#010814ee 100%);
+  -webkit-mask:radial-gradient(ellipse 55% 100% at 50% 100%,#000 0%,#000 40%,transparent 78%);
+  mask:radial-gradient(ellipse 55% 100% at 50% 100%,#000 0%,#000 40%,transparent 78%)}
+.card.lgx-leviathan .fxm-lv-column .mist{position:absolute;left:5%;right:5%;bottom:0;height:35%;background:radial-gradient(ellipse at 50% 100%,#9eecff88,transparent 70%);opacity:.7;filter:blur(3px)}
+.card.lgx-leviathan[data-lg-phase] .fxm-lv-column .mist,.card.lgx-leviathan.is-revealing .fxm-lv-column .mist{animation:lvMist 2.2s ease-in-out infinite alternate}
+/* 3. THE LEVIATHAN — giant SVG sea beast (head + glowing eyes + jaws + long body coils) */
+.card.lgx-leviathan .fxm-lv-beast{inset:-18% -25% -10% -25%;opacity:var(--lvb,0);transform:scale(var(--lvbs,.4)) translateY(18%);transition:opacity var(--pd,650ms) var(--pe,ease),transform var(--pd,650ms) var(--pe,ease);filter:drop-shadow(0 0 18px #2ad4ffaa)}
+.card.lgx-leviathan .fxm-lv-beast svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card.lgx-leviathan .fxm-lv-beast .body{fill:url(#lvBodyGrad);stroke:#2ad4ff;stroke-width:1.2;opacity:.92}
+.card.lgx-leviathan .fxm-lv-beast .belly{fill:url(#lvBellyGrad);opacity:.75}
+.card.lgx-leviathan .fxm-lv-beast .fin{fill:#0b6fa3;stroke:#7afff0;stroke-width:.8;opacity:.85}
+.card.lgx-leviathan .fxm-lv-beast .eye{fill:#7afff0;filter:url(#lvEyeGlow)}
+.card.lgx-leviathan .fxm-lv-beast .eye-core{fill:#e8ffff}
+.card.lgx-leviathan .fxm-lv-beast .jaw{fill:#032a4a;stroke:#2ad4ff;stroke-width:1}
+.card.lgx-leviathan .fxm-lv-beast .tooth{fill:#9eecff}
+.card.lgx-leviathan[data-lg-phase] .fxm-lv-beast .coil,.card.lgx-leviathan.is-revealing .fxm-lv-beast .coil,.card.lgx-leviathan.is-idle .fxm-lv-beast .coil{animation:lvCoil var(--t,3s) ease-in-out var(--d,0s) infinite alternate}
+.card.lgx-leviathan[data-lg-phase="4"] .fxm-lv-beast .jaw-open,.card.lgx-leviathan[data-lg-phase="5"] .fxm-lv-beast .jaw-open{animation:lvRoar .55s ease-out both}
+.card.lgx-leviathan[data-lg-phase="4"] .fxm-lv-beast .eye,.card.lgx-leviathan[data-lg-phase="5"] .fxm-lv-beast .eye{animation:lvEyePulse .6s ease-in-out infinite alternate}
+/* 4. Eye beams / roar shock */
+.card.lgx-leviathan .fxm-lv-roar{opacity:var(--lvr,0);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-leviathan .fxm-lv-roar .beam{position:absolute;left:50%;top:38%;width:55%;height:8px;margin-left:-8%;background:linear-gradient(90deg,#e8ffff,var(--lv-glow) 40%,transparent);border-radius:99px;opacity:0;filter:blur(1px);transform-origin:0 50%}
+.card.lgx-leviathan[data-lg-phase="4"] .fxm-lv-roar .beam,.card.lgx-leviathan[data-lg-phase="5"] .fxm-lv-roar .beam,.card.lgx-leviathan.is-revealing .fxm-lv-roar .beam{animation:lvBeam .7s ease-out var(--d) both}
+.card.lgx-leviathan .fxm-lv-roar .ring{position:absolute;left:50%;top:42%;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;border:2px solid var(--lv-foam);opacity:0;box-shadow:0 0 16px var(--lv-glow)}
+.card.lgx-leviathan[data-lg-phase="4"] .fxm-lv-roar .ring,.card.lgx-leviathan.is-revealing .fxm-lv-roar .ring{animation:lvRoarRing .8s ease-out var(--d) both}
+/* 5. Tide wall / spray particles */
+.card.lgx-leviathan .fxm-lv-tide{opacity:var(--lvt,0);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-leviathan .fxm-lv-tide .wall{position:absolute;left:-15%;right:-15%;bottom:-5%;height:42%;background:linear-gradient(180deg,transparent,#9eecff44 20%,#2ad4ff77 50%,#0b6fa3bb 80%,#032a4add);border-radius:50% 50% 0 0/30% 30% 0 0;filter:blur(1px)}
+.card.lgx-leviathan[data-lg-phase="4"] .fxm-lv-tide .wall,.card.lgx-leviathan[data-lg-phase="5"] .fxm-lv-tide .wall,.card.lgx-leviathan.is-revealing .fxm-lv-tide .wall{animation:lvTideRise 1s ease-out both}
+.card.lgx-leviathan .fxm-lv-tide b{position:absolute;left:var(--x);bottom:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--lv-foam) 50%,transparent 72%);opacity:0;box-shadow:0 0 6px var(--lv-glow)}
+.card.lgx-leviathan[data-lg-phase] .fxm-lv-tide b,.card.lgx-leviathan.is-revealing .fxm-lv-tide b,.card.lgx-leviathan.is-idle .fxm-lv-tide b{animation:lvSpray var(--t) linear var(--d) infinite}
+/* 6. Bioluminescent motes (plankton) */
+.card.lgx-leviathan .fxm-lv-plankton{opacity:var(--lvp,0);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-leviathan .fxm-lv-plankton b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:var(--lv-eye);opacity:0;box-shadow:0 0 5px 1px var(--lv-glow)}
+.card.lgx-leviathan[data-lg-phase] .fxm-lv-plankton b,.card.lgx-leviathan.is-revealing .fxm-lv-plankton b,.card.lgx-leviathan.is-idle .fxm-lv-plankton b{animation:lvPlank var(--t) ease-in-out var(--d) infinite}
+/* Reveal choreography */
+.card.lgx-leviathan.is-revealing .fxm-lv-abyss{animation:vxFade 1.2s ease-out both}
+.card.lgx-leviathan.is-revealing .fxm-lv-column{animation:lvColOut 1s ease-in both}
+.card.lgx-leviathan.is-revealing .fxm-lv-beast{animation:lvBeastLunge 1.05s cubic-bezier(.2,.85,.25,1) both}
+.card.lgx-leviathan.is-revealing .fxm-lv-roar{animation:vxFade .9s ease-out both}
+.card.lgx-leviathan.is-revealing .fxm-lv-tide{animation:lvTideCrash .95s ease-out both}
+.card.lgx-leviathan.is-revealing .lvf{animation:lvFlash .5s ease-out both}
+.card.lgx-leviathan.is-revealing .lvs{animation:lvShock .9s ease-out both}
+.card.lgx-leviathan.is-revealing .lvs2{animation-delay:.1s}
+.card.lgx-leviathan .fxm-lv-flash{pointer-events:none}
+.card.lgx-leviathan .lvf{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,#fff,var(--lv-foam) 32%,var(--lv-glow) 55%,transparent 72%);opacity:0}
+.card.lgx-leviathan .lvs{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;margin:-19% 0 0 -19%;border-radius:50%;border:3px solid var(--lv-foam);opacity:0;box-shadow:0 0 20px var(--lv-glow)}
+.card.lgx-leviathan .lvs2{border-color:var(--lv-glow);border-width:2px}
+/* Idle — abyssal throne residual */
+.card.lgx-leviathan.is-idle .fxm-lv-abyss{opacity:.6}
+.card.lgx-leviathan.is-idle .fxm-lv-column{opacity:.35;transform:scaleY(.55)}
+.card.lgx-leviathan.is-idle .fxm-lv-beast{opacity:.5;transform:scale(.82) translateY(6%)}
+.card.lgx-leviathan.is-idle .fxm-lv-tide{opacity:.45}
+.card.lgx-leviathan.is-idle .fxm-lv-plankton{opacity:.7}
+.card.lgx-leviathan.is-idle .fxm-lv-roar{opacity:0}
+.card.rarity-legendary.lgx-leviathan.is-revealing .cc,.card.rarity-legendary.lgx-leviathan.is-idle .cc{border-color:var(--lv-foam);box-shadow:0 0 0 2px #010814,0 0 20px #2ad4ffaa}
+.card.fx-lv-enter.is-revealing .cc{animation:lvEnter 1s cubic-bezier(.22,1,.36,1) both}
+/* fullscreen tide wash */
+.lv-screen{position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100vh;height:100dvh;z-index:6;pointer-events:none;background:radial-gradient(ellipse 90% 70% at var(--sx,50%) var(--sy,55%),#9eecff55 0%,#2ad4ff33 22%,#032a4aaa 48%,#010814ee 100%);opacity:0;transition:opacity .6s ease-out;will-change:opacity}
+.lv-screen.boom{opacity:1;transition-duration:.2s}
+.lv-screen.fade{opacity:0;transition-duration:1s}
+.card.fx-lv-lift{z-index:7}
+@keyframes lvMist{0%{opacity:.5;transform:scaleX(1)}100%{opacity:.85;transform:scaleX(1.08)}}
+@keyframes lvCoil{0%{transform:translate(0,0) rotate(0deg)}100%{transform:translate(3px,-5px) rotate(1.5deg)}}
+@keyframes lvRoar{0%{transform:scaleY(1)}40%{transform:scaleY(1.35)}100%{transform:scaleY(1.15)}}
+@keyframes lvEyePulse{0%{opacity:.85;filter:brightness(1)}100%{opacity:1;filter:brightness(1.6)}}
+@keyframes lvBeam{0%{opacity:0;transform:scaleX(.2)}30%{opacity:1}100%{opacity:0;transform:scaleX(1.4)}}
+@keyframes lvRoarRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.1)}}
+@keyframes lvTideRise{0%{transform:translateY(40%) scaleY(.4);opacity:.4}100%{transform:none;opacity:1}}
+@keyframes lvSpray{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translateY(-100px) scale(1)}}
+@keyframes lvPlank{0%,100%{opacity:.15;transform:translate(0,0) scale(.6)}50%{opacity:.9;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes lvColOut{0%{opacity:1;transform:scaleY(1.2)}100%{opacity:.35;transform:scaleY(.55)}}
+@keyframes lvBeastLunge{0%{opacity:1;transform:scale(1.15) translateY(4%)}40%{opacity:1;transform:scale(1.25) translateY(-8%)}100%{opacity:.5;transform:scale(.82) translateY(6%)}}
+@keyframes lvTideCrash{0%{opacity:1}100%{opacity:.45}}
+@keyframes lvFlash{0%{opacity:.95}100%{opacity:0}}
+@keyframes lvShock{0%{opacity:1;transform:scale(.35)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes lvEnter{0%{opacity:0;transform:scale(.8) translateY(14px)}55%{opacity:1;transform:scale(1.05) translateY(-4px)}100%{opacity:1;transform:none}}
+
+/* ===== LEGENDARY VARIANT 8: SOLAR CATACLYSM — STELLAR ANNIHILATION (lgx-solar) =====
+   Phases: Stellar Core → Plasma Storm → Gravitational Collapse → Supernova → Stellar Aftermath.
+   SUPERNOVA language — collapsing star + radial plasma jets + multi-wave blast. NOT eclipse/disk-with-limb. */
+.card.lgx-solar{--sc-white:#fff8f0;--sc-cyan:#c8f0ff;--sc-gold:#ffd27a;--sc-plasma:#ff6a1a;--sc-deep:#ff2a0a;--sc-void:#0a0400;--vo:13.2%}
+@media(max-width:620px){.card.lgx-solar{--vo:8.33%}}
+.card.lgx-solar[data-lg-phase="1"]{--scb:.85;--scc:.35;--sccs:1.15;--scp:0;--scg:0;--scs:0;--sca:0;--scm:0}
+.card.lgx-solar[data-lg-phase="2"]{--scb:.92;--scc:.55;--sccs:.95;--scp:.65;--scg:.25;--scs:0;--sca:.2;--scm:.35}
+.card.lgx-solar[data-lg-phase="3"]{--scb:.97;--scc:.8;--sccs:.55;--scp:.9;--scg:.85;--scs:.2;--sca:.5;--scm:.6}
+.card.lgx-solar[data-lg-phase="4"]{--scb:1;--scc:1;--sccs:.28;--scp:1;--scg:1;--scs:.85;--sca:.9;--scm:.9}
+.card.lgx-solar[data-lg-phase="5"],.card.lgx-solar[data-lg-phase="gap"]{--scb:1;--scc:1;--sccs:1.6;--scp:.4;--scg:.3;--scs:1;--sca:1;--scm:1}
+/* void field */
+.card.lgx-solar .fxm-sc-void{inset:-34%;background:radial-gradient(closest-side,#0a0400f6,#1a0808e0 45%,transparent 78%);opacity:var(--scb,0);transition:opacity var(--pd,600ms) var(--pe,ease)}
+/* STELLAR CORE — white-blue star that COMPRESSES (not a dark disk) */
+.card.lgx-solar .fxm-sc-core{inset:20%;border-radius:50%;background:
+  radial-gradient(closest-side,#ffffff 0%,var(--sc-cyan) 18%,var(--sc-gold) 38%,var(--sc-plasma) 58%,var(--sc-deep) 72%,transparent 82%);
+  opacity:var(--scc,0);transform:scale(var(--sccs,1.1));box-shadow:0 0 48px 12px #ffd27a88,0 0 80px 20px #ff6a1a44;
+  transition:opacity var(--pd,600ms) var(--pe,ease),transform var(--pd,700ms) cubic-bezier(.4,0,.2,1)}
+.card.lgx-solar[data-lg-phase="4"] .fxm-sc-core,.card.lgx-solar[data-lg-phase="5"] .fxm-sc-core{box-shadow:0 0 60px 18px #fff8f0cc,0 0 100px 30px #ff6a1aaa}
+/* PLASMA STORM — directional jets / streams (NOT concentric eclipse rings) */
+.card.lgx-solar .fxm-sc-storm{opacity:var(--scp,0);transition:opacity var(--pd,550ms) var(--pe,ease)}
+.card.lgx-solar .fxm-sc-storm .jet{position:absolute;left:50%;top:50%;height:var(--len);width:var(--w);margin-top:calc(var(--len)/-2);margin-left:calc(var(--w)/-2);transform-origin:50% 50%;background:linear-gradient(180deg,transparent 0%,var(--sc-cyan) 15%,var(--sc-gold) 40%,var(--sc-plasma) 70%,transparent 100%);border-radius:99px;opacity:.85;filter:blur(.5px);mix-blend-mode:screen}
+.card.lgx-solar[data-lg-phase] .fxm-sc-storm .jet,.card.lgx-solar.is-revealing .fxm-sc-storm .jet{animation:scJetPulse var(--t) ease-in-out var(--d) infinite alternate}
+/* GRAVITATIONAL COLLAPSE — debris / meteors sucked inward */
+.card.lgx-solar .fxm-sc-debris{opacity:var(--scg,0);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-solar .fxm-sc-debris b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:30% 70% 50% 50%;background:linear-gradient(135deg,var(--sc-gold),var(--sc-plasma));opacity:0;box-shadow:0 0 6px var(--sc-plasma)}
+.card.lgx-solar[data-lg-phase="2"] .fxm-sc-debris b,.card.lgx-solar[data-lg-phase="3"] .fxm-sc-debris b,.card.lgx-solar[data-lg-phase="4"] .fxm-sc-debris b{animation:scSuck var(--t) linear var(--d) infinite}
+.card.lgx-solar[data-lg-phase="4"] .fxm-sc-debris b{animation-duration:calc(var(--t)*.45)}
+/* heat distortion haze (asymmetric, not a clean ring) */
+.card.lgx-solar .fxm-sc-haze{inset:-12%;border-radius:45% 55% 50% 50%;background:radial-gradient(ellipse 80% 70% at 50% 50%,#ff6a1a44 0%,#ff2a0a22 45%,transparent 70%);opacity:var(--sca,0);filter:blur(3px);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-solar[data-lg-phase] .fxm-sc-haze,.card.lgx-solar.is-revealing .fxm-sc-haze{animation:scHazeWobble 1.2s ease-in-out infinite alternate}
+/* SUPERNOVA blast layers (reveal) */
+.card.lgx-solar .fxm-sc-blast{opacity:var(--scs,0);transition:opacity var(--pd,400ms) var(--pe,ease);pointer-events:none}
+.card.lgx-solar .fxm-sc-blast .wave{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;border-radius:50%;border:3px solid var(--sc-gold);opacity:0;box-shadow:0 0 24px var(--sc-plasma),inset 0 0 12px var(--sc-cyan)}
+.card.lgx-solar .fxm-sc-blast .wave.w2{border-color:var(--sc-cyan);border-width:2px}
+.card.lgx-solar .fxm-sc-blast .wave.w3{border-color:var(--sc-white);border-width:2px}
+.card.lgx-solar[data-lg-phase="5"] .fxm-sc-blast .wave,.card.lgx-solar[data-lg-phase="gap"] .fxm-sc-blast .wave,.card.lgx-solar.is-revealing .fxm-sc-blast .wave{animation:scNovaWave .95s cubic-bezier(.15,.9,.3,1) var(--d) both}
+.card.lgx-solar .fxm-sc-blast .flash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fff 0%,var(--sc-cyan) 25%,var(--sc-gold) 45%,var(--sc-plasma) 65%,transparent 80%);opacity:0}
+.card.lgx-solar.is-revealing .fxm-sc-blast .flash,.card.lgx-solar[data-lg-phase="5"] .fxm-sc-blast .flash{animation:scNovaFlash .55s ease-out both}
+/* aftermath embers falling outward then down */
+.card.lgx-solar .fxm-sc-embers{opacity:var(--scm,0);transition:opacity var(--pd,500ms) var(--pe,ease)}
+.card.lgx-solar .fxm-sc-embers b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--sc-white),var(--sc-gold) 50%,transparent 72%);opacity:0;box-shadow:0 0 8px 2px var(--sc-plasma)}
+.card.lgx-solar[data-lg-phase] .fxm-sc-embers b,.card.lgx-solar.is-revealing .fxm-sc-embers b,.card.lgx-solar.is-idle .fxm-sc-embers b{animation:scEmber var(--t) linear var(--d) infinite}
+/* Reveal transitions */
+.card.lgx-solar.is-revealing .fxm-sc-void{animation:vxFade 1.25s ease-out both}
+.card.lgx-solar.is-revealing .fxm-sc-core{animation:scCoreNova 1.1s cubic-bezier(.15,.9,.2,1) both}
+.card.lgx-solar.is-revealing .fxm-sc-storm{animation:vxFade .85s ease-out both}
+.card.lgx-solar.is-revealing .fxm-sc-debris{animation:vxFade .7s ease-out both}
+.card.lgx-solar.is-revealing .fxm-sc-haze{animation:vxFade .8s ease-out both}
+.card.lgx-solar.is-revealing .fxm-sc-embers{animation:scEmberBurst 1s ease-out both}
+/* Idle residual corona (soft, not eclipse limb) */
+.card.lgx-solar.is-idle .fxm-sc-void{opacity:.5}
+.card.lgx-solar.is-idle .fxm-sc-core{opacity:.55;transform:scale(.72);animation:scCoreIdle 2.6s ease-in-out infinite;box-shadow:0 0 28px 8px #ffd27a66}
+.card.lgx-solar.is-idle .fxm-sc-storm{opacity:.3}
+.card.lgx-solar.is-idle .fxm-sc-embers{opacity:.55}
+.card.lgx-solar.is-idle .fxm-sc-haze{opacity:.25}
+.card.lgx-solar.is-idle .fxm-sc-debris,.card.lgx-solar.is-idle .fxm-sc-blast{opacity:0}
+.card.rarity-legendary.lgx-solar.is-revealing .cc,.card.rarity-legendary.lgx-solar.is-idle .cc{border-color:var(--sc-gold);box-shadow:0 0 0 2px #0a0400,0 0 22px #ff6a1aaa}
+.card.fx-sc-enter.is-revealing .cc{animation:scEnter 1s cubic-bezier(.22,1,.36,1) both}
+/* fullscreen supernova wash — multi-wave via layered gradients, NOT eclipse mask */
+.sc-screen{position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100vh;height:100dvh;z-index:6;pointer-events:none;
+  background:
+    radial-gradient(circle at var(--sx,50%) var(--sy,40%),#ffffffee 0%,#c8f0ffcc 8%,#ffd27a99 18%,#ff6a1a66 32%,#0a0400dd 58%,#050308f2 100%);
+  opacity:0;transition:opacity .55s ease-out;will-change:opacity}
+.sc-screen.boom{opacity:1;transition-duration:.15s}
+.sc-screen.fade{opacity:0;transition-duration:1.1s}
+.card.fx-sc-lift{z-index:7}
+@keyframes scJetPulse{0%{opacity:.45;transform:rotate(var(--ang)) scaleY(.85)}100%{opacity:.95;transform:rotate(var(--ang)) scaleY(1.15)}}
+@keyframes scSuck{0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1) rotate(0deg)}20%{opacity:1}100%{opacity:.2;transform:translate(0,0) scale(.25) rotate(120deg)}}
+@keyframes scHazeWobble{0%{transform:scale(1) rotate(-1deg)}100%{transform:scale(1.08) rotate(1.5deg)}}
+@keyframes scNovaWave{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes scNovaFlash{0%{opacity:1}100%{opacity:0}}
+@keyframes scCoreNova{0%{opacity:1;transform:scale(.3)}25%{opacity:1;transform:scale(.25)}55%{opacity:1;transform:scale(1.85)}100%{opacity:.55;transform:scale(.72)}}
+@keyframes scEmber{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes scEmberBurst{0%{opacity:1}100%{opacity:.55}}
+@keyframes scEnter{0%{opacity:0;transform:scale(.76) translateY(12px)}50%{opacity:1;transform:scale(1.07) translateY(-5px)}100%{opacity:1;transform:none}}
+@keyframes scCoreIdle{0%,100%{opacity:.48;transform:scale(.7)}50%{opacity:.68;transform:scale(.78)}}
+@media(max-width:620px){
+.card.lgx-leviathan.is-idle .fxm-lv-tide b:nth-child(n+8){display:none}
+.card.lgx-leviathan.is-idle .fxm-lv-plankton b:nth-child(n+8){display:none}
+.card.lgx-solar.is-idle .fxm-sc-embers b:nth-child(n+8){display:none}
+.card.lgx-solar .fxm-sc-storm .jet:nth-child(n+6){display:none}
+.card.lgx-solar .fxm-sc-debris b:nth-child(n+8){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+.card.lgx-leviathan .fxm,.card.lgx-solar .fxm{display:none}
+.card.lgx-leviathan .cc,.card.lgx-solar .cc{animation:none!important}
+.sc-screen,.lv-screen{display:none}
+}
 /* ===== CHẾ ĐỘ ONLY LEGENDARY / BUGS EVERYWHERE: nút #legMode ===== */
 #legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
@@ -900,7 +1084,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -982,16 +1166,36 @@ const EM=["🔥","⚡","💥","✨","⚔️","👑"];
 let pool,S,cur,lock,busy,phase;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
+function syncOverallBtn(){
+  const b=$("overallBtn");if(!b)return;
+  const inBugs=window.G&&G.getMode&&G.getMode()==="bugs";
+  if(!inBugs){b.style.display="none";b.disabled=true;return}
+  b.style.display="";
+  if(phase==="ready_check"){
+    b.textContent="📊 Check Overall";b.disabled=false;
+    b.style.background="linear-gradient(135deg,#ff2a1f,#7a0a12)";
+  }else if(phase==="result"){
+    b.textContent="▶️ Continue";b.disabled=false;
+    b.style.background="linear-gradient(135deg,#34c8ff,#1a6bff)";
+  }else{
+    b.textContent="📊 Check Overall";b.disabled=true;
+    b.style.background="#3a2e57";
+  }
+}
 function init(){
   pool=[...C];S={A:Array(5).fill(null),B:Array(5).fill(null)};
   cur=null;lock={A:false,B:false};busy=false;phase="draw";compareStarted=false;
   $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
+  $("go").disabled=false;
   card("A",null);card("B",null);render();typeof G!=="undefined"&&G.resetGame();
   if(window.AyC_Bugs){
-    if(AyC_Bugs.clearHistory)AyC_Bugs.clearHistory();
-    if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();
+    // Continue / Chơi lại: reset ROUND state, GIỮ SESSION Chaos Level
+    const inBugs=!!(window.G&&G.getMode&&G.getMode()==="bugs")||!!(window._AYC_CHAOS_SESSION&&window._AYC_CHAOS_SESSION.active);
+    if(AyC_Bugs.clearHistory)AyC_Bugs.clearHistory({endSession:!inBugs});
+    if(inBugs&&AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();
   }
   if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
+  syncOverallBtn();
 }
 let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
 const imgOf=c=>IM[c.n]||c.image;
@@ -1037,47 +1241,93 @@ function rollBoth(){
   const tA=G.pickTier("A"),tB=G.pickTier("B");
   const a=G.pickChar(pool,tA),b=G.pickChar(pool,tB,a),pk={A:a,B:b};
   let left=2;
-  ["A","B"].forEach(s=>G.play(s,pk[s],()=>{
+  const finish=()=>{
     if(--left)return;
-    // Clone so Bugs Everywhere never mutates original character data in the pool
     cur={A:cloneChar(a),B:cloneChar(b)};
     pool=pool.filter(x=>x!==a&&x!==b);
     busy=false;render();G.showPity();
     if(window.G&&G.getMode&&G.getMode()==="upgrade"&&window.AyC_Upgrade){
-      busy=true; // khóa place cho đến khi cả hai bên KEEP
+      busy=true;
       AyC_Upgrade.start(cur,()=>{busy=false;render()});
     }else if(typeof window.AyC_Bugs==="object"&&window.AyC_Bugs.tryAfterRoll){
       window.AyC_Bugs.tryAfterRoll(cur);
     }
-  }));
+  };
+  ["A","B"].forEach(s=>{
+    const lag=(window.AyC_Bugs&&AyC_Bugs.consumeNetworkLag)?AyC_Bugs.consumeNetworkLag(s):0;
+    const play=()=>G.play(s,pk[s],finish);
+    if(lag>0){
+      if($("msg"))$("msg").textContent="Network Lag — bên "+(s==="A"?"Trái":"Phải")+" trễ "+(lag/1000).toFixed(1)+"s…";
+      setTimeout(play,lag);
+    }else play();
+  });
 }
 let compareStarted=false;
 function place(s,i){
+  // Không chặn place vì bug-module busy — chỉ chặn khi đang roll/FX thẻ hoặc đã khóa
   if(!cur||lock[s]||busy||S[s][i])return;
+  if(phase==="ready_check"||phase==="result"||phase==="cmp")return;
+  // Slot Lockdown: ô bị khóa tạm thời
+  if(window.AyC_Bugs&&AyC_Bugs.isSlotLocked&&AyC_Bugs.isSlotLocked(s,i)){
+    if($("msg"))$("msg").textContent="Ô đang bị Slot Lockdown — chờ vài giây…";
+    return;
+  }
   S[s][i]=cur[s];lock[s]=true;
   if(lock.A&&lock.B){
     cur=null;lock={A:false,B:false};
     card("A",null);card("B",null);
     if(S.A.every(Boolean)&&S.B.every(Boolean)){
-      phase="cmp";render();
-      // Bugs Everywhere: chờ bug đang chạy → ép đủ tối thiểu → rồi mới so sánh (không treo)
-      const goCompare=()=>{
+      const inBugs=window.G&&G.getMode&&G.getMode()==="bugs";
+      if(inBugs){
+        // Chaos: nếu chưa đủ 4 bug thành công → ép trước khi cho Check Overall
+        phase="ready_check";busy=true;render();syncOverallBtn();
+        const unlock=()=>{
+          busy=false;syncOverallBtn();
+          if($("msg"))$("msg").textContent="Cả hai bên đã đủ 5 thẻ — bấm Check Overall để tính điểm";
+        };
+        if(AyC_Bugs.ensureMinBugsBeforeCompare){
+          AyC_Bugs.ensureMinBugsBeforeCompare().then(unlock).catch(unlock);
+        }else unlock();
+      }else{
+        phase="cmp";render();
         if(compareStarted)return;
         compareStarted=true;busy=false;
-        setTimeout(compare,500);
-      };
-      if(window.AyC_Bugs&&window.G&&G.getMode&&G.getMode()==="bugs"){
-        busy=true;render();
-        const hardTimeout=setTimeout(()=>{console.warn("Bugs pre-compare timeout — force compare");goCompare()},18000);
-        const finish=()=>{clearTimeout(hardTimeout);goCompare()};
-        const idle=AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(12000):Promise.resolve();
-        idle.then(()=>AyC_Bugs.ensureMinBugsBeforeCompare?AyC_Bugs.ensureMinBugsBeforeCompare():Promise.resolve())
-          .then(finish).catch(finish);
-      }else goCompare();
+        setTimeout(compare,400);
+      }
       return;
     }
   }
   render();
+}
+function runChaosOverall(){
+  // SELECTING → READY_TO_CHECK → RESULT_DISPLAYED
+  if(compareStarted||phase==="result")return;
+  if(!(S.A.every(Boolean)&&S.B.every(Boolean)))return;
+  phase="cmp";busy=true;syncOverallBtn();
+  const go=()=>{
+    if(compareStarted)return;
+    compareStarted=true;busy=false;
+    compare();
+  };
+  if(window.AyC_Bugs){
+    // Chỉ chờ bug đang chạy xong — KHÔNG spawn bug mới lúc Overall
+    const hard=setTimeout(go,2500);
+    const fin=()=>{try{clearTimeout(hard)}catch(e){}go()};
+    Promise.resolve()
+      .then(()=>AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(1500):null)
+      .then(fin,fin);
+  }else go();
+}
+function onOverallBtn(){
+  const inBugs=window.G&&G.getMode&&G.getMode()==="bugs";
+  if(!inBugs)return;
+  if(phase==="ready_check"){
+    runChaosOverall();
+  }else if(phase==="result"){
+    // Continue → ván mới; SESSION.level đã được giữ trong module
+    if(window._AYC_CHAOS_SESSION)_AYC_CHAOS_SESSION.active=true;
+    init();
+  }
 }
 /* Luật thắng: (1) tổng điểm 5 ô cao hơn thắng; (2) chỉ khi tổng bằng nhau mới xét số ô thắng; (3) bằng cả hai = hòa */
 function verdict(ta,tb,wa,wb){
@@ -1088,34 +1338,46 @@ function verdict(ta,tb,wa,wb){
 function compare(){
   $("arena").style.display="none";$("go").disabled=true;
   const R=$("res");R.style.display="block";
-  // Chỉ áp dụng Chaos mods khi đang mode bugs — tránh lẫn điểm Upgrade/Awakening
   const inBugs=!!(window.G&&G.getMode&&G.getMode()==="bugs");
   const mods=inBugs&&window.AyC_Bugs&&AyC_Bugs.getScoreMods?AyC_Bugs.getScoreMods():{cloneBonus:{A:0,B:0},ruleCorruption:false};
-  // Điểm của MỘT ô: nhân vật ở ô i chỉ đóng góp đúng chỉ số s[i] (Strength=s[0] … IQ=s[4]). Mỗi bên cộng đúng 5 giá trị, không phải 25.
-  // Cho phép >100 (Awakening). Ô Black Hole có s=[0,0,0,0,0] nên đóng góp 0. Score Override (chỉ Bugs) thay điểm đóng góp của chính ô đó.
-  function slotScore(c,i){
+  const ignoreIdx=(inBugs&&mods.checksumIgnore!=null)?+mods.checksumIgnore:-1;
+  const cap80=!!(inBugs&&mods.criticalCap);
+  function rawSlot(c,i){
     if(!c)return 0;
     if(inBugs&&c.scoreOverride!=null&&isFinite(+c.scoreOverride))return +c.scoreOverride;
     return Number(Array.isArray(c.s)?c.s[i]:0)||0;
   }
+  function slotScore(c,i){
+    if(ignoreIdx===i)return 0; // Checksum Failure: không tham gia so sánh
+    let v=rawSlot(c,i);
+    if(cap80&&v>80)v=80; // Critical Threshold: chỉ khi so sánh
+    return v;
+  }
   let wa=0,wb=0,ta=0,tb=0;
   const rows=K.map((k,i)=>{
     const x=S.A[i],y=S.B[i];
+    // Hiển thị giá trị gốc (không cap); so sánh dùng slotScore
     const u=x?Number(x.s&&x.s[i])||0:0,v=y?Number(y.s&&y.s[i])||0:0;
     return {k,x,y,u,v,i};
   });
-  for(let i=0;i<5;i++){ta+=slotScore(S.A[i],i);tb+=slotScore(S.B[i],i)}   // tổng 5 ô, mỗi ô 1 lần
-  if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}   // Clone Bonus: chỉ Bugs, cộng đúng 1 lần ở đây
-  $("rows").innerHTML=rows.map(r=>`<div class="row"><div data-w="${+(r.u>r.v)}"><span class="th">${art(r.x)}</span>${r.x?r.x.n:"—"} (<span class="v" data-v="${r.u}">???</span>)</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(r.v>r.u)}">(<span class="v" data-v="${r.v}">???</span>) ${r.y?r.y.n:"—"}<span class="th">${art(r.y)}</span></div></div>`).join("");
+  for(let i=0;i<5;i++){ta+=slotScore(S.A[i],i);tb+=slotScore(S.B[i],i)}
+  if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}
+  $("rows").innerHTML=rows.map(r=>{
+    const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':"";
+    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span>${r.x?r.x.n:"—"} (<span class="v" data-v="${r.u}">???</span>)${skip}</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}">(<span class="v" data-v="${r.v}">???</span>) ${r.y?r.y.n:"—"}<span class="th">${art(r.y)}</span></div></div>`;
+  }).join("");
   const els=[...document.querySelectorAll(".row")];
   els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
-  rows.forEach(r=>{if(r.u>r.v)wa++;else if(r.v>r.u)wb++});
+  for(let i=0;i<5;i++){
+    if(ignoreIdx===i)continue;
+    const u=slotScore(S.A[i],i),v=slotScore(S.B[i],i);
+    if(u>v)wa++;else if(v>u)wb++;
+  }
   setTimeout(()=>{
     let v,why,t;
     if(mods.ruleCorruption){
-      // Rule Corruption: chỉ số cao nhất mỗi bên quyết định; hòa thì so tổng; hòa tiếp → draw
-      const maxA=Math.max(0,...S.A.map(c=>c&&c.s?Math.max(...c.s.map(Number)):0));
-      const maxB=Math.max(0,...S.B.map(c=>c&&c.s?Math.max(...c.s.map(Number)):0));
+      const maxA=Math.max(0,...S.A.map((c,i)=>ignoreIdx===i?0:slotScore(c,i)));
+      const maxB=Math.max(0,...S.B.map((c,i)=>ignoreIdx===i?0:slotScore(c,i)));
       if(maxA!==maxB){v={side:maxA>maxB?"A":"B",reason:"rule"};why=`RULES CORRUPTED! Thắng do chỉ số cao nhất (${Math.max(maxA,maxB)} vs ${Math.min(maxA,maxB)})`}
       else if(ta!==tb){v={side:ta>tb?"A":"B",reason:"total"};why=`RULES CORRUPTED! Chỉ số cao nhất hòa (${maxA}) → thắng do tổng (${Math.max(ta,tb)} vs ${Math.min(ta,tb)})`}
       else{v={side:"draw",reason:"draw"};why=`RULES CORRUPTED! Hòa tuyệt đối (max ${maxA}, tổng ${ta})`}
@@ -1125,19 +1387,34 @@ function compare(){
         :v.reason==="wins"?`Tổng điểm bằng nhau (${ta}), thắng do thắng nhiều chỉ số hơn (${Math.max(wa,wb)} so với ${Math.min(wa,wb)})`
         :`Tổng điểm bằng nhau (${ta}) và số chỉ số thắng cũng bằng nhau (${wa})`;
     }
+    // Sudden Death: chỉ khi hòa Overall
+    if(v.side==="draw"&&mods.suddenDeath){
+      let si=Math.floor(Math.random()*5);
+      if(ignoreIdx===si)si=(si+1)%5;
+      const sa=slotScore(S.A[si],si),sb=slotScore(S.B[si],si);
+      if(sa!==sb){
+        v={side:sa>sb?"A":"B",reason:"sudden"};
+        why=`SUDDEN DEATH! ${K[si]} quyết định (${Math.max(sa,sb)} vs ${Math.min(sa,sb)})`;
+      }else{
+        why=`SUDDEN DEATH hòa trên ${K[si]} → vẫn hòa`;
+      }
+    }
     t=v.side==="draw"?"🤝 HÒA HOÀN TOÀN!":v.side==="A"?"🏆 BÊN TRÁI THẮNG!":"🏆 BÊN PHẢI THẮNG!";
     let extra="";
     if(mods.cloneBonus&&(mods.cloneBonus.A||mods.cloneBonus.B))extra+=`<div style="font:13px sans-serif;color:#c15bff;margin-top:4px">Clone Bonus: Trái +${mods.cloneBonus.A||0} · Phải +${mods.cloneBonus.B||0}</div>`;
-    const hasOverride=[...S.A,...S.B].some(c=>c&&c.scoreOverride!=null);
-    if(hasOverride)extra+=`<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">Score Override đang có hiệu lực trên một số thẻ</div>`;
+    if(ignoreIdx>=0)extra+=`<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">Checksum Failure: ${K[ignoreIdx]} không tính</div>`;
+    if(cap80)extra+=`<div style="font:13px sans-serif;color:#ffd34d;margin-top:4px">Critical Threshold: chỉ số &gt;80 tính =80</div>`;
     if(mods.ruleCorruption)extra+=`<div style="font:13px sans-serif;color:#ff2a1f;margin-top:4px">⚠ RULES CORRUPTED — so theo chỉ số cao nhất</div>`;
-    const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Tổng điểm: Trái ${ta} - Phải ${tb} · Chỉ số thắng: Trái ${wa} - Phải ${wb}</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">${why}</div>${extra}`;f.style.display="block";
+    if(mods.suddenDeath)extra+=`<div style="font:13px sans-serif;color:#34c8ff;margin-top:4px">Sudden Death Protocol đang hiệu lực</div>`;
+    const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: Trái ${ta} - Phải ${tb} · Ô thắng: Trái ${wa} - Phải ${wb}</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">${why}</div>${extra}`;f.style.display="block";
     flash();burst(f);
+    phase="result";busy=false;syncOverallBtn();
   },5*700+500);
 }
 $("go").onclick=rollBoth;
 $("rs").onclick=init;
 $("boards").onclick=e=>{const b=e.target.closest(".slot");if(b)place(b.dataset.s,+b.dataset.i)};
+{const ob=$("overallBtn");if(ob)ob.onclick=()=>{onOverallBtn();ob.blur()}}
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();if(busy&&window.AyCFX)AyCFX.skipAll();else rollBoth()}});
 init();pv();
 </script><script>
@@ -1223,7 +1500,7 @@ function pickChar(pool,tier,ex){
 /* ===== THỜI GIAN HIỆU ỨNG (ms) — nguồn cấu hình duy nhất, chỉnh tại đây ===== */
 const EFX=window.RARITY_EFFECTS={
   common:{suspense:0,reveal:0},uncommon:{suspense:400,reveal:450},rare:{suspense:850,reveal:700},
-  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{},"lgx-divine":{},"lgx-cosmic":{},"lgx-eclipse":{},"lgx-chrono":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
+  epic:{suspense:1500,reveal:900},legendary:{variants:{"lgx-inferno":{},"lgx-thunder":{},"lgx-divine":{},"lgx-cosmic":{},"lgx-eclipse":{},"lgx-chrono":{},"lgx-leviathan":{},"lgx-solar":{}},suspense:3400,reveal:1600,phases:[[650,"2"],[1350,"3"],[2100,"4"],[2850,"5"],[3270,"gap"]]} // phases: [ms từ đầu suspense, tên phase]; gap = ngắt thị giác 130ms
 };
 /* ===== ANIMATION CONTROLLER (window.AyCFX) =====
    Vòng đời mỗi bên: (không có) -> is-hidden -> is-suspense -> is-revealing -> is-idle
@@ -1234,11 +1511,11 @@ const FX=window.AyCFX=(function(){
   const VARIANTS={
     rare:["rare-classic","rare-azure-burst","rare-blue-lightning"],
     epic:["epic-infernal","epic-purple-nova","epic-arcane-portal"],
-    legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono"]
+    legendary:["lgx-inferno","lgx-thunder","lgx-divine","lgx-cosmic","lgx-eclipse","lgx-chrono","lgx-leviathan","lgx-solar"]
   },WEIGHTS={
     rare:{"rare-classic":.3333,"rare-azure-burst":.3333,"rare-blue-lightning":.3334},
     epic:{"epic-infernal":.3333,"epic-purple-nova":.3333,"epic-arcane-portal":.3334},
-    legendary:{"lgx-inferno":.166667,"lgx-thunder":.166667,"lgx-divine":.166667,"lgx-cosmic":.166667,"lgx-eclipse":.166667,"lgx-chrono":.166665}
+    legendary:{"lgx-inferno":.125,"lgx-thunder":.125,"lgx-divine":.125,"lgx-cosmic":.125,"lgx-eclipse":.125,"lgx-chrono":.125,"lgx-leviathan":.125,"lgx-solar":.125}
   },forced={};   // biến thể + tỉ lệ random (chỉnh WEIGHTS / setVariantWeights)
   const pickW=(L,w)=>{if(!w)return L[Math.floor(Math.random()*L.length)];let t=0;L.forEach(k=>t+=w[k]||0);let x=Math.random()*t;for(const k of L){x-=w[k]||0;if(x<0)return k}return L[0]};
   const mods=new Map(),off=new Set(),subs=[],run={},SKIP={};   // SKIP[biến thể] = tên module dùng chung bị bỏ qua
@@ -1518,9 +1795,9 @@ const lgBolt=(W,H,side)=>{const l=side==="B",x0=W*(l?lgR(.05,.1):lgR(.9,.95)),d=
 /* ===== LEGENDARY VARIANT 3 & 4: DIVINE ASCENSION (lgx-divine) và COSMIC COLLAPSE (lgx-cosmic) =====
    Mỗi biến thể = bộ module riêng (dv-* / cs-*) có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
    Dùng chung duy nhất lg-phase (đồng hồ phase) và lg-card-hold (ẩn thẻ lúc suspense); mọi layer tím của Inferno/Thunder bị bỏ qua qua FX.skipFor.
-   Chọn ngẫu nhiên đều 6 biến thể Legendary trong engine (WEIGHTS.legendary ≈ 16.67% mỗi cái), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
+   Chọn ngẫu nhiên đều 8 biến thể Legendary trong engine (WEIGHTS.legendary = 12.5% mỗi cái), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
 const LG_SHARED=["sweep","burst","backdrop","aura","ring","lines","core","particles","lg-entrance","lg-foil"];
-FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED).skipFor("lgx-eclipse",LG_SHARED).skipFor("lgx-chrono",LG_SHARED);
+FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED).skipFor("lgx-eclipse",LG_SHARED).skipFor("lgx-chrono",LG_SHARED).skipFor("lgx-leviathan",LG_SHARED).skipFor("lgx-solar",LG_SHARED);
 const lgVar=(name,variant,mount,extra)=>FX.register(Object.assign({name,rarities:["legendary"],variant,mount:mount||function(){}},extra||{}));
 const lgCls=cls=>({mount(c){c.el.classList.add(cls)},unmount(c){c.el.classList.remove(cls)}});
 /* --- DIVINE ASCENSION: thứ tự đăng ký = thứ tự layer --- */
@@ -1613,6 +1890,164 @@ lgVar("ch-cracks","lgx-chrono",c=>{const n=c.mobile?4:7;let d="";
 lgVar("ch-hands","lgx-chrono",c=>{c.layer.innerHTML='<i class="h h1"></i><i class="h h2"></i>'});
 lgVar("ch-wave","lgx-chrono",c=>{c.layer.innerHTML='<i class="cw"></i><i class="cw cw2"></i>'});
 lgVar("ch-enter","lgx-chrono",null,lgCls("fx-ch-enter"));
+/* ===== LEGENDARY VARIANT 7 & 8: LEVIATHAN'S WRATH (Abyssal Sovereign) + SOLAR CATACLYSM (Stellar Annihilation) =====
+   Fully redesigned cinematic modules. Shared purple layers still skipped via FX.skipFor. */
+/* --- LEVIATHAN'S WRATH — THE ABYSSAL SOVEREIGN --- */
+lgVar("lv-abyss","lgx-leviathan");
+lgVar("lv-column","lgx-leviathan",c=>{c.layer.innerHTML='<i class="col"></i><i class="mist"></i>'});
+lgVar("lv-beast","lgx-leviathan",c=>{
+  // Giant leviathan: head (left-upper), glowing eyes, openable jaws, long coiling body filling the FX layer
+  const gid=c.side;
+  c.layer.innerHTML=`<svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="lvBodyGrad${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6fa3"/><stop offset=".45" stop-color="#064a72"/><stop offset="1" stop-color="#021526"/></linearGradient>
+    <linearGradient id="lvBellyGrad${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9eecff" stop-opacity=".55"/><stop offset="1" stop-color="#2ad4ff" stop-opacity=".15"/></linearGradient>
+    <filter id="lvEyeGlow${gid}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- long body coils (back to front) -->
+  <g class="coil" style="--t:3.4s;--d:0s">
+    <path class="body" d="M175 130C150 145 120 148 95 140C70 132 55 118 40 105C28 94 18 82 12 70C6 58 8 48 18 45C28 42 40 50 52 62"/>
+    <path class="belly" d="M170 128C148 140 122 142 100 135C78 128 62 116 48 104C38 95 30 85 24 76"/>
+  </g>
+  <g class="coil" style="--t:2.8s;--d:.2s">
+    <path class="body" d="M52 62C68 78 90 92 115 98C140 104 160 100 175 88C185 80 188 70 180 62C172 54 155 55 140 60"/>
+    <path class="belly" d="M55 66C72 80 92 92 116 96C138 100 156 96 168 88"/>
+  </g>
+  <g class="coil" style="--t:3.1s;--d:.12s">
+    <path class="body" d="M140 60C125 48 105 40 85 42C65 44 48 55 38 68C30 78 28 90 36 98C44 106 60 105 75 98"/>
+    <path class="belly" d="M135 62C120 52 102 45 84 47C66 49 52 58 44 68"/>
+  </g>
+  <!-- dorsal fins along upper coil -->
+  <path class="fin" d="M100 40L108 22L115 42Z"/>
+  <path class="fin" d="M125 48L136 28L140 52Z"/>
+  <path class="fin" d="M78 48L84 30L92 50Z"/>
+  <!-- HEAD — large, facing left-up, clearly readable silhouette -->
+  <g class="coil head" style="--t:2.5s;--d:.05s">
+    <path class="body" d="M75 98C60 110 42 118 28 114C14 110 8 98 12 86C16 74 30 68 48 72C58 74 68 82 75 98Z"/>
+    <path class="belly" d="M70 96C58 106 42 112 30 108C20 104 16 96 20 88C24 80 36 78 50 82"/>
+    <!-- upper jaw / snout -->
+    <path class="jaw" d="M12 86C6 82 2 76 4 70C6 64 14 62 22 66C28 69 32 76 30 82"/>
+    <!-- lower jaw (opens on roar phases via .jaw-open) -->
+    <path class="jaw jaw-open" d="M14 92C8 96 4 102 8 108C12 114 22 114 28 108C32 104 32 98 28 94"/>
+    <!-- teeth -->
+    <polygon class="tooth" points="18,90 20,98 22,90"/>
+    <polygon class="tooth" points="24,92 26,100 28,92"/>
+    <!-- glowing eyes -->
+    <ellipse class="eye" cx="38" cy="82" rx="6.5" ry="5"/>
+    <ellipse class="eye-core" cx="39" cy="81" rx="2.8" ry="2.2"/>
+    <ellipse class="eye" cx="52" cy="78" rx="5" ry="4" opacity=".9"/>
+    <ellipse class="eye-core" cx="53" cy="77" rx="2" ry="1.6"/>
+  </g>
+  <!-- pectoral fin -->
+  <path class="fin" d="M55 105C48 118 40 128 32 130C42 122 52 114 60 106Z"/>
+</svg>`;
+});
+lgVar("lv-roar","lgx-leviathan",c=>{
+  c.layer.innerHTML=`<i class="beam" style="--d:0s;transform:rotate(-18deg)"></i>
+    <i class="beam" style="--d:.08s;transform:rotate(8deg)"></i>
+    <i class="beam" style="--d:.15s;transform:rotate(28deg)"></i>
+    <i class="ring" style="--d:0s"></i>
+    <i class="ring" style="--d:.12s"></i>`;
+});
+lgVar("lv-tide","lgx-leviathan",c=>{
+  const n=c.mobile?7:14;let h='<i class="wall"></i>';
+  for(let i=0;i<n;i++){
+    h+=`<b style="--x:${lgR(5,95).toFixed(1)}%;--y:${lgR(0,22).toFixed(1)}%;--s:${Math.round(lgR(4,10))}px;--t:${lgR(1.8,3.2).toFixed(1)}s;--d:${lgR(0,2.2).toFixed(1)}s"></b>`;
+  }
+  c.layer.innerHTML=h;
+});
+lgVar("lv-plankton","lgx-leviathan",c=>{
+  const n=c.mobile?8:16;let h="";
+  for(let i=0;i<n;i++){
+    h+=`<b style="--x:${lgR(6,94).toFixed(1)}%;--y:${lgR(8,92).toFixed(1)}%;--s:${Math.round(lgR(2,5))}px;--dx:${lgR(-12,12).toFixed(0)}px;--dy:${lgR(-16,10).toFixed(0)}px;--t:${lgR(2.5,4.5).toFixed(1)}s;--d:${lgR(0,2.5).toFixed(1)}s"></b>`;
+  }
+  c.layer.innerHTML=h;
+});
+lgVar("lv-flash","lgx-leviathan",c=>{c.layer.innerHTML='<i class="lvf"></i><i class="lvs"></i><i class="lvs lvs2"></i>'});
+lgVar("lv-enter","lgx-leviathan",null,lgCls("fx-lv-enter"));
+/* fullscreen tide wash */
+const LVS=(function(){
+  const map=new Map();
+  function pos(el){const r=el.getBoundingClientRect();return{x:((r.left+r.right)/2/window.innerWidth*100).toFixed(2)+"%",y:((r.top+r.bottom)/2/window.innerHeight*100).toFixed(2)+"%"}}
+  function add(c){
+    let o=map.get(c.side);
+    if(!o){o=document.createElement("div");o.className="lv-screen";o.setAttribute("aria-hidden","true");document.body.appendChild(o);map.set(c.side,o)}
+    const p=pos(c.el);o.style.setProperty("--sx",p.x);o.style.setProperty("--sy",p.y);return o;
+  }
+  function state(c,st){
+    const o=map.get(c.side)||add(c);
+    if(st==="is-revealing"){
+      const p=pos(c.el);o.style.setProperty("--sx",p.x);o.style.setProperty("--sy",p.y);
+      o.classList.remove("fade");void o.offsetWidth;o.classList.add("boom");
+      clearTimeout(o._t);o._t=setTimeout(()=>{o.classList.remove("boom");o.classList.add("fade")},480);
+    }else if(st==="is-idle"||st==="is-hidden"){o.classList.remove("boom");o.classList.add("fade")}
+  }
+  function remove(side){const o=map.get(side);if(!o)return;clearTimeout(o._t);o.remove();map.delete(side)}
+  return{add,state,remove};
+})();
+lgVar("lv-screen","lgx-leviathan",c=>LVS.add(c),{enter:(st,c)=>LVS.state(c,st),unmount:c=>LVS.remove(c.side)});
+lgVar("lv-lift","lgx-leviathan",null,lgCls("fx-lv-lift"));
+
+/* --- SOLAR CATACLYSM — STELLAR ANNIHILATION --- */
+lgVar("sc-void","lgx-solar");
+lgVar("sc-core","lgx-solar");
+lgVar("sc-storm","lgx-solar",c=>{
+  // Directional plasma jets at varied angles — NOT concentric rings
+  const n=c.mobile?5:8;let h="";
+  for(let i=0;i<n;i++){
+    const ang=(360/n)*i+lgR(-12,12);
+    const len=lgR(55,95),w=lgR(5,11);
+    h+=`<i class="jet" style="--ang:${ang.toFixed(1)}deg;--len:${len.toFixed(0)}%;--w:${w.toFixed(1)}%;--t:${lgR(1.2,2.2).toFixed(1)}s;--d:${lgR(0,1).toFixed(1)}s;transform:rotate(${ang.toFixed(1)}deg)"></i>`;
+  }
+  c.layer.innerHTML=h;
+});
+lgVar("sc-debris","lgx-solar",c=>{
+  const n=c.mobile?7:13;let h="";
+  for(let i=0;i<n;i++){
+    const a=lgR(0,Math.PI*2),dist=lgR(40,95);
+    h+=`<b style="--sx:${(Math.cos(a)*dist).toFixed(0)}%;--sy:${(Math.sin(a)*dist).toFixed(0)}%;--s:${Math.round(lgR(3,8))}px;--t:${lgR(1.4,2.6).toFixed(1)}s;--d:${lgR(0,1.8).toFixed(1)}s"></b>`;
+  }
+  c.layer.innerHTML=h;
+});
+lgVar("sc-haze","lgx-solar");
+lgVar("sc-blast","lgx-solar",c=>{
+  c.layer.innerHTML=`<i class="flash"></i>
+    <i class="wave" style="--d:0s"></i>
+    <i class="wave w2" style="--d:.1s"></i>
+    <i class="wave w3" style="--d:.2s"></i>`;
+});
+lgVar("sc-embers","lgx-solar",c=>{
+  const n=c.mobile?8:14;let h="";
+  for(let i=0;i<n;i++){
+    const a=lgR(0,Math.PI*2),dist=lgR(35,80);
+    h+=`<b style="--x:${(50+Math.cos(a)*lgR(5,30)).toFixed(1)}%;--y:${(50+Math.sin(a)*lgR(5,30)).toFixed(1)}%;--s:${Math.round(lgR(3,7))}px;--dx:${(Math.cos(a)*dist).toFixed(0)}px;--dy:${(Math.sin(a)*dist+lgR(10,40)).toFixed(0)}px;--t:${lgR(1.5,2.8).toFixed(1)}s;--d:${lgR(0,2).toFixed(1)}s"></b>`;
+  }
+  c.layer.innerHTML=h;
+});
+lgVar("sc-enter","lgx-solar",null,lgCls("fx-sc-enter"));
+/* fullscreen supernova wash */
+const SCS=(function(){
+  const map=new Map();
+  function pos(el){const r=el.getBoundingClientRect();return{x:((r.left+r.right)/2/window.innerWidth*100).toFixed(2)+"%",y:((r.top+r.bottom)/2/window.innerHeight*100).toFixed(2)+"%"}}
+  function add(c){
+    let o=map.get(c.side);
+    if(!o){o=document.createElement("div");o.className="sc-screen";o.setAttribute("aria-hidden","true");document.body.appendChild(o);map.set(c.side,o)}
+    const p=pos(c.el);o.style.setProperty("--sx",p.x);o.style.setProperty("--sy",p.y);return o;
+  }
+  function state(c,st){
+    const o=map.get(c.side)||add(c);
+    if(st==="is-revealing"){
+      const p=pos(c.el);o.style.setProperty("--sx",p.x);o.style.setProperty("--sy",p.y);
+      o.classList.remove("fade");void o.offsetWidth;o.classList.add("boom");
+      clearTimeout(o._t);o._t=setTimeout(()=>{o.classList.remove("boom");o.classList.add("fade")},520);
+    }else if(st==="is-idle"||st==="is-hidden"){o.classList.remove("boom");o.classList.add("fade")}
+  }
+  function remove(side){const o=map.get(side);if(!o)return;clearTimeout(o._t);o.remove();map.delete(side)}
+  return{add,state,remove};
+})();
+lgVar("sc-screen","lgx-solar",c=>SCS.add(c),{enter:(st,c)=>SCS.state(c,st),unmount:c=>SCS.remove(c.side)});
+lgVar("sc-lift","lgx-solar",null,lgCls("fx-sc-lift"));
+
 lgImpact("lg-impact","lgx-inferno",["#c15bff","#FFD76A","#ffffff"]);
 lgImpact("bt-impact","lgx-thunder",["#CFA8FF","#F2DFFF","#ffffff"]);
 FX.register({name:"bt-cloud",rarities:["legendary"],variant:"lgx-thunder",mount(c){c.layer.innerHTML='<i class="btc"></i>'}});        // mây giông phía trên thẻ
@@ -1653,6 +2088,7 @@ function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade"
   // ẩn panel upgrade khi rời mode
   if(MODE!=="upgrade"){const w=$("upgWrap");if(w){w.classList.remove("on");w.style.display="none"}}
   if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
+  if(typeof syncOverallBtn==="function")syncOverallBtn();
   showPity();
   return MODE;
 }
@@ -1689,9 +2125,10 @@ showPity();
   const K=window.STAT_KEYS||["Strength","Speed","Hax (Ability)","Dura","IQ"];
   const RAR=["common","uncommon","rare","epic","legendary"];
   const GROUPS={
-    A:{name:"Character Corruption",weight:.45,bugs:["Identity Crisis","Stat Infection","Clone Virus","Rarity Glitch"]},
-    B:{name:"Rule & Score Corruption",weight:.35,bugs:["Time Reversal","Score Swap","Black Hole","Rule Corruption"]},
-    C:{name:"Extreme Chaos",weight:.20,bugs:["Critical Error","Power Theft","Multiverse Collision","Final Glitch"]}
+    A:{name:"Character Corruption",weight:.25,bugs:["Identity Crisis","Stat Infection","Clone Virus","Rarity Glitch","Stat Shuffle","Polarity Flip","Fog of War"]},
+    B:{name:"Rule & Score Corruption",weight:.25,bugs:["Time Reversal","Score Swap","Black Hole","Rule Corruption","Echo Chamber","Mirror Match","Null Field","Checksum Failure","Critical Threshold","Sudden Death Protocol"]},
+    C:{name:"Extreme Chaos",weight:.25,bugs:["Critical Error","Power Theft","Multiverse Collision","Final Glitch","Double or Nothing","Overclock"]},
+    D:{name:"Board Chaos",weight:.25,bugs:["Crossfire","Silence Protocol","Slot Roulette","Network Lag","Slot Lockdown"]}
   };
   const DESCS={
     "Identity Crisis":"Tên/avatar/series hiển thị bị nhiễu sang nhân vật khác — chỉ số gốc giữ nguyên.",
@@ -1705,21 +2142,73 @@ showPity();
     "Critical Error":"±100 tổng điểm phân bổ ngẫu nhiên vào 5 chỉ số (0–100).",
     "Power Theft":"Một chỉ số bị đánh cắp từ đối thủ sang bên kia.",
     "Multiverse Collision":"Hoán đổi toàn bộ 5 chỉ số giữa hai thẻ khác series.",
-    "Final Glitch":"Tái kích hoạt Bug đã từng xuất hiện với cường độ mạnh hơn."
+    "Final Glitch":"Tái kích hoạt Bug đã từng xuất hiện với cường độ mạnh hơn.",
+    "Stat Shuffle":"Xáo trộn thứ tự 5 chỉ số của một thẻ ngẫu nhiên.",
+    "Polarity Flip":"Đảo cực chỉ số: mỗi chỉ số = 100 − giá trị cũ (0–100).",
+    "Fog of War":"Che tên/series hiển thị của một thẻ thành ??? (chỉ số giữ nguyên).",
+    "Echo Chamber":"Cả hai bên +15 cùng một chỉ số (ô tương ứng), tối đa 100.",
+    "Mirror Match":"Score Override: một thẻ nhận điểm ô bằng điểm ô đối diện bên kia.",
+    "Null Field":"Xóa mọi Score Override và Clone Bonus hiện có.",
+    "Double or Nothing":"Một chỉ số ngẫu nhiên ×2 hoặc ÷2 (làm tròn, 0–100).",
+    "Overclock":"Một chỉ số ngẫu nhiên +30 (tối đa 100).",
+    "Crossfire":"Hoán đổi hai thẻ cùng vị trí ô giữa hai bên.",
+    "Silence Protocol":"Một thẻ bị giảm 20% cả 5 chỉ số (làm tròn).",
+    "Slot Roulette":"Hai ô ngẫu nhiên trên cùng một bàn đổi chỗ thẻ cho nhau.",
+    "Checksum Failure":"Một chỉ số ngẫu nhiên không tham gia so sánh (giá trị gốc giữ nguyên).",
+    "Critical Threshold":"Mọi chỉ số >80 chỉ được tính 80 khi so sánh (không đổi data gốc).",
+    "Sudden Death Protocol":"Khi Overall hòa, một chỉ số ngẫu nhiên quyết định thắng thua.",
+    "Network Lag":"Lần hiện thẻ tiếp theo của một bên bị trễ 2–3 giây.",
+    "Slot Lockdown":"Khóa một ô trống ngẫu nhiên trong 3 giây rồi tự mở."
   };
 
-  // ----- state -----
+  // ----- SESSION state (sống suốt Chaos Mode; Continue KHÔNG reset) -----
+  if(window._AYC_CHAOS_SESSION==null){
+    window._AYC_CHAOS_SESSION={level:1,active:false};
+  }
+  const SESSION=window._AYC_CHAOS_SESSION;
+
+  // ----- ROUND state (reset mỗi ván) -----
   let history=[];
-  let chaosLevel=1;
-  let applied=0;
+  let applied=0;       // số bug THÀNH CÔNG trong ván này
   let chainDepth=0;
   let busy=false;
   let drawCount=0;
-  let planned=0; // target bugs this match
+  let planned=4;       // mục tiêu bug/ván (≥4)
   let ruleCorruption=false;
   let cloneBonus={A:0,B:0};
-  let snapshots=new WeakMap(); // char obj -> stack of s[]
+  let snapshots=new WeakMap();
   let timers=[];
+  let pendingRoll=false;
+  let lastBugNames=[]; // tránh lặp liên tiếp trong chuỗi
+  // Giới hạn 2 Bug thành công / đợt (batch)
+  const BATCH_CAP=2;
+  let batchApplied=0;
+  // Hiệu ứng round-scoped (5 bug mới)
+  let roundMods={
+    checksumIgnore:null,   // 0..4 — chỉ số không so sánh
+    criticalCap:false,     // >80 tính =80
+    suddenDeath:false,     // hòa Overall → so 1 chỉ số random
+    suddenStat:null,       // index đã chọn khi resolve
+    networkLag:null,       // {side,ms}
+    slotLock:null          // {side,i,until}
+  };
+  function resetRoundMods(){
+    roundMods={checksumIgnore:null,criticalCap:false,suddenDeath:false,suddenStat:null,networkLag:null,slotLock:null};
+  }
+  function startBatch(){batchApplied=0;chainDepth=0}
+  function batchFull(){return batchApplied>=BATCH_CAP}
+
+  // chaosLevel luôn đồng bộ từ SESSION — không gán =1 khi Continue
+  let chaosLevel=Math.max(1,Math.min(5,Number(SESSION.level)||1));
+  function syncLevelFromSession(){
+    chaosLevel=Math.max(1,Math.min(5,Number(SESSION.level)||1));
+    return chaosLevel;
+  }
+  function bumpSessionLevel(n){
+    const v=Math.max(chaosLevel,Math.max(1,Math.min(5,Number(n)||1)));
+    SESSION.level=v;chaosLevel=v;window._aycChaosLevel=v;
+    return v;
+  }
 
   function $(id){return document.getElementById(id)}
   function total(s){return(s||[]).reduce((a,b)=>a+(+b||0),0)}
@@ -1738,19 +2227,30 @@ showPity();
     return st.pop();
   }
 
+  // LƯU Ý: cur/S là binding lexical global (let), KHÔNG có trên window.
+  // window.cur / window.S luôn undefined → trước đây allLiveCards luôn rỗng
+  // → hầu hết Bug fail; chỉ Rule Corruption (không cần thẻ) và Crossfire (dùng S trực tiếp) chạy được.
+  function getCur(){try{return typeof cur!=="undefined"?cur:null}catch(e){return null}}
+  function getBoard(){try{return typeof S!=="undefined"?S:null}catch(e){return null}}
   function allLiveCards(){
     const out=[];
-    if(window.cur&&cur.A)out.push({side:"A",where:"cur",c:cur.A});
-    if(window.cur&&cur.B)out.push({side:"B",where:"cur",c:cur.B});
-    ["A","B"].forEach(side=>{
-      (window.S&&S[side]||[]).forEach((c,i)=>{
-        if(c&&!c.sacrificed&&!c.blackholed)out.push({side,where:"board",i,c});
+    const c=getCur();
+    if(c&&c.A)out.push({side:"A",where:"cur",c:c.A});
+    if(c&&c.B)out.push({side:"B",where:"cur",c:c.B});
+    const board=getBoard();
+    if(board){
+      ["A","B"].forEach(side=>{
+        (board[side]||[]).forEach((card,i)=>{
+          if(card&&!card.sacrificed&&!card.blackholed)out.push({side,where:"board",i,c:card});
+        });
       });
-    });
+    }
     return out;
   }
   function boardCards(side){
-    return(window.S&&S[side]||[]).map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
+    const board=getBoard();
+    if(!board||!board[side])return[];
+    return board[side].map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
   }
 
   function levelFromApplied(n){
@@ -1789,7 +2289,7 @@ showPity();
       </div>`).join("");
   }
 
-  function showOverlay(title,name,detail,cb){
+  function showOverlay(title,name,detail,cb,ms){
     const ov=$("bugOverlay"),nm=$("bugName"),desc=$("bugDesc"),det=$("bugDetail"),ti=$("bugTitle");
     let done=false;
     const finish=()=>{if(done)return;done=true;if(cb)cb()};
@@ -1799,21 +2299,19 @@ showPity();
     if(desc)desc.textContent=DESCS[name]||"";
     if(det)det.innerHTML=detail||"";
     ov.hidden=false;ov.classList.add("show");
-    // luôn hoàn tất — kể cả khi animation lỗi
+    const hold=Math.max(200,ms==null?1800:ms);
     const t=setTimeout(()=>{
       try{ov.classList.remove("show")}catch(e){}
-      const t2=setTimeout(()=>{try{ov.hidden=true}catch(e){}finish()},250);
+      const t2=setTimeout(()=>{try{ov.hidden=true}catch(e){}finish()},150);
       timers.push(t2);
-    },2400);
+    },hold);
     timers.push(t);
-    // safety: ép finish sau 4s
-    timers.push(setTimeout(finish,4000));
+    timers.push(setTimeout(finish,hold+800));
   }
   function showUnknownThen(name,detail,cb){
-    // rút ngắn: cảnh báo ngắn rồi lộ bug — luôn gọi cb
     showOverlay("UNKNOWN ERROR DETECTED","???","Đang giải mã lỗi hệ thống…",()=>{
-      showOverlay("BUG ACTIVATED",name,detail,cb);
-    });
+      showOverlay("BUG ACTIVATED",name,detail,cb,1600);
+    },700);
   }
 
   // ----- 12 BUG IMPLEMENTATIONS -----
@@ -1984,35 +2482,214 @@ showPity();
     if(!r)return null;
     return{name:"Final Glitch",detail:`Tái kích hoạt <b>${target}</b> với cường độ mạnh hơn!\n`+(r.detail||""),targets:r.targets||[],inner:target};
   };
+  /* ===== 10 NEW BUGS ===== */
+  BUG_FN["Stat Shuffle"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;pushSnap(c);
+    const s=c.s.slice();
+    for(let i=s.length-1;i>0;i--){const j=rnd(0,i);const tmp=s[i];s[i]=s[j];s[j]=tmp}
+    c.s=s;
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Stat Shuffle",detail:`${t.side} <b>${c.n}</b>: 5 chỉ số đã bị xáo trộn.`,targets:[t]};
+  };
+  BUG_FN["Polarity Flip"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;pushSnap(c);
+    c.s=c.s.map(v=>clamp(100-(Number(v)||0)));
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Polarity Flip",detail:`${t.side} <b>${c.n}</b>: mỗi chỉ số = 100 − giá trị cũ.`,targets:[t]};
+  };
+  BUG_FN["Fog of War"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;
+    if(!c._idBackup)c._idBackup={n:c.n,e:c.e,se:c.se,image:c.image};
+    c.n="???";c.e="🌫️";c.se="Unknown";c.image="";
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Fog of War",detail:`${t.side}: danh tính thẻ bị sương mù che — chỉ số vẫn giữ nguyên.`,targets:[t]};
+  };
+  BUG_FN["Echo Chamber"]=function(){
+    const i=rnd(0,4);
+    const targets=[];
+    ["A","B"].forEach(side=>{
+      const live=allLiveCards().filter(t=>t.side===side);
+      if(!live.length)return;
+      const t=pick(live);pushSnap(t.c);
+      t.c.s[i]=clamp((Number(t.c.s[i])||0)+15);
+      targets.push(t);
+      if(typeof card==="function"&&t.where==="cur")card(t.side,t.c);
+    });
+    if(targets.length<2)return null;
+    if(typeof render==="function")render();
+    return{name:"Echo Chamber",detail:`Cả hai bên: <b>${K[i].split(" ")[0]}</b> +15 (tối đa 100).`,targets};
+  };
+  BUG_FN["Mirror Match"]=function(){
+    const a=allLiveCards().filter(t=>t.side==="A"&&t.where==="board");
+    const b=allLiveCards().filter(t=>t.side==="B"&&t.where==="board");
+    if(!a.length||!b.length)return null;
+    const ta=pick(a),tb=pick(b);
+    const ia=ta.i,ib=tb.i;
+    const scoreA=Number(ta.c.s&&ta.c.s[ia])||0;
+    const scoreB=Number(tb.c.s&&tb.c.s[ib])||0;
+    // Score Override cho đúng slot contribution
+    ta.c.scoreOverride=scoreB;tb.c.scoreOverride=scoreA;
+    if(typeof render==="function")render();
+    return{name:"Mirror Match",detail:`Ô ${ia+1} (<b>${ta.c.n}</b>) ↔ Ô ${ib+1} (<b>${tb.c.n}</b>): điểm ô bị phản chiếu.`,targets:[ta,tb]};
+  };
+  BUG_FN["Null Field"]=function(){
+    let cleared=0;
+    allLiveCards().forEach(t=>{
+      if(t.c.scoreOverride!=null){delete t.c.scoreOverride;cleared++}
+    });
+    const hadBonus=(cloneBonus.A||0)+(cloneBonus.B||0);
+    cloneBonus={A:0,B:0};
+    if(!cleared&&!hadBonus)return null;
+    if(typeof render==="function")render();
+    return{name:"Null Field",detail:`Đã xóa ${cleared} Score Override và reset Clone Bonus.`,targets:[]};
+  };
+  BUG_FN["Double or Nothing"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;pushSnap(c);
+    const i=rnd(0,4);const before=Number(c.s[i])||0;
+    const up=Math.random()<0.5;
+    c.s[i]=clamp(up?before*2:Math.round(before/2));
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Double or Nothing",detail:`${t.side} <b>${c.n}</b> ${K[i].split(" ")[0]}: ${before} → ${c.s[i]} (${up?"×2":"÷2"}).`,targets:[t]};
+  };
+  BUG_FN["Overclock"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;pushSnap(c);
+    const i=rnd(0,4);const before=Number(c.s[i])||0;
+    c.s[i]=clamp(before+30);
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Overclock",detail:`${t.side} <b>${c.n}</b> ${K[i].split(" ")[0]}: ${before} → ${c.s[i]} (+30).`,targets:[t]};
+  };
+  BUG_FN["Crossfire"]=function(){
+    // Hoán đổi thẻ cùng index giữa A và B trên board
+    const idxs=[];
+    for(let i=0;i<5;i++){
+      if(S.A[i]&&!S.A[i].sacrificed&&!S.A[i].blackholed&&S.B[i]&&!S.B[i].sacrificed&&!S.B[i].blackholed)idxs.push(i);
+    }
+    if(!idxs.length)return null;
+    const i=pick(idxs);
+    const tmp=S.A[i];S.A[i]=S.B[i];S.B[i]=tmp;
+    if(typeof render==="function")render();
+    return{name:"Crossfire",detail:`Ô ${i+1}: <b>${S.B[i].n}</b> ↔ <b>${S.A[i].n}</b> đổi bên.`,targets:[]};
+  };
+  BUG_FN["Silence Protocol"]=function(){
+    const live=allLiveCards();if(!live.length)return null;
+    const t=pick(live);const c=t.c;pushSnap(c);
+    c.s=c.s.map(v=>clamp(Math.round((Number(v)||0)*0.8)));
+    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
+    if(typeof render==="function")render();
+    return{name:"Silence Protocol",detail:`${t.side} <b>${c.n}</b>: toàn bộ chỉ số −20%.`,targets:[t]};
+  };
+  BUG_FN["Slot Roulette"]=function(){
+    const side=Math.random()<0.5?"A":"B";
+    const cards=boardCards(side);
+    if(cards.length<2)return null;
+    const i1=cards[0].i,i2=cards[cards.length-1].i;
+    if(i1===i2)return null;
+    const tmp=S[side][i1];S[side][i1]=S[side][i2];S[side][i2]=tmp;
+    if(typeof render==="function")render();
+    return{name:"Slot Roulette",detail:`Bên ${side}: hoán đổi vị trí ô ${i1+1} ↔ ô ${i2+1}.`,targets:[]};
+  };
+  /* ===== 5 BUG MỚI ===== */
+  BUG_FN["Checksum Failure"]=function(){
+    if(roundMods.checksumIgnore!=null)return null;
+    const i=rnd(0,4);
+    roundMods.checksumIgnore=i;
+    return{name:"Checksum Failure",detail:`Chỉ số <b>${K[i]}</b> không tham gia so sánh thắng/thua (giá trị gốc giữ nguyên).`,targets:[]};
+  };
+  BUG_FN["Critical Threshold"]=function(){
+    if(roundMods.criticalCap)return null;
+    roundMods.criticalCap=true;
+    return{name:"Critical Threshold",detail:`Mọi chỉ số <b>&gt;80</b> chỉ được tính <b>80</b> khi so sánh. Data gốc không đổi.`,targets:[]};
+  };
+  BUG_FN["Sudden Death Protocol"]=function(){
+    if(roundMods.suddenDeath)return null;
+    roundMods.suddenDeath=true;
+    return{name:"Sudden Death Protocol",detail:`Nếu Overall hòa → một chỉ số ngẫu nhiên quyết định thắng thua.`,targets:[]};
+  };
+  BUG_FN["Network Lag"]=function(){
+    if(roundMods.networkLag)return null;
+    const side=Math.random()<0.5?"A":"B";
+    const ms=2000+rnd(0,1000); // 2–3s
+    roundMods.networkLag={side,ms};
+    return{name:"Network Lag",detail:`Bên <b>${side==="A"?"Trái":"Phải"}</b>: lần hiện thẻ tiếp theo trễ ${(ms/1000).toFixed(1)}s.`,targets:[]};
+  };
+  BUG_FN["Slot Lockdown"]=function(){
+    const board=getBoard();if(!board)return null;
+    const empties=[];
+    ["A","B"].forEach(side=>{
+      for(let i=0;i<5;i++){
+        if(!board[side][i])empties.push({side,i});
+      }
+    });
+    if(!empties.length)return null;
+    // Không khóa nếu bên đó chỉ còn đúng 1 ô trống (tránh kẹt bàn)
+    const safe=empties.filter(e=>{
+      const emptyCount=(board[e.side]||[]).filter(c=>!c).length;
+      return emptyCount>1;
+    });
+    const pool=safe.length?safe:empties;
+    const pickE=pick(pool);
+    const until=Date.now()+3000;
+    roundMods.slotLock={side:pickE.side,i:pickE.i,until};
+    timers.push(setTimeout(()=>{
+      if(roundMods.slotLock&&roundMods.slotLock.side===pickE.side&&roundMods.slotLock.i===pickE.i){
+        roundMods.slotLock=null;
+        if(typeof render==="function")render();
+      }
+    },3000));
+    if(typeof render==="function")render();
+    return{name:"Slot Lockdown",detail:`Ô <b>${pickE.i+1}</b> bên <b>${pickE.side==="A"?"Trái":"Phải"}</b> bị khóa 3 giây.`,targets:[]};
+  };
 
+  function allBugNames(){
+    return [].concat(GROUPS.A.bugs,GROUPS.B.bugs,GROUPS.C.bugs,GROUPS.D.bugs);
+  }
   function pickGroup(){
-    // Extreme more likely at high chaos
-    let wA=GROUPS.A.weight,wB=GROUPS.B.weight,wC=GROUPS.C.weight;
-    if(chaosLevel>=4){wC+=0.15;wA-=0.08;wB-=0.07}
-    else if(chaosLevel>=3){wC+=0.08;wA-=0.04;wB-=0.04}
-    const t=Math.random()*(wA+wB+wC);
-    if(t<wA)return"A";if(t<wA+wB)return"B";return"C";
+    let wA=GROUPS.A.weight,wB=GROUPS.B.weight,wC=GROUPS.C.weight,wD=GROUPS.D.weight;
+    if(chaosLevel>=4){wC+=0.12;wD+=0.05;wA-=0.09;wB-=0.08}
+    else if(chaosLevel>=3){wC+=0.06;wD+=0.03;wA-=0.05;wB-=0.04}
+    const sum=wA+wB+wC+wD,t=Math.random()*sum;
+    if(t<wA)return"A";if(t<wA+wB)return"B";if(t<wA+wB+wC)return"C";return"D";
   }
   function pickBugName(exclude){
     exclude=exclude||new Set();
-    for(let attempt=0;attempt<20;attempt++){
-      const g=pickGroup();
-      const list=GROUPS[g].bugs.filter(n=>!exclude.has(n));
-      if(!list.length)continue;
-      // Final Glitch only if allowed
-      const name=pick(list);
-      if(name==="Final Glitch"&&chaosLevel<5&&applied<6)continue;
-      return name;
+    if(ruleCorruption)exclude.add("Rule Corruption");
+    // Pool phẳng + shuffle: mỗi Bug trong danh sách có cơ hội ngang nhau
+    // (tránh Rule Corruption / Crossfire chiếm hết vì luôn/hay succeed)
+    const pool=allBugNames().filter(n=>{
+      if(exclude.has(n))return false;
+      if(n==="Rule Corruption"&&ruleCorruption)return false;
+      if(n==="Final Glitch"&&chaosLevel<5&&applied<6)return false;
+      return !!BUG_FN[n];
+    });
+    if(!pool.length)return null;
+    // Fisher–Yates shuffle, trả phần tử đầu
+    for(let i=pool.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      const tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
     }
-    // fallback any
-    const all=[].concat(GROUPS.A.bugs,GROUPS.B.bugs,GROUPS.C.bugs).filter(n=>!exclude.has(n)&&n!=="Final Glitch");
-    return all.length?pick(all):null;
+    return pool[0];
   }
 
   function record(result,chain){
+    // CHỈ đếm khi bug THỰC SỰ áp dụng hiệu ứng
     applied++;
+    batchApplied++;
+    lastBugNames.push(result.name);
+    if(lastBugNames.length>6)lastBugNames.shift();
     const prev=chaosLevel;
-    chaosLevel=levelFromApplied(applied);
+    const fromRound=levelFromApplied(applied);
+    bumpSessionLevel(Math.max(fromRound,chaosLevel));
+    SESSION.active=true;
     history.unshift({
       name:result.name,
       group:Object.values(GROUPS).find(g=>g.bugs.includes(result.name))?.name||"?",
@@ -2024,8 +2701,6 @@ showPity();
     updateChaosUI();
     renderBugLog();
     if(chaosLevel>prev){
-      const ov=$("bugOverlay");
-      // brief level-up flash via msg
       if($("msg"))$("msg").textContent=`CHAOS LEVEL UP! → LV.${chaosLevel} ${LEVEL_NAME[chaosLevel]}`;
     }
   }
@@ -2033,106 +2708,182 @@ showPity();
   function tryOneBug(exclude,chain){
     if(!modeOk())return null;
     exclude=exclude||new Set();
-    for(let i=0;i<14;i++){
-      const name=pickBugName(exclude);
-      if(!name)return null;
+    // tránh lặp 2 bug vừa chạy
+    lastBugNames.slice(-2).forEach(n=>exclude.add(n));
+    if(ruleCorruption)exclude.add("Rule Corruption");
+    // Duyệt TOÀN BỘ pool đã shuffle — không dừng sớm ở 2 bug “dễ succeed”
+    const order=allBugNames().filter(n=>{
+      if(exclude.has(n))return false;
+      if(n==="Final Glitch"&&chaosLevel<5&&applied<6)return false;
+      return typeof BUG_FN[n]==="function";
+    });
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      const tmp=order[i];order[i]=order[j];order[j]=tmp;
+    }
+    const failures=[];
+    for(const name of order){
       exclude.add(name);
-      const fn=BUG_FN[name];if(!fn)continue;
-      const result=fn();
-      if(result){record(result,chain);return result}
+      const fn=BUG_FN[name];
+      let result=null;
+      try{result=fn()}catch(e){failures.push(name+": "+(e&&e.message));result=null}
+      if(result){
+        record(result,chain);
+        return result;
+      }
+      failures.push(name+": conditions not met");
+    }
+    // Debug: giúp biết Bug nào fail vì điều kiện
+    if(failures.length&&typeof console!=="undefined"){
+      console.debug("[Chaos] no bug applied this attempt",failures.slice(0,8));
     }
     return null;
   }
 
   function runChain(done){
-    if(!modeOk()){busy=false;if(done)done();return}
+    // Tối đa BATCH_CAP (2) bug thành công trong một đợt
+    if(!modeOk()||batchFull()){busy=false;if(done)done();return}
     const result=tryOneBug(new Set(),chainDepth);
     if(!result){busy=false;if(done)done();return}
     showUnknownThen(result.name,result.detail,()=>{
-      // Bug Chain — tần suất cao hơn; tối đa 3 bug/chuỗi
-      const chainChance=0.55+(chaosLevel>=2?0.12:0)+(chaosLevel>=4?0.1:0);
-      if(chainDepth<2&&Math.random()<chainChance){
+      // Chỉ chain thêm NẾU batch chưa đủ 2
+      if(!batchFull()&&chainDepth<1&&Math.random()<0.45+(chaosLevel>=3?0.1:0)){
         chainDepth++;
-        const t=setTimeout(()=>runChain(done),350);
-        timers.push(t);
+        timers.push(setTimeout(()=>runChain(done),280));
       }else{
         chainDepth=0;busy=false;if(done)done();
       }
     });
   }
 
+  /**
+   * Chạy MỘT đợt: tối đa 2 bug thành công rồi dừng hẳn.
+   * needRound = mục tiêu applied tối thiểu của cả round (không vượt batch).
+   */
+  function runBatch(done,fast){
+    if(!modeOk()){if(done)done();return}
+    startBatch();
+    busy=true;
+    let safety=0;
+    function step(){
+      if(!modeOk()||batchFull()||safety++>8){busy=false;if(done)done();return}
+      const r=tryOneBug(new Set(),0);
+      if(!r){busy=false;if(done)done();return}
+      const after=()=>{
+        if(batchFull()){busy=false;if(done)done();return}
+        timers.push(setTimeout(step,fast?40:100));
+      };
+      if(fast)showOverlay("BUG",r.name,r.detail,after,350);
+      else showUnknownThen(r.name,r.detail,after);
+    }
+    step();
+  }
+
   function planMatch(){
-    planned=4+rnd(0,3); // mục tiêu 4–7 bug/trận
-    applied=0;chaosLevel=1;history=[];ruleCorruption=false;cloneBonus={A:0,B:0};
-    drawCount=0;chainDepth=0;busy=false;
+    syncLevelFromSession();
+    SESSION.active=true;
+    planned=Math.max(4,4+Math.floor((chaosLevel-1)/2)); // ≥4
+    applied=0;history=[];ruleCorruption=false;cloneBonus={A:0,B:0};
+    drawCount=0;chainDepth=0;busy=false;pendingRoll=false;lastBugNames=[];
+    startBatch();resetRoundMods();
     snapshots=new WeakMap();
+    timers.forEach(clearTimeout);timers=[];
     updateChaosUI();renderBugLog();
   }
 
-  function boardsFull(){
-    return !!(window.S&&S.A&&S.B&&S.A.every(Boolean)&&S.B.every(Boolean));
+  function matchEnded(){
+    return typeof phase==="string"&&(phase==="ready_check"||phase==="result"||phase==="cmp");
   }
 
   function tryAfterRoll(curRef){
+    // Mỗi lần random = ĐÚNG 1 đợt, tối đa 2 Bug thành công
     if(!modeOk()||!curRef)return;
-    // không lên lịch bug mới nếu đã đủ 5 lá mỗi bên — tránh xung đột lúc so sánh
-    if(boardsFull())return;
+    if(matchEnded())return;
     drawCount++;
-    // tần suất cao: hầu như mỗi lượt đều có bug
-    const chance=0.85+Math.min(0.12,drawCount*0.03);
-    if(busy)return;
-    if(Math.random()>chance&&applied>=planned)return;
-    busy=true;
-    const t=setTimeout(()=>{
-      if(!modeOk()||boardsFull()){busy=false;return}
-      chainDepth=0;
-      runChain(()=>{});
-    },450);
-    timers.push(t);
+    if(busy){pendingRoll=true;return}
+    timers.push(setTimeout(()=>{
+      if(!modeOk()||matchEnded())return;
+      if(busy){pendingRoll=true;return}
+      // Đợt 1 (draw 1–2): hướng tới 2 bug tổng; Đợt 2 (draw ≥3): hướng tới 4
+      // Nhưng mỗi lần random vẫn chỉ 1 batch ≤2
+      runBatch(()=>{
+        if(pendingRoll&&!matchEnded()&&modeOk()){
+          pendingRoll=false;
+          // KHÔNG tự chạy batch thứ 2 ngay — chờ random tiếp
+        }
+      },false);
+    },250));
   }
 
-  /** Chờ chain/overlay hiện tại xong (hoặc timeout) — dùng trước khi so sánh */
   function waitForIdle(maxMs){
-    maxMs=maxMs||10000;
+    maxMs=maxMs||2500;
     return new Promise(resolve=>{
       const start=Date.now();
       (function poll(){
-        if(!busy||!modeOk()||Date.now()-start>maxMs){busy=false;resolve();return}
-        timers.push(setTimeout(poll,200));
+        if(!busy||!modeOk()||Date.now()-start>maxMs){busy=false;pendingRoll=false;resolve();return}
+        timers.push(setTimeout(poll,100));
       })();
     });
   }
 
+  /** Trước Overall: nếu <4 → chạy thêm 1 đợt (tối đa 2) rồi dừng; lặp tối đa 2 đợt */
   function ensureMinBugsBeforeCompare(){
     if(!modeOk())return Promise.resolve();
     return new Promise(resolve=>{
-      let safety=0;
-      function step(){
-        if(applied>=Math.min(2,planned)||!modeOk()){busy=false;resolve();return}
-        if(safety++>8){busy=false;resolve();return} // không lặp vô hạn
-        busy=true;chainDepth=0;
-        const r=tryOneBug(new Set(),0);
-        if(!r){busy=false;resolve();return}
-        showUnknownThen(r.name,r.detail,()=>{
-          busy=false;
-          timers.push(setTimeout(step,300));
-        });
-      }
-      // nếu đang bận chain, chờ idle rồi mới ép min
-      waitForIdle(8000).then(step);
+      waitForIdle(1000).then(()=>{
+        function fill(){
+          if(applied>=4||!modeOk()){resolve();return}
+          runBatch(()=>{
+            if(applied>=4)resolve();
+            else timers.push(setTimeout(fill,200));
+          },true);
+        }
+        fill();
+      });
     });
   }
 
-  function clearHistory(){
-    history=[];applied=0;chaosLevel=1;ruleCorruption=false;cloneBonus={A:0,B:0};
+  function clearHistory(opts){
+    const endSession=!!(opts&&opts.endSession);
+    history=[];applied=0;drawCount=0;chainDepth=0;pendingRoll=false;lastBugNames=[];
+    ruleCorruption=false;cloneBonus={A:0,B:0};
+    startBatch();resetRoundMods();
     timers.forEach(clearTimeout);timers=[];
-    busy=false;drawCount=0;
+    busy=false;
+    if(endSession){
+      SESSION.level=1;SESSION.active=false;chaosLevel=1;window._aycChaosLevel=1;
+    }else{
+      syncLevelFromSession();
+      SESSION.active=true;
+    }
     const ov=$("bugOverlay");if(ov){ov.classList.remove("show");ov.hidden=true}
     updateChaosUI();renderBugLog();
   }
 
   function getScoreMods(){
-    return{cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0},ruleCorruption:!!ruleCorruption};
+    return{
+      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0},
+      ruleCorruption:!!ruleCorruption,
+      checksumIgnore:roundMods.checksumIgnore,
+      criticalCap:!!roundMods.criticalCap,
+      suddenDeath:!!roundMods.suddenDeath,
+      networkLag:roundMods.networkLag,
+      slotLock:roundMods.slotLock
+    };
+  }
+  function consumeNetworkLag(side){
+    if(roundMods.networkLag&&roundMods.networkLag.side===side){
+      const ms=roundMods.networkLag.ms||2000;
+      roundMods.networkLag=null;
+      return ms;
+    }
+    return 0;
+  }
+  function isSlotLocked(side,i){
+    const L=roundMods.slotLock;
+    if(!L||L.side!==side||L.i!==i)return false;
+    if(Date.now()>=L.until){roundMods.slotLock=null;return false}
+    return true;
   }
 
   window.AyC_Bugs={
@@ -2144,9 +2895,11 @@ showPity();
     renderLog:renderBugLog,
     getHistory:()=>history.slice(),
     getScoreMods,
-    getChaos:()=>({level:chaosLevel,applied,planned}),
+    getChaos:()=>({level:chaosLevel,applied,planned,session:SESSION.level,batchApplied}),
     names:Object.keys(BUG_FN),
-    isBusy:()=>!!busy
+    isBusy:()=>!!busy,
+    consumeNetworkLag,
+    isSlotLocked
   };
 
   {const b=$("bugLogBtn");if(b)b.onclick=()=>{const p=$("bugLogPanel");if(p){p.open=!p.open;if(p.open)renderBugLog()}}}
@@ -2154,8 +2907,15 @@ showPity();
   if(typeof _origSetMode==="function"){
     G.setMode=function(m){
       const r=_origSetMode.call(G,m);
-      if(m==="bugs")planMatch();
-      else clearHistory();
+      if(m==="bugs"){
+        // Vào / ở lại Chaos: kích hoạt session, GIỮ level đã có
+        SESSION.active=true;
+        syncLevelFromSession();
+        planMatch(); // chỉ reset ROUND
+      }else{
+        // Rời Chaos → kết thúc session, reset level
+        clearHistory({endSession:true});
+      }
       updateChaosUI();renderBugLog();
       return r;
     };
@@ -2265,10 +3025,10 @@ showPity();
   }
 
   /* ===== AWAKENING =====
-     Max rates by rarity of NEW card; actual = max * (n/4), n = 1..4 sacrifices.
-     Success: double all 5 stats (may exceed 100). Fail: keep card unchanged.
-     ALWAYS remove sacrificed board slots → 0-point placeholders. */
-  const AWK_MAX={legendary:0.65,epic:0.70,rare:0.75,uncommon:0.80,common:0.85};
+     Success chance = min(n × 25%, 100%) — không phụ thuộc rarity thẻ hiến tế.
+     Multiplier theo rarity THẺ ĐÍCH: Common×1.5 … Legendary×3.5.
+     Fail: giữ thẻ mới, vẫn mất toàn bộ thẻ hiến tế → ô = 0. */
+  const AWK_MULT={common:1.5,uncommon:2.0,rare:2.5,epic:3.0,legendary:3.5};
   function sacPlaceholder(){return{n:"[Hiến tế]",e:"💀",se:"Sacrificed",s:[0,0,0,0,0],sacrificed:true,image:""}}
   function ownedValid(side){
     const arr=(typeof S!=="undefined"&&S[side])?S[side]:[];
@@ -2278,10 +3038,8 @@ showPity();
     if(!state||!state[side]||state[side].done||state[side].busy||state[side].awakened)return false;
     return ownedValid(side).length>=1; // từ thẻ thứ 2 trở đi = đã có ≥1 thẻ trên bàn
   }
-  function awkRate(rarity,n){
-    const max=AWK_MAX[rarity]||0.85;
-    const k=Math.max(0,Math.min(4,n||0));
-    return max*(k/4);
+  function awkRate(n){
+    return Math.min(1,Math.max(0,Number(n)||0)*0.25); // mỗi thẻ hiến tế = +25%, tối đa 100%
   }
   let awkUI={side:null,selected:[]}; // indices on S[side]
   function closeAwkUI(){
@@ -2293,9 +3051,10 @@ showPity();
     const st=state[side],c=st.c,r=trueR(c);
     const owned=ownedValid(side);
     const n=awkUI.selected.length;
-    const rate=awkRate(r,n);
-    const pct=(rate*100).toFixed(2).replace(/\.?0+$/,"")+"%";
-    $("awkInfo").innerHTML=`Thẻ mới: <b>${c.n}</b> · Rarity: <b>${r}</b><br>Đã chọn: <b>${n}/4</b> thẻ hiến tế`;
+    const rate=awkRate(n);
+    const mult=AWK_MULT[r]||1.5;
+    const pct=Math.round(rate*100)+"%";
+    $("awkInfo").innerHTML=`Thẻ mới: <b>${c.n}</b> · Rarity: <b>${r}</b> · Nếu thành công: <b>×${mult}</b> stats<br>Đã chọn: <b>${n}/4</b> thẻ hiến tế (mỗi thẻ +25%)`;
     $("awkRate").textContent="Tỷ lệ thành công: "+pct;
     $("awkList").innerHTML=owned.length?owned.map(o=>{
       const on=awkUI.selected.includes(o.i);
@@ -2334,7 +3093,8 @@ showPity();
     if(n<1||n>4)return;
     const indices=awkUI.selected.slice();
     const st=state[side],c=st.c,r=trueR(c);
-    const rate=awkRate(r,n);
+    const rate=awkRate(n); // min(n*25%, 100%) — không phụ thuộc rarity
+    const mult=AWK_MULT[r]||1.5; // hệ số theo rarity THẺ ĐÍCH
     st.busy=true;st.awakened=true; // chỉ 1 lần awaken / thẻ mới
     closeAwkUI();
     renderSide(side);
@@ -2342,12 +3102,14 @@ showPity();
     // LUÔN mất thẻ hiến tế
     applySacrifices(side,indices);
     if(success){
-      c.s=c.s.map(v=>Math.round((+v||0)*2)); // cho phép >100
+      // Nhân đúng 1 lần theo rarity thẻ đích; cho phép >100
+      c.s=c.s.map(v=>Math.round((Number(v)||0)*mult));
       delete c.fakeRarity;
       delete c.scoreOverride; // không lẫn Score Override của Bugs
       c.awakened=true;
+      c.awkMult=mult;
       st.lastResult="awk-ok";
-      st.lastDelta=`AWAKENING SUCCESS!\nALL STATS ×2\nĐã hiến tế: <b>${n}</b> thẻ → các ô tương ứng = 0 điểm`;
+      st.lastDelta=`AWAKENING SUCCESS!\nRarity: <b>${r}</b> · Multiplier: <b>×${mult}</b>\nĐã hiến tế: <b>${n}</b> thẻ → các ô tương ứng = 0 điểm`;
       // FX Legendary
       const playLeg=()=>{
         if(window.AyCFX&&AyCFX.play){
@@ -2403,7 +3165,7 @@ showPity();
     if(st.busy){banner=st.lastResult&&String(st.lastResult).startsWith("awk")?"ĐANG THỨC TỈNH…":"ĐANG MỞ THẺ…";bcls=""}
     else if(st.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
     else if(st.lastResult==="fail"){banner="UPGRADE FAILED — DOWNGRADE";bcls="fail"}
-    else if(st.lastResult==="awk-ok"){banner="AWAKENING SUCCESS — ALL STATS ×2";bcls="ok"}
+    else if(st.lastResult==="awk-ok"){banner="AWAKENING SUCCESS — ×"+(c.awkMult||AWK_MULT[trueR(c)]||"?");bcls="ok"}
     else if(st.lastResult==="awk-fail"){banner="AWAKENING FAILED";bcls="fail"}
     else if(r==="legendary"){banner="MAX RARITY";bcls="max"}
     const canUp=!st.failed&&!st.done&&nr&&!st.busy&&!st.awakened;
@@ -2513,7 +3275,7 @@ showPity();
     else if(act==="keep")doKeep(side);
     else if(act==="awk")openAwkUI(side);
   });
-  window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,awkMax:AWK_MAX,isActive:()=>!!state};
+  window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,awkMult:AWK_MULT,awkRate,isActive:()=>!!state};
 })();
 </script>
 </body>
