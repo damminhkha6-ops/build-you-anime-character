@@ -1065,6 +1065,39 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .ec-screen{position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100vh;height:100dvh;z-index:6;pointer-events:none;background:#050308;opacity:0;transition:opacity .65s ease-out;will-change:opacity}
 .card.fx-ec-lift{z-index:7}
 @media(prefers-reduced-motion:reduce){.ec-screen{display:none}}
+/* ===== ONLINE MULTIPLAYER (Firebase Realtime Database) ===== */
+#onlineBtn{margin:4px 0;background:linear-gradient(135deg,#34c8ff,#6b5bff);color:#06122a;box-shadow:0 4px 0 #1a2a8a}
+#onlineBtn.on{box-shadow:0 4px 0 #1a2a8a,0 0 14px #34c8ff88}
+@media(max-width:620px){#onlineBtn{padding:10px 14px;font-size:14px}}
+.ol-ov{position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100vh;height:100dvh;z-index:50;display:none;place-items:center;background:rgba(8,5,16,.78);padding:12px;box-sizing:border-box}
+.ol-ov.on{display:grid}
+.ol-box{width:min(94vw,460px);max-height:92dvh;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 10px 40px #000a}
+.ol-box h2{margin:0 0 2px;font:900 22px Impact,"Arial Black",sans-serif;letter-spacing:.5px}
+.ol-sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.ol-box label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:800}
+.ol-box input[type=text],.ol-box select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#150f24;color:var(--tx);font:700 16px inherit}
+.ol-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ol-row>button{flex:1;min-width:120px;padding:11px 12px;font-size:14px}
+.ol-box button.sec{background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430}
+.ol-box button.danger{background:linear-gradient(135deg,#ff5a36,#b3122a);color:#fff;box-shadow:0 4px 0 #5a0814}
+.ol-box button:disabled{opacity:.45;cursor:not-allowed}
+.ol-rid{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0 4px}
+.ol-rid b{font:900 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;color:var(--gold);user-select:all}
+.ol-rid button{padding:8px 12px;font-size:13px;flex:none}
+.ol-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mut)}
+.ol-dot{width:9px;height:9px;border-radius:50%;background:#888}.ol-st.ok .ol-dot{background:#3dff8b;box-shadow:0 0 8px #3dff8b}.ol-st.mid .ol-dot{background:#ffd34d}.ol-st.bad .ol-dot{background:#ff3b5c}
+.ol-pl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.ol-pl li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#150f24;border:1px solid var(--line)}
+.ol-pl .nm{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ol-pl .tag{font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;background:#3a2e57}
+.ol-pl .rd{font-weight:900;font-size:12px;color:#ff7b8a}.ol-pl .rd.y{color:#3dff8b}.ol-pl li.off{opacity:.5}
+.ol-err{color:#ff8a9a;font-size:13px;min-height:18px;margin-top:6px;font-weight:700}
+.ol-warn{background:#3a2400;border:1px solid #a86a00;color:#ffd48a;padding:8px 10px;border-radius:10px;font-size:13px;margin-top:8px}
+#olBar{position:fixed;top:6px;right:6px;z-index:45;display:none;gap:6px;align-items:center;background:#150f24ee;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font:800 12px system-ui;max-width:calc(100vw - 12px);flex-wrap:wrap}
+#olBar.on{display:flex}#olBar button{padding:4px 10px;font-size:12px;border-radius:99px;box-shadow:none;background:#3a2e57;color:var(--tx)}
+#olBar b{color:var(--gold)}
+#olToasts{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:grid;gap:6px;pointer-events:none;width:min(92vw,420px)}
+.ol-toast{background:#0c0816f2;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;animation:olT .25s ease-out}
+@keyframes olT{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.ol-toast{animation:none}}
 </style>
 </head>
 <body>
@@ -1084,7 +1117,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -3093,7 +3126,7 @@ showPity();
   function openAwkUI(side){
     if(!canAwaken(side))return;
     awkUI={side,selected:[]};
-    const ov=$("awkOverlay");if(ov)ov.classList.add("on");
+    const ov=$("awkOverlay");if(ov){ov.classList.add("on");ov.dataset.side=side}
     refreshAwkUI();
   }
   function toggleAwkSelect(i){
@@ -3299,6 +3332,470 @@ showPity();
     else if(act==="awk")openAwkUI(side);
   });
   window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,awkMult:AWK_MULT,awkRate,isActive:()=>!!state};
+})();
+</script>
+<script id="online-multiplayer">
+/* ===================== ONLINE MULTIPLAYER (Firebase Realtime Database) =====================
+   Kiến trúc: HOST ĐIỀU KHIỂN — game thật (mọi mode: Thường, ONLY LEGENDARY, Chaos/Bugs, Upgrade) chỉ chạy logic trên máy Host,
+   nên mọi người luôn thấy CÙNG một kết quả. Người chơi khác gửi "intent" (đặt thẻ, bấm nút panel) lên DB; Host kiểm tra quyền rồi mới thực thi.
+   Đồng bộ: (1) trạng thái game dạng dữ liệu (bàn đấu, thẻ, lượt, mode) + (2) vài panel của mode đặc biệt (Upgrade / Awakening / Bug overlay / Chaos bar / kết quả).
+   KHÔNG đồng bộ toàn bộ DOM. Chưa cấu hình Firebase => nút Online chỉ hiện hướng dẫn, game offline chạy như cũ. */
+(function onlineMultiplayer(){
+"use strict";
+/* ---------- 1. CẤU HÌNH (điền giá trị từ Firebase Console → Project settings → Your apps → Web app) ---------- */
+const FIREBASE_CONFIG=window.AYC_FIREBASE_CONFIG||{
+  apiKey:"AIzaSyBoLYt6R1KvH1V2y0S8HfQ-eFmx519BVb8",
+  authDomain:"anime-character-online.firebaseapp.com",
+  databaseURL:"https://anime-character-online-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"anime-character-online",
+  appId:"1:117873627105:web:44d2a800bbb728b9a10ca0"
+};
+const SDK_URL="https://www.gstatic.com/firebasejs/10.12.2/";
+const OPT={max:4,min:2,ttl:6*3600*1000,alpha:"ABCDEFGHJKMNPQRSTUVWXYZ23456789",len:6,tick:120,evKeep:40,hostGrace:2500};
+const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"]];
+const WID=[["msg","t"],["pty","t"],["arena",""],["res",""],["rows","x"],["fin","x"],["chaosLevelBar","x"],["bugLogBtn",""],["bugLogCount","t"],["bugLogList","x"],["bugLogPanel",""],["bugOverlay","x"],["upgWrap",""],["upgA","x"],["upgB","x"],["awkOverlay","x"],["overallBtn","t"]];
+const ROOTS=["upgWrap","awkOverlay"];                       // panel mà người chơi khác được phép bấm (chuyển tiếp thành intent)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const configured=()=>!!window.firebase||!Object.values(FIREBASE_CONFIG).some(v=>/YOUR_/.test(String(v)));
+const O={uid:null,name:"",rid:null,meta:null,players:{},list:[],mySlot:null,connected:false,isHost:false,L:[],hostT:0,leaving:false,view:"menu"};
+let db=null,fbReady=null;
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+const R=()=>"rooms/"+O.rid;
+const ref=p=>db.ref(p);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const E=(m,code)=>Object.assign(new Error(m),{code});
+function listen(r,type,cb){r.on(type,cb);O.L.push(()=>r.off(type,cb))}
+function teardown(){O.L.splice(0).forEach(f=>{try{f()}catch(e){}});clearTimeout(O.hostT)}
+function toast(m){const c=$("olToasts");if(!c)return;const d=document.createElement("div");d.className="ol-toast";d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),3600)}
+
+/* ---------- 2. FIREBASE (tải SDK khi cần + đăng nhập ẩn danh) ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(E("Không tải được "+src,"sdk"));document.head.appendChild(s)})}
+function ensureFirebase(){
+  if(fbReady)return fbReady;
+  fbReady=(async()=>{
+    if(!window.firebase){
+      if(!configured())throw E("Firebase chưa được cấu hình.","noconfig");
+      for(const f of["app","auth","database"])await loadScript(SDK_URL+"firebase-"+f+"-compat.js");
+    }
+    if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.database();
+    const cred=await firebase.auth().signInAnonymously();
+    O.uid=cred.user.uid;
+    db.ref(".info/connected").on("value",s=>setConn(!!s.val()));
+  })().catch(e=>{fbReady=null;throw e});
+  return fbReady;
+}
+function setConn(v){
+  O.connected=v;
+  if(v&&O.rid&&db&&!O.leaving)presence();
+  paint();
+}
+function presence(){if(O.mySlot==null)return;const r=ref(R()+"/players/"+O.mySlot+"/online");r.onDisconnect().set(false);r.set(true)}
+
+/* ---------- 3. PHÒNG ---------- */
+const genId=()=>Array.from({length:OPT.len},()=>OPT.alpha[Math.floor(Math.random()*OPT.alpha.length)]).join("");
+const normId=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,OPT.len);
+const validId=s=>new RegExp("^["+OPT.alpha+"]{"+OPT.len+"}$").test(s);
+const cleanName=s=>String(s||"").replace(/[<>&"'`]/g,"").trim().slice(0,16);
+const expired=m=>!m||!m.updated||Date.now()-m.updated>OPT.ttl||m.status==="closed";
+function myName(){let n=cleanName($("olName")&&$("olName").value)||cleanName(localStorage.getItem("ayc_online_name"))||"Player"+Math.floor(1000+Math.random()*9000);try{localStorage.setItem("ayc_online_name",n)}catch(e){}return n}
+async function createRoom(){
+  await ensureFirebase();const name=myName();
+  for(let k=0;k<8;k++){
+    const rid=genId();
+    const res=await ref("rooms/"+rid+"/meta").transaction(cur=>{if(cur&&!expired(cur))return;                 // ID đang dùng => chọn ID khác
+      return{host:O.uid,status:"lobby",mode:"normal",round:0,max:OPT.max,created:TS(),updated:TS(),v:1}});
+    if(!res.committed)continue;
+    // dọn slot 0-3 + game/events. KHÔNG ghi intents:null (node cha intents không có .write)
+    const clear={game:null,events:null};
+    for(let i=0;i<OPT.max;i++)clear["players/"+i]=null;
+    await ref("rooms/"+rid).update(clear);
+    // Xóa intent sót lại từng cái (Host mới được xóa từng $iid)
+    try{
+      const snap=await ref("rooms/"+rid+"/intents").once("value");
+      const val=snap.val()||{};
+      await Promise.all(Object.keys(val).map(iid=>ref("rooms/"+rid+"/intents/"+iid).remove()));
+    }catch(e){}
+    O.rid=rid;O.mySlot="0";
+    await ref(R()+"/players/0").set({uid:O.uid,name,ready:true,online:true,joined:TS()});
+    await enterRoom();return rid;
+  }
+  throw E("Không tạo được Room ID, hãy thử lại.","create");
+}
+async function joinRoom(input){
+  const rid=normId(input);
+  if(!validId(rid))throw E("Room ID không hợp lệ (6 ký tự, chỉ chữ in hoa và số, không có 0 O 1 I L).","badid");
+  await ensureFirebase();const name=myName();
+  const meta=(await ref("rooms/"+rid+"/meta").once("value")).val();
+  if(!meta||expired(meta))throw E("Phòng không tồn tại hoặc đã hết hạn.","nort");
+  // Tìm slot hiện có của mình (rejoin) hoặc slot trống (join mới)
+  const raw=(await ref("rooms/"+rid+"/players").once("value")).val()||{};
+  let mySlot=null;
+  for(let i=0;i<OPT.max;i++){const p=raw[i];if(p&&p.uid===O.uid){mySlot=String(i);break}}
+  if(mySlot==null&&meta.status!=="lobby")throw E("Trận đã bắt đầu, không thể vào phòng.","started");
+  O.rid=rid;
+  if(mySlot!=null){
+    O.mySlot=mySlot;
+    await ref(R()+"/players/"+mySlot).update({name,online:true});
+  }else{
+    // Claim slot trống bằng transaction — tối đa 4 slot cố định 0..3
+    let claimed=null;
+    for(let i=0;i<OPT.max;i++){
+      const res=await ref("rooms/"+rid+"/players/"+i).transaction(cur=>{
+        if(cur&&cur.uid)return; // đã có người
+        return{uid:O.uid,name,ready:false,online:true,joined:TS()};
+      });
+      if(res.committed){claimed=String(i);break}
+    }
+    if(claimed==null){O.rid=null;O.mySlot=null;throw E("Phòng đã đầy ("+OPT.max+"/"+OPT.max+").","full")}
+    O.mySlot=claimed;
+  }
+  await enterRoom();return rid;
+}
+const cmpSeat=(a,b)=>(a.joined||0)-(b.joined||0)||(a.id<b.id?-1:1);
+async function enterRoom(){
+  O.leaving=false;O.view="lobby";prevIds=null;prevStatus=null;try{localStorage.setItem("ayc_online_room",O.rid)}catch(e){}
+  presence();
+  listen(ref(R()+"/meta"),"value",onMeta);
+  listen(ref(R()+"/players"),"value",onPlayers);
+  paint();
+}
+async function leaveRoom(silent){
+  if(!O.rid||!db)return;O.leaving=true;const rid=O.rid,wasHost=O.isHost,slot=O.mySlot;
+  Game.stop();teardown();
+  try{
+    const others=O.list.filter(p=>p.id!==O.uid);
+    if(!others.length)await ref("rooms/"+rid).remove();
+    else{
+      if(wasHost){const nx=others.find(p=>p.online!==false)||others[0];await ref("rooms/"+rid+"/meta/host").transaction(c=>c===O.uid?nx.id:c)}
+      if(slot!=null)await ref("rooms/"+rid+"/players/"+slot).remove();
+    }
+  }catch(e){}
+  try{localStorage.removeItem("ayc_online_room")}catch(e){}
+  O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;
+  if(!silent)toast("Đã rời phòng.");paint();
+}
+async function closeRoom(){
+  if(!O.isHost||!O.rid)return;const rid=O.rid;
+  await ref("rooms/"+rid+"/meta").update({status:"closed",updated:TS()});await sleep(600);
+  await leaveRoomAfterClose(rid);
+}
+async function leaveRoomAfterClose(rid){O.leaving=true;Game.stop();teardown();try{await ref("rooms/"+rid).remove()}catch(e){}
+  try{localStorage.removeItem("ayc_online_room")}catch(e){}O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Phòng đã đóng.");paint()}
+const setReady=v=>{if(O.mySlot==null)return;return ref(R()+"/players/"+O.mySlot+"/ready").set(!!v)};
+const setModeRoom=m=>O.isHost&&MODES.some(x=>x[0]===m)&&ref(R()+"/meta").update({mode:m,updated:TS()});
+async function startMatch(){
+  if(!O.isHost)return;const l=O.list;
+  if(l.length<OPT.min)return toast("Cần ít nhất "+OPT.min+" người chơi.");
+  if(!l.every(p=>p.ready&&p.online!==false))return toast("Tất cả người chơi phải Ready và đang online.");
+  const seats={};l.forEach((p,i)=>seats[p.id]=i%2?"B":"A");   // Trái = ghế chẵn, Phải = ghế lẻ; cố định cả trận
+  await ref(R()+"/meta").update({status:"playing",seats,round:(O.meta.round||0)+1,updated:TS()});
+}
+async function backToLobby(){if(O.isHost)await ref(R()+"/meta").update({status:"lobby",updated:TS()})}
+
+let prevIds=null,prevStatus=null;
+function onMeta(s){
+  const m=s.val();
+  if(!m||m.status==="closed"){if(O.rid&&!O.leaving){const rid=O.rid;O.leaving=true;Game.stop();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;try{localStorage.removeItem("ayc_online_room")}catch(e){}toast("Phòng đã đóng.");paint()}return}
+  const hostWas=O.meta&&O.meta.host;O.meta=m;O.isHost=m.host===O.uid;
+  if(hostWas&&hostWas!==m.host){const p=O.players[m.host];toast("Host mới: "+(p?p.name:"?"));Game.hostChanged()}
+  if(m.status!==prevStatus){
+    const was=prevStatus;prevStatus=m.status;
+    if(m.status==="playing")Game.begin();
+    else if(m.status==="lobby"){if(was==="playing"){Game.stop();setReady(!!O.isHost);O.view="lobby";ui();$("olOv").classList.add("on");toast("Về phòng chờ.")}}
+  }
+  paint();
+}
+function onPlayers(s){
+  const raw=s.val()||{},prev=O.players;
+  const list=[];
+  for(let i=0;i<OPT.max;i++){
+    const p=raw[i];
+    if(p&&p.uid)list.push({id:p.uid,slot:String(i),name:p.name,ready:!!p.ready,online:p.online!==false,joined:p.joined||0});
+  }
+  list.sort(cmpSeat);
+  O.list=list;
+  O.players={};list.forEach(p=>{O.players[p.id]=p});
+  const me=list.find(p=>p.id===O.uid);O.mySlot=me?me.slot:O.mySlot;
+  if(prevIds){
+    list.forEach(p=>{if(!prev[p.id]&&p.id!==O.uid)toast((p.name||"?")+" đã vào phòng")});
+    Object.keys(prev).forEach(id=>{if(!O.players[id]&&id!==O.uid)toast((prev[id].name||"?")+" đã rời phòng")});
+    list.forEach(p=>{if(prev[p.id]&&prev[p.id].online!==false&&p.online===false&&p.id!==O.uid)toast((p.name||"?")+" mất kết nối")});
+  }
+  prevIds=new Set(list.map(p=>p.id));
+  if(O.rid&&!O.leaving&&!O.players[O.uid]&&O.meta){   // bị xóa khỏi phòng
+    O.leaving=true;Game.stop();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Bạn không còn trong phòng.");paint();return}
+  clearTimeout(O.hostT);O.hostT=setTimeout(checkHost,OPT.hostGrace);
+  Game.onPlayers();paint();
+}
+async function checkHost(){           // Host mất kết nối/rời: người online có ghế nhỏ nhất xin chuyển quyền (transaction => chỉ 1 người thắng)
+  if(!O.rid||!O.meta||O.leaving)return;const h=O.players[O.meta.host];
+  if(h&&h.online!==false)return;
+  const cand=O.list.find(p=>p.online!==false);if(!cand||cand.id!==O.uid)return;
+  const old=O.meta.host;
+  await ref(R()+"/meta/host").transaction(c=>c===old?O.uid:c);
+}
+const sideOf=id=>{const s=O.meta&&O.meta.seats&&O.meta.seats[id];if(s)return s;const i=O.list.findIndex(p=>p.id===id);return i<0?null:(i%2?"B":"A")};
+const members=side=>O.list.filter(p=>sideOf(p.id)===side);
+function activeUid(side,filled){                    // người đặt thẻ lượt này của một bên (xoay vòng trong đội, bỏ qua người offline)
+  const m=members(side),on=m.filter(p=>p.online!==false);
+  if(!on.length)return O.meta&&O.meta.host;
+  return on[filled%on.length].id;
+}
+
+/* ---------- 4. GAME SYNC ---------- */
+const Game={active:false,isHost:false,seq:0,last:"",timer:0,W:{},B:{},wLast:{},wDirty:new Set(),wObs:[],evKeys:[],lastEv:0,playing:{A:0,B:0},applyingReset:false,synth:false,wApplied:{},installed:false,GL:[],
+  gl(r,t,cb){r.on(t,cb);this.GL.push(()=>r.off(t,cb))},clearGL(){this.GL.splice(0).forEach(f=>{try{f()}catch(e){}})},
+  begin(){
+    if(this.active)return;this.active=true;this.isHost=O.isHost;O.view="game";
+    this.install();this.bind(true);
+    if(window.AyCFX)AyCFX.cancelAll();
+    G.setMode(O.meta.mode||"normal");this.W.init();       // ván mới đồng nhất ở mọi máy
+    if(this.isHost)this.startHost();else this.startGuest();
+    paint();
+  },
+  stop(){
+    if(!this.active)return;this.active=false;clearInterval(this.timer);this.wObs.splice(0).forEach(o=>o.disconnect());this.clearGL();
+    this.wDirty.clear();this.bind(false);this.last="";this.wLast={};this.wApplied={};this.evKeys=[];this.seq=0;
+    try{if(window.AyCFX)AyCFX.cancelAll();G.setMode("normal");if(this.W.init)this.W.init()}catch(e){}
+    paint();
+  },
+  install(){
+    if(this.installed)return;this.installed=true;const W=this.W;
+    W.init=window.init;W.place=window.place;W.roll=window.rollBoth;W.gplay=G.play;
+    window.init=function(){if(Game.active&&!Game.isHost&&!Game.applyingReset){toast("Chỉ Host mới được chơi lại / sang ván mới.");return}
+      const r=W.init.apply(this,arguments);if(Game.active&&Game.isHost)Game.afterInit();return r};
+    window.rollBoth=function(){if(Game.active&&!Game.isHost){toast("Chỉ Host mới được bấm RANDOM BOTH.");return}return W.roll.apply(this,arguments)};
+    window.place=function(s,i){
+      if(!Game.active)return W.place(s,i);
+      if(Game.isHost){if(!Game.canPlace(O.uid,s,"host")){toast("Chưa tới lượt bạn hoặc không phải bên của bạn.");return}return W.place(s,i)}
+      if(Game.canPlace(O.uid,s,"guest"))Game.send({t:"place",s,i});else toast("Chưa tới lượt bạn hoặc không phải bên của bạn.");
+    };
+    G.play=function(s,c,d){if(Game.active&&Game.isHost)Game.emit({t:"play",s,c:cardJ(c)});return W.gplay.call(G,s,c,d)};
+    document.addEventListener("click",Game.guard,true);
+  },
+  bind(on){
+    const go=$("go"),rs=$("rs"),ob=$("overallBtn"),lm=$("legMode"),B=this.B;
+    if(on){B.go=go.onclick;B.rs=rs.onclick;B.ob=ob&&ob.onclick;B.lm=lm&&lm.onclick;
+      go.onclick=()=>window.rollBoth();rs.onclick=()=>window.init();
+      if(ob)ob.onclick=()=>{if(Game.isHost)B.ob&&B.ob();else Game.send({t:"overall"});ob.blur()};
+      if(lm)lm.onclick=()=>{toast("Đổi mode ở phòng chờ (Host).");lm.blur()};
+    }else if(B.go){go.onclick=B.go;rs.onclick=B.rs;if(ob)ob.onclick=B.ob;if(lm)lm.onclick=B.lm}
+  },
+  /* người đặt thẻ hợp lệ: đúng bên + đúng lượt (xoay vòng) + game đang cho phép đặt */
+  canPlace(uid,s,role){
+    if(typeof phase==="undefined"||phase!=="draw"||!cur||lock[s]||busy)return false;
+    if(!/^[AB]$/.test(s))return false;
+    const mine=sideOf(uid);if(mine!==s&&!(role==="host"&&!members(s).some(p=>p.online!==false)))return false;
+    const filled=S[s].filter(Boolean).length;return activeUid(s,filled)===uid||(role==="host"&&!members(s).some(p=>p.online!==false));
+  },
+  send(it){if(!O.rid)return;ref(R()+"/intents").push(Object.assign({uid:O.uid,ts:TS()},it))},
+  /* chặn bấm nút panel (Upgrade/Awakening) của bên khác; guest: chuyển click thành intent */
+  guard(e){
+    if(!Game.active||Game.synth)return;
+    const root=ROOTS.find(id=>$(id)&&$(id).contains(e.target));if(!root)return;
+    const btn=e.target.closest("button,[data-act],[data-awk-i]");if(!btn)return;
+    const sd=btn.closest("[data-side]")?btn.closest("[data-side]").dataset.side:(root==="awkOverlay"?$("awkOverlay").dataset.side:null);
+    if(sd&&sideOf(O.uid)!==sd&&!(Game.isHost&&!members(sd).some(p=>p.online!==false))){e.stopImmediatePropagation();e.preventDefault();toast("Đây là panel của bên kia.");return}
+    if(!Game.isHost){e.stopImmediatePropagation();e.preventDefault();
+      const path=[];let n=btn;while(n&&n!==$(root)){path.unshift(Array.prototype.indexOf.call(n.parentNode.children,n));n=n.parentNode}
+      Game.send({t:"ui",root,path,tx:(btn.textContent||"").trim().slice(0,40)});}
+  },
+  /* ----- HOST ----- */
+  startHost(){
+    this.clearGL();this.seq=0;this.last="";
+    clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),OPT.tick);
+    WID.forEach(([id])=>{const el=$(id);if(!el)return;const o=new MutationObserver(()=>this.wDirty.add(id));o.observe(el,{subtree:true,childList:true,attributes:true,characterData:true});this.wObs.push(o);this.wDirty.add(id)});
+    this.gl(ref(R()+"/intents"),"child_added",s=>{const it=s.val();s.ref.remove();try{this.handle(it)}catch(e){console.warn("intent",e)}});
+    this.tick();
+  },
+  tick(){
+    if(!this.active||!this.isHost||!O.connected)return;
+    const j=JSON.stringify({m:G.getMode(),ph:phase,b:busy?1:0,lk:lock,S,cur},repl);
+    if(j!==this.last){this.last=j;ref(R()+"/game/state").set({j,ev:this.seq,ts:TS()})}
+    if(this.wDirty.size){const u={};this.wDirty.forEach(id=>{const s=wsnap(id);if(s!==null&&s!==this.wLast[id]){this.wLast[id]=s;u[id]=s}});this.wDirty.clear();if(Object.keys(u).length)ref(R()+"/game/widgets").update(u)}
+  },
+  emit(ev){
+    if(!this.active||!this.isHost)return;const seq=++this.seq;
+    ref(R()+"/game/events").push(Object.assign({seq,ts:TS()},ev)).then(r=>{this.evKeys.push([seq,r.key]);while(this.evKeys.length>OPT.evKeep){const[,k]=this.evKeys.shift();ref(R()+"/game/events/"+k).remove()}}).catch(()=>{});
+  },
+  afterInit(){this.last="";this.emit({t:"reset"});WID.forEach(([id])=>this.wDirty.add(id));this.tick()},
+  handle(it){
+    if(!it||typeof it!=="object")return;const p=O.players[it.uid];
+    if(!p||p.online===false||!this.active||!this.isHost)return;                         // không phải thành viên phòng => bỏ
+    const rej=m=>this.emit({t:"reject",to:it.uid,m});
+    if(it.t==="place"){
+      if(typeof it.s!=="string"||!Number.isInteger(it.i)||it.i<0||it.i>4)return rej("Dữ liệu không hợp lệ.");
+      if(!this.canPlace(it.uid,it.s,"guest"))return rej("Chưa tới lượt bạn / không phải bên của bạn.");
+      this.W.place(it.s,it.i);
+    }else if(it.t==="overall"){
+      if(typeof onOverallBtn==="function"&&(phase==="ready_check"||phase==="result"))onOverallBtn();
+    }else if(it.t==="ui"){
+      if(!ROOTS.includes(it.root)||!Array.isArray(it.path)||it.path.length>8)return rej("Dữ liệu không hợp lệ.");
+      let el=$(it.root);for(const k of it.path){el=el&&el.children[k]}
+      if(!el||(el.textContent||"").trim().slice(0,40)!==it.tx)return;                     // DOM đã đổi => bỏ
+      const sd=el.closest("[data-side]")?el.closest("[data-side]").dataset.side:(it.root==="awkOverlay"?$("awkOverlay").dataset.side:null);
+      if(sd&&sideOf(it.uid)!==sd)return rej("Panel này không phải của bạn.");
+      this.synth=true;try{el.click()}finally{this.synth=false}
+    }
+  },
+  hostChanged(){
+    if(!this.active)return;const was=this.isHost;this.isHost=O.isHost;
+    if(this.isHost&&!was){                       // mình vừa trở thành Host: khôi phục từ snapshot gần nhất rồi điều khiển tiếp
+      this.restore(()=>{try{if(window.AyC_Upgrade)AyC_Upgrade.reset();busy=false;render()}catch(e){}this.bind(false);this.bind(true);this.startHost();toast("Bạn là Host mới — module đang dở (Upgrade/Bug) được reset an toàn.")});
+    }else if(!this.isHost&&was){clearInterval(this.timer);this.wObs.splice(0).forEach(o=>o.disconnect());this.clearGL();this.bind(false);this.bind(true);this.startGuest()}
+  },
+  restore(cb){ref(R()+"/game/state").once("value").then(s=>{const v=s.val();if(v)this.applyState(v.j);cb&&cb()})},
+  onPlayers(){if(this.active)this.paintTurn()},
+  /* ----- GUEST ----- */
+  startGuest(){
+    this.clearGL();this.lastEv=0;this.wApplied={};
+    ref(R()+"/game/state").once("value").then(s=>{const v=s.val();if(v)this.lastEv=v.ev||0}).catch(()=>{}).then(()=>{
+      this.gl(ref(R()+"/game/state"),"value",s=>{const v=s.val();if(v&&!this.isHost)this.applyState(v.j)});
+      this.gl(ref(R()+"/game/widgets"),"value",s=>{const v=s.val()||{};if(!this.isHost)Object.keys(v).forEach(id=>{if(this.wApplied[id]!==v[id]){this.wApplied[id]=v[id];applyW(id,v[id])}})});
+      this.gl(ref(R()+"/game/events"),"child_added",s=>{const e=s.val();if(!e||this.isHost||e.seq<=this.lastEv)return;this.lastEv=Math.max(this.lastEv,e.seq);this.onEvent(e)});
+    });
+  },
+  onEvent(e){
+    if(e.t==="reset"){this.wApplied={};this.applyingReset=true;try{this.W.init()}finally{this.applyingReset=false}}
+    else if(e.t==="play"&&e.c&&/^[AB]$/.test(e.s)){const r=window.RARITY_EFFECTS;this.playing[e.s]=Date.now()+6500;this.W.gplay.call(G,e.s,e.c,()=>{this.playing[e.s]=0})}
+    else if(e.t==="reject"&&e.to===O.uid)toast(e.m||"Hành động bị từ chối.");
+  },
+  applyState(j){
+    let d;try{d=JSON.parse(j)}catch(e){return}
+    const was=cur;S=d.S;cur=d.cur;lock=d.lk;phase=d.ph;busy=!!d.b;
+    if(window.G&&G.getMode&&G.getMode()!==d.m)G.setMode(d.m);
+    render();syncOverallBtn();
+    ["A","B"].forEach(s=>{
+      if(!cur){if(was)card(s,null);return}
+      const same=was&&was[s]&&JSON.stringify(was[s])===JSON.stringify(cur[s]);
+      if(!same&&Date.now()>this.playing[s])card(s,cur[s]);
+    });
+    ["msg","pty"].forEach(id=>{if(this.wApplied[id])applyW(id,this.wApplied[id])});
+    this.paintTurn();
+  },
+  paintTurn(){
+    const b=$("olTurn");if(!b)return;const me=sideOf(O.uid);
+    const nm=s=>{const u=activeUid(s,(typeof S!=="undefined"&&S&&S[s]?S[s].filter(Boolean).length:0));const p=O.players[u];return p?esc(p.name):"?"};
+    b.innerHTML="Bạn: <b>"+(me==="A"?"Bên Trái":me==="B"?"Bên Phải":"—")+"</b> · Đặt thẻ: Trái <b>"+nm("A")+"</b> · Phải <b>"+nm("B")+"</b>";
+  }
+};
+const repl=(k,v)=>(k==="image"&&typeof v==="string"&&v.indexOf("data:")===0)?undefined:v;
+const cardJ=c=>c?JSON.parse(JSON.stringify(c,repl)):c;
+const cleanH=h=>String(h).replace(/src="data:[^"]*"/g,'src=""').replace(/url\(["']?data:[^)]*\)/g,"none");
+function wsnap(id){
+  const e=$(id);if(!e)return null;const kind=(WID.find(w=>w[0]===id)||[])[1];
+  const o={c:e.className,s:e.getAttribute("style")||"",h:e.hidden?1:0};
+  if("disabled"in e)o.d=e.disabled?1:0;
+  if(kind==="t")o.t=e.textContent;else if(kind==="x")o.x=cleanH(e.innerHTML);
+  if(e.dataset&&e.dataset.side)o.ds=e.dataset.side;
+  return JSON.stringify(o);
+}
+function applyW(id,j){
+  const e=$(id);if(!e)return;let o;try{o=JSON.parse(j)}catch(x){return}
+  if(e.className!==o.c)e.className=o.c;
+  if((e.getAttribute("style")||"")!==o.s)e.setAttribute("style",o.s);
+  e.hidden=!!o.h;if("d"in o&&e.disabled!==!!o.d)e.disabled=!!o.d;
+  if(o.t!=null){if(e.textContent!==o.t)e.textContent=o.t}else if(o.x!=null&&e.innerHTML!==o.x)e.innerHTML=o.x;
+  if(o.ds)e.dataset.side=o.ds;else delete e.dataset.side;
+}
+
+/* ---------- 5. GIAO DIỆN ---------- */
+function ui(){
+  if($("olOv"))return;
+  const ov=document.createElement("div");ov.id="olOv";ov.className="ol-ov";ov.innerHTML='<div class="ol-box" role="dialog" aria-modal="true" aria-label="Online Multiplayer"></div>';document.body.appendChild(ov);
+  const bar=document.createElement("div");bar.id="olBar";document.body.appendChild(bar);
+  const t=document.createElement("div");t.id="olToasts";document.body.appendChild(t);
+  ov.addEventListener("click",e=>{if(e.target===ov&&O.view!=="game")ov.classList.remove("on")});
+  ov.querySelector(".ol-box").addEventListener("click",onClick);
+  bar.addEventListener("click",onClick);
+}
+const stCls=()=>O.connected?"ok":(fbReady&&db?"bad":"mid");
+const stTxt=()=>O.connected?"Connected":(fbReady&&db?"Disconnected":"Connecting");
+function paint(){
+  ui();const ov=$("olOv"),box=ov.querySelector(".ol-box"),bar=$("olBar"),btn=$("onlineBtn");
+  if(btn)btn.classList.toggle("on",!!O.rid);
+  // thanh trạng thái khi đang trong phòng
+  if(O.rid){
+    bar.className="on";
+    bar.innerHTML='<span class="ol-st '+stCls()+'"><i class="ol-dot"></i>'+stTxt()+'</span> Phòng <b>'+esc(O.rid)+'</b>'+(O.isHost?" 👑":"")+' <span id="olTurn"></span> <button data-a="open">'+(Game.active?"Phòng":"Mở")+'</button> <button data-a="leave">Rời</button>';
+    if(Game.active)Game.paintTurn();
+  }else bar.className="";
+  if(!ov.classList.contains("on"))return;
+  if(O.view==="game"){ov.classList.remove("on");return}
+  if(O.rid&&O.meta)lobbyView(box);else menuView(box);
+}
+function menuView(box){
+  if(box.dataset.v==="menu"&&$("olName"))return;         // menu tĩnh: không vẽ lại (giữ lỗi/ô nhập khi trạng thái kết nối đổi)
+  const nm=cleanName(localStorage.getItem("ayc_online_name"))||"";
+  const saved=(()=>{try{return localStorage.getItem("ayc_online_room")}catch(e){return null}})();
+  const ok=configured();
+  box.dataset.v="menu";
+  box.innerHTML=
+   '<h2>🌐 Online Multiplayer</h2><p class="ol-sub">Chơi riêng với 2–4 bạn bằng Room ID.</p>'+
+   (ok?'':'<div class="ol-warn"><b>Chưa cấu hình Firebase.</b> Online chưa hoạt động. Mở <code>index.html</code>, điền <code>FIREBASE_CONFIG</code> (xem hướng dẫn ONLINE-SETUP.md). Game offline vẫn chơi bình thường.</div>')+
+   '<label for="olName">Tên hiển thị</label><input id="olName" type="text" maxlength="16" value="'+esc(nm)+'" placeholder="Tên của bạn">'+
+   '<div class="ol-row"><button data-a="create"'+(ok?"":" disabled")+'>➕ CREATE ROOM</button></div>'+
+   '<label for="olJoin">JOIN ROOM — nhập Room ID</label><input id="olJoin" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="VD: K7M2QX" style="text-transform:uppercase;letter-spacing:4px;text-align:center">'+
+   '<div class="ol-row"><button data-a="join"'+(ok?"":" disabled")+'>🚪 JOIN ROOM</button>'+(saved&&ok?'<button class="sec" data-a="rejoin" data-rid="'+esc(saved)+'">↩ Vào lại '+esc(saved)+'</button>':'')+'</div>'+
+   '<div class="ol-err" id="olErr"></div><div class="ol-row"><button class="sec" data-a="close">Đóng</button></div>';
+}
+function lobbyView(box){
+  const m=O.meta,me=O.players[O.uid]||{},host=O.isHost,playing=m.status==="playing";
+  const allReady=O.list.length>=OPT.min&&O.list.every(p=>p.ready&&p.online!==false);
+  if(box.dataset.v!=="lobby"||!$("olPl")){
+    box.dataset.v="lobby";
+    box.innerHTML='<h2>🏠 Phòng chờ</h2><div class="ol-rid"><b id="olRid"></b><button class="sec" data-a="copy">📋 Copy</button></div>'+
+     '<div style="text-align:center"><span class="ol-st" id="olSt"><i class="ol-dot"></i><span></span></span></div>'+
+     '<ul class="ol-pl" id="olPl"></ul>'+
+     '<label for="olMode">Chế độ chơi'+(host?'':' (do Host chọn)')+'</label><select id="olMode">'+MODES.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("")+'</select>'+
+     '<div class="ol-row" id="olBtns"></div><div class="ol-err" id="olErr"></div><div class="ol-sub" id="olHint"></div>';
+  }
+  $("olRid").textContent=O.rid;
+  const st=$("olSt");st.className="ol-st "+stCls();st.lastChild.textContent=stTxt();
+  $("olPl").innerHTML=O.list.map(p=>{const s=sideOf(p.id);return '<li class="'+(p.online===false?"off":"")+'"><span class="nm">'+(p.id===m.host?"👑 ":"")+esc(p.name||"?")+(p.id===O.uid?" (bạn)":"")+'</span><span class="tag">'+(s==="A"?"Trái":"Phải")+'</span><span class="rd '+(p.ready?"y":"")+'">'+(p.online===false?"OFFLINE":p.ready?"READY":"NOT READY")+'</span></li>'}).join("");
+  const sel=$("olMode");if(sel.value!==m.mode)sel.value=m.mode;sel.disabled=!host||playing;
+  const btns=[];
+  if(playing){btns.push('<button data-a="back">▶ Vào trận</button>');if(host)btns.push('<button class="sec" data-a="toLobby">↩ Kết thúc trận → Phòng chờ</button>')}
+  else{
+    btns.push('<button class="sec" data-a="ready">'+(me.ready?"Unready":"✔ Ready")+'</button>');
+    if(host)btns.push('<button data-a="start"'+(allReady?"":" disabled")+'>🚀 START</button>');
+  }
+  if(host&&!playing)btns.push('<button class="danger" data-a="closeRoom">Close Room</button>');
+  btns.push('<button class="sec" data-a="leave">Leave Room</button>');
+  $("olBtns").innerHTML=btns.join("");
+  $("olHint").textContent=playing?"Trận đang diễn ra.":host?(O.list.length<OPT.min?"Cần ít nhất 2 người để bắt đầu.":allReady?"Tất cả đã sẵn sàng — bấm START.":"Chờ mọi người bấm Ready."):"Chờ Host bắt đầu…";
+}
+async function onClick(e){
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,err=$("olErr");
+  const say=m=>{if($("olErr"))$("olErr").textContent=m||""};
+  try{
+    if(a==="open"){O.view=Game.active?"lobby":O.view;$("olOv").classList.add("on");paint()}
+    else if(a==="close")$("olOv").classList.remove("on");
+    else if(a==="create"){b.disabled=true;say("");await createRoom();paint()}
+    else if(a==="join"){b.disabled=true;say("");await joinRoom($("olJoin").value);paint()}
+    else if(a==="rejoin"){b.disabled=true;say("");await joinRoom(b.dataset.rid);paint()}
+    else if(a==="copy"){try{await navigator.clipboard.writeText(O.rid);toast("Đã copy Room ID "+O.rid)}catch(x){const t=document.createElement("textarea");t.value=O.rid;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("Đã copy Room ID "+O.rid)}catch(y){toast("Hãy chọn và copy Room ID thủ công.")}t.remove()}}
+    else if(a==="ready")await setReady(!(O.players[O.uid]||{}).ready);
+    else if(a==="start")await startMatch();
+    else if(a==="back"){O.view="game";$("olOv").classList.remove("on")}
+    else if(a==="toLobby"){if(confirm("Kết thúc trận hiện tại và về phòng chờ?"))await backToLobby()}
+    else if(a==="closeRoom"){if(confirm("Đóng phòng và đuổi mọi người?"))await closeRoom()}
+    else if(a==="leave"){if(!Game.active||confirm("Rời phòng giữa trận?"))await leaveRoom()}
+  }catch(x){
+    if(a==="create"||a==="join"||a==="rejoin"){b.disabled=false}
+    if(x.code==="noconfig")say("Chưa cấu hình Firebase — xem ONLINE-SETUP.md.");else say(x.message||"Có lỗi xảy ra.");
+    if(!$("olErr"))toast(x.message||"Có lỗi xảy ra.")
+  }
+}
+$("olOv")||0;
+$("onlineBtn")&&($("onlineBtn").onclick=()=>{ui();O.view=O.rid?(Game.active?"lobby":O.view):"menu";if(O.rid)O.view="lobby";$("olOv").classList.add("on");paint();$("onlineBtn").blur()});
+$("olMode")||0;
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="olMode")setModeRoom(e.target.value)});
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="olJoin"&&e.key==="Enter"){const b=document.querySelector('#olOv [data-a="join"]');b&&b.click()}});
+window.addEventListener("pagehide",()=>{try{Game.stop()}catch(e){}});
+window.AyC_Online={state:()=>O,game:()=>Game,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
 })();
 </script>
 </body>
