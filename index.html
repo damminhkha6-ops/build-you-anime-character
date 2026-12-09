@@ -1098,6 +1098,42 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .ol-toast{background:#0c0816f2;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;animation:olT .25s ease-out}
 @keyframes olT{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.ol-toast{animation:none}}
+/* ===== ONLINE v2 (Thường / ONLY LEGENDARY): thẻ của mình lớn ở giữa, người khác thu nhỏ ở góc ===== */
+body.ol2 .arena{grid-template-columns:minmax(0,520px);justify-content:center}
+body.ol2 #cB,body.ol2 .arena .vs{display:none}
+body.ol2 .boards{grid-template-columns:minmax(0,520px);justify-content:center}
+#olMini{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;margin:0 0 12px;min-width:0}
+#olMini[hidden]{display:none}
+.om-h{font:900 11px system-ui;color:var(--mut);letter-spacing:.8px;text-transform:uppercase;margin:0 0 6px}
+.om-p{padding:6px;border-radius:10px;background:#150f24;border:1px solid var(--line);min-width:0}
+.om-p+.om-p{margin-top:6px}
+.om-n{display:flex;align-items:center;gap:6px;font:800 12px system-ui}
+.om-n .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om-n b{color:var(--gold);font-size:11px}
+.om-n .ol-dot{width:7px;height:7px;background:#3dff8b;box-shadow:0 0 6px #3dff8b;flex:none}
+.om-p.off{opacity:.6}.om-p.off .ol-dot{background:#ff3b5c;box-shadow:none}
+.om-t{display:flex;gap:3px;margin-top:5px}
+.om-c{width:34px;flex:none;text-align:center}
+.om-c .th{display:block;margin:0}.om-c .th .art{width:34px}
+.om-c i{display:block;font:700 8px/1.2 system-ui;font-style:normal;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.om-c.e{height:45px;border:1px dashed var(--line);border-radius:6px}
+.om-c.new .art{outline:2px solid var(--gold)}
+@media(min-width:980px){
+  body.ol2 main{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:16px;align-items:start}
+  body.ol2 main>*{grid-column:1}
+  body.ol2 main>#olMini{grid-column:2;grid-row:1 / span 12;position:sticky;top:44px;margin-top:30px}
+}
+@media(max-width:979px){
+  #olMini{display:flex;gap:8px;overflow-x:auto;align-items:flex-start;-webkit-overflow-scrolling:touch}
+  #olMini[hidden]{display:none}
+  .om-h{display:none}.om-p{flex:none;width:196px}.om-p+.om-p{margin-top:0}
+}
+.rr{display:grid;grid-template-columns:78px repeat(var(--n),minmax(0,1fr));gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:.4s}
+.rr.on,.rr.rh{opacity:1;transform:none}
+.rr .k{color:var(--mut);font-size:13px}.rr .cn{font-size:12px}
+.rr .pn{font-weight:900;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .pn.me{color:var(--gold)}
+@media(max-width:620px){.rr{grid-template-columns:54px repeat(var(--n),minmax(74px,1fr));font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rr{transition:none}}
 </style>
 </head>
 <body>
@@ -1190,11 +1226,11 @@ var CHARACTER_DATA_EXTRA=[
   /* 41 nhân vật đã có trong anime-avatars.json nhưng chưa nạp vào index.html */
 "Emiya Shirou|⚔️|Fate|60,62,88,58,82;Cu Chulainn|🔱|Fate|72,78,82,68,75;Medusa|🐍|Fate|70,76,84,66,78;Karna|☀️|Fate|82,80,94,80,82",
 "Joseph Joestar|🧶|JoJo|55,58,72,55,96;Giorno Giovanna|🐞|JoJo|65,65,100,65,88;Johnny Joestar|🐎|JoJo|60,62,98,55,85;Funny Valentine|🇺🇸|JoJo|62,62,96,70,90",
-"Arthur Boyle|🗡️|Fire Force|80,84,82,82,55;Benimaru Shinmon|🏮|Fire Force|80,80,80,78,80;Sho Kusakabe|❄️|Fire Force|75,85,85,70,80;Dragon|🐉|Fire Force|85,88,88,95,70",
+"Arthur Boyle|🗡️|Fire Force|85,84,82,82,55;Benimaru Shinmon|🏮|Fire Force|92,90,90,88,80;Sho Kusakabe|❄️|Fire Force|75,98,92,70,80;Dragon|🐉|Fire Force|94,88,88,95,70",
 "Madoka Kaname|🏹|Madoka Magica|100,100,100,100,90;Sayaka Miki|⚔️|Madoka Magica|55,60,72,62,65;Mami Tomoe|🔫|Madoka Magica|55,58,78,52,82;Kyoko Sakura|🔱|Madoka Magica|60,62,75,60,72",
-"Shido Itsuka|💋|Date A Live|65,68,94,68,78;Tohka Yatogami|👑|Date A Live|88,85,88,85,60;Kurumi Tokisaki|🕰️|Date A Live|80,80,98,70,92;Origami Tobiichi|👼|Date A Live|82,86,88,80,88;Mio Takamiya|🌸|Date A Live|96,95,100,96,92",
-"Issei Hyoudou|🐲|Highschool DxD|70,65,75,75,65;Rias Gremory|🦇|Highschool DxD|70,65,88,60,85;Vali Lucifer|⚪|Highschool DxD|70,75,80,75,80;Sirzechs Lucifer|🔥|Highschool DxD|70,70,75,75,90;Ophis|🐍|Highschool DxD|70,75,77,75,75",
-"Toriko|🍴|Toriko|78,76,78,78,65;Zebra|🔊|Toriko|79,74,78,78,65;Coco|☠️|Toriko|72,74,80,72,92;Sunny|💇|Toriko|74,74,78,74,75;Midora|👅|Toriko|83,82,86,82,82",
+"Shido Itsuka|💋|Date A Live|65,68,94,68,78;Tohka Yatogami|👑|Date A Live|88,85,88,85,60;Kurumi Tokisaki|🕰️|Date A Live|62,75,98,70,92;Origami Tobiichi|👼|Date A Live|82,86,88,80,88;Mio Takamiya|🌸|Date A Live|96,95,100,96,92",
+"Issei Hyoudou|🐲|Highschool DxD|90,88,92,88,65;Rias Gremory|🦇|Highschool DxD|75,74,88,72,85;Vali Lucifer|⚪|Highschool DxD|90,90,92,88,80;Sirzechs Lucifer|🔥|Highschool DxD|92,90,95,90,90;Ophis|🐍|Highschool DxD|96,95,98,96,75",
+"Toriko|🍴|Toriko|88,86,88,88,65;Zebra|🔊|Toriko|89,84,88,88,65;Coco|☠️|Toriko|82,84,90,82,92;Sunny|💇|Toriko|84,84,88,84,75;Midora|👅|Toriko|93,92,96,92,82",
 "Sailor Moon|🌙|Sailor Moon|95,95,100,95,75;Sailor Mercury|💧|Sailor Moon|78,80,88,78,98;Sailor Mars|🔥|Sailor Moon|82,82,90,80,85;Sailor Venus|💛|Sailor Moon|82,82,88,80,80;Sailor Saturn|🪐|Sailor Moon|92,90,100,88,82",
 /* 5 nhân vật Umineko có sẵn trong JSON + 3 nhân vật Umineko mới + Anti-Spiral + Hajun (đủ 200 nhân vật) */
 "Battler Ushiromiya|♟️|Umineko|96,96,100,98,96;Beatrice|🦋|Umineko|95,95,100,96,96;Bernkastel|🐈‍⬛|Umineko|98,98,100,98,98;Lambdadelta|🍬|Umineko|98,98,100,98,95;Featherine|🪶|Umineko|100,100,100,100,100;Ange Ushiromiya|🦅|Umineko|94,94,100,95,94;Erika Furudo|🔍|Umineko|85,88,96,86,98;Dlanor A. Knox|⚖️|Umineko|92,94,98,92,92",
@@ -1264,7 +1300,7 @@ function card(s,c,spin){
   const el=$("c"+s);
   if(!c&&typeof G!=="undefined")G.clear(s);
   const cc=shell(el);
-  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${s==="A"?"Bên Trái":"Bên Phải"}</div>`;
+  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${(window.AYC_SIDE_LABEL&&AYC_SIDE_LABEL(s))||(s==="A"?"Bên Trái":"Bên Phải")}</div>`;
 }
 function render(){
   const ready=phase==="draw"&&!busy&&!cur;
@@ -1348,21 +1384,32 @@ function place(s,i){
 }
 function runChaosOverall(){
   // SELECTING → READY_TO_CHECK → RESULT_DISPLAYED
+  // Chỉ gọi compare() khi AyC_Bugs đã idle THẬT. Không ép thời gian, không giả busy=false.
   if(compareStarted||phase==="result")return;
   if(!(S.A.every(Boolean)&&S.B.every(Boolean)))return;
+  if(phase==="cmp"&&busy)return; // đang chờ idle — tránh gọi chồng
   phase="cmp";busy=true;syncOverallBtn();
   const go=()=>{
-    if(compareStarted)return;
+    if(compareStarted||phase==="result")return;
     compareStarted=true;busy=false;
     compare();
   };
+  const stayWaiting=(why)=>{
+    // Giữ phase="cmp", busy=true — không tính Overall trên dữ liệu chưa chắc chắn
+    try{toast(why||"Bug vẫn đang xử lý — Overall tạm dừng, sẽ thử lại khi idle.")}catch(e){}
+    if($("msg"))$("msg").textContent="Đang chờ Bug hoàn tất… Overall chưa tính.";
+    // Poll lại sau khi timeout — không bỏ qua bug đang chạy
+    setTimeout(()=>{
+      if(compareStarted||phase==="result")return;
+      if(!window.AyC_Bugs){go();return}
+      const wait=AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(8000):Promise.resolve();
+      Promise.resolve(wait).then(go).catch(()=>stayWaiting("Bug vẫn chạy lâu — tiếp tục chờ, chưa tính Overall."));
+    },400);
+  };
   if(window.AyC_Bugs){
-    // Chỉ chờ bug đang chạy xong — KHÔNG spawn bug mới lúc Overall
-    const hard=setTimeout(go,2500);
-    const fin=()=>{try{clearTimeout(hard)}catch(e){}go()};
-    Promise.resolve()
-      .then(()=>AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(1500):null)
-      .then(fin,fin);
+    // KHÔNG có hard timeout ép compare. Chỉ resolve khi idle thật.
+    const wait=AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(8000):Promise.resolve();
+    Promise.resolve(wait).then(go).catch(()=>stayWaiting("Bug chưa idle sau khi chờ — Overall tạm dừng."));
   }else go();
 }
 function onOverallBtn(){
@@ -1505,7 +1552,7 @@ const CFG=window.GACHA_CONFIG={
 const ORDER=["legendary","epic","rare","uncommon","common"];
 const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
 const KEY="ayc_gacha_pity2";
-let P={A:0,B:0};
+let P={A:0,B:0,C:0,D:0};
 let MODE="normal";   // "normal" | "legendary" | "bugs" | "upgrade" — giữ khi Chơi lại; chỉ đổi qua nút #legMode
 if(CFG.pity.persist)try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -2166,8 +2213,9 @@ window.G=window.AyC_Gacha={
   setMode,cycleMode,setLegendaryOnly,isLegendaryOnly:()=>MODE==="legendary",getMode:()=>MODE,
   label:c=>LABEL[rarityOf(c)],
   getPity:()=>({...P}),
-  resetGame(){if(!CFG.pity.persist)P={A:0,B:0};showPity()},
-  resetPity(){P={A:0,B:0};savePity();showPity()}
+  resetGame(){if(!CFG.pity.persist)P={A:0,B:0,C:0,D:0};showPity()},
+  resetPity(){P={A:0,B:0,C:0,D:0};savePity();showPity()},
+  setPity(o){Object.assign(P,o||{});showPity()}
 };
 showPity();
 {const b=$("legMode");if(b)b.onclick=()=>{cycleMode();b.blur()}}   // blur: phím Space sau đó vẫn quay/skip như bình thường
@@ -2231,7 +2279,7 @@ showPity();
   let drawCount=0;
   let planned=4;       // mục tiêu bug/ván (≥4)
   let ruleCorruption=false;
-  let cloneBonus={A:0,B:0};
+  let cloneBonus={A:0,B:0,C:0,D:0};
   let snapshots=new WeakMap();
   let timers=[];
   let pendingRoll=false;
@@ -2291,11 +2339,11 @@ showPity();
   function allLiveCards(){
     const out=[];
     const c=getCur();
-    if(c&&c.A)out.push({side:"A",where:"cur",c:c.A});
-    if(c&&c.B)out.push({side:"B",where:"cur",c:c.B});
+    const sides=["A","B","C","D"];
+    if(c)sides.forEach(side=>{if(c[side])out.push({side,where:"cur",c:c[side]})});
     const board=getBoard();
     if(board){
-      ["A","B"].forEach(side=>{
+      sides.forEach(side=>{
         (board[side]||[]).forEach((card,i)=>{
           if(card&&!card.sacrificed&&!card.blackholed)out.push({side,where:"board",i,c:card});
         });
@@ -2307,6 +2355,18 @@ showPity();
     const board=getBoard();
     if(!board||!board[side])return[];
     return board[side].map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
+  }
+  /** Sides thực sự có dữ liệu (cur hoặc board) — hỗ trợ 2–4 người chơi online */
+  function activeSides(){
+    const out=[], seen={};
+    const c=getCur(), board=getBoard();
+    ["A","B","C","D"].forEach(side=>{
+      if(seen[side])return;
+      const hasCur=!!(c&&c[side]);
+      const hasBoard=!!(board&&board[side]&&board[side].some(x=>x));
+      if(hasCur||hasBoard){seen[side]=1;out.push(side)}
+    });
+    return out.length?out:["A","B"];
   }
 
   function levelFromApplied(n){
@@ -2426,21 +2486,23 @@ showPity();
     return{name:"Time Reversal",detail:`${t.side} <b>${t.c.n}</b>: chỉ số đã tua ngược về trước Bug gần nhất.`,targets:[t]};
   };
   BUG_FN["Score Swap"]=function(){
-    // Điểm của một thẻ = điểm đóng góp của ô nó đang đứng (đúng 1 chỉ số) → chỉ hoán đổi giữa các thẻ đã đặt vào ô
-    const a=allLiveCards().filter(t=>t.side==="A"&&t.where==="board");
-    const b=allLiveCards().filter(t=>t.side==="B"&&t.where==="board");
-    if(!a.length||!b.length)return null;
-    const ta=pick(a),tb=pick(b);
+    // Hoán đổi điểm ô giữa hai thẻ board của hai side khác nhau (hỗ trợ 2–4 người)
+    const bySide={};
+    allLiveCards().filter(t=>t.where==="board").forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
+    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
+    if(sides.length<2)return null;
+    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
+    const ta=pick(bySide[s1]),tb=pick(bySide[s2]);
     const sc=t=>t.c.scoreOverride!=null?+t.c.scoreOverride:(Number(t.c.s&&t.c.s[t.i])||0);
     const totA=sc(ta),totB=sc(tb);
     ta.c.scoreOverride=totB;tb.c.scoreOverride=totA;
     if(typeof render==="function")render();
-    return{name:"Score Swap",detail:`Hoán đổi điểm ô: <b>${ta.c.n}</b> (ô ${ta.i+1}: ${totA}) ↔ <b>${tb.c.n}</b> (ô ${tb.i+1}: ${totB}). Chỉ số thành phần giữ nguyên — Score Override.`,targets:[ta,tb]};
+    return{name:"Score Swap",detail:`Hoán đổi điểm ô: <b>${ta.c.n}</b> (${ta.side} ô ${ta.i+1}: ${totA}) ↔ <b>${tb.c.n}</b> (${tb.side} ô ${tb.i+1}: ${totB}). Chỉ số thành phần giữ nguyên — Score Override.`,targets:[ta,tb]};
   };
   BUG_FN["Black Hole"]=function(opts){
     const n=(opts&&opts.boost)?2:1;
     const hits=[];
-    const sides=["A","B"].sort(()=>Math.random()-0.5);
+    const sides=activeSides().slice().sort(()=>Math.random()-0.5);
     for(const side of sides){
       if(hits.length>=n)break;
       const cards=boardCards(side);
@@ -2488,25 +2550,26 @@ showPity();
   };
   BUG_FN["Power Theft"]=function(opts){
     const nStats=(opts&&opts.boost)?2:1;
-    const a=allLiveCards().filter(t=>t.side==="A");
-    const b=allLiveCards().filter(t=>t.side==="B");
-    if(!a.length||!b.length)return null;
-    const ta=pick(a),tb=pick(b);
+    const bySide={};
+    allLiveCards().forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
+    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
+    if(sides.length<2)return null;
+    const sVictim=pick(sides),sThief=pick(sides.filter(s=>s!==sVictim));
+    const tb=pick(bySide[sVictim]),ta=pick(bySide[sThief]);
     pushSnap(ta.c);pushSnap(tb.c);
     const used=new Set();
     const lines=[];
     for(let k=0;k<nStats;k++){
       let i=rnd(0,4);let tries=0;while(used.has(i)&&tries++<8)i=rnd(0,4);
       used.add(i);
-      // steal from B to A
       const steal=tb.c.s[i];
       const room=100-ta.c.s[i];
       const amt=Math.min(steal,room);
       tb.c.s[i]=clamp(tb.c.s[i]-amt);
       ta.c.s[i]=clamp(ta.c.s[i]+amt);
-      lines.push(`${K[i].split(" ")[0]}: ${tb.c.n} −${amt} → ${ta.c.n} +${amt}`);
+      lines.push(`${K[i].split(" ")[0]}: ${tb.c.n} (${sVictim}) −${amt} → ${ta.c.n} (${sThief}) +${amt}`);
     }
-    if(typeof card==="function"){if(ta.where==="cur")card("A",ta.c);if(tb.where==="cur")card("B",tb.c)}
+    if(typeof card==="function"){if(ta.where==="cur")card(ta.side,ta.c);if(tb.where==="cur")card(tb.side,tb.c)}
     if(typeof render==="function")render();
     return{name:"Power Theft",detail:lines.join("\n"),targets:[ta,tb]};
   };
@@ -2569,7 +2632,8 @@ showPity();
   BUG_FN["Echo Chamber"]=function(){
     const i=rnd(0,4);
     const targets=[];
-    ["A","B"].forEach(side=>{
+    const sides=activeSides();
+    sides.forEach(side=>{
       const live=allLiveCards().filter(t=>t.side===side);
       if(!live.length)return;
       const t=pick(live);pushSnap(t.c);
@@ -2579,28 +2643,29 @@ showPity();
     });
     if(targets.length<2)return null;
     if(typeof render==="function")render();
-    return{name:"Echo Chamber",detail:`Cả hai bên: <b>${K[i].split(" ")[0]}</b> +15 (tối đa 100).`,targets};
+    return{name:"Echo Chamber",detail:`Các bên ${sides.join("/")}: <b>${K[i].split(" ")[0]}</b> +15 (tối đa 100).`,targets};
   };
   BUG_FN["Mirror Match"]=function(){
-    const a=allLiveCards().filter(t=>t.side==="A"&&t.where==="board");
-    const b=allLiveCards().filter(t=>t.side==="B"&&t.where==="board");
-    if(!a.length||!b.length)return null;
-    const ta=pick(a),tb=pick(b);
+    const bySide={};
+    allLiveCards().filter(t=>t.where==="board").forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
+    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
+    if(sides.length<2)return null;
+    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
+    const ta=pick(bySide[s1]),tb=pick(bySide[s2]);
     const ia=ta.i,ib=tb.i;
     const scoreA=Number(ta.c.s&&ta.c.s[ia])||0;
     const scoreB=Number(tb.c.s&&tb.c.s[ib])||0;
-    // Score Override cho đúng slot contribution
     ta.c.scoreOverride=scoreB;tb.c.scoreOverride=scoreA;
     if(typeof render==="function")render();
-    return{name:"Mirror Match",detail:`Ô ${ia+1} (<b>${ta.c.n}</b>) ↔ Ô ${ib+1} (<b>${tb.c.n}</b>): điểm ô bị phản chiếu.`,targets:[ta,tb]};
+    return{name:"Mirror Match",detail:`${ta.side} ô ${ia+1} (<b>${ta.c.n}</b>) ↔ ${tb.side} ô ${ib+1} (<b>${tb.c.n}</b>): điểm ô bị phản chiếu.`,targets:[ta,tb]};
   };
   BUG_FN["Null Field"]=function(){
     let cleared=0;
     allLiveCards().forEach(t=>{
       if(t.c.scoreOverride!=null){delete t.c.scoreOverride;cleared++}
     });
-    const hadBonus=(cloneBonus.A||0)+(cloneBonus.B||0);
-    cloneBonus={A:0,B:0};
+    const hadBonus=(cloneBonus.A||0)+(cloneBonus.B||0)+(cloneBonus.C||0)+(cloneBonus.D||0);
+    cloneBonus={A:0,B:0,C:0,D:0};
     if(!cleared&&!hadBonus)return null;
     if(typeof render==="function")render();
     return{name:"Null Field",detail:`Đã xóa ${cleared} Score Override và reset Clone Bonus.`,targets:[]};
@@ -2625,16 +2690,20 @@ showPity();
     return{name:"Overclock",detail:`${t.side} <b>${c.n}</b> ${K[i].split(" ")[0]}: ${before} → ${c.s[i]} (+30).`,targets:[t]};
   };
   BUG_FN["Crossfire"]=function(){
-    // Hoán đổi thẻ cùng index giữa A và B trên board
+    // Hoán đổi thẻ cùng index giữa hai side đang có board
+    const sides=activeSides().filter(s=>S[s]);
+    if(sides.length<2)return null;
+    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
     const idxs=[];
     for(let i=0;i<5;i++){
-      if(S.A[i]&&!S.A[i].sacrificed&&!S.A[i].blackholed&&S.B[i]&&!S.B[i].sacrificed&&!S.B[i].blackholed)idxs.push(i);
+      const a=S[s1][i],b=S[s2][i];
+      if(a&&!a.sacrificed&&!a.blackholed&&b&&!b.sacrificed&&!b.blackholed)idxs.push(i);
     }
     if(!idxs.length)return null;
     const i=pick(idxs);
-    const tmp=S.A[i];S.A[i]=S.B[i];S.B[i]=tmp;
+    const tmp=S[s1][i];S[s1][i]=S[s2][i];S[s2][i]=tmp;
     if(typeof render==="function")render();
-    return{name:"Crossfire",detail:`Ô ${i+1}: <b>${S.B[i].n}</b> ↔ <b>${S.A[i].n}</b> đổi bên.`,targets:[]};
+    return{name:"Crossfire",detail:`Ô ${i+1}: <b>${S[s2][i].n}</b> (${s1}) ↔ <b>${S[s1][i].n}</b> (${s2}) đổi bên.`,targets:[]};
   };
   BUG_FN["Silence Protocol"]=function(){
     const live=allLiveCards();if(!live.length)return null;
@@ -2645,7 +2714,9 @@ showPity();
     return{name:"Silence Protocol",detail:`${t.side} <b>${c.n}</b>: toàn bộ chỉ số −20%.`,targets:[t]};
   };
   BUG_FN["Slot Roulette"]=function(){
-    const side=Math.random()<0.5?"A":"B";
+    const sides=activeSides().filter(s=>boardCards(s).length>=2);
+    if(!sides.length)return null;
+    const side=pick(sides);
     const cards=boardCards(side);
     if(cards.length<2)return null;
     const i1=cards[0].i,i2=cards[cards.length-1].i;
@@ -2673,15 +2744,17 @@ showPity();
   };
   BUG_FN["Network Lag"]=function(){
     if(roundMods.networkLag)return null;
-    const side=Math.random()<0.5?"A":"B";
+    const sides=activeSides();
+    const side=pick(sides);
     const ms=2000+rnd(0,1000); // 2–3s
     roundMods.networkLag={side,ms};
-    return{name:"Network Lag",detail:`Bên <b>${side==="A"?"Trái":"Phải"}</b>: lần hiện thẻ tiếp theo trễ ${(ms/1000).toFixed(1)}s.`,targets:[]};
+    return{name:"Network Lag",detail:`Bên <b>${side}</b>: lần hiện thẻ tiếp theo trễ ${(ms/1000).toFixed(1)}s.`,targets:[]};
   };
   BUG_FN["Slot Lockdown"]=function(){
     const board=getBoard();if(!board)return null;
     const empties=[];
-    ["A","B"].forEach(side=>{
+    activeSides().forEach(side=>{
+      if(!board[side])return;
       for(let i=0;i<5;i++){
         if(!board[side][i])empties.push({side,i});
       }
@@ -2703,7 +2776,7 @@ showPity();
       }
     },3000));
     if(typeof render==="function")render();
-    return{name:"Slot Lockdown",detail:`Ô <b>${pickE.i+1}</b> bên <b>${pickE.side==="A"?"Trái":"Phải"}</b> bị khóa 3 giây.`,targets:[]};
+    return{name:"Slot Lockdown",detail:`Ô <b>${pickE.i+1}</b> bên <b>${pickE.side}</b> bị khóa 3 giây.`,targets:[]};
   };
 
   function allBugNames(){
@@ -2815,18 +2888,28 @@ showPity();
   /**
    * Chạy MỘT đợt: tối đa 2 bug thành công rồi dừng hẳn.
    * needRound = mục tiêu applied tối thiểu của cả round (không vượt batch).
+   * Không cho hai batch chạy đồng thời: nếu đang busy thì gọi done ngay (không start).
+   * busy chỉ được hạ khi batch thực sự hoàn tất (xong animation/timer trong step).
    */
   function runBatch(done,fast){
     if(!modeOk()){if(done)done();return}
+    if(busy){if(done)done();return} // không chạy chồng batch
     startBatch();
     busy=true;
     let safety=0;
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;
+      finished=true;
+      busy=false;
+      if(done)done();
+    };
     function step(){
-      if(!modeOk()||batchFull()||safety++>8){busy=false;if(done)done();return}
+      if(!modeOk()||batchFull()||safety++>8){finish();return}
       const r=tryOneBug(new Set(),0);
-      if(!r){busy=false;if(done)done();return}
+      if(!r){finish();return}
       const after=()=>{
-        if(batchFull()){busy=false;if(done)done();return}
+        if(batchFull()||!modeOk()){finish();return}
         timers.push(setTimeout(step,fast?40:100));
       };
       if(fast)showOverlay("BUG",r.name,r.detail,after,350);
@@ -2839,7 +2922,7 @@ showPity();
     syncLevelFromSession();
     SESSION.active=true;
     planned=Math.max(4,4+Math.floor((chaosLevel-1)/2)); // ≥4
-    applied=0;history=[];ruleCorruption=false;cloneBonus={A:0,B:0};
+    applied=0;history=[];ruleCorruption=false;cloneBonus={A:0,B:0,C:0,D:0};
     drawCount=0;chainDepth=0;busy=false;pendingRoll=false;lastBugNames=[];
     startBatch();resetRoundMods();
     snapshots=new WeakMap();
@@ -2871,38 +2954,52 @@ showPity();
     },250));
   }
 
+  /**
+   * Chờ module Bug thực sự rảnh (busy===false).
+   * KHÔNG tự đặt busy=false khi hết giờ — chỉ resolve khi batch hoàn tất thật,
+   * hoặc reject nếu vượt maxMs (trạng thái chưa chắc chắn).
+   */
   function waitForIdle(maxMs){
     maxMs=maxMs||2500;
-    return new Promise(resolve=>{
+    return new Promise((resolve,reject)=>{
       const start=Date.now();
       (function poll(){
-        if(!busy||!modeOk()||Date.now()-start>maxMs){busy=false;pendingRoll=false;resolve();return}
-        timers.push(setTimeout(poll,100));
+        if(!modeOk()){resolve();return}
+        if(!busy){resolve();return}
+        if(Date.now()-start>maxMs){
+          reject(new Error("waitForIdle timeout: bug batch still running"));
+          return;
+        }
+        timers.push(setTimeout(poll,80));
       })();
     });
   }
 
-  /** Trước Overall: nếu <4 → chạy thêm 1 đợt (tối đa 2) rồi dừng; lặp tối đa 2 đợt */
+  /** Trước Overall: nếu <4 → chạy thêm 1 đợt (tối đa 2) rồi dừng; lặp tối đa 2 đợt.
+   *  Chỉ chạy khi module đã idle thật; timeout → reject (không ép busy=false). */
   function ensureMinBugsBeforeCompare(){
     if(!modeOk())return Promise.resolve();
-    return new Promise(resolve=>{
-      waitForIdle(1000).then(()=>{
-        function fill(){
-          if(applied>=4||!modeOk()){resolve();return}
-          runBatch(()=>{
-            if(applied>=4)resolve();
-            else timers.push(setTimeout(fill,200));
-          },true);
+    return waitForIdle(1500).then(()=>new Promise((resolve,reject)=>{
+      let rounds=0;
+      function fill(){
+        if(applied>=4||!modeOk()||rounds++>=3){resolve();return}
+        if(busy){ // batch khác xen vào — chờ thật, không giả định
+          waitForIdle(2000).then(fill).catch(reject);
+          return;
         }
-        fill();
-      });
-    });
+        runBatch(()=>{
+          if(applied>=4||!modeOk())resolve();
+          else timers.push(setTimeout(fill,200));
+        },true);
+      }
+      fill();
+    }));
   }
 
   function clearHistory(opts){
     const endSession=!!(opts&&opts.endSession);
     history=[];applied=0;drawCount=0;chainDepth=0;pendingRoll=false;lastBugNames=[];
-    ruleCorruption=false;cloneBonus={A:0,B:0};
+    ruleCorruption=false;cloneBonus={A:0,B:0,C:0,D:0};
     startBatch();resetRoundMods();
     timers.forEach(clearTimeout);timers=[];
     busy=false;
@@ -2918,7 +3015,7 @@ showPity();
 
   function getScoreMods(){
     return{
-      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0},
+      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0,C:cloneBonus.C||0,D:cloneBonus.D||0},
       ruleCorruption:!!ruleCorruption,
       checksumIgnore:roundMods.checksumIgnore,
       criticalCap:!!roundMods.criticalCap,
@@ -2942,12 +3039,87 @@ showPity();
     return true;
   }
 
+  /** Snapshot ROUND + SESSION (JSON-safe) để Host backup / migration. Không gồm timers hay card refs. */
+  function exportState(){
+    return{
+      history:history.slice(),
+      applied:applied|0,
+      planned:planned|0,
+      drawCount:drawCount|0,
+      chainDepth:0,
+      batchApplied:batchApplied|0,
+      lastBugNames:(lastBugNames||[]).slice(),
+      ruleCorruption:!!ruleCorruption,
+      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0,C:cloneBonus.C||0,D:cloneBonus.D||0},
+      roundMods:{
+        checksumIgnore:roundMods.checksumIgnore==null?null:(+roundMods.checksumIgnore),
+        criticalCap:!!roundMods.criticalCap,
+        suddenDeath:!!roundMods.suddenDeath,
+        suddenStat:roundMods.suddenStat==null?null:(+roundMods.suddenStat),
+        networkLag:null, // timer-based; không migrate giữa host
+        slotLock:null
+      },
+      chaosLevel:Math.max(1,Math.min(5,Number(chaosLevel)||1)),
+      sessionLevel:Math.max(1,Math.min(5,Number(SESSION.level)||1)),
+      sessionActive:!!SESSION.active,
+      busy:false // luôn idle sau migrate
+    };
+  }
+  /**
+   * Khôi phục ROUND state từ snapshot Host.
+   * - Khôi phục applied / history / roundMods / chaos level
+   * - KHÔNG kích hoạt lại Bug, KHÔNG chạy planMatchBugs
+   * - Force busy=false, clear timers (trận an toàn, không batch dở)
+   */
+  function importState(st){
+    if(!st||typeof st!=="object")throw new Error("bug state invalid");
+    // Dừng mọi timer / overlay đang chạy trên client mới
+    timers.forEach(clearTimeout);timers=[];
+    busy=false;pendingRoll=false;chainDepth=0;
+    const ov=$("bugOverlay");if(ov){ov.classList.remove("show");ov.hidden=true}
+    history=Array.isArray(st.history)?st.history.map(h=>({
+      name:String(h.name||h.n||"?"),
+      detail:String(h.detail||h.d||"").slice(0,200),
+      n:String(h.name||h.n||"?"),
+      d:String(h.detail||h.d||"").slice(0,200)
+    })).slice(-40):[];
+    applied=Math.max(0,st.applied|0);
+    planned=Math.max(4,st.planned|0);
+    drawCount=Math.max(0,st.drawCount|0);
+    batchApplied=Math.max(0,Math.min(BATCH_CAP,st.batchApplied|0));
+    lastBugNames=Array.isArray(st.lastBugNames)?st.lastBugNames.map(String).slice(-8):[];
+    ruleCorruption=!!st.ruleCorruption;
+    const cb=st.cloneBonus||{};
+    cloneBonus={A:+cb.A||0,B:+cb.B||0,C:+cb.C||0,D:+cb.D||0};
+    const rm=st.roundMods||{};
+    roundMods={
+      checksumIgnore:(rm.checksumIgnore==null||rm.checksumIgnore==="")?null:Math.max(0,Math.min(4,+rm.checksumIgnore)),
+      criticalCap:!!rm.criticalCap,
+      suddenDeath:!!rm.suddenDeath,
+      suddenStat:(rm.suddenStat==null||rm.suddenStat==="")?null:Math.max(0,Math.min(4,+rm.suddenStat)),
+      networkLag:null,
+      slotLock:null
+    };
+    // SESSION + chaos level từ bak (không reset về 1)
+    const lv=Math.max(1,Math.min(5,Number(st.chaosLevel!=null?st.chaosLevel:st.sessionLevel)||1));
+    const sl=Math.max(1,Math.min(5,Number(st.sessionLevel!=null?st.sessionLevel:lv)||1));
+    SESSION.level=Math.max(lv,sl);
+    SESSION.active=st.sessionActive!==false;
+    chaosLevel=SESSION.level;
+    window._aycChaosLevel=SESSION.level;
+    snapshots=new WeakMap();
+    updateChaosUI();renderBugLog();
+    return{applied,level:chaosLevel,historyLen:history.length};
+  }
+
   window.AyC_Bugs={
     tryAfterRoll,
     planMatchBugs:planMatch,
     ensureMinBugsBeforeCompare,
     waitForIdle,
     clearHistory,
+    exportState,
+    importState,
     renderLog:renderBugLog,
     getHistory:()=>history.slice(),
     getScoreMods,
@@ -3352,6 +3524,8 @@ const FIREBASE_CONFIG=window.AYC_FIREBASE_CONFIG||{
 };
 const SDK_URL="https://www.gstatic.com/firebasejs/10.12.2/";
 const OPT={max:4,min:2,ttl:6*3600*1000,alpha:"ABCDEFGHJKMNPQRSTUVWXYZ23456789",len:6,tick:120,evKeep:40,hostGrace:2500};
+const V2M=["normal","legendary","bugs","upgrade"],SIDES2=["A","B","C","D"]; // cả 4 mode: bàn nhiều người (2–4), mỗi người 1 khu vực riêng; Host là nguồn thẩm quyền
+const isV2=m=>V2M.includes(m);
 const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"]];
 const WID=[["msg","t"],["pty","t"],["arena",""],["res",""],["rows","x"],["fin","x"],["chaosLevelBar","x"],["bugLogBtn",""],["bugLogCount","t"],["bugLogList","x"],["bugLogPanel",""],["bugOverlay","x"],["upgWrap",""],["upgA","x"],["upgB","x"],["awkOverlay","x"],["overallBtn","t"]];
 const ROOTS=["upgWrap","awkOverlay"];                       // panel mà người chơi khác được phép bấm (chuyển tiếp thành intent)
@@ -3367,6 +3541,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const E=(m,code)=>Object.assign(new Error(m),{code});
 function listen(r,type,cb){r.on(type,cb);O.L.push(()=>r.off(type,cb))}
 function teardown(){O.L.splice(0).forEach(f=>{try{f()}catch(e){}});clearTimeout(O.hostT)}
+const stopGames=()=>{Game.stop();T2.stop()};
+const gameOn=()=>Game.active||T2.active;
 function toast(m){const c=$("olToasts");if(!c)return;const d=document.createElement("div");d.className="ol-toast";d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),3600)}
 
 /* ---------- 2. FIREBASE (tải SDK khi cần + đăng nhập ẩn danh) ---------- */
@@ -3463,7 +3639,7 @@ async function enterRoom(){
 }
 async function leaveRoom(silent){
   if(!O.rid||!db)return;O.leaving=true;const rid=O.rid,wasHost=O.isHost,slot=O.mySlot;
-  Game.stop();teardown();
+  stopGames();teardown();
   try{
     const others=O.list.filter(p=>p.id!==O.uid);
     if(!others.length)await ref("rooms/"+rid).remove();
@@ -3481,7 +3657,7 @@ async function closeRoom(){
   await ref("rooms/"+rid+"/meta").update({status:"closed",updated:TS()});await sleep(600);
   await leaveRoomAfterClose(rid);
 }
-async function leaveRoomAfterClose(rid){O.leaving=true;Game.stop();teardown();try{await ref("rooms/"+rid).remove()}catch(e){}
+async function leaveRoomAfterClose(rid){O.leaving=true;stopGames();teardown();try{await ref("rooms/"+rid).remove()}catch(e){}
   try{localStorage.removeItem("ayc_online_room")}catch(e){}O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Phòng đã đóng.");paint()}
 const setReady=v=>{if(O.mySlot==null)return;return ref(R()+"/players/"+O.mySlot+"/ready").set(!!v)};
 const setModeRoom=m=>O.isHost&&MODES.some(x=>x[0]===m)&&ref(R()+"/meta").update({mode:m,updated:TS()});
@@ -3489,7 +3665,9 @@ async function startMatch(){
   if(!O.isHost)return;const l=O.list;
   if(l.length<OPT.min)return toast("Cần ít nhất "+OPT.min+" người chơi.");
   if(!l.every(p=>p.ready&&p.online!==false))return toast("Tất cả người chơi phải Ready và đang online.");
-  const seats={};l.forEach((p,i)=>seats[p.id]=i%2?"B":"A");   // Trái = ghế chẵn, Phải = ghế lẻ; cố định cả trận
+  const md=O.meta.mode||"normal";
+  // Tất cả 4 mode đều dùng bàn nhiều người (2–4). Ghế A..D cố định cả trận.
+  const seats={};l.forEach((p,i)=>seats[p.id]=SIDES2[i%SIDES2.length]);
   await ref(R()+"/meta").update({status:"playing",seats,round:(O.meta.round||0)+1,updated:TS()});
 }
 async function backToLobby(){if(O.isHost)await ref(R()+"/meta").update({status:"lobby",updated:TS()})}
@@ -3497,13 +3675,13 @@ async function backToLobby(){if(O.isHost)await ref(R()+"/meta").update({status:"
 let prevIds=null,prevStatus=null;
 function onMeta(s){
   const m=s.val();
-  if(!m||m.status==="closed"){if(O.rid&&!O.leaving){const rid=O.rid;O.leaving=true;Game.stop();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;try{localStorage.removeItem("ayc_online_room")}catch(e){}toast("Phòng đã đóng.");paint()}return}
+  if(!m||m.status==="closed"){if(O.rid&&!O.leaving){const rid=O.rid;O.leaving=true;stopGames();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;try{localStorage.removeItem("ayc_online_room")}catch(e){}toast("Phòng đã đóng.");paint()}return}
   const hostWas=O.meta&&O.meta.host;O.meta=m;O.isHost=m.host===O.uid;
-  if(hostWas&&hostWas!==m.host){const p=O.players[m.host];toast("Host mới: "+(p?p.name:"?"));Game.hostChanged()}
+  if(hostWas&&hostWas!==m.host){const p=O.players[m.host];toast("Host mới: "+(p?p.name:"?"));Game.hostChanged();T2.hostChanged()}
   if(m.status!==prevStatus){
     const was=prevStatus;prevStatus=m.status;
-    if(m.status==="playing")Game.begin();
-    else if(m.status==="lobby"){if(was==="playing"){Game.stop();setReady(!!O.isHost);O.view="lobby";ui();$("olOv").classList.add("on");toast("Về phòng chờ.")}}
+    if(m.status==="playing"){if(isV2(m.mode))T2.begin();else Game.begin()} // isV2 gồm cả bugs+upgrade
+    else if(m.status==="lobby"){if(was==="playing"){stopGames();setReady(!!O.isHost);O.view="lobby";ui();$("olOv").classList.add("on");toast("Về phòng chờ.")}}
   }
   paint();
 }
@@ -3525,9 +3703,9 @@ function onPlayers(s){
   }
   prevIds=new Set(list.map(p=>p.id));
   if(O.rid&&!O.leaving&&!O.players[O.uid]&&O.meta){   // bị xóa khỏi phòng
-    O.leaving=true;Game.stop();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Bạn không còn trong phòng.");paint();return}
+    O.leaving=true;stopGames();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Bạn không còn trong phòng.");paint();return}
   clearTimeout(O.hostT);O.hostT=setTimeout(checkHost,OPT.hostGrace);
-  Game.onPlayers();paint();
+  Game.onPlayers();T2.onPlayers();paint();
 }
 async function checkHost(){           // Host mất kết nối/rời: người online có ghế nhỏ nhất xin chuyển quyền (transaction => chỉ 1 người thắng)
   if(!O.rid||!O.meta||O.leaving)return;const h=O.players[O.meta.host];
@@ -3545,7 +3723,7 @@ function activeUid(side,filled){                    // người đặt thẻ lư
 }
 
 /* ---------- 4. GAME SYNC ---------- */
-const Game={active:false,isHost:false,seq:0,last:"",timer:0,W:{},B:{},wLast:{},wDirty:new Set(),wObs:[],evKeys:[],lastEv:0,playing:{A:0,B:0},applyingReset:false,synth:false,wApplied:{},installed:false,GL:[],
+const Game={active:false,isHost:false,iSeen:new Set(),seq:0,last:"",timer:0,W:{},B:{},wLast:{},wDirty:new Set(),wObs:[],evKeys:[],lastEv:0,playing:{A:0,B:0},applyingReset:false,synth:false,wApplied:{},installed:false,GL:[],
   gl(r,t,cb){r.on(t,cb);this.GL.push(()=>r.off(t,cb))},clearGL(){this.GL.splice(0).forEach(f=>{try{f()}catch(e){}})},
   begin(){
     if(this.active)return;this.active=true;this.isHost=O.isHost;O.view="game";
@@ -3590,7 +3768,7 @@ const Game={active:false,isHost:false,seq:0,last:"",timer:0,W:{},B:{},wLast:{},w
     const mine=sideOf(uid);if(mine!==s&&!(role==="host"&&!members(s).some(p=>p.online!==false)))return false;
     const filled=S[s].filter(Boolean).length;return activeUid(s,filled)===uid||(role==="host"&&!members(s).some(p=>p.online!==false));
   },
-  send(it){if(!O.rid)return;ref(R()+"/intents").push(Object.assign({uid:O.uid,ts:TS()},it))},
+  send(it){if(!O.rid)return;const k=ref(R()+"/intents").push();k.set(Object.assign({},it,{id:k.key,rid:O.rid,uid:O.uid,r:(O.meta&&O.meta.round)|0,g:0,ts:TS()})).catch(e=>console.warn("intent send",e))},
   /* chặn bấm nút panel (Upgrade/Awakening) của bên khác; guest: chuyển click thành intent */
   guard(e){
     if(!Game.active||Game.synth)return;
@@ -3607,7 +3785,13 @@ const Game={active:false,isHost:false,seq:0,last:"",timer:0,W:{},B:{},wLast:{},w
     this.clearGL();this.seq=0;this.last="";
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),OPT.tick);
     WID.forEach(([id])=>{const el=$(id);if(!el)return;const o=new MutationObserver(()=>this.wDirty.add(id));o.observe(el,{subtree:true,childList:true,attributes:true,characterData:true});this.wObs.push(o);this.wDirty.add(id)});
-    this.gl(ref(R()+"/intents"),"child_added",s=>{const it=s.val();s.ref.remove();try{this.handle(it)}catch(e){console.warn("intent",e)}});
+    this.iSeen=new Set();
+    this.gl(ref(R()+"/intents"),"child_added",s=>{                 // xử lý xong mới xóa; không xử lý lặp; intent sai round bị dọn đúng id
+      const k=s.key,it=s.val();if(!k||this.iSeen.has(k))return;this.iSeen.add(k);
+      if(!it||typeof it!=="object"||it.r!==((O.meta&&O.meta.round)|0)){s.ref.remove().catch(()=>{});return}
+      try{this.handle(it)}catch(e){console.warn("intent",e);return}   // lỗi → GIỮ intent (không mất im lặng)
+      s.ref.remove().catch(e=>console.warn("intent remove",e));
+    });
     this.tick();
   },
   tick(){
@@ -3701,6 +3885,784 @@ function applyW(id,j){
   if(o.ds)e.dataset.side=o.ds;else delete e.dataset.side;
 }
 
+/* ---------- 4b. BÀN CHƠI NHIỀU NGƯỜI (cả 4 mode: Thường / ONLY LEGENDARY / Bugs / Upgrade) ----------
+   • Mỗi người chơi = 1 "ghế" (A..D). Tự quay, tự chọn ô, tự đặt thẻ vào 5 ô CỦA MÌNH.
+   • Host là nơi duy nhất chạy luật (quay, đặt thẻ, Bug, Upgrade/Awakening, tính điểm). Client gửi intent.
+   • Dữ liệu đồng bộ tách theo người xem:
+       game/pub        : cả phòng — tên, số thẻ, thẻ đã quay {n,e,se}, chaos/bug log (không có chỉ số).
+       game/priv/$uid  : CHỈ chủ nhân — thẻ đầy đủ + chỉ số + trạng thái upgrade của chính mình.
+       game/result     : khi mọi người đủ 5 thẻ — màn lật bài cuối trận.
+       game/hostbak    : CHỈ Host — bản sao lưu để Host mới tiếp quản.
+   • Bugs Everywhere & Upgrade/Downgrade chạy trên Host, đồng bộ kết quả cho mọi máy. */
+const liteC=l=>{const c=C.find(x=>x.n===l.n);return{n:l.n,e:l.e,se:l.se,image:c?c.image:undefined}};   // chỉ để vẽ ảnh/tên: KHÔNG có mảng chỉ số s
+const lite=c=>c?{n:c.n,e:c.e,se:c.se}:null;
+const arr=x=>Array.isArray(x)?x:(x&&typeof x==="object"?Object.values(x):[]);
+const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null,null,null,null,null],cur:null,pity:0,upg:null},
+  g:0,pend:false,pendT:0,fx:false,played:null,resG:0,noteId:0,ver:0,pubT:0,saved:null,rT:[],installed:false,gone:[],bugBusy:false,bugQ:[],bugRunning:false,
+  iMap:new Map(),iQ:[],iAwait:new Set(),iRem:new Set(),iUnsure:new Set(),iLegacy:false,iDraining:false,rmT:0,wrT:0,wFail:0,hTok:0,
+
+  gl(r,t,cb){r.on(t,cb);this.GL.push(()=>r.off(t,cb))},clearGL(){this.GL.splice(0).forEach(f=>{try{f()}catch(e){}})},
+  /* ----- vòng đời ----- */
+  begin(){
+    if(this.active)return;this.active=true;this.isHost=O.isHost;O.view="game";
+    this.install();if(window.AyCFX)AyCFX.cancelAll();
+    G.setMode(O.meta.mode||"normal");
+    this.g=0;this.played=null;this.resG=0;this.pend=false;this.fx=false;this.pub=null;this.res=null;this.T=null;this.gone=[];this.bugBusy=false;this.bugQ=[];this.bugRunning=false;this._intentsReset();
+    this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};
+    this.uiOn();
+    if(window.AyC_Bugs&&G.getMode()==="bugs"){try{AyC_Bugs.clearHistory({endSession:false});if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs()}catch(e){}}
+    if(this.isHost)this.startHost(true);else this.startGuest();
+    this.paintAll();paint();
+  },
+  stop(){
+    if(!this.active)return;this.active=false;clearTimeout(this.pubT);clearTimeout(this.pendT);this.rT.splice(0).forEach(clearTimeout);this.clearGL();this.T=null;this._intentsReset();
+    this.uiOff();
+    try{if(window.AyCFX)AyCFX.cancelAll();G.setMode("normal");window.init()}catch(e){}
+    paint();
+  },
+  install(){
+    if(this.installed)return;this.installed=true;const prev=window.rollBoth;
+    window.rollBoth=function(){if(T2.active)return T2.roll();return prev.apply(this,arguments)};   // phím Space → quay thẻ của riêng mình
+  },
+  uiOn(){
+    document.body.classList.add("ol2");
+    const go=$("go"),rs=$("rs"),bd=$("boards"),lm=$("legMode");
+    this.saved={go:go.onclick,rs:rs.onclick,bd:bd.onclick,lm:lm&&lm.onclick,gt:go.textContent};
+    go.onclick=()=>T2.roll();rs.onclick=()=>T2.reset();
+    bd.onclick=e=>{const s=e.target.closest(".slot");if(s&&s.dataset.mine)T2.place(+s.dataset.i)};
+    if(lm)lm.onclick=()=>{toast("Đổi mode ở phòng chờ (Host).");lm.blur()};
+    if(!$("olUpgBar")){const u=document.createElement("div");u.id="olUpgBar";u.style.cssText="display:none;text-align:center;margin:8px 0";$("boards").parentNode.insertBefore(u,$("boards"))}
+    $("olUpgBar").onclick=e=>{const b=e.target.closest("[data-upg]");if(!b)return;T2.upgAct(b.dataset.upg)};
+    go.textContent="🎲 QUAY THẺ (Space)";rs.textContent="Chơi lại (Host)";
+    window.AYC_SIDE_LABEL=()=>"Thẻ của bạn";
+    if(!$("olMini")){const m=document.createElement("section");m.id="olMini";m.setAttribute("aria-label","Người chơi khác");$("arena").parentNode.insertBefore(m,$("arena"))}
+    $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
+    try{card("A",null)}catch(e){}
+  },
+  uiOff(){
+    document.body.classList.remove("ol2");const s=this.saved;
+    if(s){$("go").onclick=s.go;$("rs").onclick=s.rs;$("boards").onclick=s.bd;const lm=$("legMode");if(lm)lm.onclick=s.lm;$("go").textContent=s.gt;$("rs").textContent="Chơi lại"}
+    this.saved=null;window.AYC_SIDE_LABEL=null;const m=$("olMini");if(m)m.remove();
+    const ub=$("olUpgBar");if(ub)ub.remove();
+    const ov=$("upgWrap");if(ov){ov.classList.remove("on");ov.style.display="none"}
+  },
+  /* ----- HOST: dữ liệu thật (có chỉ số) chỉ nằm ở đây ----- */
+  async startHost(fromBak){
+    this.clearGL();const tok=++this.hTok;this._intentsReset();        // tok: nếu startHost bị gọi lại trong lúc await thì bản cũ tự dừng (không gắn 2 listener)
+    // Host mới: reset hàng đợi Bug cục bộ — KHÔNG chạy lại batch đã thực thi
+    this.bugQ=[];this.bugRunning=false;this.bugBusy=false;
+    let b=null,bakMeta=null;
+    if(fromBak){
+      try{
+        const v=(await ref(R()+"/game/hostbak").once("value")).val();
+        bakMeta=v;
+        // Chỉ restore khi: cùng round, có payload, version số, generation hợp lệ
+        if(v&&v.r===(O.meta.round||0)&&v.j&&typeof v.v==="number"){
+          const parsed=JSON.parse(v.j);
+          if(parsed&&typeof parsed.g==="number"&&parsed.p&&typeof parsed.p==="object"&&(parsed.ver==null||typeof parsed.ver==="number")){
+            // Không restore snapshot cũ hơn state đã biết trên client (tránh ghi đè dữ liệu mới hơn)
+            if(this.ver&&parsed.ver!=null&&parsed.ver<this.ver){b=null}
+            else b=parsed;
+          }
+        }
+      }catch(e){b=null}
+    }
+    if(tok!==this.hTok||!this.active||!this.isHost)return;
+    if(b){
+      try{
+        this.restoreFrom(b);
+        // Sổ ack (T.done) nằm TRONG hostbak và được ghi nguyên tử cùng state ⇒ intent có ack = đã áp dụng (không chạy lại);
+        // intent chưa có ack = chắc chắn chưa áp dụng (Host mới sẽ xử lý). Không xóa hàng loạt: chỉ xóa từng intent theo id.
+      }catch(e){
+        console.warn("restoreFrom failed",e);
+        toast("Không khôi phục an toàn được trận (Bug/state không nhất quán) — bắt đầu ván mới an toàn.");
+        try{await ref(R()+"/game").update({pub:null,priv:null,result:null,hostbak:null,state:null,widgets:null,events:null})}catch(x){}
+        if(tok!==this.hTok||!this.active||!this.isHost)return;this.freshT();
+      }
+    }else{
+      if(fromBak)toast("Bản sao lưu Host không hợp lệ / khác round / version cũ — bắt đầu ván mới an toàn.");
+      try{await ref(R()+"/game").update({pub:null,priv:null,result:null,hostbak:null,state:null,widgets:null,events:null})}catch(e){}
+      if(tok!==this.hTok||!this.active||!this.isHost)return;this.freshT();
+    }
+    // hostbak do phiên bản cũ ghi (chưa có sổ ack) ⇒ KHÔNG thể biết intent nào đã áp dụng: đánh dấu "unsure", không chạy lại (an toàn hơn là trùng lặp)
+    if(this.iLegacy){
+      try{const sn=await ref(R()+"/intents").once("value");sn.forEach(c=>{this.iUnsure.add(c.key)})}catch(e){}
+      if(tok!==this.hTok||!this.active||!this.isHost)return;
+    }
+    // Intent còn lại trên RTDB: xác thực → xử lý → ghi ack cùng state → mới xóa (từng intent). Xem "INTENT LIFECYCLE".
+    this.gl(ref(R()+"/intents"),"child_added",s=>this.onIntent(s));
+    if(this.syncPlayers())this.afterMembership();
+    clearTimeout(this.pubT);this.commit(true);
+  },
+  freshT(){                                        // ván mới. g luôn tăng đơn điệu (theo meta.round) để client không bao giờ nhầm dữ liệu cũ với ván mới
+    G.resetGame();const base=(O.meta.round||0)*1000,prev=Math.max(base,this.T?this.T.g:0,this.g>=base?this.g:0);
+    this._dropAwaiting();                          // intent đã áp dụng trong ván bị bỏ (chưa kịp ghi ack) không còn ý nghĩa ở ván mới → dọn đúng từng id
+    this.T={g:prev+1,ph:"draw",seq:0,pool:[...C],p:{},res:null,bugLog:[],chaos:{level:1,applied:0},done:{}};
+    if(G.getMode()==="bugs"&&window.AyC_Bugs){try{AyC_Bugs.clearHistory({endSession:false});if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();this._captureBugPub()}catch(e){}}
+    this.syncPlayers()},
+  restoreFrom(b){
+    if(!b||typeof b.g!=="number"||!b.p||typeof b.p!=="object")throw new Error("hostbak invalid structure");
+    const t={g:b.g|0,ph:b.ph==="result"?"result":"draw",seq:b.seq|0,pool:(b.pool||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean),p:b.p||{},res:b.res||null,bugLog:b.bugLog||[],chaos:b.chaos||{level:1,applied:0},_comparing:false,done:(b.done&&typeof b.done==="object"&&!Array.isArray(b.done))?b.done:{}};
+    this.iLegacy=(b.done===undefined);                // bản sao lưu cũ không có sổ ack
+    Object.values(t.p).forEach(p=>{p.S=Array.from({length:5},(_,i)=>(p.S&&p.S[i])||null);p.rolled=p.rolled||[];p.cur=p.cur||null;p.upg=p.upg||null});
+    this.T=t;this.ver=(typeof b.ver==="number"?b.ver:0)|0;this.g=t.g;if(b.pity&&G.setPity)G.setPity(b.pity);
+    // Host mới: dừng mọi queue/batch cục bộ — KHÔNG chạy lại Bug đã thực thi, không tạo FX trùng
+    this.bugQ=[];this.bugRunning=false;this.bugBusy=false;
+    if(G.getMode()==="bugs"&&window.AyC_Bugs){
+      try{
+        // Ưu tiên snapshot đầy đủ (bugState). Fallback: chaos + bugLog từ bak (không clear về 0).
+        if(b.bugState&&AyC_Bugs.importState){
+          AyC_Bugs.importState(b.bugState);
+        }else if(AyC_Bugs.importState){
+          // Snapshot cũ thiếu bugState — dựng state tối thiểu từ chaos/bugLog, KHÔNG clearHistory
+          const hist=Array.isArray(t.bugLog)?t.bugLog.map(h=>({name:h.n||h.name||"?",detail:h.d||h.detail||"",n:h.n||h.name||"?",d:h.d||h.detail||""})):[];
+          const applied=Math.max(hist.length,(t.chaos&&t.chaos.applied)|0);
+          const level=Math.max(1,Math.min(5,Number(t.chaos&&t.chaos.level)||1));
+          AyC_Bugs.importState({history:hist,applied,planned:Math.max(4,applied),drawCount:0,batchApplied:0,lastBugNames:[],ruleCorruption:false,cloneBonus:{A:0,B:0,C:0,D:0},roundMods:{},chaosLevel:level,sessionLevel:level,sessionActive:true,busy:false});
+        }else if(AyC_Bugs.clearHistory){
+          // API cũ — hạ busy an toàn (mất applied); caller sẽ thấy applied=0
+          AyC_Bugs.clearHistory({endSession:false});
+        }
+        // Đồng bộ pub chaos từ module sau import
+        try{this._captureBugPub()}catch(e3){}
+        if(t.chaos&&typeof t.chaos.level==="number"&&window._aycChaosLevel!=null)window._aycChaosLevel=t.chaos.level;
+      }catch(e){
+        // Không thể khôi phục Bug state → ném lỗi để startHost vào trạng thái an toàn (ván mới)
+        throw new Error("bug module restore failed on host takeover: "+(e&&e.message||e));
+      }
+    }
+  },
+  syncPlayers(){                                   // đồng bộ danh sách người chơi trong trận với phòng (người rời bị gỡ, ghế giữ nguyên cho người ở lại)
+    const t=this.T;if(!t)return false;let ch=false;const ids=O.list.map(p=>p.id);
+    Object.keys(t.p).forEach(id=>{if(!ids.includes(id)){delete t.p[id];this.gone.push(id);ch=true}});
+    const used=new Set(Object.values(t.p).map(p=>p.k));
+    ids.forEach(id=>{if(t.p[id])return;
+      const sd=O.meta&&O.meta.seats&&O.meta.seats[id];let k=SIDES2.indexOf(sd);if(k<0||used.has(k)){k=0;while(used.has(k))k++}
+      used.add(k);t.p[id]={k,S:Array(5).fill(null),cur:null,rolled:[],upg:null};ch=true});
+    return ch;
+  },
+  afterMembership(){
+    const t=this.T;if(!t||t.ph!=="draw"||t._comparing)return;
+    if(Object.keys(t.p).length>=2&&Object.values(t.p).every(q=>q.S.every(Boolean))){
+      // Bugs Everywhere: phải qua hostBeforeCompareBugs (hàng đợi + ensureMin), không gọi hostCompare trực tiếp
+      if(G.getMode()==="bugs")this.hostBeforeCompareBugs(()=>{this.hostCompare();this.commit()});
+      else{this.hostCompare();this.commit()}
+    }
+  },
+  hostRoll(uid){
+    const t=this.T;if(!t||t.ph!=="draw")return"Chưa thể quay lúc này.";const p=t.p[uid];if(!p)return"Bạn không ở trong trận.";
+    if(p.cur)return"Hãy đặt thẻ vừa rút vào một ô trống.";if(p.S.filter(Boolean).length>=5)return"Bạn đã đủ 5 thẻ.";
+    const side=SIDES2[p.k]||"A",tier=G.pickTier(side),ch=G.pickChar(t.pool,tier);
+    if(!ch)return"Hết nhân vật để rút.";
+    t.pool=t.pool.filter(x=>x!==ch);t.seq++;const c=cloneChar(ch);c.id=t.seq;
+    p.cur=c;p.rolled.push(lite(c));
+    // Upgrade mode: thẻ mới phải Upgrade/Keep trước khi đặt
+    if(G.getMode()==="upgrade"){p.upg={failed:false,done:false,awakened:false,busy:false,lastResult:null,lastDelta:null}}
+    else p.upg=null;
+    this.commit();
+    // Bugs: Host kích hoạt bug sau khi quay (nguồn thẩm quyền duy nhất)
+    if(G.getMode()==="bugs")this.hostAfterRollBugs(uid);
+    return null;
+  },
+  hostPlace(uid,i){
+    const t=this.T;if(!t||t.ph!=="draw"||t._comparing)return"Chưa thể đặt thẻ lúc này.";const p=t.p[uid];if(!p)return"Bạn không ở trong trận.";
+    if(!Number.isInteger(i)||i<0||i>4)return"Ô không hợp lệ.";if(!p.cur)return"Bạn chưa có thẻ để đặt — hãy quay thẻ trước.";if(p.S[i])return"Ô này đã có thẻ.";
+    // Upgrade: phải Keep (done) trước khi đặt
+    if(G.getMode()==="upgrade"&&p.upg&&!p.upg.done)return"Hãy UPGRADE / KEEP thẻ trước khi đặt vào ô.";
+    if(p.S[i]&&p.S[i].blackholed)return"Ô này đã bị Black Hole.";
+    p.S[i]=p.cur;p.cur=null;p.upg=null;
+    if(Object.keys(t.p).length>=2&&Object.values(t.p).every(q=>q.S.every(Boolean))){
+      if(G.getMode()==="bugs")this.hostBeforeCompareBugs(()=>{this.hostCompare();this.commit()});
+      else{this.hostCompare();this.commit()}
+      return null;
+    }
+    this.commit();return null;
+  },
+  /* ----- UPGRADE / AWAKENING (Host-authoritative) ----- */
+  _upgHelpers(){
+    const ASC=["common","uncommon","rare","epic","legendary"];
+    const rates=(window.UPGRADE_RATES)||{common:.7,uncommon:.55,rare:.35,epic:.15,legendary:0};
+    const awkMult=(window.AyC_Upgrade&&AyC_Upgrade.awkMult)||{common:1.5,uncommon:2,rare:2.5,epic:3,legendary:3.5};
+    const th=(window.GACHA_CONFIG&&GACHA_CONFIG.thresholds)||{legendary:420,epic:370,rare:330,uncommon:300};
+    const rangeOf=r=>{if(r==="legendary")return[th.legendary,500];if(r==="epic")return[th.epic,th.legendary-1];if(r==="rare")return[th.rare,th.epic-1];if(r==="uncommon")return[th.uncommon,th.rare-1];return[0,th.uncommon-1]};
+    const nextR=r=>{const i=ASC.indexOf(r);return i<0||i>=ASC.length-1?null:ASC[i+1]};
+    const prevR=r=>{const i=ASC.indexOf(r);return i<=0?"common":ASC[i-1]};
+    const total=s=>(s||[]).reduce((a,b)=>a+(+b||0),0);
+    const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+    const trueR=c=>{if(window.G&&G.trueRarityOf)return G.trueRarityOf(c);const t=total(c.s);if(t>=th.legendary)return"legendary";if(t>=th.epic)return"epic";if(t>=th.rare)return"rare";if(t>=th.uncommon)return"uncommon";return"common"};
+    const adjustStats=(s,lo,hi)=>{s=s.map(clamp);let sum=total(s);const span=Math.max(0,hi-lo);let target=lo+Math.floor(span*(.25+Math.random()*.5));if(lo===0&&hi<300)target=Math.min(hi,Math.max(lo,sum-50));target=Math.max(lo,Math.min(hi,target));target=Math.max(0,Math.min(500,target));let guard=0;while(sum!==target&&guard++<800){if(sum<target){const room=s.map((v,i)=>({i,r:100-v})).filter(x=>x.r>0);if(!room.length)break;const pick=room[Math.floor(Math.random()*room.length)];const add=Math.min(pick.r,target-sum,1+Math.floor(Math.random()*3));s[pick.i]+=add;sum+=add}else{const room=s.map((v,i)=>({i,r:v})).filter(x=>x.r>0);if(!room.length)break;const pick=room[Math.floor(Math.random()*room.length)];const sub=Math.min(pick.r,sum-target,1+Math.floor(Math.random()*3));s[pick.i]-=sub;sum-=sub}}return s.map(clamp)};
+    return{rates,awkMult,nextR,prevR,total,clamp,trueR,adjustStats,rangeOf};
+  },
+  hostUpgrade(uid,act,indices){
+    const t=this.T;if(!t||t.ph!=="draw"||G.getMode()!=="upgrade")return"Không ở chế độ Upgrade.";
+    const p=t.p[uid];if(!p||!p.cur)return"Bạn chưa có thẻ để nâng cấp.";
+    if(!p.upg)p.upg={failed:false,done:false,awakened:false,busy:false,lastResult:null,lastDelta:null};
+    const u=p.upg;if(u.done)return"Thẻ đã khóa — hãy đặt vào ô.";if(u.busy)return"Đang xử lý…";
+    const H=this._upgHelpers(),c=p.cur;
+    if(act==="keep"){u.done=true;u.lastResult="keep";u.lastDelta="Đã giữ thẻ — chọn ô trống để đặt.";this.commit();return null}
+    if(act==="up"){
+      if(u.failed)return"Upgrade thất bại — chỉ có thể KEEP.";
+      const r=H.trueR(c),nr=H.nextR(r);if(!nr)return"Legendary không thể Upgrade.";
+      u.busy=true;const rate=H.rates[r]||0,success=Math.random()<rate,before=c.s.slice(),oldR=r;
+      if(success){const[lo,hi]=H.rangeOf(nr);c.s=H.adjustStats(c.s.slice(),lo,hi);delete c.fakeRarity;delete c.scoreOverride;u.lastResult="ok";u.lastDelta="UPGRADE OK: "+oldR+" → "+H.trueR(c)}
+      else{if(r==="common")c.s=c.s.map(v=>H.clamp(v-10));else{const pr=H.prevR(r);const[lo,hi]=H.rangeOf(pr);c.s=H.adjustStats(c.s.slice(),lo,hi)}delete c.fakeRarity;delete c.scoreOverride;u.failed=true;u.lastResult="fail";u.lastDelta="UPGRADE FAIL: "+oldR+" → "+H.trueR(c)}
+      u.busy=false;this.commit();return null;
+    }
+    if(act==="awk"){
+      if(u.awakened)return"Đã dùng Awakening cho thẻ này.";
+      // Siết chặt: từ chối TOÀN BỘ request nếu bất kỳ index sai kiểu / trùng / ngoài 0–4 / không có thẻ hợp lệ.
+      // Không Number(x) ép chuỗi → số; không lọc âm thầm rồi xử lý phần còn lại.
+      if(!Array.isArray(indices))return"Danh sách hiến tế không hợp lệ.";
+      if(indices.length<1||indices.length>4)return"Chọn 1–4 thẻ đã đặt (hợp lệ) để hiến tế.";
+      const seen={},idxs=[];
+      for(const x of indices){
+        if(typeof x!=="number"||!Number.isInteger(x)||x<0||x>4)return"Index hiến tế không hợp lệ.";
+        if(seen[x])return"Index hiến tế bị trùng.";
+        const card=p.S[x];
+        if(!card||card.sacrificed||card.blackholed)return"Thẻ hiến tế không hợp lệ.";
+        seen[x]=1;idxs.push(x);
+      }
+      if(idxs.length!==indices.length||idxs.length<1||idxs.length>4)return"Chọn 1–4 thẻ đã đặt (hợp lệ) để hiến tế.";
+      const n=idxs.length,rate=Math.min(1,n*.25),r=H.trueR(c),mult=H.awkMult[r]||1.5,success=Math.random()<rate;
+      u.awakened=true;u.busy=true;
+      idxs.forEach(i=>{p.S[i]={n:"∅",e:"💀",se:"Sacrificed",s:[0,0,0,0,0],sacrificed:true,id:"sac"+t.seq+"_"+i}});
+      if(success){c.s=c.s.map(v=>Math.round((Number(v)||0)*mult));delete c.fakeRarity;delete c.scoreOverride;c.awakened=true;c.awkMult=mult;u.lastResult="awk-ok";u.lastDelta="AWAKENING OK ×"+mult+" (hiến tế "+n+")"}
+      else{u.lastResult="awk-fail";u.lastDelta="AWAKENING FAIL — mất "+n+" thẻ hiến tế"}
+      u.busy=false;this.commit();return null;
+    }
+    return"Hành động không hợp lệ.";
+  },
+  /* ----- BUGS EVERYWHERE (Host-authoritative, multi-player) ----- */
+  hostSyncBugBoard(){
+    // Ánh xạ state Host → biến global S/cur để tái dùng BUG_FN offline (A..D)
+    const t=this.T;if(!t)return;
+    const board={A:[null,null,null,null,null],B:[null,null,null,null,null],C:[null,null,null,null,null],D:[null,null,null,null,null]};
+    const curMap={A:null,B:null,C:null,D:null};
+    Object.keys(t.p).forEach(id=>{const p=t.p[id],side=SIDES2[p.k]||"A";board[side]=p.S.slice();curMap[side]=p.cur});
+    try{S=board;cur=curMap}catch(e){}
+  },
+  hostPullBugBoard(){
+    const t=this.T;if(!t)return;
+    Object.keys(t.p).forEach(id=>{const p=t.p[id],side=SIDES2[p.k]||"A";
+      if(typeof S!=="undefined"&&S[side])p.S=S[side].slice();
+      if(typeof cur!=="undefined")p.cur=cur[side]||null;
+    });
+  },
+  hostAfterRollBugs(uid){
+    // Hàng đợi: không bỏ lượt bug khi nhiều người quay gần như cùng lúc
+    if(!window.AyC_Bugs)return;
+    this.bugQ=this.bugQ||[];
+    this.bugQ.push(uid);
+    this._drainBugQ();
+  },
+  _drainBugQ(){
+    if(this.bugRunning||!this.bugQ||!this.bugQ.length)return;
+    if(!this.active||!this.isHost||!this.T||!window.AyC_Bugs){this.bugQ=[];return}
+    this.bugRunning=true;this.bugBusy=true;
+    const uid=this.bugQ.shift();
+    const release=()=>{
+      this.bugRunning=false;this.bugBusy=false;
+      if(this.bugQ&&this.bugQ.length)setTimeout(()=>this._drainBugQ(),40);
+    };
+    const finishOk=()=>{
+      try{this.hostPullBugBoard();this._captureBugPub();this.commit()}catch(e){}
+      release();
+    };
+    // Chờ idle thật. Timeout KHÔNG release / KHÔNG start batch kế — giữ bugRunning, poll lại.
+    // Overall bị chặn bởi hostBeforeCompareBugs khi bugRunning hoặc queue còn item.
+    const pollIdle=(attempt)=>{
+      if(!this.active||!this.isHost||!this.T){this.bugRunning=false;this.bugBusy=false;return}
+      if(window.AyC_Bugs&&AyC_Bugs.isBusy&&!AyC_Bugs.isBusy()){finishOk();return}
+      const maxMs=attempt===0?6000:8000;
+      const wait=AyC_Bugs.waitForIdle?AyC_Bugs.waitForIdle(maxMs):Promise.resolve();
+      Promise.resolve(wait).then(finishOk).catch(()=>{
+        if(attempt===0){try{toast("Bug đang xử lý lâu — chờ hoàn tất. Overall tạm dừng.")}catch(e){}}
+        else if(attempt%4===0){try{toast("Vẫn đang chờ Bug hoàn tất…")}catch(e){}}
+        // Không bỏ lượt đang chờ; không release khi batch chưa xong thật
+        setTimeout(()=>pollIdle(attempt+1),250);
+      });
+    };
+    try{
+      this.hostSyncBugBoard();
+      if(AyC_Bugs.tryAfterRoll)AyC_Bugs.tryAfterRoll(cur);
+      pollIdle(0);
+    }catch(e){
+      // Lỗi khởi chạy: trả uid về đầu queue, không mất lượt; dừng an toàn
+      try{if(uid!=null)this.bugQ.unshift(uid)}catch(x){}
+      this.bugRunning=false;this.bugBusy=false;
+      try{toast("Lỗi khởi chạy Bug — hàng đợi tạm dừng.")}catch(x){}
+    }
+  },
+  hostBeforeCompareBugs(cb){
+    const t=this.T;
+    if(!t||t.ph!=="draw"||t._comparing){return}
+    t._comparing=true; // chặn Overall hai lần
+    const fail=(msg)=>{
+      t._comparing=false;
+      try{toast(msg||"Bug hệ thống chưa xong — tạm dừng tính điểm.")}catch(e){}
+      // Không gọi cb → không hostCompare khi trạng thái chưa chắc chắn
+    };
+    const finish=()=>{
+      if(!window.AyC_Bugs||!AyC_Bugs.ensureMinBugsBeforeCompare){
+        t._comparing=false;cb&&cb();return;
+      }
+      this.hostSyncBugBoard();
+      AyC_Bugs.ensureMinBugsBeforeCompare().then(()=>{
+        try{this.hostPullBugBoard();this._captureBugPub()}catch(e){}
+        // cb (hostCompare) sẽ đặt ph=result; clear flag sau khi gọi
+        try{cb&&cb()}finally{/* hostCompare set ph */}
+      }).catch(()=>fail("Không đủ Bug ổn định trước Overall — thử lại sau."));
+    };
+    // Đợi hàng đợi Host + module Bug idle thật trước khi fill / compare
+    let waits=0;
+    const waitQ=()=>{
+      if(!this.active||!this.isHost||!this.T||this.T.ph!=="draw"){t._comparing=false;return}
+      if(this.bugRunning||(this.bugQ&&this.bugQ.length)){
+        if(++waits>80){fail("Hàng đợi Bug quá lâu — tạm dừng tính điểm.");return}
+        setTimeout(waitQ,100);return;
+      }
+      if(window.AyC_Bugs&&AyC_Bugs.waitForIdle){
+        AyC_Bugs.waitForIdle(5000).then(finish).catch(()=>fail("Bug vẫn đang chạy — không tính Overall."));
+      }else finish();
+    };
+    waitQ();
+  },
+  _captureBugPub(){
+    const t=this.T;if(!t)return;
+    let hist=[],chaos={level:1,applied:0};
+    try{if(window.AyC_Bugs){hist=(AyC_Bugs.getHistory()||[]).slice(-20).map(h=>({n:h.name||h.n||"?",d:String(h.detail||h.d||"").slice(0,120)}));chaos=AyC_Bugs.getChaos?AyC_Bugs.getChaos():chaos}}catch(e){}
+    t.bugLog=hist;t.chaos=chaos;
+  },
+
+  /* Luật thắng (mở rộng đúng từ bản 2 bên): (1) tổng 5 ô cao nhất; (2) nếu đồng tổng → ai thắng nhiều ô hơn; (3) hòa.
+     Bugs: tôn trọng scoreOverride / blackholed / sacrificed; cloneBonus cộng vào total nếu có. */
+  hostCompare(){
+    const t=this.T;
+    // Chỉ tính Overall một lần: đã result hoặc đang so sánh thì bỏ qua
+    if(!t||t.ph==="result")return;
+    t.ph="result"; // khóa sớm để afterMembership / place không gọi lại
+    t._comparing=false;
+    const ids=Object.keys(t.p).sort((a,b)=>t.p[a].k-t.p[b].k);
+    let mods={cloneBonus:{},ruleCorruption:false,checksumIgnore:null,criticalCap:false};
+    try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.getScoreMods)mods=AyC_Bugs.getScoreMods()}catch(e){}
+    const slotVal=(c,i)=>{
+      if(!c||c.sacrificed||c.blackholed)return 0;
+      if(c.scoreOverride!=null&&isFinite(+c.scoreOverride))return +c.scoreOverride;
+      let v=Number(Array.isArray(c.s)?c.s[i]:0)||0;
+      if(mods.criticalCap)v=Math.min(v,80);
+      if(mods.checksumIgnore!=null&&+mods.checksumIgnore===i)v=0;
+      return v;
+    };
+    const pl=ids.map(id=>{const p=t.p[id],pp=O.players[id],side=SIDES2[p.k]||"A";
+      const cards=p.S.map((c,i)=>({n:c?c.n:"?",e:c?c.e:"?",se:c?c.se:"",v:slotVal(c,i)}));
+      let total=cards.reduce((a,c)=>a+c.v,0);
+      if(mods.cloneBonus&&mods.cloneBonus[side])total+=Number(mods.cloneBonus[side])||0;
+      return{id,nm:pp?pp.name:"?",cards,total,wins:0}});
+    if(mods.ruleCorruption){
+      // Luật bug: chỉ số cao nhất trên mỗi thẻ quyết định — đơn giản hoá: so max slot value
+      pl.forEach(x=>{x._mx=Math.max(...x.cards.map(c=>c.v))});
+      const mt=Math.max(...pl.map(x=>x._mx)),top=pl.filter(x=>x._mx===mt);
+      t.res={g:t.g,pl,win:top.map(x=>x.id),reason:top.length===1?"total":"draw",why:top.length===1?"Rule Corruption: thắng nhờ chỉ số cao nhất":"Rule Corruption: hòa chỉ số cao nhất"};
+      return;
+    }
+    for(let i=0;i<5;i++){const mx=Math.max(...pl.map(x=>x.cards[i].v)),w=pl.filter(x=>x.cards[i].v===mx);if(w.length===1)w[0].wins++}
+    const mt=Math.max(...pl.map(x=>x.total)),top=pl.filter(x=>x.total===mt);let win,reason,why;
+    const rest=pl.filter(x=>!top.includes(x)),second=rest.length?Math.max(...rest.map(x=>x.total)):mt;
+    if(top.length===1){win=top;reason="total";why="Thắng do tổng điểm cao hơn ("+mt+" so với "+second+")"}
+    else{const mw=Math.max(...top.map(x=>x.wins)),tw=top.filter(x=>x.wins===mw),ow=top.filter(x=>x.wins!==mw);
+      win=tw;
+      if(tw.length===1){
+        const otherWins=ow.length?Math.max(...ow.map(x=>x.wins)):0;
+        reason="wins";why="Tổng điểm bằng nhau ("+mt+"), thắng do thắng nhiều chỉ số hơn ("+mw+" so với "+otherWins+")"
+      }else{reason="draw";why="Tổng điểm bằng nhau ("+mt+") và số chỉ số thắng cũng bằng nhau ("+mw+")"}}
+    t.res={g:t.g,pl,win:win.map(x=>x.id),reason,why};
+  },
+  /* ======================= INTENT LIFECYCLE (chỉ Host) =======================
+     Trạng thái một intent:
+       pending     : còn trên RTDB, chưa có ack, Host chưa đụng tới (kể cả sau khi Host mới tiếp quản).
+       processing  : Host đang chạy hostRoll/hostPlace/hostUpgrade (đồng bộ, trong 1 lượt JS — không ai chen ngang được).
+       applied     : đã đổi state + đã ghi ack vào T.done, nhưng bản ghi DB CHƯA được server xác nhận.
+       confirmed   : update nguyên tử {pub, priv, result, hostbak(chứa T.done)} đã thành công ⇒ MỚI được xóa intent (đúng id đó).
+     Bất biến quan trọng:
+       • Ack (T.done[iid]) được thêm trong CÙNG lượt JS với thay đổi state, và nằm trong hostbak được ghi cùng 1 update nguyên tử
+         ⇒ hostbak có ack ⇔ hostbak chứa hiệu ứng của hành động. Host chết ở bất kỳ thời điểm nào cũng không tạo ra "đã áp dụng mà không có ack" hay ngược lại.
+       • Intent chỉ bị xóa SAU khi ack đã bền vững; Host chết trước khi xóa ⇒ Host mới thấy ack trong hostbak → chỉ dọn, không chạy lại.
+       • Host chết trước khi ghi ⇒ không có ack, intent còn nguyên ⇒ Host mới xử lý (hành động chưa từng được xác nhận cho ai).
+       • Intent không hợp lệ / của ván cũ / của người đã rời → ack "stale"/"bad" (không áp dụng) rồi mới dọn.
+       • Lỗi bất ngờ khi xử lý → rollback state của người gửi, thử lại tối đa 3 lần, sau đó ack "fail" + báo người gửi (không mất im lặng). */
+  _intentsReset(){clearTimeout(this.rmT);clearTimeout(this.wrT);this.iMap=new Map();this.iQ=[];this.iAwait=new Set();this.iRem=new Set();this.iUnsure=new Set();this.iLegacy=false;this.iDraining=false;this.wFail=0},
+  onIntent(s){
+    if(!this.active||!this.isHost||!this.T)return;
+    const key=s.key;if(!key||this.iMap.has(key))return;
+    const t=this.T;
+    if(t.done&&t.done[key]){                        // đã xử lý rồi (ack có sẵn): TUYỆT ĐỐI không chạy lại
+      if(!this.iAwait.has(key))this._removeIntent(key);   // ack đã bền vững → dọn; chưa bền vững → chờ lần ghi thành công
+      return;
+    }
+    this.iMap.set(key,{it:s.val(),tries:0,st:"pending"});this.iQ.push(key);
+    this._drainIntents();
+  },
+  _drainIntents(){
+    if(this.iDraining)return;this.iDraining=true;
+    try{
+      while(this.iQ.length){
+        if(!this.active||!this.isHost||!this.T)break;
+        const key=this.iQ.shift(),e=this.iMap.get(key);if(!e||e.st!=="pending")continue;
+        this._runIntent(key,e);
+      }
+    }finally{this.iDraining=false}
+  },
+  _intentVerdict(key,it){                           // null = hợp lệ; ngược lại {s:"stale"|"bad"|"unsure",m?}
+    const t=this.T;
+    if(this.iUnsure.has(key))return{s:"unsure",m:"Host vừa đổi — không chắc hành động trước đó đã được thực hiện chưa nên đã bỏ qua để tránh trùng. Hãy kiểm tra rồi thử lại."};
+    if(!it||typeof it!=="object"||typeof it.uid!=="string")return{s:"bad"};
+    if(it.id!==key||it.rid!==O.rid||typeof it.r!=="number"||typeof it.g!=="number")return{s:"bad",m:"Hành động thiếu thông tin định danh (phiên bản cũ?) — hãy tải lại trang."};
+    if(it.t!=="roll"&&it.t!=="place"&&it.t!=="upg")return{s:"bad",m:"Hành động không hợp lệ."};
+    if(it.r!==((O.meta&&O.meta.round)|0))return{s:"stale"};      // thuộc round khác
+    if(it.g!==t.g)return{s:"stale"};                              // thuộc ván (generation) khác
+    if(!O.players[it.uid]||!t.p[it.uid])return{s:"stale"};        // người gửi đã rời phòng/trận
+    return null;
+  },
+  _runIntent(key,e){
+    const t=this.T,it=e.it;
+    if(t.done[key])return;
+    const bad=this._intentVerdict(key,it);
+    if(bad){console.info("intent",bad.s,key);return this._finishIntent(key,e,bad.s,bad.m)}
+    e.st="processing";
+    const snap=this._snapFor(it.uid);
+    let r;
+    try{r=this.handle(it)}
+    catch(err){
+      console.warn("intent failed",key,err);this._rollback(snap);
+      e.tries++;e.st="pending";
+      if(e.tries<3){setTimeout(()=>{if(this.iMap.get(key)===e&&this.active&&this.isHost){this.iQ.push(key);this._drainIntents()}},300*e.tries);return}
+      return this._finishIntent(key,e,"fail","Lỗi xử lý hành động — hãy thử lại.");
+    }
+    this._finishIntent(key,e,r?"rej":"ok",r||null);
+  },
+  _finishIntent(key,e,st,m){
+    const t=this.T,it=e.it;
+    t.done[key]={s:st,v:this.ver+1};                // ack — cùng lượt JS với thay đổi state
+    e.st="applied";this.iAwait.add(key);
+    const p=it&&typeof it.uid==="string"?t.p[it.uid]:null;
+    if(m&&p)p.note={id:Date.now()+Math.random(),m};   // báo người gửi (rej/fail/bad/unsure) — không mất im lặng
+    const ks=Object.keys(t.done);
+    if(ks.length>400){let n=ks.length-300;for(const k of ks){if(n<=0)break;if(this.iAwait.has(k)||this.iMap.has(k)||this.iRem.has(k))continue;delete t.done[k];n--}}
+    this.commit();
+  },
+  _snapFor(uid){const t=this.T,p=t.p[uid];return{uid,p:p?JSON.parse(JSON.stringify(p)):null,pool:t.pool,seq:t.seq,ph:t.ph,res:t.res,cmp:!!t._comparing,pity:(G.getPity?G.getPity():null)}},
+  _rollback(sn){const t=this.T;if(!t||!sn)return;if(sn.p)t.p[sn.uid]=sn.p;t.pool=sn.pool;t.seq=sn.seq;t.ph=sn.ph;t.res=sn.res;t._comparing=sn.cmp;try{if(sn.pity&&G.setPity)G.setPity(sn.pity)}catch(x){}},
+  _confirmIntents(keys,rid){                        // gọi sau khi update nguyên tử thành công
+    if(!this.active||!this.isHost||O.rid!==rid)return;
+    keys.forEach(k=>{if(!this.iAwait.has(k))return;this.iAwait.delete(k);const e=this.iMap.get(k);if(e)e.st="confirmed";this._removeIntent(k)});
+  },
+  _dropAwaiting(){const ks=Array.from(this.iAwait);this.iAwait.clear();ks.forEach(k=>{const e=this.iMap.get(k);if(e)e.st="confirmed";this._removeIntent(k)})},
+  _removeIntent(key){                               // chỉ xóa ĐÚNG intent này (rules: chỉ Host hiện tại được xóa)
+    const rid=O.rid;if(!rid||!key)return;this.iRem.add(key);
+    ref("rooms/"+rid+"/intents/"+key).remove().then(()=>{this.iRem.delete(key);const e=this.iMap.get(key);if(e&&e.st!=="pending"&&e.st!=="processing")this.iMap.delete(key)})
+      .catch(err=>{console.warn("intent remove",key,err);clearTimeout(this.rmT);this.rmT=setTimeout(()=>{if(!this.active||!this.isHost||O.rid!==rid)return;Array.from(this.iRem).forEach(k=>this._removeIntent(k))},2000)});
+  },
+  _writeFailed(){                                   // ack chưa bền vững ⇒ KHÔNG xóa intent; ghi lại (state đầy đủ nên ghi lại là đủ)
+    if(!this.active||!this.isHost||!this.T)return;
+    if(++this.wFail>3){if(this.wFail===4)toast("Không lưu được trạng thái trận lên server — các hành động chưa xác nhận vẫn được giữ lại.");return}
+    clearTimeout(this.wrT);this.wrT=setTimeout(()=>{if(this.active&&this.isHost&&this.T)this.commit()},1500*this.wFail);
+  },
+  handle(it){                                       // nghiệp vụ cho 1 intent ĐÃ xác thực. null = ok · chuỗi = bị luật game từ chối · ném lỗi = thất bại bất ngờ (đã có rollback + retry ở _runIntent)
+    if(it.t==="roll")return this.hostRoll(it.uid);
+    if(it.t==="place")return this.hostPlace(it.uid,it.i);
+    if(it.t==="upg")return this.hostUpgrade(it.uid,it.act,it.indices);
+    return"Hành động không hợp lệ.";
+  },
+  reject(uid,m){const p=this.T&&this.T.p[uid];if(!p)return;p.note={id:Date.now()+Math.random(),m};this.commit()},
+  reset(){
+    if(!this.active)return;if(!this.isHost){toast("Chỉ Host mới được chơi lại / sang ván mới.");return}
+    if(!this.T)return;this.freshT();this.commit();
+  },
+  /* ----- Ghi dữ liệu theo người xem ----- */
+  buildPub(){
+    const t=this.T,pl={};
+    Object.keys(t.p).forEach(id=>{const p=t.p[id],pp=O.players[id];pl[id]={nm:pp?pp.name:"?",o:p.k,k:p.S.filter(Boolean).length,c:p.cur?1:0,r:p.rolled.map(x=>({n:x.n,e:x.e,se:x.se})),upg:p.upg?{done:!!p.upg.done,failed:!!p.upg.failed}:null}});
+    const out={g:t.g,ph:t.ph,mode:G.getMode(),v:this.ver,pl};
+    if(G.getMode()==="bugs"){out.bugLog=t.bugLog||[];out.chaos=t.chaos||{level:1,applied:0}}
+    return out;
+  },
+  buildPriv(id){
+    const t=this.T,p=t&&t.p[id];if(!p)return null;
+    return{g:t.g,S:p.S.map(c=>c?cardJ(c):null),cur:p.cur?cardJ(p.cur):null,pity:(G.getPity()[SIDES2[p.k]]|0),note:p.note||null,upg:p.upg?{failed:!!p.upg.failed,done:!!p.upg.done,awakened:!!p.upg.awakened,busy:!!p.upg.busy,lastResult:p.upg.lastResult||null,lastDelta:p.upg.lastDelta||null}:null};
+  },
+  commit(now){                                      // cập nhật giao diện của Host ngay, rồi ghi DB (gom các thay đổi sát nhau)
+    if(!this.active||!this.isHost||!this.T)return;this.ver++;this.applyLocal();
+    clearTimeout(this.pubT);if(now)this.write();else this.pubT=setTimeout(()=>this.write(),40);
+  },
+  applyLocal(){
+    const t=this.T;if(t.g!==this.g)this.newGame(t.g);
+    this.pub=this.buildPub();this.res=t.res||null;this.mineIn(this.buildPriv(O.uid));this.showResult();
+  },
+  write(){
+    if(!this.active||!this.isHost||!this.T||!O.rid)return;
+    const t=this.T,u={};
+    u.pub=this.pub||this.buildPub();
+    Object.keys(t.p).forEach(id=>{u["priv/"+id]={j:JSON.stringify(this.buildPriv(id)),v:this.ver}});
+    this.gone.splice(0).forEach(id=>{u["priv/"+id]=null});
+    u.result=t.res||null;
+    let bugState=null;
+    try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.exportState)bugState=AyC_Bugs.exportState()}catch(e){bugState=null}
+    u.hostbak={j:JSON.stringify({g:t.g,ph:t.ph,seq:t.seq,pool:t.pool.map(c=>c.n),p:t.p,res:t.res||null,ver:this.ver,pity:G.getPity(),bugLog:t.bugLog||[],chaos:t.chaos||null,bugState:bugState,done:t.done||{}},repl),v:this.ver,r:O.meta.round||0};
+    // pub + priv + result + hostbak(+T.done) đi trong 1 update NGUYÊN TỬ; chỉ khi server xác nhận mới xóa các intent đã ack trong bản ghi này
+    const ackKeys=Array.from(this.iAwait),rid=O.rid;
+    ref(R()+"/game").update(u).then(()=>{this.wFail=0;this._confirmIntents(ackKeys,rid)}).catch(e=>{console.warn("write",e);this._writeFailed()});
+  },
+  /* ----- GUEST ----- */
+  startGuest(){
+    this.clearGL();
+    this.gl(ref(R()+"/game/pub"),"value",s=>this.pubIn(s.val()));
+    this.gl(ref(R()+"/game/priv/"+O.uid),"value",s=>{const v=s.val();let d=null;try{d=v&&JSON.parse(v.j)}catch(e){}this.mineIn(d)});
+    this.gl(ref(R()+"/game/result"),"value",s=>{this.res=s.val()||null;this.showResult()});
+  },
+  pubIn(p){
+    if(!p){this.pub=null;this.paintAll();return}
+    if(p.g<this.g)return;if(p.g!==this.g)this.newGame(p.g);
+    this.pub=p;this.paintAll();this.showResult();
+  },
+  mineIn(d){
+    this.pend=false;clearTimeout(this.pendT);
+    if(!d){this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};this.syncCard();this.paintAll();return}
+    if(d.g<this.g)return;if(d.g!==this.g)this.newGame(d.g);
+    this.mine={S:Array.from({length:5},(_,i)=>(d.S&&d.S[i])||null),cur:d.cur||null,pity:d.pity|0,upg:d.upg||null};
+    if(d.note&&d.note.id!==this.noteId){this.noteId=d.note.id;toast(d.note.m)}
+    this.syncCard();this.paintAll();
+  },
+  newGame(g){                                        // ván mới (Chơi lại): xóa sạch giao diện của ván trước
+    this.g=g;this.rT.splice(0).forEach(clearTimeout);this.resG=0;this.played=null;this._curSig=null;this.fx=false;busy=false;this.pend=false;this.res=null;this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};
+    $("res").style.display="none";$("arena").style.display="";$("rows").innerHTML="";$("fin").style.display="none";
+    try{card("A",null)}catch(e){}
+  },
+  syncCard(){                                        // thẻ lớn của MÌNH: chạy hiệu ứng gacha đúng như bản offline
+    const c=this.mine.cur;
+    if(!c){if(this.played!==null){this.played=null;this.fx=false;busy=false;this._curSig=null;card("A",null)}return}
+    const sig=c.id+"|"+JSON.stringify(c.s||[])+"|"+(c.fakeRarity||"")+"|"+(c.scoreOverride||"");
+    if(this.played===c.id&&this._curSig===sig)return;
+    // Thẻ mới → full gacha FX; thẻ cũ bị Bug/Upgrade đổi chỉ số → cập nhật hiển thị không FX dài
+    if(this.played===c.id){this._curSig=sig;try{card("A",c)}catch(e){}this.paintAll();return}
+    this.played=c.id;this._curSig=sig;this.fx=true;busy=true;
+    G.play("A",c,()=>{if(this.played===c.id){this.fx=false;busy=false;this.paintAll()}});
+  },
+  /* ----- thao tác của người chơi ----- */
+  lock(){this.pend=true;clearTimeout(this.pendT);this.pendT=setTimeout(()=>{this.pend=false;this.paintAll()},4000);this.paintAll()},
+  send(it){                                         // intent mang id (=push key), rid, r (round) và g (generation ván) để Host nhận diện ván cũ
+    if(!O.rid||!this.pub)return false;
+    const k=ref(R()+"/intents").push();
+    const d=Object.assign({},it,{id:k.key,rid:O.rid,uid:O.uid,r:(O.meta&&O.meta.round)|0,g:this.pub.g|0,ts:TS()});
+    k.set(d).catch(e=>{console.warn("intent send",e);this.note("Không gửi được hành động (có thể ván/round đã đổi) — hãy thử lại.")});
+    return true;
+  },
+  note(m){toast(m);this.pend=false;clearTimeout(this.pendT);this.paintAll()},
+  roll(){
+    if(!this.active)return;
+    if(this.fx){if(window.AyCFX)AyCFX.skipAll();return}
+    const m=this.mine,p=this.pub;if(!p||p.ph!=="draw"||this.pend)return;
+    if(m.cur){toast("Hãy đặt thẻ vừa rút vào một ô trống.");return}
+    if(m.S.filter(Boolean).length>=5)return;
+    this.lock();
+    if(this.isHost){const r=this.hostRoll(O.uid);if(r)this.note(r)}else this.send({t:"roll"});
+  },
+  place(i){
+    if(!this.active||this.fx||this.pend)return;const m=this.mine,p=this.pub;
+    if(!p||p.ph!=="draw")return;
+    if(!m.cur){toast("Hãy quay thẻ trước.");return}
+    if(G.getMode()==="upgrade"&&m.upg&&!m.upg.done){toast("Hãy UPGRADE / KEEP thẻ trước khi đặt.");return}
+    if(!Number.isInteger(i)||m.S[i])return;
+    this.lock();
+    if(this.isHost){const r=this.hostPlace(O.uid,i);if(r)this.note(r)}else this.send({t:"place",i});
+  },
+  upgAct(act){
+    if(!this.active||this.fx||this.pend)return;const m=this.mine,p=this.pub;
+    if(!p||p.ph!=="draw"||G.getMode()!=="upgrade")return;
+    if(!m.cur){toast("Hãy quay thẻ trước.");return}
+    if(m.upg&&m.upg.done){toast("Thẻ đã khóa — hãy đặt vào ô.");return}
+    if(act==="awk"){
+      // Mở UI chọn 1–4 thẻ hiến tế (không tự chọn)
+      this.openOnlineAwk();
+      return;
+    }
+    this.lock();
+    if(this.isHost){const r=this.hostUpgrade(O.uid,act);if(r)this.note(r)}else this.send({t:"upg",act});
+  },
+  /* ----- Online Awakening selection UI (tái dùng #awkOverlay) ----- */
+  openOnlineAwk(){
+    const m=this.mine;
+    if(!m||!m.cur){toast("Hãy quay thẻ trước.");return}
+    if(m.upg&&m.upg.awakened){toast("Đã dùng Awakening cho thẻ này.");return}
+    const owned=m.S.map((c,i)=>({i,c})).filter(x=>x.c&&!x.c.sacrificed&&!(x.c.blackholed));
+    if(!owned.length){toast("Cần ít nhất 1 thẻ đã đặt để hiến tế Awakening.");return}
+    this._awkSel=[];
+    const ov=$("awkOverlay");if(!ov){toast("UI Awakening không sẵn sàng.");return}
+    ov.classList.add("on");ov.dataset.ol="1";
+    this._refreshOnlineAwk();
+    // bind once
+    if(!this._awkBound){
+      this._awkBound=true;
+      const self=this;
+      ov.addEventListener("click",e=>{
+        if(!ov.dataset.ol)return;
+        const item=e.target.closest("[data-awk-i]");
+        if(item&&!item.disabled){
+          const i=+item.dataset.awkI;
+          const idx=self._awkSel.indexOf(i);
+          if(idx>=0)self._awkSel.splice(idx,1);
+          else if(self._awkSel.length<4)self._awkSel.push(i);
+          self._refreshOnlineAwk();
+          return;
+        }
+        if(e.target&&e.target.id==="awkConfirm"){
+          const idxs=(self._awkSel||[]).slice();
+          if(idxs.length<1||idxs.length>4)return;
+          ov.classList.remove("on");delete ov.dataset.ol;
+          self.lock();
+          if(self.isHost){const r=self.hostUpgrade(O.uid,"awk",idxs);if(r)self.note(r)}
+          else self.send({t:"upg",act:"awk",indices:idxs});
+          return;
+        }
+        if(e.target&&e.target.id==="awkCancel"){
+          ov.classList.remove("on");delete ov.dataset.ol;self._awkSel=[];
+        }
+      });
+    }
+  },
+  _refreshOnlineAwk(){
+    const m=this.mine;if(!m||!m.cur)return;
+    const c=m.cur;
+    const trueR=(window.G&&G.trueRarityOf)?G.trueRarityOf(c):"common";
+    const mult=((window.AyC_Upgrade&&AyC_Upgrade.awkMult)||{common:1.5,uncommon:2,rare:2.5,epic:3,legendary:3.5})[trueR]||1.5;
+    const owned=m.S.map((card,i)=>({i,c:card})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
+    const n=(this._awkSel||[]).length;
+    const rate=Math.min(1,n*0.25);
+    const info=$("awkInfo"),rateEl=$("awkRate"),list=$("awkList"),conf=$("awkConfirm");
+    if(info)info.innerHTML="Thẻ mới: <b>"+esc(c.n)+"</b> · Rarity: <b>"+trueR+"</b> · Nếu thành công: <b>×"+mult+"</b> stats<br>Đã chọn: <b>"+n+"/4</b> thẻ hiến tế (mỗi thẻ +25%)";
+    if(rateEl)rateEl.textContent="Tỷ lệ thành công: "+Math.round(rate*100)+"%";
+    if(list){
+      list.innerHTML=owned.length?owned.map(o=>{
+        const on=(this._awkSel||[]).includes(o.i);
+        const dis=!on&&n>=4;
+        return '<button type="button" class="awk-item '+(on?"on":"")+'" data-awk-i="'+o.i+'" '+(dis?"disabled":"")+'>'+
+          '<span style="font-size:22px">'+(o.c.e||"🎴")+'</span>'+
+          '<span style="flex:1"><b>'+esc(o.c.n)+'</b><br><small style="color:var(--mut)">Ô '+(o.i+1)+'</small></span>'+
+          '<span>'+(on?"✓":"+")+'</span></button>';
+      }).join(""):'<div class="upg-meta">Không còn thẻ hợp lệ để hiến tế.</div>';
+    }
+    if(conf)conf.disabled=n<1||n>4;
+  },
+  /* ----- Host đổi / danh sách người chơi đổi ----- */
+  hostChanged(){
+    if(!this.active)return;const was=this.isHost;this.isHost=O.isHost;
+    if(this.isHost&&!was){
+      this.clearGL();
+      this.bugQ=[];this.bugRunning=false;this.bugBusy=false;
+      // startHost(true): chỉ restore khi round/version/hostbak hợp lệ; không chạy lại Bug; intent còn lại được handle rõ ràng
+      this.startHost(true);
+      toast("Bạn là Host mới — khôi phục từ bản sao lưu nếu hợp lệ; Bug đang dở được dừng an toàn.");
+    }
+    else if(!this.isHost&&was){clearTimeout(this.pubT);this.clearGL();this.T=null;this.bugQ=[];this.bugRunning=false;this.bugBusy=false;this._intentsReset();this.startGuest()}
+  },
+  onPlayers(){
+    if(!this.active)return;
+    if(this.isHost&&this.T){
+      if(this.syncPlayers()){
+        if(O.list.length<2){toast("Chỉ còn 1 người chơi — kết thúc trận.");backToLobby();return}
+        this.afterMembership();this.commit();
+      }
+    }
+    this.paintAll();
+  },
+  /* ----- GIAO DIỆN ----- */
+  paintAll(){this.paintMsg();this.paintBoard();this.paintCtl();this.paintMini();this.paintTurn()},
+  paintMsg(){
+    const m=$("msg"),y=$("pty"),p=this.pub,me=this.mine;if(!m)return;
+    const n=me.S.filter(Boolean).length;let t;
+    if(!p)t="Đang đồng bộ ván chơi…";
+    else if(p.ph==="result")t="So sánh tổng điểm 5 ô để tìm người thắng chung cuộc";
+    else if(me.cur&&G.getMode()==="upgrade"&&me.upg&&!me.upg.done)t=me.upg.lastDelta||"UPGRADE / AWAKENING / KEEP thẻ trước khi đặt vào ô";
+    else if(me.cur)t=this.fx?"Đang triệu hồi…":"Chọn 1 ô trống để đặt nhân vật";
+    else if(n>=5){const all=Object.values(p.pl||{}),dn=all.filter(q=>(q.k|0)>=5).length;t="Bạn đã đủ 5 thẻ — chờ người khác ("+dn+"/"+all.length+" người xong)"}
+    else t="Bấm QUAY THẺ để rút ("+(n+1)+"/5)";
+    if(m.textContent!==t)m.textContent=t;
+    const md=G.getMode(),pre=md==="legendary"?"👑 ONLY LEGENDARY · ":md==="bugs"?"💥 CHAOS · ":md==="upgrade"?"⚡ UPGRADE · ":"",h=G.config.pity.hardAt;
+    let py=p?pre+"Pity của bạn: "+me.pity+"/"+h+(me.pity>=h?" (lượt sau chắc chắn Epic+)":""):"";
+    if(md==="bugs"&&p&&p.chaos)py=pre+"Chaos LV."+(p.chaos.level||1)+" · Bugs: "+(p.chaos.applied||0)+" · Pity: "+me.pity+"/"+h;
+    if(y&&y.textContent!==py)y.textContent=py;
+    // Bug log panel sync from pub
+    if(md==="bugs"&&p&&Array.isArray(p.bugLog)){
+      try{
+        const list=$("bugLogList"),cnt=$("bugLogCount");
+        if(list){const h2=p.bugLog.map(x=>'<div class="bl-item"><b>'+esc(x.n)+'</b> <span>'+esc(x.d)+'</span></div>').join("")||'<div class="mm">Chưa có bug.</div>';if(list._h!==h2){list._h=h2;list.innerHTML=h2}}
+        if(cnt)cnt.textContent=String(p.bugLog.length);
+        const bar=$("chaosLevelBar");if(bar&&p.chaos){bar.style.display="";bar.innerHTML='<span style="font:900 12px Impact,sans-serif;color:#ff2a1f">CHAOS LV.'+(p.chaos.level||1)+'</span>'}
+      }catch(e){}
+    }
+    // Upgrade action bar
+    const ub=$("olUpgBar");
+    if(ub){
+      const show=!!(p&&p.ph==="draw"&&G.getMode()==="upgrade"&&me.cur&&me.upg&&!me.upg.done&&!this.fx&&!this.pend);
+      ub.style.display=show?"block":"none";
+      if(show){
+        const canUp=!me.upg.failed&&!(window.G&&G.trueRarityOf&&G.trueRarityOf(me.cur)==="legendary");
+        const canAwk=!me.upg.awakened&&me.S.some(c=>c&&!c.sacrificed);
+        ub.innerHTML=(me.upg.lastResult?'<div class="mm" style="margin-bottom:6px">'+esc(me.upg.lastDelta||me.upg.lastResult)+'</div>':'')+
+          (canUp?'<button data-upg="up" style="margin:0 4px">⬆ UPGRADE</button>':'')+
+          (canAwk?'<button data-upg="awk" style="margin:0 4px">✨ AWAKENING</button>':'')+
+          '<button data-upg="keep" style="margin:0 4px">✔ KEEP</button>';
+      }
+    }
+  },
+  paintBoard(){
+    const bd=$("boards");if(!bd)return;const m=this.mine,p=this.pub;
+    const upgOk=G.getMode()!=="upgrade"||(m.upg&&m.upg.done)||!m.cur;
+    const can=!!(p&&p.ph==="draw"&&m.cur&&!this.fx&&!this.pend&&upgOk),n=m.S.filter(Boolean).length;
+    const h='<div class="board A"><h2>Khu vực của bạn ('+n+'/5)</h2>'+K.map((k,i)=>{const c=m.S[i],cn=can&&!c;
+      const label=c?(c.sacrificed?"Hiến tế":c.blackholed?"Black Hole":esc(c.n)):(cn?"Đặt vào đây":"Trống");
+      return'<button class="slot '+(c?"full":cn?"can":"")+'" data-mine="1" data-i="'+i+'" '+(cn?"":"tabindex=-1")+'><span style="font-size:24px">'+(c?esc(c.e||"❓"):"➕")+'</span><span class="l">'+k+'<small>'+label+'</small></span></button>'}).join("")+'</div>';
+    if(bd._h!==h){bd._h=h;bd.innerHTML=h}
+  },
+  paintCtl(){
+    const go=$("go");if(!go)return;const m=this.mine,p=this.pub;
+    go.disabled=!(p&&p.ph==="draw"&&!m.cur&&m.S.filter(Boolean).length<5&&!this.fx&&!this.pend);
+    const rs=$("rs");if(rs)rs.disabled=!this.isHost;
+  },
+  paintMini(){                                       // người chơi khác: chỉ thẻ đã quay (ảnh + tên) — TUYỆT ĐỐI không chỉ số / Overall / độ hiếm
+    const el=$("olMini");if(!el)return;const p=this.pub;
+    const others=p?Object.keys(p.pl||{}).filter(id=>id!==O.uid).sort((a,b)=>p.pl[a].o-p.pl[b].o):[];
+    const h=others.map(id=>{
+      const q=p.pl[id],pp=O.players[id],off=!!pp&&pp.online===false,r=arr(q.r);let th="";
+      for(let i=0;i<5;i++){const l=r[i];
+        th+=l?'<span class="om-c'+(i===r.length-1&&q.c?" new":"")+'" title="'+esc(l.n)+'"><span class="th">'+art(liteC(l))+'</span><i>'+esc(l.n)+'</i></span>':'<span class="om-c e"></span>'}
+      return'<div class="om-p'+(off?" off":"")+'" data-u="'+esc(id)+'"><div class="om-n"><i class="ol-dot"></i><span class="nm">'+esc((pp&&pp.name)||q.nm||"?")+'</span><b>'+(q.k|0)+'/5</b></div><div class="om-t">'+th+'</div></div>'}).join("");
+    const full='<div class="om-h">Người chơi khác</div>'+h;
+    el.dataset.n=others.length;el.hidden=!others.length;
+    if(el._h!==full){el._h=full;el.innerHTML=full}
+  },
+  paintTurn(){const b=$("olTurn");if(!b)return;const p=this.pub;b.textContent=p?Object.keys(p.pl||{}).length+" người chơi":""},
+  showResult(){                                      // lật bài cuối trận: hiện giá trị ô dùng để so điểm của MỌI người (đây là bước kết thúc, không phải rò rỉ giữa trận)
+    const r=this.res;if(!r||r.g!==this.g||this.resG===r.g)return;this.resG=r.g;
+    const pl=arr(r.pl).map(x=>Object.assign({},x,{cards:arr(x.cards)})),N=pl.length,win=arr(r.win);
+    const RS=$("res");RS.style.display="block";$("arena").style.display="none";$("go").disabled=true;
+    const nmOf=id=>{const x=pl.find(z=>z.id===id);return x?x.nm:"?"};
+    const head='<div class="rr rh" style="--n:'+N+'"><div class="k"></div>'+pl.map(x=>'<div class="pn'+(x.id===O.uid?" me":"")+'">'+esc(x.nm)+(x.id===O.uid?" (bạn)":"")+'</div>').join("")+'</div>';
+    $("rows").innerHTML=head+K.map((k,i)=>{
+      const mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=pl.filter(x=>x.cards[i].v===mx).length===1;
+      return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+'</div>'+pl.map(x=>{const c=x.cards[i];
+        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="cn">'+esc(c.n)+'</span> (<span class="v" data-v="'+c.v+'">???</span>)</div>'}).join("")+'</div>'}).join("");
+    const T=(f,t)=>this.rT.push(setTimeout(f,t));
+    [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
+    T(()=>{
+      const names=win.map(nmOf).join(" & ");
+      const t=r.reason==="draw"?(win.length===N?"🤝 HÒA HOÀN TOÀN!":"🤝 HÒA: "+esc(names)):"🏆 "+esc(names)+" THẮNG!";
+      const f=$("fin");
+      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
+      f.style.display="block";flash();burst(f);
+    },5*700+500);
+  }
+};
+
 /* ---------- 5. GIAO DIỆN ---------- */
 function ui(){
   if($("olOv"))return;
@@ -3719,8 +4681,8 @@ function paint(){
   // thanh trạng thái khi đang trong phòng
   if(O.rid){
     bar.className="on";
-    bar.innerHTML='<span class="ol-st '+stCls()+'"><i class="ol-dot"></i>'+stTxt()+'</span> Phòng <b>'+esc(O.rid)+'</b>'+(O.isHost?" 👑":"")+' <span id="olTurn"></span> <button data-a="open">'+(Game.active?"Phòng":"Mở")+'</button> <button data-a="leave">Rời</button>';
-    if(Game.active)Game.paintTurn();
+    bar.innerHTML='<span class="ol-st '+stCls()+'"><i class="ol-dot"></i>'+stTxt()+'</span> Phòng <b>'+esc(O.rid)+'</b>'+(O.isHost?" 👑":"")+' <span id="olTurn"></span> <button data-a="open">'+(gameOn()?"Phòng":"Mở")+'</button> <button data-a="leave">Rời</button>';
+    if(Game.active)Game.paintTurn();else if(T2.active)T2.paintTurn();
   }else bar.className="";
   if(!ov.classList.contains("on"))return;
   if(O.view==="game"){ov.classList.remove("on");return}
@@ -3754,7 +4716,7 @@ function lobbyView(box){
   }
   $("olRid").textContent=O.rid;
   const st=$("olSt");st.className="ol-st "+stCls();st.lastChild.textContent=stTxt();
-  $("olPl").innerHTML=O.list.map(p=>{const s=sideOf(p.id);return '<li class="'+(p.online===false?"off":"")+'"><span class="nm">'+(p.id===m.host?"👑 ":"")+esc(p.name||"?")+(p.id===O.uid?" (bạn)":"")+'</span><span class="tag">'+(s==="A"?"Trái":"Phải")+'</span><span class="rd '+(p.ready?"y":"")+'">'+(p.online===false?"OFFLINE":p.ready?"READY":"NOT READY")+'</span></li>'}).join("");
+  $("olPl").innerHTML=O.list.map((p,ix)=>{const s=sideOf(p.id),tg=isV2(m.mode)?"Người chơi "+(ix+1):(s==="A"?"Trái":"Phải");return '<li class="'+(p.online===false?"off":"")+'"><span class="nm">'+(p.id===m.host?"👑 ":"")+esc(p.name||"?")+(p.id===O.uid?" (bạn)":"")+'</span><span class="tag">'+tg+'</span><span class="rd '+(p.ready?"y":"")+'">'+(p.online===false?"OFFLINE":p.ready?"READY":"NOT READY")+'</span></li>'}).join("");
   const sel=$("olMode");if(sel.value!==m.mode)sel.value=m.mode;sel.disabled=!host||playing;
   const btns=[];
   if(playing){btns.push('<button data-a="back">▶ Vào trận</button>');if(host)btns.push('<button class="sec" data-a="toLobby">↩ Kết thúc trận → Phòng chờ</button>')}
@@ -3771,7 +4733,7 @@ async function onClick(e){
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,err=$("olErr");
   const say=m=>{if($("olErr"))$("olErr").textContent=m||""};
   try{
-    if(a==="open"){O.view=Game.active?"lobby":O.view;$("olOv").classList.add("on");paint()}
+    if(a==="open"){O.view=gameOn()?"lobby":O.view;$("olOv").classList.add("on");paint()}
     else if(a==="close")$("olOv").classList.remove("on");
     else if(a==="create"){b.disabled=true;say("");await createRoom();paint()}
     else if(a==="join"){b.disabled=true;say("");await joinRoom($("olJoin").value);paint()}
@@ -3782,7 +4744,7 @@ async function onClick(e){
     else if(a==="back"){O.view="game";$("olOv").classList.remove("on")}
     else if(a==="toLobby"){if(confirm("Kết thúc trận hiện tại và về phòng chờ?"))await backToLobby()}
     else if(a==="closeRoom"){if(confirm("Đóng phòng và đuổi mọi người?"))await closeRoom()}
-    else if(a==="leave"){if(!Game.active||confirm("Rời phòng giữa trận?"))await leaveRoom()}
+    else if(a==="leave"){if(!gameOn()||confirm("Rời phòng giữa trận?"))await leaveRoom()}
   }catch(x){
     if(a==="create"||a==="join"||a==="rejoin"){b.disabled=false}
     if(x.code==="noconfig")say("Chưa cấu hình Firebase — xem ONLINE-SETUP.md.");else say(x.message||"Có lỗi xảy ra.");
@@ -3790,12 +4752,12 @@ async function onClick(e){
   }
 }
 $("olOv")||0;
-$("onlineBtn")&&($("onlineBtn").onclick=()=>{ui();O.view=O.rid?(Game.active?"lobby":O.view):"menu";if(O.rid)O.view="lobby";$("olOv").classList.add("on");paint();$("onlineBtn").blur()});
+$("onlineBtn")&&($("onlineBtn").onclick=()=>{ui();O.view=O.rid?(gameOn()?"lobby":O.view):"menu";if(O.rid)O.view="lobby";$("olOv").classList.add("on");paint();$("onlineBtn").blur()});
 $("olMode")||0;
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="olMode")setModeRoom(e.target.value)});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="olJoin"&&e.key==="Enter"){const b=document.querySelector('#olOv [data-a="join"]');b&&b.click()}});
-window.addEventListener("pagehide",()=>{try{Game.stop()}catch(e){}});
-window.AyC_Online={state:()=>O,game:()=>Game,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
+window.addEventListener("pagehide",()=>{try{stopGames()}catch(e){}});
+window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
 })();
 </script>
 </body>
