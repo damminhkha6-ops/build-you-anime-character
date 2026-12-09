@@ -3253,10 +3253,46 @@ showPity();
   }
 
   /* ===== AWAKENING =====
-     Success chance = min(n × 25%, 100%) — không phụ thuộc rarity thẻ hiến tế.
-     Multiplier theo rarity THẺ ĐÍCH: Common×1.5 … Legendary×3.5.
-     Fail: giữ thẻ mới, vẫn mất toàn bộ thẻ hiến tế → ô = 0. */
+     (1) Tỉ lệ thành công = TRUNG BÌNH tỉ lệ theo rarity của các thẻ hiến tế (Common 25% … Legendary 33%).
+     (2) Tổng hệ số hiến tế = CỘNG hệ số đóng góp của từng thẻ hiến tế (Common 0.25 … Legendary 0.50).
+     (3) Hệ số rarity THẺ ĐÍCH: Common×1.5 … Legendary×3.5.
+     Hệ số Awakening cuối = (2) × (3) → nhân stats đúng 1 lần khi thành công. (1) và (2) độc lập nhau.
+     Fail: giữ thẻ mới (stats không đổi), vẫn mất toàn bộ thẻ hiến tế → ô = 0.
+     Tính bằng số nguyên (%, phần trăm hệ số, phần mười) để tránh sai số số thực. */
   const AWK_MULT={common:1.5,uncommon:2.0,rare:2.5,epic:3.0,legendary:3.5};
+  const AWK_SAC_RATE={common:25,uncommon:27,rare:29,epic:31,legendary:33};       // % thành công / thẻ hiến tế
+  const AWK_SAC_CONTRIB={common:25,uncommon:30,rare:35,epic:40,legendary:50};    // hệ số đóng góp × 100
+  const AWK_ORDER=["common","uncommon","rare","epic","legendary"];
+  const awkFmt=(x,d)=>String(+(+x).toFixed(d));
+  const awkEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  function awkCardInfo(r){const k=AWK_SAC_RATE[r]!=null?r:"common";return{r:k,rate:AWK_SAC_RATE[k],contrib:AWK_SAC_CONTRIB[k]/100}}
+  // sacRarities: mảng rarity (true rarity) của các thẻ hiến tế; targetR: rarity thẻ đích
+  function awkCalc(sacRarities,targetR){
+    const per=(sacRarities||[]).map(awkCardInfo);
+    const n=per.length;
+    let rateSum=0,contribSum=0;
+    per.forEach(p=>{rateSum+=p.rate;contribSum+=Math.round(p.contrib*100)});
+    const tr=AWK_MULT[targetR]!=null?targetR:"common";
+    const targetMult=AWK_MULT[tr];
+    return{
+      n,per,
+      ratePct:n?rateSum/n:0,                                   // trung bình cộng tỉ lệ
+      sumContrib:contribSum/100,                               // tổng hệ số hiến tế
+      targetR:tr,targetMult,
+      finalMult:Math.round(contribSum*Math.round(targetMult*10))/1000 // (tổng hệ số) × (hệ số đích)
+    };
+  }
+  function awkInfoHTML(name,calc,esc){
+    esc=esc||awkEsc;
+    let h=`Thẻ mục tiêu: <b>${esc(name)}</b> · Rarity: <b>${calc.targetR}</b> · Hệ số mục tiêu: <b>×${awkFmt(calc.targetMult,2)}</b><br>Đã chọn: <b>${calc.n}/4</b> thẻ hiến tế`;
+    if(calc.n){
+      const cnt={};calc.per.forEach(p=>{cnt[p.r]=(cnt[p.r]||0)+1});
+      h+=` (${AWK_ORDER.filter(k=>cnt[k]).map(k=>cnt[k]+" "+k).join(" + ")})`;
+      h+=`<br>Tổng hệ số hiến tế: <b>${awkFmt(calc.sumContrib,2)}</b> × <b>${awkFmt(calc.targetMult,2)}</b> = <b style="color:#FFD76A">×${awkFmt(calc.finalMult,3)}</b>`;
+      if(calc.finalMult<1)h+=`<br><span style="color:#ff7b5c">⚠ Hệ số cuối &lt; 1: nếu thành công, chỉ số của thẻ sẽ GIẢM.</span>`;
+    }else h+=`<br>Chưa chọn thẻ hiến tế.`;
+    return h;
+  }
   function sacPlaceholder(){return{n:"[Hiến tế]",e:"💀",se:"Sacrificed",s:[0,0,0,0,0],sacrificed:true,image:""}}
   function ownedValid(side){
     const arr=(typeof S!=="undefined"&&S[side])?S[side]:[];
@@ -3265,9 +3301,6 @@ showPity();
   function canAwaken(side){
     if(!state||!state[side]||state[side].done||state[side].busy||state[side].awakened)return false;
     return ownedValid(side).length>=1; // từ thẻ thứ 2 trở đi = đã có ≥1 thẻ trên bàn
-  }
-  function awkRate(n){
-    return Math.min(1,Math.max(0,Number(n)||0)*0.25); // mỗi thẻ hiến tế = +25%, tối đa 100%
   }
   let awkUI={side:null,selected:[]}; // indices on S[side]
   function closeAwkUI(){
@@ -3279,17 +3312,17 @@ showPity();
     const st=state[side],c=st.c,r=trueR(c);
     const owned=ownedValid(side);
     const n=awkUI.selected.length;
-    const rate=awkRate(n);
-    const mult=AWK_MULT[r]||1.5;
-    const pct=Math.round(rate*100)+"%";
-    $("awkInfo").innerHTML=`Thẻ mới: <b>${c.n}</b> · Rarity: <b>${r}</b> · Nếu thành công: <b>×${mult}</b> stats<br>Đã chọn: <b>${n}/4</b> thẻ hiến tế (mỗi thẻ +25%)`;
-    $("awkRate").textContent="Tỷ lệ thành công: "+pct;
+    const selR=awkUI.selected.map(i=>(S[side]&&S[side][i])?trueR(S[side][i]):null).filter(Boolean);
+    const calc=awkCalc(selR,r);
+    $("awkInfo").innerHTML=awkInfoHTML(c.n,calc);
+    $("awkRate").textContent="Tỷ lệ thành công: "+awkFmt(calc.ratePct,2)+"%";
     $("awkList").innerHTML=owned.length?owned.map(o=>{
       const on=awkUI.selected.includes(o.i);
       const dis=!on&&n>=4;
+      const ci=awkCardInfo(trueR(o.c));
       return `<button type="button" class="awk-item ${on?"on":""}" data-awk-i="${o.i}" ${dis?"disabled":""}>
         <span style="font-size:22px">${o.c.e||"🎴"}</span>
-        <span style="flex:1"><b>${o.c.n}</b><br><small style="color:var(--mut)">Ô ${o.i+1} · ${trueR(o.c)}</small></span>
+        <span style="flex:1"><b>${o.c.n}</b><br><small style="color:var(--mut)">Ô ${o.i+1} · ${ci.r} · tỉ lệ ${ci.rate}% · đóng góp +${awkFmt(ci.contrib,2)}</small></span>
         <span>${on?"✓":"+"}</span>
       </button>`;
     }).join(""):'<div class="upg-meta">Không còn thẻ hợp lệ để hiến tế.</div>';
@@ -3320,13 +3353,16 @@ showPity();
     const n=awkUI.selected.length;
     if(n<1||n>4)return;
     const indices=awkUI.selected.slice();
+    const validIdx=ownedValid(side).map(o=>o.i);
+    if(!indices.every(i=>validIdx.includes(i)))return; // chỉ hiến tế thẻ hợp lệ đang có trên bàn
     const st=state[side],c=st.c,r=trueR(c);
-    const rate=awkRate(n); // min(n*25%, 100%) — không phụ thuộc rarity
-    const mult=AWK_MULT[r]||1.5; // hệ số theo rarity THẺ ĐÍCH
+    // Tính TRƯỚC khi thẻ hiến tế bị thay bằng placeholder
+    const calc=awkCalc(indices.map(i=>trueR(S[side][i])),r);
+    const mult=calc.finalMult; // (tổng hệ số hiến tế) × (hệ số rarity thẻ đích)
     st.busy=true;st.awakened=true; // chỉ 1 lần awaken / thẻ mới
     closeAwkUI();
     renderSide(side);
-    const success=Math.random()<rate;
+    const success=Math.random()*100<calc.ratePct; // ratePct = trung bình tỉ lệ các thẻ hiến tế
     // LUÔN mất thẻ hiến tế
     applySacrifices(side,indices);
     if(success){
@@ -3337,7 +3373,7 @@ showPity();
       c.awakened=true;
       c.awkMult=mult;
       st.lastResult="awk-ok";
-      st.lastDelta=`AWAKENING SUCCESS!\nRarity: <b>${r}</b> · Multiplier: <b>×${mult}</b>\nĐã hiến tế: <b>${n}</b> thẻ → các ô tương ứng = 0 điểm`;
+      st.lastDelta=`AWAKENING SUCCESS!\nRarity: <b>${r}</b> · Multiplier: <b>×${awkFmt(mult,3)}</b>\nĐã hiến tế: <b>${n}</b> thẻ → các ô tương ứng = 0 điểm`;
       // FX Legendary
       const playLeg=()=>{
         if(window.AyCFX&&AyCFX.play){
@@ -3357,7 +3393,7 @@ showPity();
       playLeg();
     }else{
       st.lastResult="awk-fail";
-      st.lastDelta=`AWAKENING FAILED!\nThẻ mới được giữ (không ×2)\nĐã mất <b>${n}</b> thẻ hiến tế → các ô = 0 điểm`;
+      st.lastDelta=`AWAKENING FAILED!\nThẻ mới được giữ (stats không đổi)\nĐã mất <b>${n}</b> thẻ hiến tế → các ô = 0 điểm`;
       // hiệu ứng thất bại nhẹ: re-play current rarity hoặc flash
       if(typeof card==="function")card(side,c);
       setTimeout(()=>{
@@ -3393,7 +3429,7 @@ showPity();
     if(st.busy){banner=st.lastResult&&String(st.lastResult).startsWith("awk")?"ĐANG THỨC TỈNH…":"ĐANG MỞ THẺ…";bcls=""}
     else if(st.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
     else if(st.lastResult==="fail"){banner="UPGRADE FAILED — DOWNGRADE";bcls="fail"}
-    else if(st.lastResult==="awk-ok"){banner="AWAKENING SUCCESS — ×"+(c.awkMult||AWK_MULT[trueR(c)]||"?");bcls="ok"}
+    else if(st.lastResult==="awk-ok"){banner="AWAKENING SUCCESS — ×"+(c.awkMult!=null?awkFmt(c.awkMult,3):"?");bcls="ok"}
     else if(st.lastResult==="awk-fail"){banner="AWAKENING FAILED";bcls="fail"}
     else if(r==="legendary"){banner="MAX RARITY";bcls="max"}
     const canUp=!st.failed&&!st.done&&nr&&!st.busy&&!st.awakened;
@@ -3503,7 +3539,7 @@ showPity();
     else if(act==="keep")doKeep(side);
     else if(act==="awk")openAwkUI(side);
   });
-  window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,awkMult:AWK_MULT,awkRate,isActive:()=>!!state};
+  window.AyC_Upgrade={start,reset,rates:UPGRADE_RATES,awkMult:AWK_MULT,awkCalc,awkCardInfo,awkInfoHTML,awkFmt,isActive:()=>!!state};
 })();
 </script>
 <script id="online-multiplayer">
@@ -4082,7 +4118,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   _upgHelpers(){
     const ASC=["common","uncommon","rare","epic","legendary"];
     const rates=(window.UPGRADE_RATES)||{common:.7,uncommon:.55,rare:.35,epic:.15,legendary:0};
-    const awkMult=(window.AyC_Upgrade&&AyC_Upgrade.awkMult)||{common:1.5,uncommon:2,rare:2.5,epic:3,legendary:3.5};
+    const awkCalc=(window.AyC_Upgrade&&AyC_Upgrade.awkCalc)||null; // luật Awakening dùng chung với mode offline
     const th=(window.GACHA_CONFIG&&GACHA_CONFIG.thresholds)||{legendary:420,epic:370,rare:330,uncommon:300};
     const rangeOf=r=>{if(r==="legendary")return[th.legendary,500];if(r==="epic")return[th.epic,th.legendary-1];if(r==="rare")return[th.rare,th.epic-1];if(r==="uncommon")return[th.uncommon,th.rare-1];return[0,th.uncommon-1]};
     const nextR=r=>{const i=ASC.indexOf(r);return i<0||i>=ASC.length-1?null:ASC[i+1]};
@@ -4091,7 +4127,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
     const trueR=c=>{if(window.G&&G.trueRarityOf)return G.trueRarityOf(c);const t=total(c.s);if(t>=th.legendary)return"legendary";if(t>=th.epic)return"epic";if(t>=th.rare)return"rare";if(t>=th.uncommon)return"uncommon";return"common"};
     const adjustStats=(s,lo,hi)=>{s=s.map(clamp);let sum=total(s);const span=Math.max(0,hi-lo);let target=lo+Math.floor(span*(.25+Math.random()*.5));if(lo===0&&hi<300)target=Math.min(hi,Math.max(lo,sum-50));target=Math.max(lo,Math.min(hi,target));target=Math.max(0,Math.min(500,target));let guard=0;while(sum!==target&&guard++<800){if(sum<target){const room=s.map((v,i)=>({i,r:100-v})).filter(x=>x.r>0);if(!room.length)break;const pick=room[Math.floor(Math.random()*room.length)];const add=Math.min(pick.r,target-sum,1+Math.floor(Math.random()*3));s[pick.i]+=add;sum+=add}else{const room=s.map((v,i)=>({i,r:v})).filter(x=>x.r>0);if(!room.length)break;const pick=room[Math.floor(Math.random()*room.length)];const sub=Math.min(pick.r,sum-target,1+Math.floor(Math.random()*3));s[pick.i]-=sub;sum-=sub}}return s.map(clamp)};
-    return{rates,awkMult,nextR,prevR,total,clamp,trueR,adjustStats,rangeOf};
+    return{rates,awkCalc,nextR,prevR,total,clamp,trueR,adjustStats,rangeOf};
   },
   hostUpgrade(uid,act,indices){
     const t=this.T;if(!t||t.ph!=="draw"||G.getMode()!=="upgrade")return"Không ở chế độ Upgrade.";
@@ -4123,10 +4159,12 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
         seen[x]=1;idxs.push(x);
       }
       if(idxs.length!==indices.length||idxs.length<1||idxs.length>4)return"Chọn 1–4 thẻ đã đặt (hợp lệ) để hiến tế.";
-      const n=idxs.length,rate=Math.min(1,n*.25),r=H.trueR(c),mult=H.awkMult[r]||1.5,success=Math.random()<rate;
+      if(!H.awkCalc)return"Awakening không sẵn sàng.";
+      // Tính TRƯỚC khi thẻ hiến tế bị thay bằng placeholder
+      const n=idxs.length,calc=H.awkCalc(idxs.map(i=>H.trueR(p.S[i])),H.trueR(c)),mult=calc.finalMult,success=Math.random()*100<calc.ratePct,fm=+mult.toFixed(3);
       u.awakened=true;u.busy=true;
       idxs.forEach(i=>{p.S[i]={n:"∅",e:"💀",se:"Sacrificed",s:[0,0,0,0,0],sacrificed:true,id:"sac"+t.seq+"_"+i}});
-      if(success){c.s=c.s.map(v=>Math.round((Number(v)||0)*mult));delete c.fakeRarity;delete c.scoreOverride;c.awakened=true;c.awkMult=mult;u.lastResult="awk-ok";u.lastDelta="AWAKENING OK ×"+mult+" (hiến tế "+n+")"}
+      if(success){c.s=c.s.map(v=>Math.round((Number(v)||0)*mult));delete c.fakeRarity;delete c.scoreOverride;c.awakened=true;c.awkMult=mult;u.lastResult="awk-ok";u.lastDelta="AWAKENING OK ×"+fm+" (hiến tế "+n+")"}
       else{u.lastResult="awk-fail";u.lastDelta="AWAKENING FAIL — mất "+n+" thẻ hiến tế"}
       u.busy=false;this.commit();return null;
     }
@@ -4532,21 +4570,23 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   _refreshOnlineAwk(){
     const m=this.mine;if(!m||!m.cur)return;
     const c=m.cur;
-    const trueR=(window.G&&G.trueRarityOf)?G.trueRarityOf(c):"common";
-    const mult=((window.AyC_Upgrade&&AyC_Upgrade.awkMult)||{common:1.5,uncommon:2,rare:2.5,epic:3,legendary:3.5})[trueR]||1.5;
+    const U=window.AyC_Upgrade;if(!U||!U.awkCalc)return;
+    const tR=card=>(window.G&&G.trueRarityOf)?G.trueRarityOf(card):"common";
     const owned=m.S.map((card,i)=>({i,c:card})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
-    const n=(this._awkSel||[]).length;
-    const rate=Math.min(1,n*0.25);
+    const sel=(this._awkSel||[]).filter(i=>m.S[i]&&!m.S[i].sacrificed&&!m.S[i].blackholed);
+    const n=sel.length;
+    const calc=U.awkCalc(sel.map(i=>tR(m.S[i])),tR(c));
     const info=$("awkInfo"),rateEl=$("awkRate"),list=$("awkList"),conf=$("awkConfirm");
-    if(info)info.innerHTML="Thẻ mới: <b>"+esc(c.n)+"</b> · Rarity: <b>"+trueR+"</b> · Nếu thành công: <b>×"+mult+"</b> stats<br>Đã chọn: <b>"+n+"/4</b> thẻ hiến tế (mỗi thẻ +25%)";
-    if(rateEl)rateEl.textContent="Tỷ lệ thành công: "+Math.round(rate*100)+"%";
+    if(info)info.innerHTML=U.awkInfoHTML(c.n,calc,esc);
+    if(rateEl)rateEl.textContent="Tỷ lệ thành công: "+U.awkFmt(calc.ratePct,2)+"%";
     if(list){
       list.innerHTML=owned.length?owned.map(o=>{
         const on=(this._awkSel||[]).includes(o.i);
         const dis=!on&&n>=4;
+        const ci=U.awkCardInfo(tR(o.c));
         return '<button type="button" class="awk-item '+(on?"on":"")+'" data-awk-i="'+o.i+'" '+(dis?"disabled":"")+'>'+
           '<span style="font-size:22px">'+(o.c.e||"🎴")+'</span>'+
-          '<span style="flex:1"><b>'+esc(o.c.n)+'</b><br><small style="color:var(--mut)">Ô '+(o.i+1)+'</small></span>'+
+          '<span style="flex:1"><b>'+esc(o.c.n)+'</b><br><small style="color:var(--mut)">Ô '+(o.i+1)+' · '+ci.r+' · tỉ lệ '+ci.rate+'% · đóng góp +'+U.awkFmt(ci.contrib,2)+'</small></span>'+
           '<span>'+(on?"✓":"+")+'</span></button>';
       }).join(""):'<div class="upg-meta">Không còn thẻ hợp lệ để hiến tế.</div>';
     }
