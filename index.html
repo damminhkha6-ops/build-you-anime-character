@@ -3299,14 +3299,14 @@ showPity();
 
   /* ===== AWAKENING =====
      (1) Tỉ lệ thành công = TRUNG BÌNH tỉ lệ theo rarity của các thẻ hiến tế (Common 25% … Legendary 33%).
-     (2) Tổng hệ số hiến tế = CỘNG hệ số đóng góp của từng thẻ hiến tế (Common 0.25 … Legendary 0.50).
-     (3) Hệ số rarity THẺ ĐÍCH: Common×1.5 … Legendary×3.5.
-     Hệ số Awakening cuối = (2) × (3) → nhân stats đúng 1 lần khi thành công. (1) và (2) độc lập nhau.
+     (2) Tổng hệ số hiến tế = CỘNG hệ số đóng góp của từng thẻ hiến tế (Common 0.20 … Legendary 0.50).
+     (3) Hệ số cơ bản theo rarity THẺ ĐÍCH: Common 1.5 … Legendary 3.5.
+     Hệ số Awakening cuối = (3) + (2) → nhân stats đúng 1 lần khi thành công. (1) và (2) độc lập nhau.
      Fail: giữ thẻ mới (stats không đổi), vẫn mất toàn bộ thẻ hiến tế → ô = 0.
-     Tính bằng số nguyên (%, phần trăm hệ số, phần mười) để tránh sai số số thực. */
+     Tính bằng số nguyên (%, phần trăm hệ số) để tránh sai số số thực. */
   const AWK_MULT={common:1.5,uncommon:2.0,rare:2.5,epic:3.0,legendary:3.5};
   const AWK_SAC_RATE={common:25,uncommon:27,rare:29,epic:31,legendary:33};       // % thành công / thẻ hiến tế
-  const AWK_SAC_CONTRIB={common:25,uncommon:30,rare:35,epic:40,legendary:50};    // hệ số đóng góp × 100
+  const AWK_SAC_CONTRIB={common:20,uncommon:30,rare:35,epic:40,legendary:50};    // hệ số đóng góp × 100
   const AWK_ORDER=["common","uncommon","rare","epic","legendary"];
   const awkFmt=(x,d)=>String(+(+x).toFixed(d));
   const awkEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -3324,17 +3324,17 @@ showPity();
       ratePct:n?rateSum/n:0,                                   // trung bình cộng tỉ lệ
       sumContrib:contribSum/100,                               // tổng hệ số hiến tế
       targetR:tr,targetMult,
-      finalMult:Math.round(contribSum*Math.round(targetMult*10))/1000 // (tổng hệ số) × (hệ số đích)
+      finalMult:(Math.round(targetMult*100)+contribSum)/100      // hệ số cơ bản + tổng hệ số hiến tế
     };
   }
   function awkInfoHTML(name,calc,esc){
     esc=esc||awkEsc;
-    let h=`Thẻ mục tiêu: <b>${esc(name)}</b> · Rarity: <b>${calc.targetR}</b> · Hệ số mục tiêu: <b>×${awkFmt(calc.targetMult,2)}</b><br>Đã chọn: <b>${calc.n}/4</b> thẻ hiến tế`;
+    let h=`Thẻ mục tiêu: <b>${esc(name)}</b> · Rarity: <b>${calc.targetR}</b> · Hệ số cơ bản: <b>${awkFmt(calc.targetMult,2)}</b><br>Đã chọn: <b>${calc.n}/4</b> thẻ hiến tế`;
     if(calc.n){
       const cnt={};calc.per.forEach(p=>{cnt[p.r]=(cnt[p.r]||0)+1});
       h+=` (${AWK_ORDER.filter(k=>cnt[k]).map(k=>cnt[k]+" "+k).join(" + ")})`;
-      h+=`<br>Tổng hệ số hiến tế: <b>${awkFmt(calc.sumContrib,2)}</b> × <b>${awkFmt(calc.targetMult,2)}</b> = <b style="color:#FFD76A">×${awkFmt(calc.finalMult,3)}</b>`;
-      if(calc.finalMult<1)h+=`<br><span style="color:#ff7b5c">⚠ Hệ số cuối &lt; 1: nếu thành công, chỉ số của thẻ sẽ GIẢM.</span>`;
+      h+=`<br>Tổng hệ số hiến tế: <b>+${awkFmt(calc.sumContrib,2)}</b>`;
+      h+=`<br>Hệ số cuối: ${awkFmt(calc.targetMult,2)} + ${awkFmt(calc.sumContrib,2)} = <b style="color:#FFD76A">×${awkFmt(calc.finalMult,2)}</b>`;
     }else h+=`<br>Chưa chọn thẻ hiến tế.`;
     return h;
   }
@@ -3403,7 +3403,7 @@ showPity();
     const st=state[side],c=st.c,r=trueR(c);
     // Tính TRƯỚC khi thẻ hiến tế bị thay bằng placeholder
     const calc=awkCalc(indices.map(i=>trueR(S[side][i])),r);
-    const mult=calc.finalMult; // (tổng hệ số hiến tế) × (hệ số rarity thẻ đích)
+    const mult=calc.finalMult; // hệ số cơ bản thẻ đích + tổng hệ số hiến tế
     st.busy=true;st.awakened=true; // chỉ 1 lần awaken / thẻ mới
     closeAwkUI();
     renderSide(side);
@@ -3411,7 +3411,7 @@ showPity();
     // LUÔN mất thẻ hiến tế
     applySacrifices(side,indices);
     if(success){
-      // Nhân đúng 1 lần theo rarity thẻ đích; cho phép >100
+      // Nhân stats đúng 1 lần với hệ số cuối; cho phép >100
       c.s=c.s.map(v=>Math.round((Number(v)||0)*mult));
       delete c.fakeRarity;
       delete c.scoreOverride; // không lẫn Score Override của Bugs
