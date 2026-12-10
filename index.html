@@ -1113,6 +1113,10 @@ html.fx-paused .card .fx,html.fx-paused .card .fx *,html.fx-paused .card .fx *::
 body.ol2 .arena{grid-template-columns:minmax(0,520px);justify-content:center}
 body.ol2 #cB,body.ol2 .arena .vs{display:none}
 body.ol2 .boards{grid-template-columns:minmax(0,520px);justify-content:center}
+/* Online Upgrade: dùng lại .upg-wrap/.upg-side/.upg-actions của Offline, chỉ căn theo cột thẻ của mình */
+body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:border-box}
+#olUpgBar .upg-meta{white-space:pre-line}
+#olUpgBar .upg-note{margin-top:6px;font-size:13px}
 #olMini{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;margin:0 0 12px;min-width:0}
 #olMini[hidden]{display:none}
 .om-h{font:900 11px system-ui;color:var(--mut);letter-spacing:.8px;text-transform:uppercase;margin:0 0 6px}
@@ -3298,7 +3302,7 @@ showPity();
   }
 
   /* ===== AWAKENING =====
-     (1) Tỉ lệ thành công = TRUNG BÌNH tỉ lệ theo rarity của các thẻ hiến tế (Common 25% … Legendary 33%).
+     (1) Tỉ lệ thành công = TỔNG tỉ lệ theo rarity của từng thẻ hiến tế (Common 25% … Legendary 33%), tối đa 100%.
      (2) Tổng hệ số hiến tế = CỘNG hệ số đóng góp của từng thẻ hiến tế (Common 0.20 … Legendary 0.50).
      (3) Hệ số cơ bản theo rarity THẺ ĐÍCH: Common 1.5 … Legendary 3.5.
      Hệ số Awakening cuối = (3) + (2) → nhân stats đúng 1 lần khi thành công. (1) và (2) độc lập nhau.
@@ -3321,7 +3325,7 @@ showPity();
     const targetMult=AWK_MULT[tr];
     return{
       n,per,
-      ratePct:n?rateSum/n:0,                                   // trung bình cộng tỉ lệ
+      ratePct:Math.min(100,rateSum),                           // CỘNG tỉ lệ từng thẻ, tối đa 100%
       sumContrib:contribSum/100,                               // tổng hệ số hiến tế
       targetR:tr,targetMult,
       finalMult:(Math.round(targetMult*100)+contribSum)/100      // hệ số cơ bản + tổng hệ số hiến tế
@@ -3407,7 +3411,7 @@ showPity();
     st.busy=true;st.awakened=true; // chỉ 1 lần awaken / thẻ mới
     closeAwkUI();
     renderSide(side);
-    const success=Math.random()*100<calc.ratePct; // ratePct = trung bình tỉ lệ các thẻ hiến tế
+    const success=Math.random()*100<calc.ratePct; // ratePct = tổng tỉ lệ các thẻ hiến tế (tối đa 100)
     // LUÔN mất thẻ hiến tế
     applySacrifices(side,indices);
     if(success){
@@ -4012,7 +4016,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     go.onclick=()=>T2.roll();rs.onclick=()=>T2.reset();
     bd.onclick=e=>{const s=e.target.closest(".slot");if(s&&s.dataset.mine)T2.place(+s.dataset.i)};
     if(lm)lm.onclick=()=>{toast("Đổi mode ở phòng chờ (Host).");lm.blur()};
-    if(!$("olUpgBar")){const u=document.createElement("div");u.id="olUpgBar";u.style.cssText="display:none;text-align:center;margin:8px 0";$("boards").parentNode.insertBefore(u,$("boards"))}
+    if(!$("olUpgBar")){const u=document.createElement("div");u.id="olUpgBar";u.className="upg-wrap on";u.style.cssText="display:none";$("boards").parentNode.insertBefore(u,$("boards"))}
     $("olUpgBar").onclick=e=>{const b=e.target.closest("[data-upg]");if(!b)return;T2.upgAct(b.dataset.upg)};
     go.textContent="🎲 QUAY THẺ (Space)";rs.textContent="Chơi lại (Host)";
     window.AYC_SIDE_LABEL=()=>"Thẻ của bạn";
@@ -4684,18 +4688,50 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
         const bar=$("chaosLevelBar");if(bar&&p.chaos){bar.style.display="";bar.innerHTML='<span style="font:900 12px Impact,sans-serif;color:#ff2a1f">CHAOS LV.'+(p.chaos.level||1)+'</span>'}
       }catch(e){}
     }
-    // Upgrade action bar
+    // Upgrade panel — cùng khung/nút/banner với Offline (#upgWrap); chỉ hiển thị thẻ CỦA MÌNH
     const ub=$("olUpgBar");
     if(ub){
-      const show=!!(p&&p.ph==="draw"&&G.getMode()==="upgrade"&&me.cur&&me.upg&&!me.upg.done&&!this.fx&&!this.pend);
-      ub.style.display=show?"block":"none";
+      const up=me.upg;
+      const show=!!(p&&p.ph==="draw"&&md==="upgrade"&&me.cur&&up&&!this.fx);
+      let h="";
       if(show){
-        const canUp=!me.upg.failed&&!(window.G&&G.trueRarityOf&&G.trueRarityOf(me.cur)==="legendary");
-        const canAwk=!me.upg.awakened&&me.S.some(c=>c&&!c.sacrificed);
-        ub.innerHTML=(me.upg.lastResult?'<div class="mm" style="margin-bottom:6px">'+esc(me.upg.lastDelta||me.upg.lastResult)+'</div>':'')+
-          (canUp?'<button data-upg="up" style="margin:0 4px">⬆ UPGRADE</button>':'')+
-          (canAwk?'<button data-upg="awk" style="margin:0 4px">✨ AWAKENING</button>':'')+
-          '<button data-upg="keep" style="margin:0 4px">✔ KEEP</button>';
+        const c=me.cur,ASC=["common","uncommon","rare","epic","legendary"];
+        const r=(window.G&&G.trueRarityOf)?G.trueRarityOf(c):"common";
+        const nr=ASC[ASC.indexOf(r)+1]||null;
+        const rate=nr?Math.round((((window.UPGRADE_RATES||{})[r])||0)*100):0;
+        const busy=!!(this.pend||up.busy);
+        const sum=(c.s||[]).reduce((a,b)=>a+(+b||0),0);
+        let banner="",bcls="";
+        if(busy){banner=up.lastResult&&String(up.lastResult).indexOf("awk")===0?"ĐANG THỨC TỈNH…":"ĐANG XỬ LÝ…"}
+        else if(up.lastResult==="ok"){banner="UPGRADE SUCCESS";bcls="ok"}
+        else if(up.lastResult==="fail"){banner="UPGRADE FAILED — DOWNGRADE";bcls="fail"}
+        else if(up.lastResult==="awk-ok"){banner="AWAKENING SUCCESS"+(c.awkMult!=null?" — ×"+(+(+c.awkMult).toFixed(3)):"");bcls="ok"}
+        else if(up.lastResult==="awk-fail"){banner="AWAKENING FAILED";bcls="fail"}
+        else if(r==="legendary"){banner="MAX RARITY";bcls="max"}
+        const canUp=!up.failed&&!up.done&&!!nr&&!busy;
+        const canAwk=!up.awakened&&!up.done&&!busy&&me.S.some(x=>x&&!x.sacrificed);
+        const canKeep=!up.done&&!busy;
+        const meta=up.lastResult&&up.lastDelta?esc(up.lastDelta):'Rarity hiện tại: <b>'+esc(r)+'</b>'+(nr?' · có thể lên <b>'+esc(nr)+'</b> ('+rate+'%)':'')+'<br>Tổng điểm: <b>'+sum+'</b>';
+        h='<div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>'+
+          '<div class="upg-side A">'+
+          '<h3>Thẻ của bạn — '+esc(c.n)+' '+esc(c.e||"")+'</h3>'+
+          '<div class="upg-banner '+bcls+'">'+banner+'</div>'+
+          '<div class="upg-meta">'+meta+'</div>'+
+          '<div class="upg-actions">'+
+            '<button type="button" class="up" data-upg="up" '+(canUp?"":"disabled")+'>⚡ UPGRADE</button>'+
+            '<button type="button" class="awk" data-upg="awk" '+(canAwk?"":"disabled")+'>✨ AWAKENING</button>'+
+            '<button type="button" class="keep" data-upg="keep" '+(canKeep?"":"disabled")+'>'+(up.failed||up.awakened||r==="legendary"?"✓ DÙNG THẺ NÀY":"✓ KEEP CARD")+'</button>'+
+          '</div>'+
+          (up.failed&&!busy&&!up.done?'<div class="upg-meta upg-note" style="color:#ff7b32">Không thể Upgrade lại thẻ này.</div>':"")+
+          (up.awakened&&!busy&&!up.done?'<div class="upg-meta upg-note" style="color:#c15bff">Đã dùng Awakening cho thẻ này.</div>':"")+
+          (up.done?'<div class="upg-meta upg-note" style="color:#55D98A">Đã khóa thẻ — chọn ô trống bên dưới để đặt.</div>':"")+
+          '</div>';
+      }
+      ub.style.display=show?"block":"none";
+      if(ub._h!==h){
+        ub._h=h;ub.innerHTML=h;
+        const sd=ub.querySelector(".upg-side");
+        if(sd&&!(this.pend||(me.upg&&me.upg.busy))){sd.classList.remove("upg-flash");void sd.offsetWidth;sd.classList.add("upg-flash")}
       }
     }
   },
@@ -4705,7 +4741,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const can=!!(p&&p.ph==="draw"&&m.cur&&!this.fx&&!this.pend&&upgOk),n=m.S.filter(Boolean).length;
     const h='<div class="board A"><h2>Khu vực của bạn ('+n+'/5)</h2>'+K.map((k,i)=>{const c=m.S[i],cn=can&&!c;
       const label=c?(c.sacrificed?"Hiến tế":c.blackholed?"Black Hole":esc(c.n)):(cn?"Đặt vào đây":"Trống");
-      return'<button class="slot '+(c?"full":cn?"can":"")+'" data-mine="1" data-i="'+i+'" '+(cn?"":"tabindex=-1")+'><span style="font-size:24px">'+(c?esc(c.e||"❓"):"➕")+'</span><span class="l">'+k+'<small>'+label+'</small></span></button>'}).join("")+'</div>';
+      return'<button class="slot '+(c?"full":cn?"can":"")+(c&&c.sacrificed?" sac":"")+'" data-mine="1" data-i="'+i+'" '+(cn?"":"tabindex=-1")+'><span style="font-size:24px">'+(c?esc(c.e||"❓"):"➕")+'</span><span class="l">'+k+'<small>'+label+'</small></span></button>'}).join("")+'</div>';
     if(bd._h!==h){bd._h=h;bd.innerHTML=h}
   },
   paintCtl(){
