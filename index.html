@@ -52,7 +52,7 @@ button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2
 .fb span{font-size:36px}.fb b{font-size:12px}.fb small{font-size:9px;background:#0006;border-radius:8px;padding:1px 6px}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sm{padding:5px 10px;font-size:12px;margin-top:6px;box-shadow:none}
-.th{display:inline-block;vertical-align:middle;margin:0 4px}.th .art{width:34px;border-radius:6px}.th .fb b,.th .fb small{display:none}.th .fb span{font-size:18px}
+.th{display:inline-block;vertical-align:middle;margin:0 4px}.nmv{display:inline-flex;flex-direction:column;align-items:center;text-align:center;vertical-align:middle}.th .art{width:34px;border-radius:6px}.th .fb b,.th .fb small{display:none}.th .fb span{font-size:18px}
 .mgr{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px;margin-top:14px}.mgr summary{cursor:pointer;font-weight:900}
 .mgr>*{margin:6px 0}.mgr select,.mgr input[type=text],.mgr textarea{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:#120d1f;color:var(--tx);font:inherit}
 .mgr textarea{height:90px;font:12px monospace}.pv{display:flex;justify-content:center}
@@ -1000,11 +1000,36 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .sc-screen,.lv-screen{display:none}
 }
 /* ===== CHẾ ĐỘ ONLY LEGENDARY / BUGS EVERYWHERE: nút #legMode ===== */
-#legMode{margin:4px 0;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s}
-#legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
-#legMode.bugs{background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88}
-#legMode.upgrade{background:linear-gradient(135deg,#34c8ff,#1a6bff);color:#fff;box-shadow:0 4px 0 #0a3a8a,0 0 14px #34c8ff88}
-#legMode.reverse{background:linear-gradient(135deg,#00e5c7,#ff3d9a);color:#fff;box-shadow:0 4px 0 #6b0a3a,0 0 14px #ff3d9a88}
+#legMode{margin:4px 0;background:linear-gradient(135deg,#6a4cff,#2b1a9e);color:#fff;box-shadow:0 4px 0 #160c5c,0 0 12px #6a4cff66;transition:background .2s,box-shadow .2s}
+#legMode.on{background:linear-gradient(90deg,#FFD76A,#c15bff,#FFD76A) 0 0/200% 100% repeat-x;animation:legFlow 3s linear infinite;color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
+#legMode.bugs{background:repeating-linear-gradient(0deg,#0000 0 2px,#00f0ff22 2px 3px,#0000 3px 5px),linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8;animation:legGlitch 2.4s steps(1,end) infinite,legScan .4s steps(4,end) infinite}
+@keyframes legGlitch{
+  0%,100%{transform:none;clip-path:none;filter:none;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8}
+  8%{transform:translate(-3px,1px) skewX(-8deg);clip-path:inset(10% 0 55% 0);filter:hue-rotate(40deg) saturate(1.6)}
+  10%{transform:translate(3px,-1px) skewX(6deg);clip-path:inset(60% 0 5% 0);text-shadow:-4px 0 #00f0ff,4px 0 #ff00c8}
+  12%{transform:translate(-1px,0);clip-path:none;filter:none;text-shadow:3px 0 #00f0ff,-3px 0 #ff00c8}
+  14%{transform:none;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8}
+  47%{transform:translate(2px,0) skewX(10deg);clip-path:inset(30% 0 30% 0);filter:invert(.15) hue-rotate(-30deg)}
+  49%{transform:translate(-4px,1px);clip-path:inset(0 0 70% 0);text-shadow:5px 0 #00f0ff,-5px 0 #ff00c8}
+  51%{transform:none;clip-path:none;filter:none;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8}
+  78%{transform:translate(1px,-2px) skewX(-4deg);filter:contrast(1.6) hue-rotate(90deg)}
+  80%{transform:translate(-2px,2px);clip-path:inset(45% 0 20% 0);text-shadow:-6px 0 #00f0ff,6px 0 #ff00c8}
+  82%{transform:none;clip-path:none;filter:none;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8}
+}
+@keyframes legScan{0%{background-position:0 0,0 0}100%{background-position:0 10px,0 0}}
+#legMode.upgrade{background:radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),linear-gradient(105deg,#0000 25%,#ffffffb8 50%,#0000 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),linear-gradient(90deg,#1fbf5a 0 50%,#8b1e22 50% 100%);background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat-y,repeat-y,repeat-y,no-repeat;background-size:8px 8px,8px 8px,8px 8px,8px 8px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%;background-position:8% 25%,21% 75%,33% 20%,44% 70%,-20% 0,62% 0,79% 0,96% 0,0 0;color:#fff;text-shadow:0 1px 2px #0009;box-shadow:0 4px 0 #0c5a2a,0 0 14px #1fbf5a66,6px 0 14px #8b1e2266;animation:legUpgMove 2.4s linear infinite,legSparkle 1.6s ease-in-out infinite}
+@keyframes legUpgMove{0%{background-position:8% 25%,21% 75%,33% 20%,44% 70%,-20% 0,62% 0,79% 0,96% 0,0 0}100%{background-position:8% 25%,21% 75%,33% 20%,44% 70%,40% 0,62% 60px,79% 60px,96% 60px,0 0}}
+@keyframes legSparkle{
+  0%,100%{background-size:8px 8px,0 0,6px 6px,0 0,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  25%{background-size:0 0,8px 8px,0 0,7px 7px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  50%{background-size:5px 5px,0 0,8px 8px,0 0,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  75%{background-size:0 0,6px 6px,0 0,8px 8px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+}
+@keyframes legFlow{from{background-position:0 0}to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){#legMode.bugs,#legMode.upgrade,#legMode.on,#legMode.reverse{animation:none}}
+#legMode.reverse{background:linear-gradient(90deg,#00e5c7,#ff3d9a,#00e5c7) 0 0/200% 100% repeat-x;animation:legFlow 3s linear infinite;color:#fff;box-shadow:0 4px 0 #6b0a3a,0 0 14px #ff3d9a88}
+select#legMode{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+#legMode option{background:#1b1430;color:#fff}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
 /* ===== GACHA EFFECTS ON/OFF (nút #fxToggle) — chỉ ảnh hưởng hiệu ứng hình ảnh gacha, lưu localStorage "ayc_gacha_fx" ===== */
 #fxToggle{margin:4px 0;padding:8px 14px;font-size:13px;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s;white-space:nowrap}
@@ -1169,7 +1194,7 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <select id="legMode" aria-label="Chọn mode"><option value="normal">👑 Mode: Thường</option><option value="legendary">👑 Mode: ONLY LEGENDARY</option><option value="bugs">💥 Mode: CHAOS OVERLOAD</option><option value="upgrade">⚡ Mode: UPGRADE / DOWNGRADE</option><option value="reverse">⇄ Mode: REVERSE MODE</option></select> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -1476,7 +1501,7 @@ function compare(){
   if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}
   $("rows").innerHTML=rows.map(r=>{
     const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':"";
-    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span>${r.x?r.x.n:"—"} (<span class="v" data-v="${inRev&&r.x?r.ou+" → "+r.u:r.u}">???</span>)${skip}</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}">(<span class="v" data-v="${inRev&&r.y?r.ov+" → "+r.v:r.v}">???</span>) ${r.y?r.y.n:"—"}<span class="th">${art(r.y)}</span></div></div>`;
+    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span><span class="nmv"><span>${r.x?r.x.n:"—"}</span><span>(<span class="v" data-v="${inRev&&r.x?r.ou+" → "+r.u:r.u}">???</span>)${skip}</span></span></div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}"><span class="nmv"><span>${r.y?r.y.n:"—"}</span><span>(<span class="v" data-v="${inRev&&r.y?r.ov+" → "+r.v:r.v}">???</span>)</span></span><span class="th">${art(r.y)}</span></div></div>`;
   }).join("");
   const els=[...document.querySelectorAll(".row")];
   els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
@@ -2233,6 +2258,11 @@ function play(s,c,done){
    và rời Reverse Mode là tự động về chỉ số gốc. Mọi phép so sánh/tính điểm đọc qua statOf(). */
 function revStat(v){v=Number(v);if(!isFinite(v))v=0;return Math.max(0,Math.min(100,100-v))}
 function statOf(c,i){const v=Number(c&&Array.isArray(c.s)?c.s[i]:0)||0;return MODE==="reverse"?revStat(v):v}
+function fitModeSelect(b){ // độ rộng dropdown = độ rộng chữ của mode đang chọn (giống nút cũ), không phải option dài nhất
+  try{const cs=getComputedStyle(b),cv=fitModeSelect.cv||(fitModeSelect.cv=document.createElement("canvas")),x=cv.getContext("2d");
+    x.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=b.options[b.selectedIndex];if(!o)return;
+    b.style.width=Math.ceil(x.measureText(o.text).width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2)+"px"}catch(e){}
+}
 function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
   if(m!=="normal"&&m!=="legendary"&&m!=="bugs"&&m!=="upgrade"&&m!=="reverse")m="normal";
   MODE=m;
@@ -2242,8 +2272,8 @@ function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
     b.classList.toggle("bugs",MODE==="bugs");
     b.classList.toggle("upgrade",MODE==="upgrade");
     b.classList.toggle("reverse",MODE==="reverse");
-    b.setAttribute("aria-pressed",String(MODE!=="normal"));
-    b.textContent=MODE==="legendary"?"👑 Mode: ONLY LEGENDARY":MODE==="bugs"?"💥 Mode: CHAOS OVERLOAD":MODE==="upgrade"?"⚡ Mode: UPGRADE / DOWNGRADE":MODE==="reverse"?"⇄ Mode: REVERSE MODE":"👑 Mode: Thường";
+    if(b.value!==MODE)b.value=MODE;               // dropdown luôn hiển thị đúng mode hiện tại
+    fitModeSelect(b);
   }
   // ẩn panel upgrade khi rời mode
   if(MODE!=="upgrade"){const w=$("upgWrap");if(w){w.classList.remove("on");w.style.display="none"}}
@@ -2276,7 +2306,13 @@ window.G=window.AyC_Gacha={
   setPity(o){Object.assign(P,o||{});showPity()}
 };
 showPity();
-{const b=$("legMode");if(b)b.onclick=()=>{cycleMode();b.blur()}}
+{const b=$("legMode");if(b){
+  // Dropdown chọn mode. onclick giữ vai trò "khóa": khi Online, code online thay onclick bằng thông báo
+  // "Đổi mode ở phòng chờ (Host)" → lựa chọn trên dropdown bị hoàn lại; Offline thì đổi mode bình thường.
+  const free=()=>{};b.onclick=free;
+  b.onchange=()=>{if(b.onclick!==free){b.value=MODE;return}setMode(b.value);b.blur()};
+  fitModeSelect(b);addEventListener("resize",()=>fitModeSelect(b));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitModeSelect(b));
+}}
 {const t=$("fxToggle");if(t){const sync=()=>{const v=FX.isEnabled();t.classList.toggle("on",v);t.setAttribute("aria-pressed",String(v));t.textContent="Gacha Effects: "+(v?"ON":"OFF")};
   t.onclick=()=>{FX.setEnabled(!FX.isEnabled());t.blur()};FX.on(ev=>{if(ev==="toggle")sync()});sync()}}   // blur: phím Space sau đó vẫn quay/skip như bình thường
 })();
@@ -4784,7 +4820,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     $("rows").innerHTML=head+K.map((k,i)=>{
       const mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=pl.filter(x=>x.cards[i].v===mx).length===1;
       return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+'</div>'+pl.map(x=>{const c=x.cards[i];
-        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="cn">'+esc(c.n)+'</span> (<span class="v" data-v="'+(r.rev&&c.o!=null?(+c.o)+" → "+c.v:c.v)+'">???</span>'+')</div>'}).join("")+'</div>'}).join("");
+        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="nmv"><span class="cn">'+esc(c.n)+'</span><span>(<span class="v" data-v="'+(r.rev&&c.o!=null?(+c.o)+" → "+c.v:c.v)+'">???</span>)</span></span></div>'}).join("")+'</div>'}).join("");
     const T=(f,t)=>this.rT.push(setTimeout(f,t));
     [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
     T(()=>{
