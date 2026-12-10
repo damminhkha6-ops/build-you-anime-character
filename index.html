@@ -3792,7 +3792,7 @@ async function closeRoom(){
 async function leaveRoomAfterClose(rid){O.leaving=true;stopGames();teardown();try{await ref("rooms/"+rid).remove()}catch(e){}
   try{localStorage.removeItem("ayc_online_room")}catch(e){}O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;toast("Phòng đã đóng.");paint()}
 const setReady=v=>{if(O.mySlot==null)return;return ref(R()+"/players/"+O.mySlot+"/ready").set(!!v)};
-const setModeRoom=m=>O.isHost&&MODES.some(x=>x[0]===m)&&ref(R()+"/meta").update({mode:m,updated:TS()});
+const setModeRoom=m=>O.isHost&&MODES.some(x=>x[0]===m)&&ref(R()+"/meta").update({mode:m,updated:TS()}).catch(e=>{toast("Không đổi được mode ("+((e&&(e.code||e.message))||"lỗi")+") — Firebase Rules có thể chưa cho phép mode \""+m+"\".");paint()});
 async function startMatch(){
   if(!O.isHost)return;const l=O.list;
   if(l.length<OPT.min)return toast("Cần ít nhất "+OPT.min+" người chơi.");
@@ -3800,7 +3800,7 @@ async function startMatch(){
   const md=O.meta.mode||"normal";
   // Tất cả 4 mode đều dùng bàn nhiều người (2–4). Ghế A..D cố định cả trận.
   const seats={};l.forEach((p,i)=>seats[p.id]=SIDES2[i%SIDES2.length]);
-  await ref(R()+"/meta").update({status:"playing",seats,round:(O.meta.round||0)+1,updated:TS()});
+  await ref(R()+"/meta").update({status:"playing",mode:MODES.some(x=>x[0]===md)?md:"normal",seats,round:(O.meta.round||0)+1,updated:TS()}); // mode chốt cùng lúc với START → mọi máy vào cùng mode (kể cả reverse)
 }
 async function backToLobby(){if(O.isHost)await ref(R()+"/meta").update({status:"lobby",updated:TS()})}
 
@@ -4558,6 +4558,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   pubIn(p){
     if(!p){this.pub=null;this.paintAll();return}
     if(p.g<this.g)return;if(p.g!==this.g)this.newGame(p.g);
+    if(p.mode&&G.getMode()!==p.mode)G.setMode(p.mode);   // Guest: đồng bộ mode theo Host (gồm Reverse) — giống applyState của bàn 2 bên
     this.pub=p;this.paintAll();this.showResult();
   },
   mineIn(d){
@@ -4887,7 +4888,7 @@ function lobbyView(box){
   $("olRid").textContent=O.rid;
   const st=$("olSt");st.className="ol-st "+stCls();st.lastChild.textContent=stTxt();
   $("olPl").innerHTML=O.list.map((p,ix)=>{const s=sideOf(p.id),tg=isV2(m.mode)?"Người chơi "+(ix+1):(s==="A"?"Trái":"Phải");return '<li class="'+(p.online===false?"off":"")+'"><span class="nm">'+(p.id===m.host?"👑 ":"")+esc(p.name||"?")+(p.id===O.uid?" (bạn)":"")+'</span><span class="tag">'+tg+'</span><span class="rd '+(p.ready?"y":"")+'">'+(p.online===false?"OFFLINE":p.ready?"READY":"NOT READY")+'</span></li>'}).join("");
-  const sel=$("olMode");if(sel.value!==m.mode)sel.value=m.mode;sel.disabled=!host||playing;
+  const sel=$("olMode"),mm=m.mode||"normal";if(sel.value!==mm)sel.value=mm;sel.disabled=!host||playing;
   const btns=[];
   if(playing){btns.push('<button data-a="back">▶ Vào trận</button>');if(host)btns.push('<button class="sec" data-a="toLobby">↩ Kết thúc trận → Phòng chờ</button>')}
   else{
