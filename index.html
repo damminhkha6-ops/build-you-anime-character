@@ -1194,7 +1194,7 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <select id="legMode" aria-label="Chọn mode"><option value="normal">👑 Mode: Thường</option><option value="legendary">👑 Mode: ONLY LEGENDARY</option><option value="bugs">💥 Mode: CHAOS OVERLOAD</option><option value="upgrade">⚡ Mode: UPGRADE / DOWNGRADE</option><option value="reverse">⇄ Mode: REVERSE MODE</option></select> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <select id="legMode" aria-label="Chọn mode"><option value="normal">👑 Mode: Thường</option><option value="legendary">👑 Mode: ONLY LEGENDARY</option><option value="bugs">💥 Mode: CHAOS OVERLOAD</option><option value="upgrade">⚡ Mode: UPGRADE / DOWNGRADE</option><option value="reverse">⇄ Mode: REVERSE MODE</option><option value="real_life">REAL LIFE</option></select> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -1283,7 +1283,7 @@ var CHARACTER_DATA_EXTRA=[
 </script>
 <script>
 const K=window.STAT_KEYS=["Strength","Speed","Hax (Ability)","Dura","IQ"];
-const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,100,95,100,50;Naruto|🍥|Naruto|70,75,90,75,65;Luffy|🏴‍☠️|One Piece|70,75,80,75,40;Light Yagami|📓|Death Note|20,25,80,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,70,90,75,90;Sukuna|👹|Jujutsu Kaisen|75,70,89,75,85;Ichigo|🗡️|Bleach|88,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,92,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|100,100,100,100,100;Ainz|💀|Overlord|90,70,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|100,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
+const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,100,40,100,50;Naruto|🍥|Naruto|70,75,90,75,65;Luffy|🏴‍☠️|One Piece|70,75,80,75,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,65,100,75,90;Sukuna|👹|Jujutsu Kaisen|75,65,98,75,85;Ichigo|🗡️|Bleach|88,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,92,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|100,100,100,100,100;Ainz|💀|Overlord|90,70,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|100,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
 const mk=s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}};
 (typeof CHARACTER_DATA_EXTRA!=="undefined"?CHARACTER_DATA_EXTRA:[]).flatMap(g=>g.split(";")).forEach(s=>{const c=mk(s);if(c.s.length===5&&!C.some(x=>x.n===c.n))C.push(c)});
 const $=id=>document.getElementById(id);
@@ -1320,6 +1320,7 @@ function init(){
     if(inBugs&&AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();
   }
   if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
+  if(window.AyC_RealLife&&AyC_RealLife.reset)AyC_RealLife.reset();   // Real Life: reset số lượng Blessing, Pool, chỉ số bị vô hiệu hóa
   syncOverallBtn();
 }
 let IM={};try{IM=JSON.parse(localStorage.getItem("ayc_imgs")||"{}")}catch(e){}
@@ -1349,7 +1350,7 @@ function render(){
   const ready=phase==="draw"&&!busy&&!cur;
   $("go").disabled=!ready;
   $("msg").textContent=phase!=="draw"?"So sánh tổng điểm 5 ô để tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
-  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&c.sacrificed;return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}<small>${sac?"0 điểm (đã hiến tế)":c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
+  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&c.sacrificed;return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}${window.AyC_RealLife&&AyC_RealLife.isOff(i)?" 🚫":""}<small>${sac?"0 điểm (đã hiến tế)":c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
 }
 function burst(el){
   for(let i=0;i<14;i++){const p=document.createElement("span");p.className="p";p.textContent=rnd(EM);
@@ -1375,6 +1376,8 @@ function rollBoth(){
     if(window.G&&G.getMode&&G.getMode()==="upgrade"&&window.AyC_Upgrade){
       busy=true;
       AyC_Upgrade.start(cur,()=>{busy=false;render()});
+    }else if(G.getMode()==="real_life"){
+      AyC_RealLife.afterRoll();
     }else if(typeof window.AyC_Bugs==="object"&&window.AyC_Bugs.tryAfterRoll){
       window.AyC_Bugs.tryAfterRoll(cur);
     }
@@ -1480,14 +1483,18 @@ function compare(){
   const mods=inBugs&&window.AyC_Bugs&&AyC_Bugs.getScoreMods?AyC_Bugs.getScoreMods():{cloneBonus:{A:0,B:0},ruleCorruption:false};
   const ignoreIdx=(inBugs&&mods.checksumIgnore!=null)?+mods.checksumIgnore:-1;
   const cap80=!!(inBugs&&mods.criticalCap);
+  const disOff=(window.AyC_RealLife&&!inBugs)?AyC_RealLife.offDis():[];   // The Chosen One: chỉ số bị vô hiệu hóa (không đổi dữ liệu thẻ)
+  const rlB=(window.AyC_RealLife&&!inBugs&&AyC_RealLife.offBonus)?{A:AyC_RealLife.offBonus("A"),B:AyC_RealLife.offBonus("B")}:null;   // PHONG · Cheating: điểm cộng theo ô, tính lúc Overall (không ghi vào thẻ)
+  const rlBon=(c,i)=>(c&&rlB)?(S.A[i]===c?(rlB.A[i]||0):S.B[i]===c?(rlB.B[i]||0):0):0;
+  const dv=(c,i,t)=>{const b=disOff.includes(i)?0:rlBon(c,i);return b?t+" +"+b+" = "+((+t)+b):t};
   function rawSlot(c,i){
     if(!c)return 0;
     if(inBugs&&c.scoreOverride!=null&&isFinite(+c.scoreOverride))return +c.scoreOverride;
     return (window.G&&G.statOf)?G.statOf(c,i):(Number(Array.isArray(c.s)?c.s[i]:0)||0); // Reverse Mode: 100 − gốc (tính động)
   }
   function slotScore(c,i){
-    if(ignoreIdx===i)return 0; // Checksum Failure: không tham gia so sánh
-    let v=rawSlot(c,i);
+    if(ignoreIdx===i||disOff.includes(i))return 0; // Checksum Failure / The Chosen One: không tham gia so sánh
+    let v=rawSlot(c,i)+rlBon(c,i);
     if(cap80&&v>80)v=80; // Critical Threshold: chỉ khi so sánh
     return v;
   }
@@ -1502,8 +1509,8 @@ function compare(){
   for(let i=0;i<5;i++){ta+=slotScore(S.A[i],i);tb+=slotScore(S.B[i],i)}
   if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}
   $("rows").innerHTML=rows.map(r=>{
-    const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':"";
-    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span><span class="nmv"><span>${r.x?r.x.n:"—"}</span><span>(<span class="v" data-v="${inRev&&r.x?r.ou+" → "+r.u:r.u}">???</span>)${skip}</span></span></div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}"><span class="nmv"><span>${r.y?r.y.n:"—"}</span><span>(<span class="v" data-v="${inRev&&r.y?r.ov+" → "+r.v:r.v}">???</span>)</span></span><span class="th">${art(r.y)}</span></div></div>`;
+    const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':disOff.includes(r.i)?' <small style="color:#ff6b9a">(vô hiệu hóa)</small>':"";
+    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span><span class="nmv"><span>${r.x?r.x.n:"—"}</span><span>(<span class="v" data-v="${dv(r.x,r.i,inRev&&r.x?r.ou+" → "+r.u:r.u)}">???</span>)${skip}</span></span></div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}"><span class="nmv"><span>${r.y?r.y.n:"—"}</span><span>(<span class="v" data-v="${dv(r.y,r.i,inRev&&r.y?r.ov+" → "+r.v:r.v)}">???</span>)</span></span><span class="th">${art(r.y)}</span></div></div>`;
   }).join("");
   const els=[...document.querySelectorAll(".row")];
   els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
@@ -1542,6 +1549,7 @@ function compare(){
     let extra="";
     if(mods.cloneBonus&&(mods.cloneBonus.A||mods.cloneBonus.B))extra+=`<div style="font:13px sans-serif;color:#c15bff;margin-top:4px">Clone Bonus: Trái +${mods.cloneBonus.A||0} · Phải +${mods.cloneBonus.B||0}</div>`;
     if(ignoreIdx>=0)extra+=`<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">Checksum Failure: ${K[ignoreIdx]} không tính</div>`;
+    if(disOff.length)extra+=`<div style="font:13px sans-serif;color:#ff6b9a;margin-top:4px">🚫 The Chosen One: ${disOff.map(i=>K[i]).join(", ")} không được tính</div>`;
     if(cap80)extra+=`<div style="font:13px sans-serif;color:#ffd34d;margin-top:4px">Critical Threshold: chỉ số &gt;80 tính =80</div>`;
     if(mods.ruleCorruption)extra+=`<div style="font:13px sans-serif;color:#ff2a1f;margin-top:4px">⚠ RULES CORRUPTED — so theo chỉ số cao nhất</div>`;
     if(inRev)extra+=`<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>`;
@@ -2266,7 +2274,7 @@ function fitModeSelect(b){ // độ rộng dropdown = độ rộng chữ của m
     b.style.width=Math.ceil(x.measureText(o.text).width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2)+"px"}catch(e){}
 }
 function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
-  if(m!=="normal"&&m!=="legendary"&&m!=="bugs"&&m!=="upgrade"&&m!=="reverse")m="normal";
+  if(m!=="normal"&&m!=="legendary"&&m!=="bugs"&&m!=="upgrade"&&m!=="reverse"&&m!=="real_life")m="normal";
   MODE=m;
   const b=$("legMode");
   if(b){
@@ -2285,7 +2293,7 @@ function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
   return MODE;
 }
 function cycleMode(){
-  const order=["normal","legendary","bugs","upgrade","reverse"];
+  const order=["normal","legendary","bugs","upgrade","reverse","real_life"];
   const i=order.indexOf(MODE);
   return setMode(order[(i<0?0:i+1)%order.length]);
 }
@@ -2294,7 +2302,7 @@ function setLegendaryOnly(on){ // tương thích cũ
 }
 function showPity(){
   const h=CFG.pity.hardAt,el=$("pty");if(!el)return;
-  const prefix=MODE==="legendary"?"👑 ONLY LEGENDARY · ":MODE==="bugs"?"💥 CHAOS OVERLOAD · ":MODE==="upgrade"?"⚡ UPGRADE/DOWNGRADE · ":MODE==="reverse"?"⇄ REVERSE MODE · ":"";
+  const prefix=MODE==="legendary"?"👑 ONLY LEGENDARY · ":MODE==="bugs"?"💥 CHAOS OVERLOAD · ":MODE==="upgrade"?"⚡ UPGRADE/DOWNGRADE · ":MODE==="reverse"?"⇄ REVERSE MODE · ":MODE==="real_life"?"🧑 REAL LIFE · ":"";
   el.textContent=prefix+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
@@ -3658,9 +3666,9 @@ const FIREBASE_CONFIG=window.AYC_FIREBASE_CONFIG||{
 };
 const SDK_URL="https://www.gstatic.com/firebasejs/10.12.2/";
 const OPT={max:4,min:2,ttl:6*3600*1000,alpha:"ABCDEFGHJKMNPQRSTUVWXYZ23456789",len:6,tick:120,evKeep:40,hostGrace:2500};
-const V2M=["normal","legendary","bugs","upgrade","reverse"],SIDES2=["A","B","C","D"]; // cả 4 mode: bàn nhiều người (2–4), mỗi người 1 khu vực riêng; Host là nguồn thẩm quyền
+const V2M=["normal","legendary","bugs","upgrade","reverse","real_life"],SIDES2=["A","B","C","D"]; // cả 4 mode: bàn nhiều người (2–4), mỗi người 1 khu vực riêng; Host là nguồn thẩm quyền
 const isV2=m=>V2M.includes(m);
-const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"],["reverse","REVERSE MODE"]];
+const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"],["reverse","REVERSE MODE"],["real_life","REAL LIFE"]];
 const WID=[["msg","t"],["pty","t"],["arena",""],["res",""],["rows","x"],["fin","x"],["chaosLevelBar","x"],["bugLogBtn",""],["bugLogCount","t"],["bugLogList","x"],["bugLogPanel",""],["bugOverlay","x"],["upgWrap",""],["upgA","x"],["upgB","x"],["awkOverlay","x"],["overallBtn","t"]];
 const ROOTS=["upgWrap","awkOverlay"];                       // panel mà người chơi khác được phép bấm (chuyển tiếp thành intent)
 const $=id=>document.getElementById(id);
@@ -4078,6 +4086,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(s){$("go").onclick=s.go;$("rs").onclick=s.rs;$("boards").onclick=s.bd;const lm=$("legMode");if(lm)lm.onclick=s.lm;$("go").textContent=s.gt;$("rs").textContent="Chơi lại"}
     this.saved=null;window.AYC_SIDE_LABEL=null;const m=$("olMini");if(m)m.remove();
     const ub=$("olUpgBar");if(ub)ub.remove();
+    AyC_RealLife.online({},0);
     const ov=$("upgWrap");if(ov){ov.classList.remove("on");ov.style.display="none"}
   },
   /* ----- HOST: dữ liệu thật (có chỉ số) chỉ nằm ở đây ----- */
@@ -4131,12 +4140,12 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   freshT(){                                        // ván mới. g luôn tăng đơn điệu (theo meta.round) để client không bao giờ nhầm dữ liệu cũ với ván mới
     G.resetGame();const base=(O.meta.round||0)*1000,prev=Math.max(base,this.T?this.T.g:0,this.g>=base?this.g:0);
     this._dropAwaiting();                          // intent đã áp dụng trong ván bị bỏ (chưa kịp ghi ack) không còn ý nghĩa ở ván mới → dọn đúng từng id
-    this.T={g:prev+1,ph:"draw",seq:0,pool:[...C],p:{},res:null,bugLog:[],chaos:{level:1,applied:0},done:{}};
+    this.T={g:prev+1,ph:"draw",seq:0,pool:[...C],p:{},res:null,bugLog:[],chaos:{level:1,applied:0},done:{},rl:AyC_RealLife.fresh()};
     if(G.getMode()==="bugs"&&window.AyC_Bugs){try{AyC_Bugs.clearHistory({endSession:false});if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();this._captureBugPub()}catch(e){}}
     this.syncPlayers()},
   restoreFrom(b){
     if(!b||typeof b.g!=="number"||!b.p||typeof b.p!=="object")throw new Error("hostbak invalid structure");
-    const t={g:b.g|0,ph:b.ph==="result"?"result":"draw",seq:b.seq|0,pool:(b.pool||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean),p:b.p||{},res:b.res||null,bugLog:b.bugLog||[],chaos:b.chaos||{level:1,applied:0},_comparing:false,done:(b.done&&typeof b.done==="object"&&!Array.isArray(b.done))?b.done:{}};
+    const t={g:b.g|0,ph:b.ph==="result"?"result":"draw",seq:b.seq|0,pool:(b.pool||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean),p:b.p||{},res:b.res||null,bugLog:b.bugLog||[],chaos:b.chaos||{level:1,applied:0},_comparing:false,done:(b.done&&typeof b.done==="object"&&!Array.isArray(b.done))?b.done:{},rl:AyC_RealLife.norm(b.rl)};
     this.iLegacy=(b.done===undefined);                // bản sao lưu cũ không có sổ ack
     Object.values(t.p).forEach(p=>{p.S=Array.from({length:5},(_,i)=>(p.S&&p.S[i])||null);p.rolled=p.rolled||[];p.cur=p.cur||null;p.upg=p.upg||null});
     this.T=t;this.ver=(typeof b.ver==="number"?b.ver:0)|0;this.g=t.g;if(b.pity&&G.setPity)G.setPity(b.pity);
@@ -4168,7 +4177,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   },
   syncPlayers(){                                   // đồng bộ danh sách người chơi trong trận với phòng (người rời bị gỡ, ghế giữ nguyên cho người ở lại)
     const t=this.T;if(!t)return false;let ch=false;const ids=O.list.map(p=>p.id);
-    Object.keys(t.p).forEach(id=>{if(!ids.includes(id)){delete t.p[id];this.gone.push(id);ch=true}});
+    Object.keys(t.p).forEach(id=>{if(!ids.includes(id)){this.rlRelease(id);delete t.p[id];this.gone.push(id);ch=true}});
     const used=new Set(Object.values(t.p).map(p=>p.k));
     ids.forEach(id=>{if(t.p[id])return;
       const sd=O.meta&&O.meta.seats&&O.meta.seats[id];let k=SIDES2.indexOf(sd);if(k<0||used.has(k)){k=0;while(used.has(k))k++}
@@ -4193,6 +4202,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     // Upgrade mode: thẻ mới phải Upgrade/Keep trước khi đặt
     if(G.getMode()==="upgrade"){p.upg={failed:false,done:false,awakened:false,busy:false,lastResult:null,lastDelta:null}}
     else p.upg=null;
+    if(G.getMode()==="real_life")this.rlDraw(uid);
     this.commit();
     // Bugs: Host kích hoạt bug sau khi quay (nguồn thẩm quyền duy nhất)
     if(G.getMode()==="bugs")this.hostAfterRollBugs(uid);
@@ -4200,6 +4210,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   },
   hostPlace(uid,i){
     const t=this.T;if(!t||t.ph!=="draw"||t._comparing)return"Chưa thể đặt thẻ lúc này.";const p=t.p[uid];if(!p)return"Bạn không ở trong trận.";
+    if(p.rl)return"Hãy hoàn tất Blessing trước.";
     if(!Number.isInteger(i)||i<0||i>4)return"Ô không hợp lệ.";if(!p.cur)return"Bạn chưa có thẻ để đặt — hãy quay thẻ trước.";if(p.S[i])return"Ô này đã có thẻ.";
     // Upgrade: phải Keep (done) trước khi đặt
     if(G.getMode()==="upgrade"&&p.upg&&!p.upg.done)return"Hãy UPGRADE / KEEP thẻ trước khi đặt vào ô.";
@@ -4382,8 +4393,10 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     let mods={cloneBonus:{},ruleCorruption:false,checksumIgnore:null,criticalCap:false};
     try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.getScoreMods)mods=AyC_Bugs.getScoreMods()}catch(e){}
     const rev=G.getMode()==="reverse";               // Host quyết định: mode phòng đã áp vào G lúc begin()
+    const dis=(G.getMode()==="real_life"&&t.rl)?t.rl.dis.slice():[];   // The Chosen One: không đổi dữ liệu thẻ, chỉ bỏ chỉ số khỏi mọi phép tính
     const slotVal=(c,i)=>{
       if(!c||c.sacrificed||c.blackholed)return 0;
+      if(dis.includes(i))return 0;
       if(c.scoreOverride!=null&&isFinite(+c.scoreOverride))return +c.scoreOverride;
       let v=Number(Array.isArray(c.s)?c.s[i]:0)||0;
       if(rev)v=G.revStat(v);                          // Reverse Mode: 100 − gốc, tính động 1 lần, không ghi vào c.s
@@ -4392,7 +4405,8 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       return v;
     };
     const pl=ids.map(id=>{const p=t.p[id],pp=O.players[id],side=SIDES2[p.k]||"A";
-      const cards=p.S.map((c,i)=>Object.assign({n:c?c.n:"?",e:c?c.e:"?",se:c?c.se:"",v:slotVal(c,i)},rev&&c&&!c.sacrificed?{o:Number(Array.isArray(c.s)?c.s[i]:0)||0}:{}));
+      const bon=(G.getMode()==="real_life"&&t.rl)?AyC_RealLife.bonuses((t.rl.chs||[]).filter(e=>e.u===id),p.S,(c,i)=>{const v=Number(Array.isArray(c.s)?c.s[i]:0)||0;return rev?G.revStat(v):v}):[0,0,0,0,0];   // PHONG · Cheating: cộng lúc Overall, thẻ gốc không đổi
+      const cards=p.S.map((c,i)=>{const b=(c&&!c.sacrificed&&!c.blackholed&&!dis.includes(i))?(bon[i]||0):0;return Object.assign({n:c?c.n:"?",e:c?c.e:"?",se:c?c.se:"",v:slotVal(c,i)+b},(rev||dis.includes(i)||b)&&c&&!c.sacrificed?{o:Number(Array.isArray(c.s)?c.s[i]:0)||0}:{})});
       let total=cards.reduce((a,c)=>a+c.v,0);
       if(mods.cloneBonus&&mods.cloneBonus[side])total+=Number(mods.cloneBonus[side])||0;
       return{id,nm:pp?pp.name:"?",cards,total,wins:0}});
@@ -4414,6 +4428,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
         reason="wins";why="Tổng điểm bằng nhau ("+mt+"), thắng do thắng nhiều chỉ số hơn ("+mw+" so với "+otherWins+")"
       }else{reason="draw";why="Tổng điểm bằng nhau ("+mt+") và số chỉ số thắng cũng bằng nhau ("+mw+")"}}
     t.res={g:t.g,pl,win:win.map(x=>x.id),reason,why,rev:rev?1:0};
+    if(dis.length)t.res.dis=dis;
   },
   /* ======================= INTENT LIFECYCLE (chỉ Host) =======================
      Trạng thái một intent:
@@ -4455,7 +4470,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(this.iUnsure.has(key))return{s:"unsure",m:"Host vừa đổi — không chắc hành động trước đó đã được thực hiện chưa nên đã bỏ qua để tránh trùng. Hãy kiểm tra rồi thử lại."};
     if(!it||typeof it!=="object"||typeof it.uid!=="string")return{s:"bad"};
     if(it.id!==key||it.rid!==O.rid||typeof it.r!=="number"||typeof it.g!=="number")return{s:"bad",m:"Hành động thiếu thông tin định danh (phiên bản cũ?) — hãy tải lại trang."};
-    if(it.t!=="roll"&&it.t!=="place"&&it.t!=="upg")return{s:"bad",m:"Hành động không hợp lệ."};
+    if(it.t!=="roll"&&it.t!=="place"&&it.t!=="upg"&&it.t!=="rl")return{s:"bad",m:"Hành động không hợp lệ."};
     if(it.r!==((O.meta&&O.meta.round)|0))return{s:"stale"};      // thuộc round khác
     if(it.g!==t.g)return{s:"stale"};                              // thuộc ván (generation) khác
     if(!O.players[it.uid]||!t.p[it.uid])return{s:"stale"};        // người gửi đã rời phòng/trận
@@ -4488,8 +4503,8 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(ks.length>400){let n=ks.length-300;for(const k of ks){if(n<=0)break;if(this.iAwait.has(k)||this.iMap.has(k)||this.iRem.has(k))continue;delete t.done[k];n--}}
     this.commit();
   },
-  _snapFor(uid){const t=this.T,p=t.p[uid];return{uid,p:p?JSON.parse(JSON.stringify(p)):null,pool:t.pool,seq:t.seq,ph:t.ph,res:t.res,cmp:!!t._comparing,pity:(G.getPity?G.getPity():null)}},
-  _rollback(sn){const t=this.T;if(!t||!sn)return;if(sn.p)t.p[sn.uid]=sn.p;t.pool=sn.pool;t.seq=sn.seq;t.ph=sn.ph;t.res=sn.res;t._comparing=sn.cmp;try{if(sn.pity&&G.setPity)G.setPity(sn.pity)}catch(x){}},
+  _snapFor(uid){const t=this.T,p=t.p[uid];return{uid,p:p?JSON.parse(JSON.stringify(p)):null,rl:t.rl?JSON.parse(JSON.stringify(t.rl)):null,S:Object.fromEntries(Object.keys(t.p).map(k=>[k,t.p[k].S.slice()])),pool:t.pool,seq:t.seq,ph:t.ph,res:t.res,cmp:!!t._comparing,pity:(G.getPity?G.getPity():null)}},
+  _rollback(sn){const t=this.T;if(!t||!sn)return;if(sn.p)t.p[sn.uid]=sn.p;if(sn.rl)t.rl=sn.rl;if(sn.S)Object.keys(sn.S).forEach(k=>{if(t.p[k]&&k!==sn.uid)t.p[k].S=sn.S[k]});t.pool=sn.pool;t.seq=sn.seq;t.ph=sn.ph;t.res=sn.res;t._comparing=sn.cmp;try{if(sn.pity&&G.setPity)G.setPity(sn.pity)}catch(x){}},
   _confirmIntents(keys,rid){                        // gọi sau khi update nguyên tử thành công
     if(!this.active||!this.isHost||O.rid!==rid)return;
     keys.forEach(k=>{if(!this.iAwait.has(k))return;this.iAwait.delete(k);const e=this.iMap.get(k);if(e)e.st="confirmed";this._removeIntent(k)});
@@ -4505,10 +4520,144 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(++this.wFail>3){if(this.wFail===4)toast("Không lưu được trạng thái trận lên server — các hành động chưa xác nhận vẫn được giữ lại.");return}
     clearTimeout(this.wrT);this.wrT=setTimeout(()=>{if(this.active&&this.isHost&&this.T)this.commit()},1500*this.wFail);
   },
+  rlTargets(uid){return Object.keys(this.T.p).filter(id=>id!==uid).map(id=>({id,nm:(O.players[id]||{}).name||"?",c:this.T.p[id].S.map((c,i)=>c&&!c.sacrificed&&!c.blackholed?{i,n:c.n}:null).filter(Boolean)})).filter(x=>x.c.length)},
+  /* ----- REAL LIFE (Host-authoritative) ----- */
+  rlCands(){return this.T.pool.filter(c=>{const r=G.trueRarityOf(c);return r==="epic"||r==="legendary"})},
+  rlCtx(uid){const t=this.T,p=t.p[uid];
+    return{cur:!!(p&&p.cur),opp:Object.keys(t.p).some(id=>id!==uid&&t.p[id].S.some(c=>c&&!c.sacrificed&&!c.blackholed)),cand:this.rlCands().length,dis:t.rl?t.rl.dis.length:0,own:p?p.S.filter(c=>c&&!c.sacrificed&&!c.blackholed).length:0,pool:t.pool.length}},
+  rlBusy(){return Object.values(this.T.p).map(q=>q.rl&&q.rl.id).filter(Boolean)},                         // Blessing đang chạy dở (đã giữ chỗ)
+  rlRollsLeft(){let n=0;Object.values(this.T.p).forEach(q=>{n+=Math.max(0,5-q.S.filter(Boolean).length-(q.cur?1:0))});return n},   // lượt random còn lại của cả bàn, sau lượt vừa quay
+  rlDraw(uid){                                       // gọi sau khi quay thẻ: Host chọn Blessing (không client nào tự random)
+    const t=this.T,p=t.p[uid];if(!t.rl)t.rl=AyC_RealLife.fresh();
+    const ids=AyC_RealLife.choose(t.rl,this.rlCtx(uid),this.rlBusy(),this.rlRollsLeft());
+    if(!ids.length)return;
+    p.rl=this.rlMake(uid,ids[0]);
+    ids.slice(1).forEach(id=>t.rl.wait.push({u:uid,id}));       // phần còn thiếu: hàng đợi, chạy sau khi Blessing hiện tại hoàn tất
+  },
+  rlMake(uid,id){
+    const t=this.T,e=AyC_RealLife.parse(id),rl={id,p:e.pi,b:e.bi,q:t.rl.q=(t.rl.q|0)+1};
+    if(e.b.name==="Developer"){                       // 3 thẻ Epic/Legendary THẬT trong kho; giữ chỗ (rút khỏi kho) để người khác không rút trùng; chỉ gửi tên/ảnh/độ hiếm, không có chỉ số
+      const pk=this.rlCands().sort(()=>Math.random()-.5).slice(0,3);
+      rl.o=pk.map(c=>({n:c.n,e:c.e,se:c.se,r:G.trueRarityOf(c)}));
+      t.pool=t.pool.filter(c=>!pk.includes(c));
+    }
+    return rl;
+  },
+  rlNext(uid){                                       // Blessing kế tiếp trong hàng đợi của người chơi (nếu còn hợp lệ)
+    const t=this.T,R=t.rl,p=t.p[uid];if(!R||!p||p.rl||!p.cur)return;
+    for(;;){const k=R.wait.findIndex(w=>w.u===uid);if(k<0)return;const id=R.wait.splice(k,1)[0].id;
+      if(AyC_RealLife.eligible(id,this.rlCtx(uid))){p.rl=this.rlMake(uid,id);return}}
+  },
+  rlRelease(id){                                     // người chơi rời giữa chừng: Blessing dở dang bị hủy (không tính), trả thẻ xem trước về kho
+    const t=this.T,p=t&&t.p[id];if(!p)return;
+    if(p.rl&&Array.isArray(p.rl.o)){const back=p.rl.o.map(x=>C.find(c=>c.n===x.n)).filter(c=>c&&!t.pool.includes(c));t.pool=t.pool.concat(back)}
+    if(t.rl)t.rl.wait=t.rl.wait.filter(w=>w.u!==id);
+  },
+  rlTargets(uid){return Object.keys(this.T.p).filter(id=>id!==uid).map(id=>({id,nm:(O.players[id]||{}).name||"?",c:this.T.p[id].S.map((c,i)=>c&&!c.sacrificed&&!c.blackholed?{i,n:c.n}:null).filter(Boolean)})).filter(x=>x.c.length)},
+  hostRL(uid,act,tid,i,own,s){
+    const t=this.T,p=t&&t.p[uid],rl=p&&p.rl;if(!rl||!p.cur||t.ph!=="draw")return"Không có Blessing đang chờ.";
+    if(!t.rl)t.rl=AyC_RealLife.fresh();
+    if(s!=null&&String(s)!==String(rl.q%10))return"Blessing này đã được xử lý rồi.";   // intent trễ của Blessing trước không được áp vào Blessing sau
+    const R=t.rl,type=AyC_RealLife.typeOf(rl),who=(O.players[uid]||{}).name||"?";
+    const finish=(m,eff)=>{
+      AyC_RealLife.done(R,rl.id,eff);                // chỉ khi hoàn tất mới tính "đã xuất hiện" và rút khỏi Pool
+      delete p.rl;this.rlNext(uid);
+      if(m)Object.values(t.p).forEach(q=>q.note={id:Date.now()+Math.random(),m});
+      this.commit();return null};
+    /* ----- KHA ----- */
+    if(type==="Developer"){
+      if(act!=="pick")return"Hãy chọn 1 trong 3 thẻ.";
+      if(!Number.isInteger(i)||i<0||!Array.isArray(rl.o)||i>=rl.o.length)return"Lựa chọn không hợp lệ.";
+      const ch=C.find(x=>x.n===rl.o[i].n);if(!ch)return"Thẻ không hợp lệ.";
+      const old=p.cur,nc=cloneChar(ch);nc.id=old.id;    // cùng id: thẻ lớn của người chơi đổi ngay tại chỗ, không phát lại FX gacha
+      const back=rl.o.filter((_,k)=>k!==i).map(x=>C.find(c=>c.n===x.n)).filter(Boolean);
+      t.pool=t.pool.concat(back);                       // 2 thẻ không chọn quay lại kho (chỉ là xem trước); thẻ chọn đã bị lấy khỏi kho từ lúc tạo
+      p.cur=nc;p.rolled=p.rolled.map(x=>x.n===old.n?lite(nc):x);
+      R.log.push({b:"Developer",at:R.seen.length,by:uid,from:old.n,to:nc.n});
+      return finish("KHA · Developer: "+who+" thay "+old.n+" bằng "+nc.n,true);
+    }
+    if(type==="Calm"){
+      if(act!=="use")return"Hãy bấm Kích hoạt.";
+      const hv=c=>Object.assign({},c,{s:c.s.map(v=>Math.round(v*.5))});let n=0;
+      Object.keys(t.p).forEach(id=>{const q=t.p[id];q.S=q.S.map(c=>{if(c&&!c.sacrificed&&!c.blackholed){n++;return hv(c)}return c})});   // mọi thẻ ĐANG trên sân của mọi người chơi, tại đúng lúc này
+      p.cur=hv(p.cur);n++;                              // + thẻ vừa random của lượt kích hoạt; thẻ đặt/rút về sau không bị ảnh hưởng
+      R.log.push({b:"Calm",at:R.seen.length,by:uid,k:n});
+      return finish("KHA · Calm: "+who+" giảm 50% chỉ số của "+n+" thẻ",true);
+    }
+    if(type==="The Chosen One"){
+      if(act!=="stat")return"Hãy chọn 1 chỉ số.";
+      if(!Number.isInteger(i)||i<0||i>4)return"Chỉ số không hợp lệ.";
+      if(R.dis.includes(i))return"Chỉ số này đã bị vô hiệu hóa.";
+      if(R.dis.length>=4)return"Không thể vô hiệu hóa thêm chỉ số.";
+      R.dis.push(i);R.log.push({b:"The Chosen One",at:R.seen.length,by:uid,i});
+      return finish("KHA · The Chosen One: "+who+" vô hiệu hóa "+K[i]+" cho cả phòng",true);
+    }
+    /* ----- PHONG ----- */
+    if(type==="Brilliant"){
+      if(act!=="stat")return"Hãy chọn 1 chỉ số.";
+      if(!Number.isInteger(i)||i<0||i>4)return"Chỉ số không hợp lệ.";
+      const old=p.cur,from=Number(old.s[i])||0;
+      p.cur=Object.assign({},old,{s:old.s.map((v,k)=>k===i?(Number(v)||0)*2:v)});   // bản sao mới: chỉ chỉ số được chọn ×2, không chặn ở 100; Blessing đã hoàn tất (delete p.rl) nên không thể áp lần hai
+      R.log.push({b:"Brilliant",at:R.seen.length,by:uid,c:old.n,i,from,to:from*2});
+      return finish("PHONG · Brilliant: "+who+" tăng 100% một chỉ số của "+old.n,true);
+    }
+    if(type==="Toxic"){
+      if(act==="ok"){if(this.rlTargets(uid).length&&t.pool.length)return"Hãy chọn thẻ đối thủ trước.";return finish("PHONG · Toxic: "+who+" không có thẻ để so sánh nên Blessing mất tác dụng",false)}
+      if(act!=="use")return"Hành động không hợp lệ.";
+      const q=tid!==uid&&t.p[tid],c=q&&Number.isInteger(i)&&i>=0&&i<5&&q.S[i];
+      if(!c||c.sacrificed||c.blackholed)return"Mục tiêu không hợp lệ.";
+      if(!t.pool.length)return"Kho thẻ đã hết.";
+      const side=SIDES2[p.k]||"A",ch=G.pickChar(t.pool,G.pickTier(side));       // đúng cơ chế quay hiện tại, chạy trên Host
+      if(!ch)return"Kho thẻ đã hết.";
+      const old=p.cur,nc=cloneChar(ch);nc.id=old.id;                              // cùng id: thẻ lớn đổi tại chỗ như Developer; thẻ cũ bị thay hẳn (không giữ cả hai)
+      t.pool=t.pool.filter(x=>x!==ch);
+      const RK={common:0,uncommon:1,rare:2,epic:3,legendary:4},RN={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
+      const nr=G.trueRarityOf(nc),orr=G.trueRarityOf(c),m=RK[nr]>RK[orr]?1.5:RK[nr]<RK[orr]?.5:1;   // chỉ so độ hiếm, so TRƯỚC khi đổi chỉ số
+      if(m!==1)nc.s=nc.s.map(v=>Math.round((Number(v)||0)*m));
+      p.cur=nc;p.rolled=p.rolled.map(x=>x.n===old.n?lite(nc):x);
+      R.log.push({b:"Toxic",at:R.seen.length,by:uid,from:old.n,to:nc.n,vs:tid,vc:c.n,m});
+      return finish("PHONG · Toxic: "+who+" random lại "+old.n+" → "+nc.n+" ("+RN[nr]+") so với "+c.n+" của "+((O.players[tid]||{}).name||"?")+" ("+RN[orr]+") → "+(m>1?"+50%":m<1?"−50%":"giữ nguyên")+" chỉ số",true);
+    }
+    if(type==="Cheating"){
+      const okIdx=p.S.map((c,k)=>c&&!c.sacrificed&&!c.blackholed?k:-1).filter(k=>k>=0);
+      if(act==="ok"){if(okIdx.length)return"Hãy chọn thẻ và chỉ số trước.";return finish("PHONG · Cheating: "+who+" chưa có thẻ trên sân nên Blessing mất tác dụng",false)}
+      if(act!=="use")return"Hành động không hợp lệ.";
+      if(!Number.isInteger(i)||i<0||i>4)return"Chỉ số không hợp lệ.";
+      if(!Number.isInteger(own)||!okIdx.includes(own))return"Thẻ không hợp lệ.";
+      R.chs=Array.isArray(R.chs)?R.chs:[];R.chs.push({u:uid,n:p.S[own].n,i});           // chỉ GHI lựa chọn (Host quyết định); phép cộng nằm trong hostCompare()
+      R.log.push({b:"Cheating",at:R.seen.length,by:uid,c:p.S[own].n,i});
+      return finish("PHONG · Cheating: "+who+" đã chọn thẻ và chỉ số sẽ được cộng khi tính Overall",true);
+    }
+    /* ----- KHÁNH (giữ nguyên) ----- */
+    if(act==="ok"){if(type==="Gambler"?!rl.r:this.rlTargets(uid).length)return"Hãy dùng Blessing trước.";return finish(null,type==="Gambler")}
+    if(act==="spin"){
+      if(type!=="Gambler"||rl.r)return"Chỉ được quay một lần.";
+      rl.r=[0,1,2].map(()=>1+Math.floor(Math.random()*9));
+      if(rl.r[0]===rl.r[1]&&rl.r[1]===rl.r[2])p.cur.s=AyC_RealLife.split(rl.r[0]*111);
+      this.commit();return null;
+    }
+    const q=tid!==uid&&t.p[tid],c=q&&Number.isInteger(i)&&q.S[i];
+    if(act!=="use"||!c||c.sacrificed||c.blackholed)return"Mục tiêu không hợp lệ.";
+    if(type==="Sleep"){q.S[i]=Object.assign({},c,{s:c.s.map(v=>Math.round(v*7/10))});return finish("KHÁNH · Sleep: "+who+" làm "+c.n+" giảm 30% chỉ số")}
+    if(type!=="Talkative")return"Hành động không hợp lệ.";
+    const hand=own==null,m=hand?p.cur:p.S[own];
+    if(!m||m.sacrificed||m.blackholed)return"Thẻ của bạn không hợp lệ.";
+    q.S[i]=m;if(hand)p.cur=c;else p.S[own]=c;
+    p.rolled=p.rolled.map(x=>x.n===m.n?lite(c):x);q.rolled=q.rolled.map(x=>x.n===c.n?lite(m):x);
+    return finish("KHÁNH · Talkative: "+who+" đổi "+m.n+" ⇄ "+c.n);
+  },
+  rlAct(act,tid,i,own){
+    if(!this.active||this.pend)return;this.lock();
+    if(this.isHost){const r=this.hostRL(O.uid,act,tid,i,own,null);if(r)this.note(r);return}
+    const d={t:"rl",act},q=this.mine&&this.mine.rl?this.mine.rl.q:null;
+    if(tid)d.tx=tid;if(i!=null)d.i=i;if(own!=null)d.indices=[own];if(q!=null)d.s=String((q|0)%10);   // s: token của Blessing (1 ký tự) để Host loại intent trễ
+    this.send(d);
+  },
   handle(it){                                       // nghiệp vụ cho 1 intent ĐÃ xác thực. null = ok · chuỗi = bị luật game từ chối · ném lỗi = thất bại bất ngờ (đã có rollback + retry ở _runIntent)
     if(it.t==="roll")return this.hostRoll(it.uid);
     if(it.t==="place")return this.hostPlace(it.uid,it.i);
     if(it.t==="upg")return this.hostUpgrade(it.uid,it.act,it.indices);
+    if(it.t==="rl")return this.hostRL(it.uid,it.act,it.tx,it.i,it.indices?it.indices[0]:null,it.s);
     return"Hành động không hợp lệ.";
   },
   reject(uid,m){const p=this.T&&this.T.p[uid];if(!p)return;p.note={id:Date.now()+Math.random(),m};this.commit()},
@@ -4521,12 +4670,13 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const t=this.T,pl={};
     Object.keys(t.p).forEach(id=>{const p=t.p[id],pp=O.players[id];pl[id]={nm:pp?pp.name:"?",o:p.k,k:p.S.filter(Boolean).length,c:p.cur?1:0,r:p.rolled.map(x=>({n:x.n,e:x.e,se:x.se})),upg:p.upg?{done:!!p.upg.done,failed:!!p.upg.failed}:null}});
     const out={g:t.g,ph:t.ph,mode:G.getMode(),v:this.ver,pl};
+    if(G.getMode()==="real_life"&&t.rl&&t.rl.dis.length)out.dis=t.rl.dis.slice();   // chỉ số bị vô hiệu hóa: mọi thiết bị hiển thị giống nhau
     if(G.getMode()==="bugs"){out.bugLog=t.bugLog||[];out.chaos=t.chaos||{level:1,applied:0}}
     return out;
   },
   buildPriv(id){
     const t=this.T,p=t&&t.p[id];if(!p)return null;
-    return{g:t.g,S:p.S.map(c=>c?cardJ(c):null),cur:p.cur?cardJ(p.cur):null,pity:(G.getPity()[SIDES2[p.k]]|0),note:p.note||null,upg:p.upg?{failed:!!p.upg.failed,done:!!p.upg.done,awakened:!!p.upg.awakened,busy:!!p.upg.busy,lastResult:p.upg.lastResult||null,lastDelta:p.upg.lastDelta||null}:null};
+    return{g:t.g,rl:p.rl?Object.assign({},p.rl,{targets:this.rlTargets(id),dis:t.rl?t.rl.dis:[]}):null,S:p.S.map(c=>c?cardJ(c):null),cur:p.cur?cardJ(p.cur):null,pity:(G.getPity()[SIDES2[p.k]]|0),note:p.note||null,upg:p.upg?{failed:!!p.upg.failed,done:!!p.upg.done,awakened:!!p.upg.awakened,busy:!!p.upg.busy,lastResult:p.upg.lastResult||null,lastDelta:p.upg.lastDelta||null}:null};
   },
   commit(now){                                      // cập nhật giao diện của Host ngay, rồi ghi DB (gom các thay đổi sát nhau)
     if(!this.active||!this.isHost||!this.T)return;this.ver++;this.applyLocal();
@@ -4545,7 +4695,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     u.result=t.res||null;
     let bugState=null;
     try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.exportState)bugState=AyC_Bugs.exportState()}catch(e){bugState=null}
-    u.hostbak={j:JSON.stringify({g:t.g,ph:t.ph,seq:t.seq,pool:t.pool.map(c=>c.n),p:t.p,res:t.res||null,ver:this.ver,pity:G.getPity(),bugLog:t.bugLog||[],chaos:t.chaos||null,bugState:bugState,done:t.done||{}},repl),v:this.ver,r:O.meta.round||0};
+    u.hostbak={j:JSON.stringify({g:t.g,ph:t.ph,seq:t.seq,pool:t.pool.map(c=>c.n),p:t.p,res:t.res||null,ver:this.ver,pity:G.getPity(),bugLog:t.bugLog||[],chaos:t.chaos||null,bugState:bugState,done:t.done||{},rl:t.rl||null},repl),v:this.ver,r:O.meta.round||0};
     // pub + priv + result + hostbak(+T.done) đi trong 1 update NGUYÊN TỬ; chỉ khi server xác nhận mới xóa các intent đã ack trong bản ghi này
     const ackKeys=Array.from(this.iAwait),rid=O.rid;
     ref(R()+"/game").update(u).then(()=>{this.wFail=0;this._confirmIntents(ackKeys,rid)}).catch(e=>{console.warn("write",e);this._writeFailed()});
@@ -4567,7 +4717,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     this.pend=false;clearTimeout(this.pendT);
     if(!d){this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};this.syncCard();this.paintAll();return}
     if(d.g<this.g)return;if(d.g!==this.g)this.newGame(d.g);
-    this.mine={S:Array.from({length:5},(_,i)=>(d.S&&d.S[i])||null),cur:d.cur||null,pity:d.pity|0,upg:d.upg||null};
+    this.mine={S:Array.from({length:5},(_,i)=>(d.S&&d.S[i])||null),cur:d.cur||null,pity:d.pity|0,upg:d.upg||null,rl:d.rl||null};
     if(d.note&&d.note.id!==this.noteId){this.noteId=d.note.id;toast(d.note.m)}
     this.syncCard();this.paintAll();
   },
@@ -4716,7 +4866,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     this.paintAll();
   },
   /* ----- GIAO DIỆN ----- */
-  paintAll(){this.paintMsg();this.paintBoard();this.paintCtl();this.paintMini();this.paintTurn()},
+  paintAll(){if(!this.fx)AyC_RealLife.online(this.mine,this.noteId,(...a)=>this.rlAct(...a));this.paintMsg();this.paintBoard();this.paintCtl();this.paintMini();this.paintTurn()},
   paintMsg(){
     const m=$("msg"),y=$("pty"),p=this.pub,me=this.mine;if(!m)return;
     const n=me.S.filter(Boolean).length;let t;
@@ -4727,7 +4877,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     else if(n>=5){const all=Object.values(p.pl||{}),dn=all.filter(q=>(q.k|0)>=5).length;t="Bạn đã đủ 5 thẻ — chờ người khác ("+dn+"/"+all.length+" người xong)"}
     else t="Bấm QUAY THẺ để rút ("+(n+1)+"/5)";
     if(m.textContent!==t)m.textContent=t;
-    const md=G.getMode(),pre=md==="legendary"?"👑 ONLY LEGENDARY · ":md==="bugs"?"💥 CHAOS · ":md==="upgrade"?"⚡ UPGRADE · ":md==="reverse"?"⇄ REVERSE · ":"",h=G.config.pity.hardAt;
+    const md=G.getMode(),pre=md==="legendary"?"👑 ONLY LEGENDARY · ":md==="bugs"?"💥 CHAOS · ":md==="upgrade"?"⚡ UPGRADE · ":md==="reverse"?"⇄ REVERSE · ":md==="real_life"?"🧑 REAL LIFE · ":"",h=G.config.pity.hardAt;
     let py=p?pre+"Pity của bạn: "+me.pity+"/"+h+(me.pity>=h?" (lượt sau chắc chắn Epic+)":""):"";
     if(md==="bugs"&&p&&p.chaos)py=pre+"Chaos LV."+(p.chaos.level||1)+" · Bugs: "+(p.chaos.applied||0)+" · Pity: "+me.pity+"/"+h;
     if(y&&y.textContent!==py)y.textContent=py;
@@ -4793,7 +4943,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const can=!!(p&&p.ph==="draw"&&m.cur&&!this.fx&&!this.pend&&upgOk),n=m.S.filter(Boolean).length;
     const h='<div class="board A"><h2>Khu vực của bạn ('+n+'/5)</h2>'+K.map((k,i)=>{const c=m.S[i],cn=can&&!c;
       const label=c?(c.sacrificed?"Hiến tế":c.blackholed?"Black Hole":esc(c.n)):(cn?"Đặt vào đây":"Trống");
-      return'<button class="slot '+(c?"full":cn?"can":"")+(c&&c.sacrificed?" sac":"")+'" data-mine="1" data-i="'+i+'" '+(cn?"":"tabindex=-1")+'><span style="font-size:24px">'+(c?esc(c.e||"❓"):"➕")+'</span><span class="l">'+k+'<small>'+label+'</small></span></button>'}).join("")+'</div>';
+      return'<button class="slot '+(c?"full":cn?"can":"")+(c&&c.sacrificed?" sac":"")+'" data-mine="1" data-i="'+i+'" '+(cn?"":"tabindex=-1")+'><span style="font-size:24px">'+(c?esc(c.e||"❓"):"➕")+'</span><span class="l">'+k+(arr(p&&p.dis).includes(i)?" 🚫":"")+'<small>'+label+'</small></span></button>'}).join("")+'</div>';
     if(bd._h!==h){bd._h=h;bd.innerHTML=h}
   },
   paintCtl(){
@@ -4821,16 +4971,16 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const nmOf=id=>{const x=pl.find(z=>z.id===id);return x?x.nm:"?"};
     const head='<div class="rr rh" style="--n:'+N+'"><div class="k"></div>'+pl.map(x=>'<div class="pn'+(x.id===O.uid?" me":"")+'">'+esc(x.nm)+(x.id===O.uid?" (bạn)":"")+'</div>').join("")+'</div>';
     $("rows").innerHTML=head+K.map((k,i)=>{
-      const mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=pl.filter(x=>x.cards[i].v===mx).length===1;
-      return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+'</div>'+pl.map(x=>{const c=x.cards[i];
-        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="nmv"><span class="cn">'+esc(c.n)+'</span><span>(<span class="v" data-v="'+(r.rev&&c.o!=null?(+c.o)+" → "+c.v:c.v)+'">???</span>)</span></span></div>'}).join("")+'</div>'}).join("");
+      const off=arr(r.dis).includes(i),mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=!off&&pl.filter(x=>x.cards[i].v===mx).length===1;
+      return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+(off?" 🚫":"")+'</div>'+pl.map(x=>{const c=x.cards[i];
+        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="nmv"><span class="cn">'+esc(c.n)+'</span><span>(<span class="v" data-v="'+(off&&c.o!=null?(+c.o)+" 🚫":r.rev&&c.o!=null?(+c.o)+" → "+c.v:(c.o!=null&&c.v>c.o)?(+c.o)+" +"+(c.v-c.o)+" = "+c.v:c.v)+'">???</span>)</span></span></div>'}).join("")+'</div>'}).join("");
     const T=(f,t)=>this.rT.push(setTimeout(f,t));
     [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
     T(()=>{
       const names=win.map(nmOf).join(" & ");
       const t=r.reason==="draw"?(win.length===N?"🤝 HÒA HOÀN TOÀN!":"🤝 HÒA: "+esc(names)):"🏆 "+esc(names)+" THẮNG!";
       const f=$("fin");
-      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(r.rev?'<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
+      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(r.rev?'<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(arr(r.dis).length?'<div style="font:13px sans-serif;color:#ff6b9a;margin-top:4px">🚫 The Chosen One — '+arr(r.dis).map(i=>esc(K[i])).join(", ")+' không được tính</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
       f.style.display="block";flash();burst(f);
     },5*700+500);
   }
@@ -4931,6 +5081,346 @@ document.addEventListener("change",e=>{if(e.target&&e.target.id==="olMode")setMo
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="olJoin"&&e.key==="Enter"){const b=document.querySelector('#olOv [data-a="join"]');b&&b.click()}});
 window.addEventListener("pagehide",()=>{try{stopGames()}catch(e){}});
 window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
+})();
+</script>
+<style>
+#rlOv{position:fixed;inset:0;z-index:9999;background:#0b0716ee;display:flex;overflow:auto;padding:16px}
+#rlOv .bx{margin:auto;width:min(380px,100%);text-align:center;color:#fff;border:3px solid #ff4fa3;border-radius:20px;padding:18px;background:#1b1030;box-shadow:0 0 30px #ff4fa3aa}
+#rlOv button{display:block;width:100%;margin:8px 0}
+#rlOv .reel{display:flex;gap:8px;justify-content:center;margin:12px 0;padding:12px;border:6px dotted #ffd34d;border-radius:50% 50% 14px 14px}
+#rlOv .reel b{width:64px;line-height:84px;font-size:52px;background:#fff;color:#d3123f;border-radius:8px}
+#rlOv .opts{display:flex;gap:8px;justify-content:center;margin:10px 0}
+#rlOv .opts button{display:flex;flex-direction:column;align-items:center;gap:4px;width:auto;flex:1;min-width:0;margin:0;padding:8px 4px;font-size:12px}
+#rlOv .opts .art{width:min(84px,22vw)}
+#rlOv .opts b{font-size:13px;word-break:break-word}
+</style>
+<script>
+(function(){
+/* ===================== CẤU HÌNH ===================== */
+/* min   : số Blessing TỐI THIỂU mỗi ván (bắt buộc, không phụ thuộc xác suất).
+   chance: xác suất xuất hiện Blessing cho mỗi lượt random SAU KHI đã đủ `min` Blessing (mặc định 50%).
+   Chỉnh nhanh ở đây hoặc lúc chạy: AyC_RealLife.config.chance = 0.3 */
+const CFG={min:3,chance:.5};
+/* Thêm PHONG, KHÔI: thêm một mục vào PEOPLE, mỗi blessing có run(side, done). Pool tự cập nhật theo PEOPLE. */
+const PEOPLE=[
+ {name:"KHÁNH",blessings:[
+  {name:"Gambler",desc:"Quay 1 lần. 3 số giống nhau = tổng 5 chỉ số của thẻ vừa rút.",run:gambler},
+  {name:"Sleep",desc:"Giảm 30% cả 5 chỉ số của 1 nhân vật trên sân đối thủ.",run:sleep},
+  {name:"Talkative",desc:"Đổi 1 nhân vật của bạn với 1 nhân vật trên sân đối thủ.",run:talk}]},
+ {name:"KHA",blessings:[
+  {name:"Developer",desc:"Thay thẻ vừa random bằng 1 trong 3 thẻ Epic/Legendary ngẫu nhiên.",run:developer},
+  {name:"Calm",desc:"Giảm 50% cả 5 chỉ số của mọi thẻ đang trên sân (cả hai bên) và thẻ vừa random.",run:calm},
+  {name:"The Chosen One",desc:"Vô hiệu hóa 1 trong 5 chỉ số cho cả hai bên trong ván này.",run:chosen}]},
+ {name:"PHONG",blessings:[
+  {name:"Brilliant",desc:"Tăng 100% (×2) 1 chỉ số do bạn chọn của thẻ vừa random.",run:brilliant},
+  {name:"Toxic",desc:"Random lại thẻ vừa rút, rồi so độ hiếm với thẻ đối thủ: cao hơn +50%, thấp hơn −50% cả 5 chỉ số, bằng nhau giữ nguyên.",run:toxic},
+  {name:"Cheating",desc:"Chọn 1 thẻ trên sân và 1 chỉ số. Khi tính Overall cuối ván, thẻ đó nhận thêm tổng chỉ số tương ứng của mọi thẻ còn lại trên sân bạn.",run:cheating}]}];
+
+/* ===================== LÕI DÙNG CHUNG (Offline + Host online) ===================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const allIds=()=>{const a=[];PEOPLE.forEach((p,pi)=>p.blessings.forEach((b,bi)=>a.push(pi+":"+bi)));return a};
+const parse=id=>{const m=/^(\d+):(\d+)$/.exec(String(id));if(!m)return null;const p=PEOPLE[+m[1]],b=p&&p.blessings[+m[2]];return b?{pi:+m[1],bi:+m[2],p,b}:null};
+const typeOf=rl=>PEOPLE[rl.p].blessings[rl.b].name;
+/* Trạng thái Real Life của MỘT ván (chỉ reset khi bắt đầu ván mới):
+   seen: các Blessing đã XUẤT HIỆN (chỉ tính khi hoàn tất)   ok: trong đó những cái thực sự có hiệu lực
+   left: Pool còn lại (random không hoàn lại; dùng hết mới sang vòng mới)   wait: hàng đợi [{u,id}] chưa kích hoạt
+   last: Blessing hoàn tất gần nhất   dis: các chỉ số (0-4) bị The Chosen One vô hiệu hóa   log: nhật ký hiệu ứng   q: bộ đếm Blessing */
+/* chs: lựa chọn Cheating của PHONG [{u: người chơi/bên, n: tên thẻ, i: chỉ số 0-4}] — chỉ là DỮ LIỆU LỰA CHỌN; phép cộng được tính lúc Overall, không bao giờ ghi vào chỉ số thẻ */
+function fresh(){return{q:0,seen:[],ok:[],left:allIds(),wait:[],last:null,dis:[],log:[],chs:[]}}
+function norm(s){
+  if(!s||typeof s!=="object")return fresh();
+  const valid=new Set(allIds()),strs=x=>Array.isArray(x)?x.filter(v=>typeof v==="string"):[];
+  const r={q:s.q|0,seen:strs(s.seen),ok:strs(s.ok),left:strs(s.left).filter(i=>valid.has(i)),
+    wait:(Array.isArray(s.wait)?s.wait:[]).filter(w=>w&&valid.has(w.id)).map(w=>({u:w.u==null?"":String(w.u),id:w.id})),
+    last:typeof s.last==="string"?s.last:null,dis:(Array.isArray(s.dis)?s.dis:[]).filter((v,i,a)=>Number.isInteger(v)&&v>=0&&v<5&&a.indexOf(v)===i),
+    log:Array.isArray(s.log)?s.log.slice(-40):[],
+    chs:(Array.isArray(s.chs)?s.chs:[]).filter(e=>e&&typeof e.u==="string"&&typeof e.n==="string"&&Number.isInteger(e.i)&&e.i>=0&&e.i<5).map(e=>({u:e.u,n:e.n,i:e.i})).slice(-20)};
+  allIds().forEach(id=>{if(!r.seen.includes(id)&&!r.left.includes(id))r.left.push(id)});   // Blessing mới thêm vào PEOPLE → tự vào Pool
+  if(!r.left.length)r.left=allIds().filter(x=>x!==r.last);
+  return r;
+}
+/* ctx: {cur: đang cầm thẻ vừa random, opp: có thẻ đối thủ trên sân, cand: số thẻ Epic/Legendary còn trong kho, dis: số chỉ số đã bị vô hiệu hóa,
+         own: số thẻ hợp lệ của MÌNH trên sân, pool: số thẻ còn trong kho, pair: (offline) có thẻ vừa random của đối thủ để so độ hiếm} */
+function eligible(id,c){
+  const e=parse(id);if(!e||!c||!c.cur)return false;
+  switch(e.b.name){
+    case"Sleep":case"Talkative":return !!c.opp;                    // cần thẻ đối thủ trên sân, nếu không Blessing vô nghĩa
+    case"Developer":return (c.cand|0)>=3;                          // cần đủ 3 thẻ Epic/Legendary thật trong kho
+    case"The Chosen One":return (c.dis|0)<4;                       // luôn còn ít nhất 1 chỉ số được tính
+    case"Toxic":return (c.pool|0)>=1&&(!!c.opp||!!c.pair);         // cần thẻ để random lại trong kho + một thẻ đối thủ để so độ hiếm
+    case"Cheating":return (c.own|0)>=1;                            // cần ít nhất 1 thẻ của mình đã đặt trên sân (không có thì không bị chọn, không gián đoạn lượt random)
+    default:return true;
+  }
+}
+function pickOne(st,ctx,reserved){
+  const pool=st.left.filter(id=>!reserved.includes(id)&&eligible(id,ctx));
+  if(!pool.length)return null;
+  const by={};pool.forEach(id=>{const p=id.split(":")[0];(by[p]=by[p]||[]).push(id)});
+  return pick(by[pick(Object.keys(by))]);                          // chọn người trước (KHÁNH/KHA...), rồi chọn Blessing của người đó trong Pool
+}
+/* Quyết định các Blessing cho một lượt random. Trả về mảng id (chưa ghi vào state):
+   - chưa đủ min: BẮT BUỘC kích hoạt (mỗi lượt 1 cái; nếu số lượt còn lại không đủ thì dồn phần thiếu vào hàng đợi, chạy sau Blessing đầu)
+   - đã đủ min  : xác suất CFG.chance
+   inprog: id đang chạy dở; st.wait: id đang chờ — cả hai đều được tính là "đã hứa" và không bị chọn lại. */
+function choose(st,ctx,inprog,rollsLeft){
+  const res=(inprog||[]).concat(st.wait.map(w=>w.id));
+  const need=Math.max(0,CFG.min-(st.seen.length+res.length));
+  let k=need>0?1+Math.max(0,need-1-Math.max(0,rollsLeft|0)):(Math.random()<CFG.chance?1:0);
+  const out=[];
+  while(k-->0){const id=pickOne(st,ctx,res.concat(out));if(!id)break;out.push(id)}
+  return out;
+}
+/* Hoàn tất một Blessing (không gọi khi lỗi/hủy → Blessing đó KHÔNG bị tính và vẫn nằm trong Pool). eff=false: mất tác dụng */
+function done(st,id,eff){
+  if(!st||!parse(id))return false;
+  const i=st.left.indexOf(id);if(i>=0)st.left.splice(i,1);
+  st.seen.push(id);if(eff!==false)st.ok.push(id);st.last=id;
+  if(!st.left.length)st.left=allIds().filter(x=>x!==id);           // đã dùng hết Pool → vòng mới, không lặp liền kề
+  return true;
+}
+/* PHONG · Cheating — hàm THUẦN, chỉ gọi lúc tính Overall (offline compare() và Host hostCompare()).
+   chs: lựa chọn của MỘT người chơi/bên; board: 5 ô của người đó; val(c,i): giá trị chỉ số i của thẻ c.
+   Trả về mảng 5 phần tử: điểm cộng thêm cho từng Ô. Overall của game chỉ lấy chỉ số i của thẻ nằm ở ô i,
+   nên phần cộng chỉ có hiệu lực khi thẻ được chọn nằm đúng ô của chỉ số được chọn. Không đổi dữ liệu thẻ, không giữ trạng thái → tính lại bao nhiêu lần cũng ra cùng kết quả. */
+function bonuses(chs,board,val){
+  const out=[0,0,0,0,0],okc=c=>!!c&&!c.sacrificed&&!c.blackholed;
+  (Array.isArray(chs)?chs:[]).forEach(e=>{
+    if(!e||!Number.isInteger(e.i)||e.i<0||e.i>4)return;
+    const j=board.findIndex(c=>okc(c)&&c.n===e.n);        // thẻ được chọn còn trên sân của chính người đó (nếu đã bị đổi đi thì mất tác dụng)
+    if(j<0||j!==e.i)return;
+    let sum=0;board.forEach((c,k)=>{if(k!==j&&okc(c))sum+=Number(val(c,e.i))||0});   // mọi thẻ hợp lệ còn lại, không cố định 4
+    out[j]+=sum;
+  });
+  return out;
+}
+function split(total){
+  const cut=[0,total];for(let i=0;i<4;i++)cut.push(Math.floor(Math.random()*(total+1)));
+  cut.sort((a,b)=>a-b);return cut.slice(1).map((v,i)=>v-cut[i]);
+}
+
+/* ===================== OFFLINE ===================== */
+let ST=fresh(),ov,head;
+const reset=()=>{ST=fresh()};
+const offDis=()=>(window.G&&G.getMode&&G.getMode()==="real_life")?ST.dis.slice():[];
+const isOff=i=>offDis().includes(i);
+const offBonus=s=>(window.G&&G.getMode&&G.getMode()==="real_life"&&S[s])?bonuses(ST.chs.filter(e=>e.u===s),S[s],(c,i)=>G.statOf(c,i)):[0,0,0,0,0];   // PHONG · Cheating: điểm cộng theo ô, chỉ để compare() cộng lúc Overall
+const other=s=>s==="A"?"B":"A", label=s=>s==="A"?"Bên Trái":"Bên Phải";
+function screen(html,choices){
+  ov.innerHTML='<div class="bx">'+head+html+'</div>';
+  choices.forEach(([text,fn])=>{const b=document.createElement("button");b.textContent=text;
+    b.onclick=()=>{ov.querySelectorAll("button").forEach(x=>x.disabled=true);fn()};ov.firstChild.appendChild(b)});
+}
+const end=(msg,done)=>screen("<p>"+msg+"</p>",[["Tiếp tục",done]]);
+const RLAB={epic:"Epic",legendary:"Legendary"};
+function tiles(msg,list,onPick){                                    // list: [{n,e,se,image,r}] — chỉ tên/ảnh/độ hiếm, KHÔNG hiện chỉ số
+  ov.innerHTML='<div class="bx">'+head+'<p>'+msg+'</p><div class="opts">'+list.map((c,i)=>'<button type="button" data-o="'+i+'">'+art(c)+'<b>'+esc(c.n)+'</b><small>'+esc(RLAB[c.r]||"")+'</small></button>').join("")+'</div></div>';
+  ov.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ov.querySelectorAll("button").forEach(x=>x.disabled=true);onPick(+b.dataset.o)});
+}
+function statScreen(dis,onPick){                                    // 5 chỉ số → chọn → xác nhận
+  screen("<p>Chọn 1 chỉ số để vô hiệu hóa cho cả hai bên:</p>",[0,1,2,3,4].filter(i=>!dis.includes(i)).map(i=>[K[i],()=>
+    screen("<p>Vô hiệu hóa <b>"+esc(K[i])+"</b>?<br><small>Chỉ số này không được tính vào Overall/kết quả của ván này.</small></p>",
+      [["✅ Xác nhận",()=>onPick(i)],["↩ Chọn lại",()=>statScreen(dis,onPick)]])]));
+}
+const onBoard=s=>S[s].map((c,i)=>({c,i,s})).filter(x=>x.c&&!x.c.sacrificed);
+const cands=()=>pool.filter(c=>{const r=G.trueRarityOf(c);return r==="epic"||r==="legendary"});
+function chooseTarget(side,done,next){
+  const o=other(side),list=onBoard(o);
+  if(!list.length)return end("Sân đối thủ chưa có nhân vật nên Blessing mất tác dụng.",()=>done(false));
+  screen("<p>Chọn nhân vật của "+label(o)+"</p>",list.map(x=>[x.c.n+" (ô "+K[x.i]+")",()=>next(x)]));
+}
+function spin(r,cb){
+  const els=[...ov.querySelectorAll(".reel b")];let t=0;
+  const id=setInterval(()=>{t++;els.forEach((e,i)=>e.textContent=t>=14+i*7?r[i]:1+(t+i*3)%9);if(t>=28){clearInterval(id);cb()}},80);
+}
+function gambler(side,done){
+  screen('<div class="reel"><b>?</b><b>?</b><b>?</b></div>',[["🎰 QUAY (1 lần)",()=>{
+    const r=[0,1,2].map(()=>1+Math.floor(Math.random()*9));
+    spin(r,()=>{
+      const win=r[0]===r[1]&&r[1]===r[2],total=r[0]*111;
+      if(win){cur[side].s=split(total);card(side,cur[side])}
+      setTimeout(()=>end(r.join(" - ")+(win?" · JACKPOT! "+cur[side].n+" có tổng "+total+" điểm":" · Không trúng"),done),500);
+    });
+  }]]);
+}
+function sleep(side,done){
+  chooseTarget(side,done,x=>{
+    /* tạo bản sao mới, không sửa dữ liệu gốc */
+    S[x.s][x.i]=Object.assign({},x.c,{s:x.c.s.map(v=>Math.round(v*7/10))});
+    end("😴 "+x.c.n+" bị giảm 30% mọi chỉ số.",done);
+  });
+}
+function talk(side,done){
+  chooseTarget(side,done,x=>{
+    const mine=onBoard(side).concat({c:cur[side],hand:true,s:side});
+    screen("<p>Chọn nhân vật của bạn để trao đổi</p>",mine.map(m=>[m.c.n+(m.hand?" (vừa rút)":" (ô "+K[m.i]+")"),()=>{
+      S[x.s][x.i]=m.c;
+      if(m.hand){cur[side]=x.c;card(side,x.c)}else S[side][m.i]=x.c;
+      end("🗣️ Đã đổi "+m.c.n+" ⇄ "+x.c.n,done);
+    }]));
+  });
+}
+/* KHA · Developer: 3 thẻ Epic/Legendary THẬT lấy từ kho chưa dùng (pool); chọn đúng 1 để thay thẻ vừa random.
+   Thẻ chọn bị lấy khỏi kho; 2 thẻ còn lại chỉ là xem trước nên nằm nguyên trong kho; thẻ gốc đã rút vẫn tính là đã dùng. */
+function developer(side,done){
+  const old=cur[side],opts=shuffle(cands()).slice(0,3);
+  if(!opts.length)return end("Không còn thẻ Epic/Legendary nào trong kho — Blessing mất tác dụng.",()=>done(false));
+  tiles("Chọn 1 thẻ để thay <b>"+esc(old.n)+"</b>:",opts.map(c=>Object.assign({},c,{r:G.trueRarityOf(c)})),i=>{
+    const ch=opts[i];
+    if(!ch||!pool.includes(ch))return end("Lựa chọn không hợp lệ — Blessing bị hủy, không tính là đã xuất hiện.",()=>{done(null)});
+    cur[side]=cloneChar(ch);pool=pool.filter(x=>x!==ch);card(side,cur[side]);
+    ST.log.push({b:"Developer",at:ST.seen.length,from:old.n,to:ch.n});
+    end("🧑‍💻 "+old.n+" được thay bằng "+ch.n+" ("+G.label(ch)+").",done);
+  });
+}
+/* KHA · Calm: ×0.5 cả 5 chỉ số của mọi thẻ đang trên sân (2 bên) + thẻ vừa random của lượt này. Chạy ĐÚNG 1 lần, thay bằng bản sao mới
+   (không sửa dữ liệu gốc); thẻ đặt sau đó hoặc còn trong kho không bị ảnh hưởng. Làm tròn như Sleep (Math.round). */
+function calm(side,done){
+  const half=c=>Object.assign({},c,{s:c.s.map(v=>Math.round(v*.5))});let n=0;
+  ["A","B"].forEach(s=>{
+    S[s].forEach((c,i)=>{if(c&&!c.sacrificed){S[s][i]=half(c);n++}});
+    if(cur&&cur[s]){cur[s]=half(cur[s]);n++}
+  });
+  ST.log.push({b:"Calm",at:ST.seen.length,k:n});
+  card("A",cur.A);card("B",cur.B);
+  end("🧘 Calm: "+n+" thẻ giảm 50% mọi chỉ số.",done);
+}
+/* KHA · The Chosen One: đánh dấu 1 chỉ số bị vô hiệu hóa (ST.dis). KHÔNG sửa chỉ số của thẻ; compare() bỏ qua chỉ số đó. */
+function chosen(side,done){
+  statScreen(ST.dis,i=>{
+    if(ST.dis.includes(i))return end("Chỉ số này đã bị vô hiệu hóa trước đó.",()=>done(false));
+    ST.dis.push(i);ST.log.push({b:"The Chosen One",at:ST.seen.length,i});
+    end("🚫 <b>"+esc(K[i])+"</b> bị vô hiệu hóa cho cả hai bên trong ván này.",done);
+  });
+}
+/* ===== PHONG ===== */
+const RARN={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"},RANKV={common:0,uncommon:1,rare:2,epic:3,legendary:4};
+const rarN=c=>RARN[G.trueRarityOf(c)]||"?";
+function statPick(msg,sure,onPick){                                  // chọn 1 trong 5 chỉ số → xác nhận (dùng cho Brilliant)
+  const step=()=>screen("<p>"+msg+"</p>",[0,1,2,3,4].map(i=>[K[i],()=>
+    screen("<p>"+sure(i)+"</p>",[["✅ Xác nhận",()=>onPick(i)],["↩ Chọn lại",step]])]));
+  step();
+}
+function cheatPick(list,onPick){                                     // list: [{n,i}] i = ô của thẻ; chọn thẻ → chọn chỉ số → xác nhận
+  const cardStep=()=>screen("<p>Chọn 1 nhân vật đang trên sân của bạn:</p>",list.map(x=>[x.n+" (ô "+K[x.i]+")",()=>statStep(x)]));
+  const statStep=x=>screen("<p>Chọn 1 chỉ số cho <b>"+esc(x.n)+"</b>:<br><small>Cuối ván, thẻ này nhận thêm tổng chỉ số đó của mọi thẻ còn lại trên sân bạn. Overall chỉ tính chỉ số <b>"+esc(K[x.i])+"</b> của thẻ này (đang ở ô "+esc(K[x.i])+").</small></p>",
+    [0,1,2,3,4].map(j=>[K[j]+(j===x.i?" ✔ (được tính)":""),()=>sure(x,j)]).concat([["↩ Chọn lại thẻ",cardStep]]));
+  const sure=(x,j)=>screen("<p>Dùng <b>"+esc(K[j])+"</b> cho <b>"+esc(x.n)+"</b>?"+(j!==x.i?"<br><small>⚠ Thẻ này nằm ở ô "+esc(K[x.i])+" nên phần cộng thêm sẽ không được tính vào Overall.</small>":"")+"</p>",
+    [["✅ Xác nhận",()=>onPick(x,j)],["↩ Chọn lại",()=>statStep(x)]]);
+  cardStep();
+}
+/* PHONG · Brilliant: ×2 đúng 1 chỉ số của thẻ vừa random (cur[side]). Thay bằng bản sao mới (không sửa dữ liệu gốc của thẻ trong C), không chặn ở 100. Chỉ chạy 1 lần (fin của hàng đợi + nút bị khóa sau khi bấm). */
+function brilliant(side,done){
+  if(!cur||!cur[side])return end("Không có thẻ vừa random để tăng — Blessing mất tác dụng.",()=>done(false));
+  const c0=cur[side];
+  statPick("Chọn 1 chỉ số của <b>"+esc(c0.n)+"</b> để tăng 100%:",i=>"Tăng 100% <b>"+esc(K[i])+"</b> của "+esc(c0.n)+"?<br><small>Chỉ số này sẽ nhân đôi (×2); các chỉ số khác giữ nguyên.</small>",i=>{
+    const c=cur[side];if(!c)return end("Không có thẻ để tăng — Blessing bị hủy.",()=>done(null));
+    const from=Number(c.s[i])||0;
+    cur[side]=Object.assign({},c,{s:c.s.map((v,k)=>k===i?(Number(v)||0)*2:v)});card(side,cur[side]);
+    ST.log.push({b:"Brilliant",at:ST.seen.length,c:c.n,i,from,to:from*2});
+    end("✨ <b>"+esc(c.n)+"</b>: "+esc(K[i])+" tăng 100% (×2).",done);   // màn hình chung: không lộ giá trị chỉ số (thẻ vẫn hiện ???)
+  });
+}
+/* PHONG · Toxic: random lại bằng ĐÚNG cơ chế gacha hiện tại (pickTier/pickChar trên kho thật), thẻ mới THAY thẻ vừa random (thẻ cũ không quay lại kho, như Developer).
+   So độ hiếm thật (G.trueRarityOf) của thẻ mới — TRƯỚC khi đổi chỉ số — với thẻ đối thủ. Cao hơn ×1.5, thấp hơn ×0.5, bằng nhau giữ nguyên. Làm tròn như Sleep/Calm. */
+function toxicRun(side,oc,done){
+  const old=cur[side];
+  if(!old)return end("Không có thẻ vừa random — Blessing mất tác dụng.",()=>done(false));
+  if(!pool.length)return end("Kho thẻ đã hết — Blessing mất tác dụng.",()=>done(false));
+  const pk=G.pickChar(pool,G.pickTier(side));
+  if(!pk)return end("Kho thẻ đã hết — Blessing mất tác dụng.",()=>done(false));
+  const nc=cloneChar(pk);pool=pool.filter(x=>x!==pk);
+  const nr=G.trueRarityOf(nc),orr=G.trueRarityOf(oc),m=RANKV[nr]>RANKV[orr]?1.5:RANKV[nr]<RANKV[orr]?.5:1;
+  if(m!==1)nc.s=nc.s.map(v=>Math.round((Number(v)||0)*m));
+  cur[side]=nc;card(side,nc);G.showPity();
+  ST.log.push({b:"Toxic",at:ST.seen.length,from:old.n,to:nc.n,vs:oc.n,m});
+  end("☠️ "+esc(old.n)+" → <b>"+esc(nc.n)+"</b> ("+RARN[nr]+") so với "+esc(oc.n)+" ("+RARN[orr]+"): "+(m>1?"cao hơn → +50% cả 5 chỉ số":m<1?"thấp hơn → −50% cả 5 chỉ số":"bằng nhau → giữ nguyên chỉ số")+".",done);
+}
+function toxic(side,done){
+  const o=other(side),oc=cur&&cur[o];
+  if(oc)return screen("<p>Thẻ của bạn sẽ được random lại, rồi so độ hiếm với thẻ <b>"+esc(oc.n)+"</b> ("+rarN(oc)+") mà "+label(o)+" vừa random.</p>",[["☠️ Random lại",()=>toxicRun(side,oc,done)]]);
+  const list=onBoard(o);                                             // không có thẻ ghép cặp → chọn 1 thẻ hợp lệ đang trên sân đối thủ
+  if(!list.length)return end("Đối thủ chưa có nhân vật để so sánh nên Blessing mất tác dụng.",()=>done(false));
+  screen("<p>Chọn thẻ của "+label(o)+" để so độ hiếm:</p>",list.map(x=>[x.c.n+" ("+rarN(x.c)+")",()=>toxicRun(side,x.c,done)]));
+}
+/* PHONG · Cheating: CHỈ ghi lựa chọn vào ST.chs. Không sửa chỉ số thẻ nào; compare() cộng lúc tính Overall qua offBonus(). */
+function cheating(side,done){
+  const list=onBoard(side).map(x=>({n:x.c.n,i:x.i}));
+  if(!list.length)return end("Sân của bạn chưa có nhân vật nào nên Blessing mất tác dụng.",()=>done(false));
+  cheatPick(list,(x,j)=>{
+    const ok=onBoard(side).some(y=>y.c.n===x.n);                     // thẻ vẫn còn trên sân
+    if(!ok)return end("Thẻ đã chọn không còn trên sân — Blessing bị hủy.",()=>done(null));
+    ST.chs.push({u:side,n:x.n,i:j});ST.log.push({b:"Cheating",at:ST.seen.length,c:x.n,i:j});
+    end("🃏 <b>"+esc(x.n)+"</b> sẽ nhận thêm tổng <b>"+esc(K[j])+"</b> của các thẻ còn lại khi tính Overall.",done);
+  });
+}
+function afterRoll(){
+  if(!cur)return;
+  const side=pick(["A","B"]);
+  const ctx={cur:true,opp:onBoard(other(side)).length>0,cand:cands().length,dis:ST.dis.length,own:onBoard(side).length,pool:pool.length,pair:!!(cur&&cur[other(side)])};
+  const rollsLeft=5-S.A.filter(Boolean).length-1;                   // số lượt random còn lại SAU lượt này
+  const ids=choose(ST,ctx,[],rollsLeft);
+  if(!ids.length)return;
+  ST.wait=ST.wait.concat(ids.map(id=>({u:"",id})));
+  busy=true;render();
+  ov=document.createElement("div");ov.id="rlOv";document.body.appendChild(ov);
+  const next=()=>{
+    const w=ST.wait[0];
+    if(!w){ov.remove();busy=false;render();return}                  // hết hàng đợi = hết chuỗi → trả điều khiển cho game
+    const e=parse(w.id);
+    head="<h2>"+e.p.name+" · "+e.b.name+"</h2><small>Dành cho "+label(side)+"</small>";
+    let closed=false;
+    const fin=eff=>{if(closed)return;closed=true;ST.wait.shift();if(eff!==null)done(ST,w.id,eff);next()};   // eff===null: bị hủy → không tính
+    screen("<p>"+e.b.desc+"</p>",[["Kích hoạt",()=>{
+      try{e.b.run(side,fin)}catch(x){console.warn("Blessing lỗi",x);closed=true;ST.wait.shift();end("Blessing bị lỗi và bị hủy — không tính là đã xuất hiện.",next)}}]]);
+  };
+  next();
+}
+
+/* ===================== ONLINE · giao diện người chơi (Host quyết định, client chỉ gửi lựa chọn) ===================== */
+let sig="";
+function online(mine,note,send){
+  const rl=mine.rl,key=rl?JSON.stringify([rl,note,mine.cur&&mine.cur.id]):"";
+  if(!rl){if(sig){sig="";const e=document.getElementById("rlOv");if(e)e.remove()}return}
+  if(key===sig||!mine.cur)return;sig=key;
+  ov=document.getElementById("rlOv")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"rlOv"}));
+  const b=PEOPLE[rl.p].blessings[rl.b],T=rl.targets||[];
+  head="<h2>"+PEOPLE[rl.p].name+" · "+b.name+"</h2><p>"+b.desc+"</p>";
+  const ok=["Tiếp tục",()=>send("ok")];
+  if(b.name==="Gambler"){
+    const reel='<div class="reel"><b>?</b><b>?</b><b>?</b></div>';
+    if(!rl.r)return screen(reel,[["🎰 QUAY (1 lần)",()=>send("spin")]]);
+    screen(reel,[]);const h=head;
+    return spin(rl.r,()=>{if(sig!==key)return;const r=rl.r;head=h;screen("<p>"+r.join(" - ")+(r[0]===r[1]&&r[1]===r[2]?" · JACKPOT! Tổng "+r[0]*111:" · Không trúng")+"</p>",[ok])});
+  }
+  if(b.name==="Developer"){
+    const o=(rl.o||[]).map(x=>Object.assign({image:(C.find(c=>c.n===x.n)||{}).image},x));
+    if(!o.length)return screen("<p>Không có thẻ để chọn.</p>",[ok]);
+    return tiles("Chọn 1 thẻ để thay thẻ vừa rút:",o,i=>send("pick",null,i));
+  }
+  if(b.name==="Calm")return screen("",[["Kích hoạt",()=>send("use")]]);
+  if(b.name==="The Chosen One")return statScreen(rl.dis||[],i=>send("stat",null,i));
+  if(b.name==="Brilliant")return statPick("Chọn 1 chỉ số của thẻ vừa rút để tăng 100%:",i=>"Tăng 100% <b>"+esc(K[i])+"</b> (×2)?<br><small>Các chỉ số khác giữ nguyên.</small>",i=>send("stat",null,i));
+  if(b.name==="Toxic"){                                              // chọn đối thủ → chọn thẻ đối thủ → Host random lại + so độ hiếm (client không tự random)
+    if(!T.length)return screen("<p>Đối thủ chưa có nhân vật trên sân nên Blessing mất tác dụng.</p>",[ok]);
+    const pickOpp=()=>screen("<p>Chọn đối thủ để so độ hiếm:</p>",T.map(q=>[q.nm,()=>screen("<p>Chọn thẻ của <b>"+esc(q.nm)+"</b> để so độ hiếm:</p>",q.c.map(c=>[c.n,()=>
+      screen("<p>Random lại thẻ vừa rút rồi so độ hiếm với <b>"+esc(c.n)+"</b> của "+esc(q.nm)+"?</p>",[["✅ Xác nhận",()=>send("use",q.id,c.i)],["↩ Chọn lại",pickOpp]])]).concat([["↩ Chọn lại đối thủ",pickOpp]]))]));
+    return pickOpp();
+  }
+  if(b.name==="Cheating"){
+    const own=(mine.S||[]).map((x,i)=>x&&!x.sacrificed&&!x.blackholed?{n:x.n,i}:null).filter(Boolean);
+    if(!own.length)return screen("<p>Sân của bạn chưa có nhân vật nào nên Blessing mất tác dụng.</p>",[ok]);
+    return cheatPick(own,(x,j)=>send("use",null,j,x.i));
+  }
+  if(!T.length)return screen("<p>Đối thủ chưa có nhân vật trên sân.</p>",[ok]);
+  screen("<p>Chọn đối thủ</p>",T.map(q=>[q.nm,()=>screen("<p>Chọn nhân vật của đối thủ</p>",q.c.map(c=>[c.n,()=>{
+    if(b.name==="Sleep")return send("use",q.id,c.i);
+    const own=mine.S.map((x,i)=>x&&!x.sacrificed&&!x.blackholed?[x.n,()=>send("use",q.id,c.i,i)]:null).filter(Boolean);
+    screen("<p>Chọn nhân vật của bạn</p>",own.concat([[mine.cur.n+" (vừa rút)",()=>send("use",q.id,c.i,null)]]));
+  }]))]));
+}
+window.AyC_RealLife={afterRoll,online,reset,offDis,isOff,offBonus,bonuses,config:CFG,people:PEOPLE,split,typeOf,fresh,norm,choose,eligible,done,parse};
 })();
 </script>
 </body>
