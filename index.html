@@ -1004,22 +1004,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 #legMode.on{background:linear-gradient(135deg,#FFD76A,#c15bff);color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
 #legMode.bugs{background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88}
 #legMode.upgrade{background:linear-gradient(135deg,#34c8ff,#1a6bff);color:#fff;box-shadow:0 4px 0 #0a3a8a,0 0 14px #34c8ff88}
-/* ===== REVERSE MODE: chỉ số = 100 − gốc (chỉ tính động, không ghi đè dữ liệu) ===== */
-#legMode.reverse{background:linear-gradient(90deg,#00e5c7 0%,#00e5c7 48%,#ff3d9a 52%,#ff3d9a 100%);color:#08061a;box-shadow:0 4px 0 #3a0a2a,0 0 14px #ff3d9a88}
-#revBar{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px auto 4px;padding:8px 14px;max-width:760px;border-radius:12px;
-  background:linear-gradient(90deg,#00e5c71f,#0b0a24 45%,#0b0a24 55%,#ff3d9a1f);border:1px solid #00e5c755;border-right-color:#ff3d9a88;font:13px/1.3 sans-serif;color:var(--tx)}
-#revBar .rv-t{font:900 18px Impact,"Arial Black",sans-serif;letter-spacing:1px;background:linear-gradient(90deg,#00e5c7,#ff3d9a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#revBar .rv-t i{display:inline-block;transform:scaleX(-1);font-style:normal;color:#00e5c7}
-#revBar .rv-ex{display:flex;gap:4px;flex-wrap:wrap}
-#revBar .rv-ex span{padding:2px 6px;border-radius:6px;background:#ffffff10;font:700 11px monospace;white-space:nowrap}
-#revBar .rv-ex b{color:#ff3d9a}#revBar .rv-ex em{color:#00e5c7;font-style:normal}
-html.mode-reverse #revBar{display:flex}
-html.mode-reverse h1{background:linear-gradient(90deg,#00e5c7,var(--tx) 40%,var(--tx) 60%,#ff3d9a);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.mode-reverse .vs{display:inline-block;transform:scaleX(-1);background:linear-gradient(90deg,#00e5c7,#ff3d9a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card .rv-tag{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;font:900 11px Impact,sans-serif;letter-spacing:.5px;color:#08061a;background:linear-gradient(90deg,#00e5c7,#ff3d9a)}
-.rvo{display:none;margin-left:4px;font:700 11px sans-serif;color:var(--mut)}.rvo s{color:#ff3d9a;opacity:.85}
-.shown .rvo{display:inline}
-.rv-fin{font:13px sans-serif;margin-top:4px;color:#00e5c7}
+#legMode.reverse{background:linear-gradient(135deg,#00e5c7,#ff3d9a);color:#fff;box-shadow:0 4px 0 #6b0a3a,0 0 14px #ff3d9a88}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
 /* ===== GACHA EFFECTS ON/OFF (nút #fxToggle) — chỉ ảnh hưởng hiệu ứng hình ảnh gacha, lưu localStorage "ayc_gacha_fx" ===== */
 #fxToggle{margin:4px 0;padding:8px 14px;font-size:13px;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s;white-space:nowrap}
@@ -1185,7 +1170,6 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
 <div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <button id="legMode" type="button" aria-pressed="false">👑 Mode: Thường</button> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
-<div id="revBar" role="note" aria-label="Reverse Mode"><span class="rv-t"><i>⇄</i> REVERSE MODE ⇄</span><span>Mạnh hóa yếu, yếu hóa mạnh — mọi chỉ số = <b>100 − gốc</b></span><span class="rv-ex"><span><b>100</b>→<em>0</em></span><span><b>75</b>→<em>25</em></span><span><b>50</b>→<em>50</em></span><span><b>25</b>→<em>75</em></span><span><b>0</b>→<em>100</em></span></span></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -1332,7 +1316,7 @@ function card(s,c,spin){
   const el=$("c"+s);
   if(!c&&typeof G!=="undefined")G.clear(s);
   const cc=shell(el);
-  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${!spin&&typeof G!=="undefined"&&G.isReverse&&G.isReverse()?`<span class="rv-tag" title="Chỉ số = 100 − gốc">⇄ REVERSED</span>`:""}${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${(window.AYC_SIDE_LABEL&&AYC_SIDE_LABEL(s))||(s==="A"?"Bên Trái":"Bên Phải")}</div>`;
+  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${(window.AYC_SIDE_LABEL&&AYC_SIDE_LABEL(s))||(s==="A"?"Bên Trái":"Bên Phải")}</div>`;
 }
 function render(){
   const ready=phase==="draw"&&!busy&&!cur;
@@ -1492,10 +1476,10 @@ function compare(){
   if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}
   $("rows").innerHTML=rows.map(r=>{
     const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':"";
-    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span>${r.x?r.x.n:"—"} (<span class="v" data-v="${r.u}">???</span>${inRev&&r.x?`<span class="rvo" title="Chỉ số gốc">⇄ gốc <s>${r.ou}</s></span>`:""})${skip}</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}">(<span class="v" data-v="${r.v}">???</span>${inRev&&r.y?`<span class="rvo" title="Chỉ số gốc">⇄ gốc <s>${r.ov}</s></span>`:""}) ${r.y?r.y.n:"—"}<span class="th">${art(r.y)}</span></div></div>`;
+    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span>${r.x?r.x.n:"—"} (<span class="v" data-v="${inRev&&r.x?r.ou+" → "+r.u:r.u}">???</span>)${skip}</div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}">(<span class="v" data-v="${inRev&&r.y?r.ov+" → "+r.v:r.v}">???</span>) ${r.y?r.y.n:"—"}<span class="th">${art(r.y)}</span></div></div>`;
   }).join("");
   const els=[...document.querySelectorAll(".row")];
-  els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;d.classList.add("shown");if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
+  els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
   for(let i=0;i<5;i++){
     if(ignoreIdx===i)continue;
     const u=slotScore(S.A[i],i),v=slotScore(S.B[i],i);
@@ -1533,7 +1517,7 @@ function compare(){
     if(ignoreIdx>=0)extra+=`<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">Checksum Failure: ${K[ignoreIdx]} không tính</div>`;
     if(cap80)extra+=`<div style="font:13px sans-serif;color:#ffd34d;margin-top:4px">Critical Threshold: chỉ số &gt;80 tính =80</div>`;
     if(mods.ruleCorruption)extra+=`<div style="font:13px sans-serif;color:#ff2a1f;margin-top:4px">⚠ RULES CORRUPTED — so theo chỉ số cao nhất</div>`;
-    if(inRev)extra+=`<div class="rv-fin">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>`;
+    if(inRev)extra+=`<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>`;
     if(mods.suddenDeath)extra+=`<div style="font:13px sans-serif;color:#34c8ff;margin-top:4px">Sudden Death Protocol đang hiệu lực</div>`;
     const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: Trái ${ta} - Phải ${tb} · Ô thắng: Trái ${wa} - Phải ${wb}</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">${why}</div>${extra}`;f.style.display="block";
     flash();burst(f);
@@ -2252,7 +2236,6 @@ function statOf(c,i){const v=Number(c&&Array.isArray(c.s)?c.s[i]:0)||0;return MO
 function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
   if(m!=="normal"&&m!=="legendary"&&m!=="bugs"&&m!=="upgrade"&&m!=="reverse")m="normal";
   MODE=m;
-  document.documentElement.classList.toggle("mode-reverse",MODE==="reverse");
   const b=$("legMode");
   if(b){
     b.classList.toggle("on",MODE==="legendary");
@@ -4801,14 +4784,14 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     $("rows").innerHTML=head+K.map((k,i)=>{
       const mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=pl.filter(x=>x.cards[i].v===mx).length===1;
       return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+'</div>'+pl.map(x=>{const c=x.cards[i];
-        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="cn">'+esc(c.n)+'</span> (<span class="v" data-v="'+c.v+'">???</span>'+(r.rev&&c.o!=null?'<span class="rvo" title="Chỉ số gốc">⇄ gốc <s>'+(+c.o)+'</s></span>':'')+')</div>'}).join("")+'</div>'}).join("");
+        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="cn">'+esc(c.n)+'</span> (<span class="v" data-v="'+(r.rev&&c.o!=null?(+c.o)+" → "+c.v:c.v)+'">???</span>'+')</div>'}).join("")+'</div>'}).join("");
     const T=(f,t)=>this.rT.push(setTimeout(f,t));
-    [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;d.classList.add("shown");if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
+    [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
     T(()=>{
       const names=win.map(nmOf).join(" & ");
       const t=r.reason==="draw"?(win.length===N?"🤝 HÒA HOÀN TOÀN!":"🤝 HÒA: "+esc(names)):"🏆 "+esc(names)+" THẮNG!";
       const f=$("fin");
-      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(r.rev?'<div class="rv-fin">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
+      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(r.rev?'<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
       f.style.display="block";flash();burst(f);
     },5*700+500);
   }
