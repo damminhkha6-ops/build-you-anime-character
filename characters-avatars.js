@@ -69,7 +69,8 @@
     "Toriko": ["Toriko", "Zebra", "Coco", "Sunny", "Midora"],
     "Sailor Moon": ["Sailor Moon", "Sailor Mercury", "Sailor Mars", "Sailor Venus", "Sailor Saturn"],
     "Gurren Lagann": ["Anti-Spiral"],
-    "Kajiri Kamui Kagura": ["Hajun"]
+    "Kajiri Kamui Kagura": ["Hajun"],
+    "Danganronpa": ["Makoto Naegi", "Kyoko Kirigiri", "Junko Enoshima", "Monokuma", "Nagito Komaeda", "Hajime Hinata", "Izuru Kamukura", "Maki Harukawa", "Kokichi Oma", "Shuichi Saihara"]
   };
 
   // Tên tìm kiếm đầy đủ cho các nhân vật có tên ngắn hoặc dễ nhầm
@@ -103,6 +104,16 @@
     "Toriko": "Toriko", "Zebra": "Zebra Toriko", "Coco": "Coco Toriko", "Sunny": "Sunny Toriko", "Midora": "Midora Toriko",
     "Sailor Moon": "Usagi Tsukino", "Sailor Mercury": "Ami Mizuno", "Sailor Mars": "Rei Hino", "Sailor Venus": "Minako Aino", "Sailor Saturn": "Hotaru Tomoe",
     "Anti-Spiral": "Anti-Spiral Tengen Toppa Gurren Lagann",
+    "Makoto Naegi": "Makoto Naegi Danganronpa",
+    "Kyoko Kirigiri": "Kyoko Kirigiri Danganronpa",
+    "Junko Enoshima": "Junko Enoshima Danganronpa",
+    "Monokuma": "Monokuma Danganronpa",
+    "Nagito Komaeda": "Nagito Komaeda Danganronpa",
+    "Hajime Hinata": "Hajime Hinata Danganronpa",
+    "Izuru Kamukura": "Izuru Kamukura Danganronpa",
+    "Maki Harukawa": "Maki Harukawa Danganronpa",
+    "Kokichi Oma": "Kokichi Oma Danganronpa",
+    "Shuichi Saihara": "Shuichi Saihara Danganronpa",
     "Hajun": "Hajun Kajiri Kamui Kagura"
   };
 
