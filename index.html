@@ -1175,6 +1175,48 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 .rr .pn{font-weight:900;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .pn.me{color:var(--gold)}
 @media(max-width:620px){.rr{grid-template-columns:54px repeat(var(--n),minmax(74px,1fr));font-size:12px}}
 @media(prefers-reduced-motion:reduce){.rr{transition:none}}
+/* ===== AUCTION MODE ===== */
+.auc .slots{display:grid;gap:4px;margin-top:8px}
+.auc .tb{margin:0 0 12px;padding:12px;border-radius:14px;text-align:center;font:900 clamp(16px,3.6vw,24px) Impact,"Arial Black",sans-serif;letter-spacing:.5px;background:#3a2e57;color:var(--tx)}
+.auc .tb.P1{background:var(--a);color:#fff;box-shadow:0 0 22px var(--a)}.auc .tb.P2{background:var(--b);color:#08202c;box-shadow:0 0 22px var(--b)}
+.auc .ap.A.turn{border-color:var(--a);box-shadow:0 0 22px var(--a);transform:scale(1.03)}.auc .ap.B.turn{border-color:var(--b);box-shadow:0 0 22px var(--b);transform:scale(1.03)}
+.auc .ap{transition:transform .25s,opacity .25s}.auc .ap.idle{opacity:.5}
+.auc .bp1{background:var(--a);color:#fff;box-shadow:0 4px 0 #8a2a12}.auc .bp2{background:var(--b);color:#08202c;box-shadow:0 4px 0 #136a8a}
+.auc .sl{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:#0004;border:2px dashed var(--line);font-size:13px;font-weight:700;color:var(--tx);box-shadow:none;text-align:left;min-width:0}
+.auc .sl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.auc .sl.full{border-style:solid}
+.auc .sl.can{border-color:var(--gold);background:#ffd34d22;cursor:pointer;animation:aPulse 1.6s infinite}
+.auc .rt{width:100%;border-collapse:collapse;margin:8px 0}.auc .rt td,.auc .rt th{padding:7px;border-bottom:1px solid var(--line);text-align:center}
+.auc .rt tr{animation:aIn .4s both}.auc .rt td.win{color:var(--gold);background:#ffd34d14}
+@keyframes aIn{from{opacity:0;transform:translateY(8px)}}
+.auc{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(1200px 600px at 50% -10%,#2b1d4d,var(--bg));padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(16px + env(safe-area-inset-bottom,0px))}
+.auc[hidden]{display:none}.auc .w{max-width:1000px;margin:0 auto}
+.auc .ap{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.auc .ab{display:grid;grid-template-columns:1fr minmax(0,1.4fr) 1fr;gap:12px;align-items:start}
+.auc .ap.turn{border-color:var(--gold);box-shadow:0 0 16px #ffd34d55}
+.auc .ap h3{margin:0 0 4px}.auc .ap.A h3{color:var(--a)}.auc .ap.B h3{color:var(--b)}
+.auc .money{font:900 30px Impact,sans-serif;color:var(--gold)}.auc .mut{color:var(--mut);font-size:13px}
+.auc .lot{text-align:center}.auc .lot .art{width:min(190px,48vw);margin:6px auto}
+.auc .lot.Epic{border-color:#b14cff;box-shadow:0 0 24px #b14cff77}
+.auc .lot.Legendary{border-color:var(--gold);animation:aPulse 1.6s ease-in-out infinite}
+.auc .lot.won .art{animation:aWon 1s ease forwards}
+.auc .rb{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:900;font-size:12px;letter-spacing:1px}
+.r-Common{background:#5b5670;color:#fff}.r-Rare{background:#2f7dff;color:#fff}.r-Epic{background:linear-gradient(135deg,#d06bff,#6a1fd1);color:#fff;box-shadow:0 0 10px #b14cff}
+.r-Legendary{background:linear-gradient(90deg,#ffd34d,#ff8a3d,#ffd34d) 0 0/200% 100%;color:#1a1200;box-shadow:0 0 12px #ffd34d;animation:aShine 2s linear infinite}
+.auc .st{display:grid;grid-template-columns:78px 1fr 28px;gap:6px;align-items:center;font-size:13px;text-align:left;margin:3px 0}
+.auc .bar{height:8px;background:#0006;border-radius:9px;overflow:hidden}.auc .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--gold))}
+.auc .bidbox{margin:10px 0;padding:8px;border-radius:12px;background:#0003;font-weight:900}
+.auc .actl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.auc input{width:96px;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:#0004;color:var(--tx)}
+.auc .b2{background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430}
+.auc .col{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.auc .chip{font-size:12px;padding:2px 7px;border-radius:8px;background:#0004;border-left:4px solid #5b5670}
+.auc .chip.Rare{border-color:#2f7dff}.auc .chip.Epic{border-color:#b14cff}.auc .chip.Legendary{border-color:var(--gold)}
+.auc .alog{max-height:180px;overflow:auto;font-size:13px;margin-top:12px}.auc .alog div{padding:3px 0;border-bottom:1px solid var(--line)}
+.atoast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;transition:.3s;z-index:9100;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:10px 18px;font-weight:900;pointer-events:none;max-width:90vw;text-align:center}
+.atoast.on{opacity:1;transform:translate(-50%,0)}.atoast.err{border-color:#ff5a5a}
+@keyframes aShine{to{background-position:200% 0}}@keyframes aPulse{0%,100%{box-shadow:0 0 18px #ffd34d66}50%{box-shadow:0 0 40px #ffd34dcc}}
+@keyframes aWon{40%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.7)}100%{transform:scale(.85);opacity:.35}}
+@media(max-width:760px){.auc .ab{grid-template-columns:1fr 1fr}.auc .lot{grid-column:1/-1;order:-1}.auc .money{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.auc .lot,.r-Legendary,.auc .lot.won .art{animation:none}}
 </style>
 </head>
 <body>
@@ -1194,7 +1236,7 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 <section class="arena" id="arena">
   <div class="card A" id="cA"></div><div class="vs">VS</div><div class="card B" id="cB"></div>
 </section>
-<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <select id="legMode" aria-label="Chọn mode"><option value="normal">👑 Mode: Thường</option><option value="legendary">👑 Mode: ONLY LEGENDARY</option><option value="bugs">💥 Mode: CHAOS OVERLOAD</option><option value="upgrade">⚡ Mode: UPGRADE / DOWNGRADE</option><option value="reverse">⇄ Mode: REVERSE MODE</option><option value="real_life">REAL LIFE</option></select> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
+<div class="ctl"><button id="go">🎲 RANDOM BOTH (Space)</button> <button id="rs" style="background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">Chơi lại</button> <select id="legMode" aria-label="Chọn mode"><option value="normal">👑 Mode: Thường</option><option value="legendary">👑 Mode: ONLY LEGENDARY</option><option value="bugs">💥 Mode: CHAOS OVERLOAD</option><option value="upgrade">⚡ Mode: UPGRADE / DOWNGRADE</option><option value="reverse">⇄ Mode: REVERSE MODE</option><option value="real_life">REAL LIFE</option><option value="auction">🔨 Mode: AUCTION</option></select> <button id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)">Gacha Effects: ON</button> <button id="overallBtn" type="button" style="display:none;background:linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508">📊 Check Overall</button> <button id="onlineBtn" type="button">🌐 Online</button> <button id="bugLogBtn" type="button" style="display:none;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430">📋 Bug Log <span id="bugLogCount"></span></button></div>
 <section class="upg-wrap" id="upgWrap" aria-live="polite">
   <div style="text-align:center;font:900 16px Impact,sans-serif;color:#34c8ff;margin-bottom:8px">⚡ UPGRADE OR DOWNGRADE</div>
   <div class="upg-grid">
@@ -5655,6 +5697,105 @@ function apply(){document.documentElement.lang=lang;btn.textContent=lang==="vi"?
 btn.onclick=()=>{lang=lang==="vi"?"en":"vi";try{localStorage.setItem("ayc_lang",lang)}catch(e){}apply()};
 new MutationObserver(L=>{if(lang==="en")L.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
 apply();return{t,source}})();
+</script>
+<div class="auc" id="auc" hidden><div class="w" id="aucW"></div></div><div class="atoast" id="aToast"></div>
+<script>
+/* ===== AUCTION MODE (chọn trong dropdown #legMode): dùng chung C, K, art() của game ===== */
+(function(){
+const el=id=>document.getElementById(id),ov=el("auc"),W=el("aucW"),sel=el("legMode");
+const sum=c=>c.s.reduce((a,b)=>a+(+b||0),0),N=K.length;
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let RAR=null,A=null,cfg={budget:20,limit:10},tt;
+function rar(c){if(!RAR){RAR={};const r=[...C].sort((a,b)=>sum(b)-sum(a)),n=r.length;r.forEach((c,i)=>{const p=i/n;RAR[c.n]=p<.05?"Legendary":p<.17?"Epic":p<.5?"Rare":"Common"   /* 5% / 12% / 33% / 50% */})}return RAR[c.n]}
+const top=c=>/Epic|Legendary/.test(rar(c));
+function toast(t,err){const x=el("aToast");x.textContent=t;x.className="atoast on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>x.className="atoast",2200)}
+const log=t=>A.log.unshift(t),cur=()=>A.lots[A.i];
+const full=p=>A.P[p].sl.every(Boolean),elig=p=>!full(p)&&A.P[p].m>=1,can=p=>!full(p)&&A.P[p].m>=A.hi+1;
+function queue(){const a=[...C];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const m=Math.min(2*N,a.length);if(!a.slice(0,m).some(top)){const k=a.findIndex(top);if(k>=0){const j=Math.floor(Math.random()*m);[a[j],a[k]]=[a[k],a[j]]}}return a}
+const left=p=>A.P[p].sl.filter(x=>!x).length,canSkip=()=>A.lots.length-A.i-1>=left(1)+left(2);
+const fewer=()=>left(1)!==left(2)?(left(1)>left(2)?1:2):A.turn;
+function setup(){A=null;const max=C.length;W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Bid on characters without seeing their stats, then place each one into a stat slot. Stats are revealed at the end.</p>
+<div class="ap" style="max-width:420px;margin:0 auto;text-align:center"><p><label>Starting budget ($)<br><input id="aBud" type="number" min="1" max="9999" step="1" value="${cfg.budget}"></label></p>
+<p><label>Character limit (${2*N}–${max}, 0 = no limit)<br><input id="aLim" type="number" min="0" max="${max}" step="1" value="${cfg.limit}"></label></p>
+<p class="mut">Characters keep being auctioned until both players have filled all ${N} slots, using at most the limit. If both players pass, the character disappears. If the limit runs out first, empty slots count as 0.</p>
+<div class="actl"><button id="aStart">▶ Start Auction</button><button class="b2" data-a="menu">⬅ Back to Menu</button></div></div>`}
+function start(){const b=Math.floor(+el("aBud").value),L=Math.floor(+el("aLim").value);
+  if(!(b>=1&&b<=9999))return toast("Budget must be a whole number from 1 to 9999",1);
+  if(C.length<2*N)return toast("Not enough characters in the database",1);
+  if(!(L===0||(L>=2*N&&L<=C.length)))return toast(`Character limit must be 0 (no limit) or ${2*N}–${C.length}`,1);
+  cfg.budget=b;cfg.limit=L;const P=()=>({m:b,sl:Array(N).fill(null)});
+  A={P:{1:P(),2:P()},lots:L?queue().slice(0,L):queue(),i:0,opener:1,log:[],unsold:[]};log(`Match started · $${b} each · ${L?"limit "+L+" characters":"no character limit"}`);openLot()}
+function endEarly(why){log(why+" — auction ends");finish()}
+function openLot(){if(full(1)&&full(2))return finish();
+  if(A.i>=A.lots.length)return endEarly(cfg.limit?"Character limit reached (empty slots count as 0)":"No characters left");
+  Object.assign(A,{hi:0,hb:0,passes:0,phase:"bid",turn:A.opener,ch:null});A.opener=3-A.opener;
+  const n1=!full(1),n2=!full(2),e1=elig(1),e2=elig(2),nm=cur().n;
+  if(n1!==n2){const q=n1?1:2;   // chỉ một người còn ô trống
+    if(!e1&&!e2)return award(q,0,"receives free (no money left)");A.turn=q;return draw()}
+  if(!e1&&!e2){log("Both players are out of money");return award(fewer(),0,"receives free")}
+  if(e1!==e2){const q=e1?1:2,o=3-q;A.phase="choice";A.ch={from:q,to:o};log(`P${o} is out of money — P${q} decides who gets ${nm}`)}
+  draw()}
+function bid(){const p=A.turn,v=+el("aVal").value;
+  if(!Number.isInteger(v)||v<1)return toast("Enter a whole-dollar bid",1);
+  if(v<=A.hi)return toast("Bid must be higher than $"+A.hi,1);
+  if(v>A.P[p].m)return toast(`P${p} only has $${A.P[p].m}`,1);
+  A.hi=v;A.hb=p;log(`P${p} bids $${v} on ${cur().n}`);A.turn=3-p;
+  if(!can(A.turn)){log(`P${A.turn} can't bid ${full(A.turn)?"(board full)":"$"+(A.hi+1)} — auto pass`);return close()}draw()}
+function pass(){const p=A.turn;log(`P${p} passes`);
+  if(A.hb||++A.passes>=2)return close();   // người không dẫn đầu bỏ qua → người dẫn đầu thắng; cả hai bỏ qua → unsold
+  A.turn=3-p;if(!can(A.turn)){log(`P${A.turn} can't bid — auto pass`);return close()}draw()}
+function award(p,price,how){const c=cur();A.P[p].m-=price;A.pend={c,price,p};log(`🏆 P${p} ${how} ${c.n} for $${price}`);toast(`🏆 Player ${p} gets ${c.n} ($${price})!`);anim(true)}
+function unsold(){const c=cur();A.unsold.push(c);log(`💨 Both passed — ${c.n} disappears`);toast(`💨 ${c.n} disappears`);anim(false)}
+function close(){A.hb?award(A.hb,A.hi,"wins"):unsold()}   // cả hai bỏ qua → nhân vật biến mất
+function choose(a){const{from,to}=A.ch;a==="keep"?award(from,1,"keeps"):award(to,0,`receives (gift from P${from})`)}
+function anim(won){A.phase="anim";draw();if(won)el("aLot").classList.add("won");
+  setTimeout(()=>{if(!A||A.phase!=="anim")return;if(won){A.phase="place";draw()}else{A.i++;openLot()}},won?1000:600)}
+function place(i){const{c,price,p}=A.pend;if(A.P[p].sl[i])return;A.P[p].sl[i]={c,price};log(`P${p} places ${c.n} in ${K[i]}`);A.pend=null;A.i++;openLot()}
+function finish(){A.phase="done";let ta=0,tb=0,wa=0,wb=0;
+  A.rows=K.map((k,i)=>{const a=A.P[1].sl[i],b=A.P[2].sl[i],u=a?+a.c.s[i]||0:0,v=b?+b.c.s[i]||0:0;ta+=u;tb+=v;if(u>v)wa++;else if(v>u)wb++;return{k,a,b,u,v}});
+  Object.assign(A,{ta,tb,wa,wb});
+  if(ta!==tb){A.win=ta>tb?1:2;A.why=`Higher total (${Math.max(ta,tb)} vs ${Math.min(ta,tb)})`}
+  else if(wa!==wb){A.win=wa>wb?1:2;A.why=`Totals tied (${ta}) — won more stats (${Math.max(wa,wb)} vs ${Math.min(wa,wb)})`}
+  else{A.win=0;A.why=`Totals tied (${ta}) and stats won tied (${wa})`}
+  log(A.win?`🏁 Player ${A.win} wins the match!`:"🏁 The match is a draw");draw()}
+function actor(){return A.phase==="bid"?A.turn:A.phase==="choice"?A.ch.from:A.phase==="place"?A.pend.p:0}
+function side(p){const P=A.P[p],plc=A.phase==="place"&&A.pend.p===p,who=actor(),t=who===p,idle=who&&!t;
+  return `<div class="ap ${p===1?"A":"B"} ${t?"turn":""} ${idle?"idle":""}"><h3>${t?"▶ ":""}Player ${p}${plc?" · place it!":t?" · YOUR TURN":idle?" · waiting":""}</h3><div class="money">$${P.m}</div>
+<div class="slots">${K.map((k,i)=>{const x=P.sl[i];return x?`<div class="sl full"><span>${k}</span><b>${esc(x.c.e+" "+x.c.n)}</b></div>`:plc?`<button class="sl can" data-a="slot" data-i="${i}"><span>${k}</span><b>Place here</b></button>`:`<div class="sl"><span>${k}</span><span class="mut">Empty</span></div>`}).join("")}</div></div>`}
+const logBox=()=>`<div class="ap alog"><b>Bid history</b>${A.log.map(t=>`<div>${esc(t)}</div>`).join("")}</div>`;
+function banner(){const w=actor(),t={bid:"BID OR PASS",choice:"KEEP OR GIVE AWAY",place:"PLACE YOUR CHARACTER"}[A.phase];
+  return w?`<div class="tb P${w}" role="status" aria-live="polite">${w===1?"◀ ":""}PLAYER ${w}'S TURN — ${t}${w===2?" ▶":""}</div>`:`<div class="tb">⏳ Next character…</div>`}
+function draw(){if(!A)return;const ctl=`<div class="actl"><button class="b2" data-a="restart">🔄 Restart Match</button><button class="b2" data-a="menu">⬅ Back to Menu</button></div>`;
+  if(A.phase==="done"){const cell=(x,v,w)=>`<td class="${w?"win":""}">${x?esc(x.c.e+" "+x.c.n)+`<br><b>${v}</b>`:'<span class="mut">— 0</span>'}</td>`;
+    W.innerHTML=`<h1>🏁 AUCTION RESULTS</h1><div class="ap" style="text-align:center"><h2 style="color:var(--gold);margin:4px 0">${A.win?"🏆 PLAYER "+A.win+" WINS!":"🤝 DRAW"}</h2><p class="mut">${A.why}</p>
+<div style="overflow-x:auto"><table class="rt"><tr><th>Stat</th><th style="color:var(--a)">Player 1</th><th style="color:var(--b)">Player 2</th></tr>
+${A.rows.map((r,i)=>`<tr style="animation-delay:${i*.25}s"><td>${r.k}</td>${cell(r.a,r.u,r.u>r.v)}${cell(r.b,r.v,r.v>r.u)}</tr>`).join("")}
+<tr><td><b>Overall</b></td><td class="${A.ta>A.tb?"win":""}"><b>${A.ta}</b> (${A.wa} stats)</td><td class="${A.tb>A.ta?"win":""}"><b>${A.tb}</b> (${A.wb} stats)</td></tr></table></div>
+<p class="mut">Money left: P1 $${A.P[1].m} · P2 $${A.P[2].m} · Disappeared: ${A.unsold.length}</p>${ctl}</div>${logBox()}`;return}
+  const c=cur(),r=rar(c),p=A.turn;let act;
+  if(A.phase==="choice"){const{from,to}=A.ch;act=`<p><b>Player ${to} has $0.</b> Player ${from}, choose:</p><div class="actl"><button data-a="keep">✋ Keep it ($1)</button><button class="b2" data-a="give">🎁 Give to P${to} (free)</button></div>`}
+  else if(A.phase==="bid"){const mn=A.hi+1;act=`<div class="actl"><input id="aVal" type="number" min="${mn}" max="${A.P[p].m}" step="1" value="${mn}" aria-label="Bid amount"><button data-a="bid" class="bp${p}">💰 Player ${p}: Bid</button><button class="b2" data-a="pass">Pass</button></div><p class="mut">Min bid $${mn} · P${p} has $${A.P[p].m}${full(3-p)?` · P${3-p}'s board is full`:""}</p>`}
+  else if(A.phase==="place")act=`<p><b>Player ${A.pend.p}</b>: choose a stat slot for ${esc(A.pend.c.n)}.</p>`;
+  else act=`<p class="mut">…</p>`;
+  W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Character #${A.i+1}${cfg.limit?"/"+A.lots.length:""} · P1 ${N-left(1)}/${N} · P2 ${N-left(2)}/${N}</p>${banner()}<div class="ab">${side(1)}
+<div class="ap lot ${r}" id="aLot"><span class="rb r-${r}">${r.toUpperCase()}</span>${art(c)}<h2 style="margin:2px 0">${esc(c.n)}</h2><div class="mut">${esc(c.se)} · stats hidden until the end</div>
+<div class="bidbox">Highest bid: $${A.hi} · ${A.hb?"Player "+A.hb:"no bids yet"}</div>${act}</div>${side(2)}</div>${ctl}${logBox()}`;
+  const v=el("aVal");if(v){v.focus({preventScroll:true});v.onkeydown=e=>{if(e.key==="Enter")bid()}}}
+W.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="aStart")return start();
+  const a=b.dataset.a;if(a==="menu"){A=null;ov.hidden=true;document.body.style.overflow="";return}
+  if(a==="restart"){A=null;return setup()}if(!A)return;
+  if(A.phase==="bid"){if(a==="bid")bid();else if(a==="pass")pass()}
+  else if(A.phase==="choice"&&/^(keep|give)$/.test(a))choose(a);
+  else if(A.phase==="place"&&a==="slot")place(+b.dataset.i)};
+ov.addEventListener("keydown",e=>e.stopPropagation());ov.addEventListener("keyup",e=>e.stopPropagation());
+/* Bọc onchange của dropdown: chọn "auction" mở chế độ đấu giá, mode hiện tại giữ nguyên; các mode khác chạy như cũ */
+if(sel){const free=sel.onclick,orig=sel.onchange;sel.onchange=function(){
+  if(sel.value!=="auction")return orig&&orig.apply(this,arguments);
+  sel.value=window.G&&G.getMode?G.getMode():"normal";sel.blur();
+  if(sel.onclick!==free)return;   // Online: đổi mode bị khóa như các mode khác
+  ov.hidden=false;document.body.style.overflow="hidden";setup()}}
+})();
 </script>
 </body>
 </html>
