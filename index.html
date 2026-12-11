@@ -1031,6 +1031,22 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 select#legMode{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
 #legMode option{background:#1b1430;color:#fff}
 @media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
+/* REAL LIFE: chu kỳ ngày/đêm — mặt trời mọc/lặn sau thành phố, mây trôi, trăng lên */
+#legMode.real_life{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24'%3E%3Cpath d='M0 24V14h6V8h6v8h5V4h7v8h4v-2h8v8h4V6h6v9h5v-4h6v6h7v7z' fill='%23101425'/%3E%3Cg fill='%23ffd34d'%3E%3Crect x='8' y='10' width='2' height='2'/%3E%3Crect x='19' y='7' width='2' height='2'/%3E%3Crect x='19' y='13' width='2' height='2'/%3E%3Crect x='42' y='9' width='2' height='2'/%3E%3Crect x='42' y='14' width='2' height='2'/%3E%3Crect x='53' y='14' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(closest-side,#fffffff2 55%,#fff0),radial-gradient(closest-side,#ffffffd9 55%,#fff0),radial-gradient(circle closest-side,#fff7c2 0 40%,#ffcf3d 55%,#ffcf3d00),radial-gradient(circle closest-side,#f5f3e6 0 60%,#f5f3e600 75%),linear-gradient(180deg,#4fb3ff 0%,#6cc4ff 28%,#ff9a4d 38%,#d9487a 45%,#1d1f5c 52%,#0b1030 85%,#ff9fb3 93%,#4fb3ff 100%);background-repeat:repeat-x,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;background-size:auto 55%,34px 12px,26px 9px,26px 26px,20px 20px,100% 600%;background-position:0 100%,-30% 20%,-30% 30%,0% 300%,0% 300%,0 0%;color:#fff;text-shadow:0 1px 3px #000c;box-shadow:0 4px 0 #1d2a4a,0 0 14px #ffcf3d66;animation:rlDay 16s linear infinite}
+@keyframes rlDay{
+  0%{background-position:0 100%,-30% 20%,-30% 30%,0% 300%,0% 300%,0 0%}
+  10%{background-position:0 100%,-14% 20%,-30% 30%,15% 40%,0% 300%,0 10%}
+  22%{background-position:0 100%,5.2% 20%,-30% 30%,50% 5%,0% 300%,0 22%}
+  34%{background-position:0 100%,24.4% 20%,-20.9% 30%,85% 40%,0% 300%,0 34%}
+  44%{background-position:0 100%,40.4% 20%,2% 30%,100% 300%,0% 300%,0 44%}
+  50%{background-position:0 100%,50% 20%,15.7% 30%,100% 300%,0% 300%,0 50%}
+  56%{background-position:0 100%,59.6% 20%,29.4% 30%,100% 300%,15% 40%,0 56%}
+  68%{background-position:0 100%,78.8% 20%,56.9% 30%,100% 300%,50% 8%,0 68%}
+  80%{background-position:0 100%,98% 20%,84.3% 30%,100% 300%,85% 40%,0 80%}
+  90%{background-position:0 100%,114% 20%,107.1% 30%,100% 300%,100% 300%,0 90%}
+  100%{background-position:0 100%,130% 20%,130% 30%,0% 300%,100% 300%,0 100%}
+}
+@media(prefers-reduced-motion:reduce){#legMode.real_life{animation:none;background-position:0 100%,20% 20%,70% 30%,50% 5%,0% 300%,0 10%}}
 /* ===== GACHA EFFECTS ON/OFF (nút #fxToggle) — chỉ ảnh hưởng hiệu ứng hình ảnh gacha, lưu localStorage "ayc_gacha_fx" ===== */
 #fxToggle{margin:4px 0;padding:8px 14px;font-size:13px;background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430;transition:background .2s,box-shadow .2s;white-space:nowrap}
 #fxToggle::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:#8a7fa8}
@@ -2326,6 +2342,7 @@ function setMode(m){ // "normal" | "legendary" | "bugs" | "upgrade" | "reverse"
     b.classList.toggle("bugs",MODE==="bugs");
     b.classList.toggle("upgrade",MODE==="upgrade");
     b.classList.toggle("reverse",MODE==="reverse");
+    b.classList.toggle("real_life",MODE==="real_life");
     if(b.value!==MODE)b.value=MODE;               // dropdown luôn hiển thị đúng mode hiện tại
     fitModeSelect(b);
   }
