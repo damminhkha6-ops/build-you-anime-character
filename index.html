@@ -462,263 +462,287 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 @keyframes ifEnter{0%,8%{opacity:0;transform:translateY(30px) scale(.8)}45%{opacity:1;transform:translateY(-5px) scale(1.045)}70%{transform:translateY(2px) scale(.99)}100%{opacity:1;transform:none}}
 @keyframes tfEnter{0%,8.9%{opacity:0;transform:scale(1.14)}9.1%{opacity:1;transform:scale(1.14)}20%{transform:scale(.965)}24%{transform:translateX(-4px) scale(1)}28%{transform:translateX(3px)}32%{transform:translateX(-2px)}38%,100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card.rarity-legendary:is(.lgx-inferno,.lgx-thunder) .fxm:is(.fxm-if-fire,.fxm-tf-storm){display:block}.card:is(.lgx-inferno,.lgx-thunder) .cc{animation:none!important}.card:is(.lgx-inferno,.lgx-thunder):not(.is-idle) .itfx-front{display:none}}
-/* ===== LEGENDARY VARIANT 3: DIVINE ASCENSION (thần quang giáng thế — đen/vàng) và 4: COSMIC COLLAPSE (vũ trụ sụp đổ — xanh/tím) =====
-   Chỉ scope .card.lgx-divine / .card.lgx-cosmic. Suspense dùng data-lg-phase của lg-phase (biến theo phase + --pd/--pe dùng chung);
-   reveal dùng delay tuyệt đối gắn với .is-revealing; idle chỉ còn viền tĩnh (hiệu ứng "trở về bình thường"). */
+/* ===== LEGENDARY: DIVINE (lgx-divine — Thánh Quang Giáng Thế, vàng/trắng) và COSMIC (lgx-cosmic — Vũ Trụ Sụp Đổ, xanh/tím) =====
+   Hai hiệu ứng vẽ bằng canvas 2D (DCFX trong phần script); CSS chỉ lo viền thẻ, loé mép thẻ, cú xuất hiện của thẻ và giảm chuyển động.
+   Chỉ scope .card.lgx-divine / .card.lgx-cosmic. Suspense dùng data-lg-phase của lg-phase; reveal gắn với .is-revealing; idle còn lớp nhẹ ở lề thẻ. */
 .card.lgx-divine,.card.lgx-cosmic{--vo:13.2%}
 @media(max-width:620px){.card.lgx-divine,.card.lgx-cosmic{--vo:8.33%}}
 .card.rarity-legendary.lgx-divine.is-revealing .cc,.card.rarity-legendary.lgx-divine.is-idle .cc{border-color:#FFD76A;box-shadow:0 0 0 2px #6b4a00,0 0 16px #ffd76acc}
 .card.rarity-legendary.lgx-cosmic.is-revealing .cc,.card.rarity-legendary.lgx-cosmic.is-idle .cc{border-color:#8fe3ff;box-shadow:0 0 0 2px #1b1f6b,0 0 18px #7c4dffcc}
 .card.lgx-divine .cc::before,.card.lgx-cosmic .cc::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
-.card.lgx-divine .cc::before{background:radial-gradient(closest-side,transparent 35%,#ffe9a0aa 80%,#fff6d0cc)}
-.card.lgx-cosmic .cc::before{background:radial-gradient(closest-side,transparent 35%,#8fe3ff88 80%,#d9e8ffcc)}
-.card.lgx-divine.is-revealing .cc::before{animation:vxFlash .55s ease-in-out 1s both}
-.card.lgx-cosmic.is-revealing .cc::before{animation:vxFlash .4s ease-in-out 1.25s both}
+.card.lgx-divine .cc::before{background:radial-gradient(ellipse at center,transparent 58%,#ffd76a66 82%,#fff2c0b3 100%)}
+.card.lgx-cosmic .cc::before{background:radial-gradient(ellipse at center,transparent 58%,#7c9dff55 82%,#bfe9ffb3 100%)}
+.card.lgx-divine.is-revealing .cc::before{animation:vxFlash .6s ease-in-out .8s both}
+.card.lgx-cosmic.is-revealing .cc::before{animation:vxFlash .5s ease-in-out .85s both}
 @keyframes vxFlash{0%,100%{opacity:0}40%{opacity:1}}
 @keyframes vxSpin{to{transform:rotate(360deg)}}
 @keyframes vxFade{from{opacity:1}to{opacity:0}}
-/* ---------- DIVINE ASCENSION ---------- */
-.card.lgx-divine[data-lg-phase="1"]{--dvb:.55;--dvh:.25;--dvhs:.5;--dvr:0;--dvrs:.3;--dvm:0;--dvbm:0;--dvbo:0;--dvc:.15;--dvcs:.3}
-.card.lgx-divine[data-lg-phase="2"]{--dvb:.75;--dvh:.6;--dvhs:.85;--dvr:.35;--dvrs:.6;--dvm:.6;--dvbm:0;--dvbo:0;--dvc:.25;--dvcs:.45}
-.card.lgx-divine[data-lg-phase="3"]{--dvb:.85;--dvh:.8;--dvhs:1;--dvr:.6;--dvrs:.85;--dvm:1;--dvbm:.25;--dvbo:.4;--dvc:.4;--dvcs:.6}
-.card.lgx-divine[data-lg-phase="4"]{--dvb:.95;--dvh:1;--dvhs:1.12;--dvr:.9;--dvrs:1.1;--dvm:1;--dvbm:.7;--dvbo:.8;--dvc:.65;--dvcs:.8}
-.card.lgx-divine[data-lg-phase="5"],.card.lgx-divine[data-lg-phase="gap"]{--dvb:1;--dvh:.9;--dvhs:.78;--dvr:1;--dvrs:.6;--dvm:.8;--dvbm:1;--dvbo:1;--dvc:1;--dvcs:1}
-.fxm-dv-backdrop{inset:-45% -35%;opacity:var(--dvb,0);background:radial-gradient(closest-side,#3a2a06,#0b0803f2 62%,transparent)}
-.fxm-dv-halo,.fxm-dv-rays{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
-.fxm-dv-halo{height:120%;opacity:var(--dvh,0);transform:scale(var(--dvhs,.5))}
-.fxm-dv-halo b,.fxm-dv-rays b{position:absolute;border-radius:50%}
-.fxm-dv-halo .h1{inset:0;background:radial-gradient(closest-side,transparent 70%,#ffd76a55 80%,#fff0b0 86%,#ffd76a 90%,transparent 100%)}
-.fxm-dv-halo .h2{inset:-12%;background:radial-gradient(closest-side,transparent 78%,#ffd76a33 90%,transparent)}
-.fxm-dv-halo .h3{inset:8%;background:repeating-conic-gradient(#ffe9a0 0 .8deg,transparent .8deg 6deg);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%);mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%)}
-.fxm-dv-rays{height:150%;opacity:var(--dvr,0);transform:scale(var(--dvrs,.3))}
-.fxm-dv-rays b{inset:0;-webkit-mask:radial-gradient(closest-side,transparent 12%,#000 28%,transparent 72%);mask:radial-gradient(closest-side,transparent 12%,#000 28%,transparent 72%)}
-.fxm-dv-rays .r1{background:repeating-conic-gradient(#ffd76a88 0 3deg,transparent 3deg 14deg)}
-.fxm-dv-rays .r2{inset:6%;background:repeating-conic-gradient(#fff3c477 0 1.5deg,transparent 1.5deg 9deg)}
-.card.lgx-divine[data-lg-phase] .fxm-dv-halo .h3,.card.lgx-divine.is-revealing .fxm-dv-halo .h3,.card.lgx-divine[data-lg-phase] .fxm-dv-rays .r1,.card.lgx-divine.is-revealing .fxm-dv-rays .r1{animation:vxSpin 50s linear infinite}
-.card.lgx-divine[data-lg-phase] .fxm-dv-rays .r2,.card.lgx-divine.is-revealing .fxm-dv-rays .r2{animation:vxSpin 38s linear infinite reverse}
-.fxm-dv-beam{inset:-50% 37% 30%;transform-origin:50% 0;opacity:var(--dvbo,0);transform:scaleY(var(--dvbm,0));background:linear-gradient(to bottom,transparent,#fff6cc99 35%,#ffd76ae6 75%,#fffbe0 92%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
-.fxm-dv-core{inset:auto;left:50%;top:50%;height:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:var(--dvc,0);transform:scale(var(--dvcs,.3));background:radial-gradient(closest-side,#fff,#fff3c4 25%,#ffd76a 50%,transparent 74%)}
-.fxm-dv-motes{opacity:var(--dvm,0)}
-.fxm-dv-motes b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff,#ffd76a 50%,transparent 72%)}
-.card.lgx-divine[data-lg-phase] .fxm-dv-motes b,.card.lgx-divine.is-revealing .fxm-dv-motes b{animation:dvRise var(--t) linear var(--d) infinite}
-.fxm-dv-glow{inset:var(--vo);border-radius:21px;opacity:0;box-shadow:0 0 50px 16px #ffd76acc,0 0 100px 30px #ffb30055}
-.dvf{position:absolute;inset:-20%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fffbe6,#ffe08a 28%,#ffb300aa 55%,transparent 76%)}
-.dvr{position:absolute;left:50%;top:50%;width:55%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #FFD76A;opacity:0}
-.dvr2{border-width:2px;border-color:#fff3c4}
-/* reveal 1600ms: 0 Radiance Burst | 200-1200 giáng thế | 1000-1600 thẻ phát sáng rồi trở về bình thường */
-.card.lgx-divine.is-revealing .fxm-dv-backdrop{animation:vxFade 1.2s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-halo{animation:dvHaloR 1.5s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-rays{animation:dvRaysR 1.5s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-beam{animation:dvBeamR .7s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-core{animation:dvCoreR .9s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-motes{animation:vxFade 1.2s ease-out both}
-.card.lgx-divine.is-revealing .fxm-dv-glow{animation:dvGlow .6s ease-in-out 1s both}
-.card.lgx-divine.is-revealing .dvf{animation:dvFlash .5s ease-out both}
-.card.lgx-divine.is-revealing .dvr{animation:dvRingOut .8s ease-out both}
-.card.lgx-divine.is-revealing .dvr2{animation-delay:.1s}
-.card.fx-dv-enter.is-revealing .cc{animation:dvEnter 1s cubic-bezier(.2,.8,.2,1) .2s both}
-@keyframes dvRise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}50%{transform:translate(calc(var(--dx)*-.6),calc(var(--rise)*-.5))}85%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),calc(var(--rise)*-1)) scale(.3)}}
-@keyframes dvHaloR{0%{opacity:1;transform:scale(.75)}20%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.9)}}
-@keyframes dvRaysR{0%{opacity:1;transform:scale(.6)}25%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(2)}}
-@keyframes dvBeamR{0%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scale(2.2,1)}}
-@keyframes dvCoreR{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(3)}}
-@keyframes dvGlow{0%,100%{opacity:0}40%{opacity:1}}
-@keyframes dvFlash{0%{opacity:0;transform:scale(.3)}25%{opacity:.95}100%{opacity:0;transform:scale(1.4)}}
-@keyframes dvRingOut{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2)}}
-@keyframes dvEnter{0%{opacity:0;transform:translateY(-34%) scale(.82)}60%{opacity:1;transform:translateY(3%) scale(1.02)}100%{opacity:1;transform:none}}
-/* ---------- COSMIC COLLAPSE ---------- */
-.card.lgx-cosmic[data-lg-phase="1"]{--csb:.8;--csv:.25;--csvs:.5;--cso:0;--csos:1.4;--csw:0;--csws:.5;--csc:.1;--cscs:.2}
-.card.lgx-cosmic[data-lg-phase="2"]{--csb:.9;--csv:.7;--csvs:.85;--cso:.8;--csos:1.15;--csw:0;--csws:.6;--csc:.2;--cscs:.3}
-.card.lgx-cosmic[data-lg-phase="3"]{--csb:.95;--csv:.9;--csvs:1.05;--cso:1;--csos:1;--csw:.5;--csws:.9;--csc:.3;--cscs:.4}
-.card.lgx-cosmic[data-lg-phase="4"]{--csb:1;--csv:1;--csvs:1.5;--cso:1;--csos:.9;--csw:.9;--csws:1.5;--csc:.5;--cscs:.5}
-.card.lgx-cosmic[data-lg-phase="5"],.card.lgx-cosmic[data-lg-phase="gap"]{--csb:1;--csv:.8;--csvs:.25;--cso:.8;--csos:.3;--csw:.3;--csws:.3;--csc:1;--cscs:1}
-.fxm-cs-space{inset:-45% -35%;opacity:var(--csb,0);background:radial-gradient(closest-side,#04061a,#050724e6 60%,transparent)}
-.fxm-cs-space::before,.fxm-cs-space::after{content:"";position:absolute;inset:0}
-.fxm-cs-space::before{background:radial-gradient(1.5px 1.5px at 8% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 70%,#bfe9ff 50%,transparent),radial-gradient(1.5px 1.5px at 35% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 52% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 66% 82%,#d9c8ff 50%,transparent),radial-gradient(1px 1px at 78% 40%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 90% 64%,#bfe9ff 50%,transparent)}
-.fxm-cs-space::after{background:radial-gradient(1px 1px at 15% 45%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 88%,#d9c8ff 50%,transparent),radial-gradient(1px 1px at 44% 55%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 60% 25%,#bfe9ff 50%,transparent),radial-gradient(1px 1px at 72% 70%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 85% 15%,#fff 50%,transparent),radial-gradient(1px 1px at 95% 85%,#bfe9ff 50%,transparent);animation:csTwinkle 3s ease-in-out infinite alternate}
-.fxm-cs-vortex,.fxm-cs-orbit,.fxm-cs-warp,.fxm-cs-wave{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
-.fxm-cs-vortex{height:150%;opacity:var(--csv,0);transform:perspective(900px) rotateX(52deg) scale(var(--csvs,.5))}
-.fxm-cs-vortex svg{position:absolute;inset:0;width:100%;height:100%}
-.card.lgx-cosmic[data-lg-phase] .fxm-cs-vortex .cva,.card.lgx-cosmic.is-revealing .fxm-cs-vortex .cva{animation:vxSpin 14s linear infinite}
-.card.lgx-cosmic[data-lg-phase] .fxm-cs-vortex .cvb,.card.lgx-cosmic.is-revealing .fxm-cs-vortex .cvb{animation:vxSpin 26s linear infinite reverse}
-.fxm-cs-orbit{height:150%;opacity:var(--cso,0);transform:perspective(900px) rotateX(58deg) scale(var(--csos,1.4))}
-.fxm-cs-orbit b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%)}
-.fxm-cs-orbit b.sh{width:calc(var(--s)*1.2);height:calc(var(--s)*2.2);border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--c)}
-.card.lgx-cosmic[data-lg-phase] .fxm-cs-orbit b,.card.lgx-cosmic.is-revealing .fxm-cs-orbit b{animation:csOrb var(--t) linear var(--d) infinite}
-.fxm-cs-warp{height:120%;opacity:var(--csw,0);transform:scale(var(--csws,.5))}
-.fxm-cs-warp i{position:absolute;inset:0;border-radius:50%;border:1.5px solid #8fe3ffaa;opacity:0}
-.card.lgx-cosmic[data-lg-phase] .fxm-cs-warp i{animation:csWarp 2.4s ease-in infinite}
-.fxm-cs-warp i:nth-child(2){animation-delay:-.8s!important}.fxm-cs-warp i:nth-child(3){animation-delay:-1.6s!important}
-.fxm-cs-core{inset:auto;left:50%;top:50%;height:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:var(--csc,0);transform:scale(var(--cscs,.2));background:radial-gradient(closest-side,#fff,#bfe9ff 22%,#7c4dff 50%,transparent 74%)}
-.fxm-cs-wave{height:110%;border-radius:50%;opacity:0;border:5px solid #8fe3ff;box-shadow:0 0 18px #7c4dff,inset 0 0 18px #7c4dff}
-.csf{position:absolute;inset:-20%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,#bfe9ff 22%,#7c4dff 50%,#3da5ff44 68%,transparent 78%)}
-.card.lgx-cosmic[data-lg-phase="5"] .fxm-cs-wave{animation:csWave .6s ease-out both}
-/* reveal 1600ms: 0 sóng + lóe xanh tím, vortex bung ra | 150-1250 thẻ xuất hiện rung nhẹ | 1250 lóe sáng ngắn rồi bình thường */
-.card.lgx-cosmic.is-revealing .fxm-cs-space{animation:vxFade 1.3s ease-out both}
-.card.lgx-cosmic.is-revealing .fxm-cs-vortex{animation:csVortexR 1.1s ease-in both}
-.card.lgx-cosmic.is-revealing .fxm-cs-orbit{animation:csOrbR 1s ease-out both}
-.card.lgx-cosmic.is-revealing .fxm-cs-warp{animation:vxFade .7s ease-out both}
-.card.lgx-cosmic.is-revealing .fxm-cs-core{animation:csCoreR .8s ease-out both}
-.card.lgx-cosmic.is-revealing .fxm-cs-wave{animation:csWave .8s ease-out both}
-.card.lgx-cosmic.is-revealing .csf.f1{animation:dvFlash .5s ease-out both}
-.card.lgx-cosmic.is-revealing .csf.f2{animation:dvFlash .45s ease-out 1.25s both}
-.card.fx-cs-enter.is-revealing .cc{animation:csEnter 1.1s ease-out .15s both}
-@keyframes csTwinkle{from{opacity:.25}to{opacity:1}}
-@keyframes csOrb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
-@keyframes csWarp{0%{opacity:0;transform:scale(.4)}25%{opacity:.8}100%{opacity:0;transform:scale(1.8)}}
-@keyframes csWave{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(2)}}
-@keyframes csVortexR{0%{opacity:.8;transform:perspective(900px) rotateX(52deg) scale(.25)}30%{opacity:1;transform:perspective(900px) rotateX(52deg) scale(1.6)}100%{opacity:0;transform:perspective(900px) rotateX(52deg) scale(2.4)}}
-@keyframes csOrbR{0%{opacity:.8;transform:perspective(900px) rotateX(58deg) scale(.3)}40%{opacity:1;transform:perspective(900px) rotateX(58deg) scale(1.3)}100%{opacity:0;transform:perspective(900px) rotateX(58deg) scale(1.7)}}
-@keyframes csCoreR{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(3)}}
-@keyframes csEnter{0%{opacity:0;transform:scale(.7)}22%{opacity:1;transform:scale(.97) translate(-3px,1px)}30%{transform:scale(.99) translate(3px,-1px)}38%{transform:translate(-2px,1px)}46%{transform:translate(2px,0)}54%{transform:translate(-1px,0)}62%,100%{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.card.lgx-divine .fxm,.card.lgx-cosmic .fxm{display:none}.card.lgx-divine .cc,.card.lgx-cosmic .cc,.card.lgx-divine .cc::before,.card.lgx-cosmic .cc::before{animation:none!important}}
-/* ===== LEGENDARY 5 — ABYSSAL ECLIPSE (lgx-eclipse): nhật thực hư không, đen/đỏ thẫm. Chỉ scope .card.lgx-eclipse ===== */
+/* cú xuất hiện của thẻ — Divine: giáng thế từ trên xuống, nảy nhẹ khi chạm đất | Cosmic: trồi ra từ điểm kỳ dị, xoay và phình ra rồi ổn định */
+.card.fx-dv-enter.is-revealing .cc{animation:dvxEnter 1.15s cubic-bezier(.22,.8,.2,1) .1s both}
+.card.fx-cs-enter.is-revealing .cc{animation:csxEnter 1.05s cubic-bezier(.2,.9,.25,1) .08s both}
+@keyframes dvxEnter{0%,10%{opacity:0;transform:translateY(-9%) scale(1.08)}45%{opacity:1;transform:translateY(1.5%) scale(.995)}70%{transform:translateY(-.5%) scale(1.004)}100%{opacity:1;transform:none}}
+@keyframes csxEnter{0%,8%{opacity:0;transform:scale(.12) rotate(-14deg)}40%{opacity:1;transform:scale(1.07) rotate(2.5deg)}62%{transform:scale(.985) rotate(-.8deg)}80%{transform:scale(1.008)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card.rarity-legendary:is(.lgx-divine,.lgx-cosmic) .fxm:is(.fxm-dv-sanctum,.fxm-cs-deep){display:block}.card:is(.lgx-divine,.lgx-cosmic) .cc,.card:is(.lgx-divine,.lgx-cosmic) .cc::before{animation:none!important}.card:is(.lgx-divine,.lgx-cosmic):not(.is-idle) .dcfx-front{display:none}}
+/* ===== LEGENDARY 5 — TOTAL ECLIPSE (lgx-eclipse) — thiết kế lại ở đợt 3: nhật thực toàn phần, bóng tối nuốt ánh sáng. Chỉ scope .card.lgx-eclipse =====
+   Suspense: mặt trăng đen trượt dần che mặt trời (lưỡi liềm → toàn phần), ánh sáng bị hút xoáy vào vùng tối, tia sáng bị bẻ cong quanh vành.
+   Cao trào (phase 5/gap): totality — bóng tối trùm lá bài + vòng kim cương. Reveal: ánh sáng trở lại, mặt trăng trượt đi, thẻ hiện ra từ bóng tối. */
 .card.lgx-eclipse,.card.lgx-chrono{--vo:13.2%}
 @media(max-width:620px){.card.lgx-eclipse,.card.lgx-chrono{--vo:8.33%}}
-.card.rarity-legendary.lgx-eclipse.is-revealing .cc,.card.rarity-legendary.lgx-eclipse.is-idle .cc{border-color:#D71935;box-shadow:0 0 0 2px #050308,0 0 16px #8B0000cc}
+.card.rarity-legendary.lgx-eclipse.is-revealing .cc,.card.rarity-legendary.lgx-eclipse.is-idle .cc{border-color:#F6EEFF;box-shadow:0 0 0 2px #07040f,0 0 18px #FF6FB5aa}
 .card.lgx-eclipse.is-revealing .fxm,.card.lgx-eclipse.is-idle .fxm,.card.lgx-chrono.is-revealing .fxm,.card.lgx-chrono.is-idle .fxm{transition:none}
-.card.lgx-eclipse[data-lg-phase="1"]{--ecb:.5;--ecs:.28;--ecss:.36;--ecr:.05;--ecrs:.72;--ecrib:0;--ecm:.2;--ecf:0;--ecfs:.45}
-.card.lgx-eclipse[data-lg-phase="2"]{--ecb:.78;--ecs:.8;--ecss:.82;--ecr:.7;--ecrs:.92;--ecrib:.5;--ecm:.6;--ecf:0;--ecfs:.55}
-.card.lgx-eclipse[data-lg-phase="3"]{--ecb:.92;--ecs:1;--ecss:1;--ecr:1;--ecrs:1;--ecrib:.92;--ecm:1;--ecf:.12;--ecfs:.75}
-.card.lgx-eclipse[data-lg-phase="4"]{--ecb:1;--ecs:1;--ecss:1.08;--ecr:1;--ecrs:1.06;--ecrib:1;--ecm:1;--ecf:.28;--ecfs:.9}
-.card.lgx-eclipse[data-lg-phase="5"],.card.lgx-eclipse[data-lg-phase="gap"]{--ecb:1;--ecs:1;--ecss:.4;--ecr:1;--ecrs:.48;--ecrib:.62;--ecm:.4;--ecf:1;--ecfs:1.05}
-.card.lgx-eclipse .fxm-ec-corona,.card.lgx-eclipse .fxm-ec-sun,.card.lgx-eclipse .fxm-ec-flare{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
-.card.lgx-eclipse .fxm-ec-corona{height:124%;opacity:var(--ecr,0);transform:scale(var(--ecrs,.6))}
-.card.lgx-eclipse .fxm-ec-corona b,.card.lgx-eclipse .fxm-ec-corona .acc{position:absolute;border-radius:50%}
-.card.lgx-eclipse .acc{left:50%;top:50%;width:128%;height:30%;translate:-50% -50%;background:radial-gradient(closest-side,transparent 56%,#8B0000aa 74%,#FF4B3533 84%,transparent 90%)}
-.card.lgx-eclipse .c1{inset:0;background:conic-gradient(#8B0000,#FF4B35 14%,#8B0000 30%,#050308 48%,#D71935 68%,#FF4B35 82%,#8B0000);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px))}
-.card.lgx-eclipse .c2{inset:9%;background:repeating-conic-gradient(#FF4B35 0 3.5deg,transparent 3.5deg 16deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));opacity:.8}
-.card.lgx-eclipse[data-lg-phase] .c1,.card.lgx-eclipse.is-revealing .c1,.card.lgx-eclipse.is-idle .c1{animation:vxSpin 26s linear infinite}
-.card.lgx-eclipse[data-lg-phase] .c2,.card.lgx-eclipse.is-revealing .c2,.card.lgx-eclipse.is-idle .c2{animation:vxSpin 42s linear infinite reverse}
-.card.lgx-eclipse .fxm-ec-sun{height:72%;opacity:var(--ecs,0);transform:scale(var(--ecss,.35))}
-.card.lgx-eclipse .disk{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,#050308 0 76%,#1a0508 100%);box-shadow:0 0 28px 8px #050308}
-.card.lgx-eclipse .limb{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(#8B0000,#FF4B35 12%,#FFD6D6 22%,#D71935 38%,#8B0000 55%,#FF4B35 74%,#8B0000);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3px))}
-.card.lgx-eclipse[data-lg-phase] .limb,.card.lgx-eclipse.is-revealing .limb,.card.lgx-eclipse.is-idle .limb{animation:vxSpin 22s linear infinite}
-.card.lgx-eclipse .fxm-ec-ribbons{opacity:var(--ecrib,0)}
-.card.lgx-eclipse .fxm-ec-ribbons i{position:absolute;left:50%;top:50%;width:var(--w);height:8px;margin-top:-4px;transform-origin:0 50%}
-.card.lgx-eclipse .fxm-ec-ribbons b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,transparent,#050308 12%,#8B0000 48%,#D71935 78%,transparent);transform-origin:18% 50%}
-.card.lgx-eclipse[data-lg-phase] .fxm-ec-ribbons i,.card.lgx-eclipse.is-revealing .fxm-ec-ribbons i{animation:vxSpin var(--t) linear var(--d) infinite}
-.card.lgx-eclipse[data-lg-phase] .fxm-ec-ribbons b,.card.lgx-eclipse.is-revealing .fxm-ec-ribbons b{animation:ecUndulate var(--u) ease-in-out var(--d) infinite alternate}
-.card.lgx-eclipse .fxm-ec-motes b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#FFD6D6,#FF4B35 48%,transparent 72%);opacity:0}
-.card.lgx-eclipse[data-lg-phase] .fxm-ec-motes{opacity:var(--ecm,0)}
-.card.lgx-eclipse[data-lg-phase] .fxm-ec-motes b{animation:ecSuck var(--t) linear var(--d) infinite}
-.card.lgx-eclipse[data-lg-phase="4"] .fxm-ec-motes b{animation-duration:calc(var(--t)*.6)}
-.card.lgx-eclipse[data-lg-phase="5"] .fxm-ec-motes b,.card.lgx-eclipse[data-lg-phase="gap"] .fxm-ec-motes b{animation-duration:calc(var(--t)*.38)}
-.card.lgx-eclipse .fxm-ec-flare{height:90%;border-radius:50%;opacity:var(--ecf,0);transform:scale(var(--ecfs,.4));background:radial-gradient(closest-side,#FFD6D6,#FF4B35 28%,#8B0000 56%,transparent 74%)}
-.card.lgx-eclipse .fxm-ec-wave i{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #D71935;opacity:0;box-shadow:0 0 16px #FF4B35}
-.card.lgx-eclipse .fxm-ec-wave .w2{border-color:#050308;border-width:8px;box-shadow:0 0 10px #8B0000}
-.card.lgx-eclipse .fxm-ec-wave .w3{width:72%;border-width:5px;border-color:#FF4B35;background:radial-gradient(closest-side,transparent 64%,#D7193533 76%,transparent 84%);box-shadow:0 0 22px #8B0000,inset 0 0 14px #D71935}
-.card.lgx-eclipse.is-revealing .fxm-ec-sun{animation:ecSunRv .9s cubic-bezier(.3,.05,.2,1) both}
-.card.lgx-eclipse.is-revealing .fxm-ec-corona{animation:ecCoronaRv 1.35s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ec-ribbons{animation:ecRibRv .85s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ec-motes{opacity:1}
-.card.lgx-eclipse.is-revealing .fxm-ec-motes b{animation:ecOut .75s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ec-flare{animation:ecFlareRv .7s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ec-wave .w1{animation:ecRing .72s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ec-wave .w2{animation:ecRing .88s ease-out .06s both}
-.card.lgx-eclipse.is-revealing .fxm-ec-wave .w3{animation:ecRing 1.15s ease-out .04s both}
-.card.fx-ec-enter.is-revealing .cc{animation:ecEnter .74s cubic-bezier(.16,1,.3,1) .24s both}
-.card.lgx-eclipse.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,#FFD6D6cc,#FF4B3588 42%,transparent 72%);animation:lxTint .65s ease-out .3s both}
-.card.lgx-eclipse.is-idle .fxm-ec-ribbons,.card.lgx-eclipse.is-idle .fxm-ec-flare,.card.lgx-eclipse.is-idle .fxm-ec-wave{display:none}
-.card.lgx-eclipse.is-idle .fxm-ec-sun{opacity:.95;transform:scale(1)}
-.card.lgx-eclipse.is-idle .fxm-ec-corona{opacity:.82;transform:scale(.78);animation:ecBreath 4.8s ease-in-out infinite}
-.card.lgx-eclipse.is-idle .fxm-ec-motes{opacity:1}
-.card.lgx-eclipse.is-idle .fxm-ec-motes b{animation:ecDrift calc(var(--t)*2.6) ease-in-out var(--d) infinite alternate}
-@keyframes ecUndulate{from{transform:scaleX(.62) skewX(-10deg)}to{transform:scaleX(1) skewX(12deg)}}
-@keyframes ecSuck{0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1)}14%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.15)}}
-@keyframes ecDrift{from{opacity:.25;transform:rotate(var(--a)) translateX(var(--orb)) scale(.7)}to{opacity:.85;transform:rotate(calc(var(--a) + 32deg)) translateX(calc(var(--orb)*.82)) scale(1)}}
-@keyframes ecOut{0%{opacity:1;transform:translate(calc(var(--sx)*.15),calc(var(--sy)*.15)) scale(1)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.35)}}
-@keyframes ecFade{from{opacity:1}to{opacity:0}}
-@keyframes ecSunRv{0%{opacity:1;transform:scale(.4)}18%{opacity:1;transform:scale(.14)}50%{opacity:.2;transform:scale(1.2)}100%{opacity:.95;transform:scale(1)}}
-@keyframes ecCoronaRv{0%{opacity:1;transform:scale(.48)}28%{opacity:1;transform:scale(1.55)}62%{opacity:.15;transform:scale(1.95)}100%{opacity:.82;transform:scale(.78)}}
-@keyframes ecRibRv{0%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.7) rotate(20deg)}}
-@keyframes ecFlareRv{0%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.85)}}
-@keyframes ecRing{0%{opacity:.95;transform:scale(.22)}100%{opacity:0;transform:scale(2.25)}}
-@keyframes ecEnter{0%{opacity:0;transform:scale(.58)}60%{opacity:1;transform:scale(1.045)}100%{opacity:1;transform:none}}
-@keyframes ecBreath{from{opacity:.5}to{opacity:.92}}
-@keyframes lxTint{0%,100%{opacity:0}40%{opacity:.8}}
-/* ===== LEGENDARY 6 — CHRONO FRACTURE (lgx-chrono): đồng hồ thời gian + tinh thể cyan. Chỉ scope .card.lgx-chrono ===== */
-.card.rarity-legendary.lgx-chrono.is-revealing .cc,.card.rarity-legendary.lgx-chrono.is-idle .cc{border-color:#00E5FF;box-shadow:0 0 0 2px #176B91,0 0 16px #00E5FFaa}
-.card.lgx-chrono[data-lg-phase="1"]{--chb:.4;--chr:.32;--chrs:1.38;--chh:.2;--chc:.12;--chf:0;--che:.12;--ch-spin:18s;--ch-spin2:13s;--h1:4.6s;--h2:2.5s}
-.card.lgx-chrono[data-lg-phase="2"]{--chb:.62;--chr:.78;--chrs:1.08;--chh:.85;--chc:.5;--chf:.15;--che:.5;--ch-spin:8s;--ch-spin2:5.4s;--h1:2s;--h2:1s}
-.card.lgx-chrono[data-lg-phase="3"]{--chb:.78;--chr:.95;--chrs:.9;--chh:1;--chc:.85;--chf:.6;--che:.85;--ch-spin:3.3s;--ch-spin2:2.1s;--h1:.82s;--h2:.4s}
-.card.lgx-chrono[data-lg-phase="4"]{--chb:.9;--chr:1;--chrs:.6;--chh:1;--chc:1;--chf:.95;--che:1;--ch-spin:1.1s;--ch-spin2:.68s;--h1:.3s;--h2:.15s}
-.card.lgx-chrono[data-lg-phase="5"],.card.lgx-chrono[data-lg-phase="gap"]{--chb:.95;--chr:1;--chrs:.38;--chh:1;--chc:1;--chf:1;--che:.3;--ch-spin:18s;--ch-spin2:13s;--h1:4s;--h2:2s}
-.card.lgx-chrono .fxm-ch-veil{inset:-36%;opacity:var(--chb,0);background:radial-gradient(closest-side,#071820ee,#03080ee0 60%,transparent 82%)}
-.card.lgx-chrono .fxm-ch-clock{inset:auto;left:50%;top:50%;height:132%;aspect-ratio:1;translate:-50% -50%;opacity:var(--chr,0);transform:scale(var(--chrs,1.35))}
-.card.lgx-chrono .fxm-ch-clock b{position:absolute;border-radius:50%}
-.card.lgx-chrono .d0{inset:0;background:repeating-conic-gradient(#00E5FF 0 .55deg,transparent .55deg 6deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 2px))}
-.card.lgx-chrono .d1{inset:8%;background:repeating-conic-gradient(#F2FCFF 0 1.6deg,transparent 1.6deg 30deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px))}
-.card.lgx-chrono .d2{inset:21%;border:1px solid #9BF6FFbb;box-shadow:0 0 14px #00E5FF55,inset 0 0 12px #176B9166}
-.card.lgx-chrono .hub{position:absolute;left:50%;top:50%;width:8px;height:8px;translate:-50% -50%;border-radius:50%;background:#F2FCFF;box-shadow:0 0 10px #00E5FF}
-.card.lgx-chrono[data-lg-phase] .d0{animation:vxSpin var(--ch-spin,18s) linear infinite}
-.card.lgx-chrono[data-lg-phase] .d1{animation:vxSpin var(--ch-spin2,12s) linear infinite reverse}
-.card.lgx-chrono[data-lg-phase] .d2{animation:vxSpin var(--ch-spin,18s) linear infinite reverse}
-.card.lgx-chrono[data-lg-phase="5"] .fxm-ch-clock b,.card.lgx-chrono[data-lg-phase="gap"] .fxm-ch-clock b,.card.lgx-chrono.is-revealing .fxm-ch-clock b{animation:none}
-.card.lgx-chrono .fxm-ch-hands{inset:auto;left:50%;top:50%;width:68%;aspect-ratio:1;translate:-50% -50%;opacity:var(--chh,0)}
-.card.lgx-chrono .fxm-ch-hands .h{position:absolute;left:50%;top:50%;width:2px;height:44%;transform-origin:50% 100%;translate:-50% -100%;border-radius:2px;background:linear-gradient(#F2FCFF,#00E5FF);box-shadow:0 0 8px #00E5FF}
-.card.lgx-chrono .fxm-ch-hands .h2{height:30%;width:3px;background:linear-gradient(#F2FCFF,#9DCEFF)}
-.card.lgx-chrono[data-lg-phase] .h1{animation:vxSpin var(--h1,4s) linear infinite}
-.card.lgx-chrono[data-lg-phase] .h2{animation:vxSpin var(--h2,1.6s) linear infinite}
-.card.lgx-chrono[data-lg-phase="5"] .h,.card.lgx-chrono[data-lg-phase="gap"] .h,.card.lgx-chrono.is-revealing .h{animation:none}
-.card.lgx-chrono .fxm-ch-echo{opacity:var(--che,0)}
-.card.lgx-chrono .fxm-ch-echo i{position:absolute;inset:var(--vo,13.2%);border-radius:18px;border:2px solid #00E5FF;background:linear-gradient(160deg,#00E5FF18,transparent 62%);box-shadow:inset 0 0 14px #00E5FF44;opacity:0}
-.card.lgx-chrono[data-lg-phase] .fxm-ch-echo i{opacity:var(--o);animation:chEcho 1.7s ease-in-out var(--d) infinite alternate}
-.card.lgx-chrono .fxm-ch-crystals{opacity:var(--chc,0)}
-.card.lgx-chrono .fxm-ch-crystals b{position:absolute;width:var(--s);height:calc(var(--s)*1.55);margin:calc(var(--s)*-.75) 0 0 calc(var(--s)/-2);background:linear-gradient(165deg,#F2FCFF,#00E5FF 42%,#176B91);clip-path:polygon(50% 0,100% 32%,80% 100%,20% 100%,0 32%);opacity:0}
-.card.lgx-chrono .fxm-ch-crystals b:nth-child(3n){background:linear-gradient(165deg,#F2FCFF,#9BF6FF 48%,#176B91)}
-.card.lgx-chrono .fxm-ch-crystals b:nth-child(3n+1){background:linear-gradient(200deg,#F2FCFF,#9DCEFF 40%,#176B91)}
-.card.lgx-chrono[data-lg-phase] .fxm-ch-crystals b{opacity:.92;animation:chHover 2.7s ease-in-out var(--d) infinite alternate}
-.card.lgx-chrono .fxm-ch-cracks{opacity:var(--chf,0)}
-.card.lgx-chrono .fxm-ch-cracks svg{width:100%;height:100%;overflow:visible}
-.card.lgx-chrono .fxm-ch-cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1}
-.card.lgx-chrono .fxm-ch-cracks .g{stroke:#00E5FF;stroke-width:4px;opacity:.4}
-.card.lgx-chrono .fxm-ch-cracks .k{stroke:#F2FCFF;stroke-width:1.3px}
-.card.lgx-chrono[data-lg-phase="3"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="4"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="5"] .fxm-ch-cracks path,.card.lgx-chrono[data-lg-phase="gap"] .fxm-ch-cracks path{animation:chDraw .85s ease-out both}
-.card.lgx-chrono .fxm-ch-wave i{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #00E5FF;opacity:0;box-shadow:0 0 16px #00E5FF,inset 0 0 10px #9BF6FF}
-.card.lgx-chrono .fxm-ch-wave .cw2{width:34%;border-color:#F2FCFF;border-width:2px}
-.card.lgx-chrono.is-revealing .fxm-ch-veil{animation:ecFade 1.05s ease-out both}
-.card.lgx-chrono.is-revealing .fxm-ch-clock{animation:chClockRv 1.25s ease-out both}
-.card.lgx-chrono.is-revealing .fxm-ch-hands{animation:ecFade .35s ease-out .05s both}
-.card.lgx-chrono.is-revealing .fxm-ch-echo{opacity:1}
-.card.lgx-chrono.is-revealing .fxm-ch-echo i{animation:chEchoOut .62s ease-out var(--d) both}
-.card.lgx-chrono.is-revealing .fxm-ch-crystals{opacity:1}
-.card.lgx-chrono.is-revealing .fxm-ch-crystals b{animation:chShatter 1.05s cubic-bezier(.2,.75,.2,1) var(--d) both}
-.card.lgx-chrono.is-revealing .fxm-ch-cracks{opacity:1;animation:ecFade .95s ease-out .15s both}
-.card.lgx-chrono.is-revealing .fxm-ch-cracks path{animation:chCrackPop .7s ease-out both}
-.card.lgx-chrono.is-revealing .fxm-ch-wave .cw{animation:chRing .78s ease-out .1s both}
-.card.lgx-chrono.is-revealing .fxm-ch-wave .cw2{animation:chRing .66s ease-out .2s both}
-.card.fx-ch-enter.is-revealing .cc{animation:chEnter .8s cubic-bezier(.16,.84,.3,1) .16s both}
-.card.lgx-chrono.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,#F2FCFFcc,#00E5FF66 46%,transparent 72%);animation:lxTint .5s ease-out .18s both}
-.card.lgx-chrono.is-idle .fxm-ch-veil,.card.lgx-chrono.is-idle .fxm-ch-hands,.card.lgx-chrono.is-idle .fxm-ch-echo,.card.lgx-chrono.is-idle .fxm-ch-cracks,.card.lgx-chrono.is-idle .fxm-ch-wave{display:none}
-.card.lgx-chrono.is-idle .fxm-ch-clock{opacity:.62;transform:scale(.72)}
-.card.lgx-chrono.is-idle .d0{animation:vxSpin 34s linear infinite}
-.card.lgx-chrono.is-idle .d1{animation:vxSpin 52s linear infinite reverse}
-.card.lgx-chrono.is-idle .d2{opacity:.4;animation:none}
-.card.lgx-chrono.is-idle .fxm-ch-crystals{opacity:1}
-.card.lgx-chrono.is-idle .fxm-ch-crystals b{animation:chFade .7s ease-out var(--d) both,chHover 5.6s ease-in-out var(--d) infinite alternate}
-.card.lgx-chrono.is-idle .fxm-ch-crystals b:nth-child(n+5){display:none}
-.card.lgx-chrono.is-idle .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#9BF6FF77 50%,transparent 58%);transform:translateX(-140%);animation:chSweep 8.6s ease-in-out infinite}
-@keyframes chEcho{from{transform:translate(var(--dx),var(--dy)) scale(.97)}to{transform:translate(calc(var(--dx)*1.65),calc(var(--dy)*1.45)) scale(1.03)}}
-@keyframes chEchoOut{0%{opacity:var(--o);transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35)) scale(.9)}100%{opacity:0;transform:translate(calc(var(--dx)*2.4),calc(var(--dy)*2.2)) scale(1.08)}}
-@keyframes chHover{from{transform:translate(0,0) rotate(var(--r))}to{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + 16deg))}}
-@keyframes chShatter{0%{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}42%{opacity:1;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r) + 80deg)) scale(1.08)}100%{opacity:0;transform:translate(0,0) rotate(var(--r)) scale(.2)}}
-@keyframes chFade{from{opacity:0}to{opacity:.88}}
-@keyframes chDraw{from{stroke-dashoffset:1;opacity:.3}to{stroke-dashoffset:0;opacity:1}}
-@keyframes chCrackPop{0%{stroke-dashoffset:0;opacity:1}45%{opacity:1}100%{opacity:0}}
-@keyframes chClockRv{0%{opacity:1;transform:scale(.38)}22%{opacity:1;transform:scale(.38)}68%{opacity:.12;transform:scale(1.12)}100%{opacity:.62;transform:scale(.72)}}
-@keyframes chRing{0%{opacity:1;transform:scale(.18)}100%{opacity:0;transform:scale(2.15)}}
-@keyframes chEnter{0%{opacity:0;transform:scale(.74) translate(-10px,4px)}30%{opacity:.8;transform:scale(.92) translate(7px,-3px)}52%{opacity:1;transform:scale(1.03) translate(-2px,1px)}100%{opacity:1;transform:none}}
-@keyframes chSweep{0%,72%{transform:translateX(-140%);opacity:0}80%{opacity:1}94%,100%{transform:translateX(140%);opacity:0}}
+.card.lgx-eclipse:not([data-lg-phase]) .fxm *,.card.lgx-chrono:not([data-lg-phase]) .fxm *{transition:none}
+.card.lgx-eclipse[data-lg-phase="1"]{--emx:62%;--emy:-38%;--emo:1;--evl:.45;--ehal:1;--ehs:1.1;--esun:1;--eco:0;--ecs:.7;--ebd:0;--edr:.35;--etd:0;--erg:0;--egl:0;--elm:0}
+.card.lgx-eclipse[data-lg-phase="2"]{--emx:34%;--emy:-21%;--emo:1;--evl:.65;--ehal:.95;--ehs:1;--esun:1;--eco:.2;--ecs:.8;--ebd:.4;--edr:.6;--etd:0;--erg:0;--egl:0;--elm:.2}
+.card.lgx-eclipse[data-lg-phase="3"]{--emx:13%;--emy:-8%;--emo:1;--evl:.82;--ehal:.75;--ehs:.8;--esun:1;--eco:.55;--ecs:.92;--ebd:.8;--edr:.85;--etd:.35;--erg:.3;--egl:0;--elm:.5}
+.card.lgx-eclipse[data-lg-phase="4"]{--emx:3%;--emy:-1.8%;--emo:1;--evl:.95;--ehal:.5;--ehs:.6;--esun:.9;--eco:.9;--ecs:1.05;--ebd:1;--edr:1;--etd:.75;--erg:.6;--egl:.25;--elm:.8}
+.card.lgx-eclipse[data-lg-phase="5"],.card.lgx-eclipse[data-lg-phase="gap"]{--emx:0%;--emy:0%;--emo:1;--evl:1;--ehal:.25;--ehs:.4;--esun:0;--eco:1;--ecs:1.22;--ebd:1;--edr:.35;--etd:1;--erg:1;--egl:.8;--elm:1}
+.card.lgx-eclipse[data-lg-phase="gap"]{--egl:1.3}
+/* hình học các layer tròn: tâm giữa .fx, kích thước theo chiều cao (thẻ ngang nên không tràn ngang) */
+.card.lgx-eclipse .fxm-ecl-halo,.card.lgx-eclipse .fxm-ecl-sun,.card.lgx-eclipse .fxm-ecl-corona{inset:auto;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%}
+.card.lgx-eclipse .fxm-ecl-veil{inset:-30%;background:radial-gradient(closest-side,rgba(2,1,8,.96),rgba(6,3,18,.8) 54%,transparent 84%);opacity:var(--evl,0)}
+.card.lgx-eclipse .fxm-ecl-halo{height:150%;background:radial-gradient(closest-side,rgba(255,248,236,.96) 0,rgba(255,206,232,.42) 30%,rgba(176,150,255,.14) 58%,transparent 80%);opacity:var(--ehal,0);transform:scale(var(--ehs,1))}
+.card.lgx-eclipse .fxm-ecl-sun{height:50%;border-radius:50%;background:radial-gradient(circle,#fff 0 58%,#FFF3DC 78%,#FFB9D8 100%);opacity:var(--esun,0)}
+/* corona: tia sáng ngọc trai bất quy tắc (conic do JS sinh ngẫu nhiên mỗi lượt), quay ngược chiều nhau */
+.card.lgx-eclipse .fxm-ecl-corona{height:132%;opacity:var(--eco,0);transform:scale(var(--ecs,.7))}
+.card.lgx-eclipse .fxm-ecl-corona b{position:absolute;inset:0;border-radius:50%}
+.card.lgx-eclipse .fxm-ecl-corona .r1{-webkit-mask:radial-gradient(closest-side,transparent 38%,#000 43%,rgba(0,0,0,.6) 64%,transparent 100%);mask:radial-gradient(closest-side,transparent 38%,#000 43%,rgba(0,0,0,.6) 64%,transparent 100%)}
+.card.lgx-eclipse .fxm-ecl-corona .r2{-webkit-mask:radial-gradient(closest-side,transparent 40%,rgba(0,0,0,.9) 46%,transparent 84%);mask:radial-gradient(closest-side,transparent 40%,rgba(0,0,0,.9) 46%,transparent 84%)}
+.card.lgx-eclipse .fxm-ecl-corona .r3{background:radial-gradient(closest-side,transparent 38%,rgba(255,244,232,.9) 41.5%,rgba(255,160,210,.38) 50%,transparent 68%)}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-corona .r1,.card.lgx-eclipse.is-revealing .fxm-ecl-corona .r1,.card.lgx-eclipse.is-idle .fxm-ecl-corona .r1{animation:vxSpin 70s linear infinite}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-corona .r2,.card.lgx-eclipse.is-revealing .fxm-ecl-corona .r2{animation:vxSpin 110s linear infinite reverse}
+.card.lgx-eclipse[data-lg-phase="5"] .fxm-ecl-corona .r3,.card.lgx-eclipse[data-lg-phase="gap"] .fxm-ecl-corona .r3{animation:eclPulse 1.1s ease-in-out infinite alternate}
+/* mặt trăng đen: trượt theo phase (transition riêng), có lớp xoáy năng lượng đen và vành sáng lệch pha */
+.card.lgx-eclipse .fxm-ecl-moon{opacity:var(--emo,0)}
+.card.lgx-eclipse .fxm-ecl-moon .mn{position:absolute;left:50%;top:50%;height:54%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 36% 32%,#2a1f45 0,#0d0919 40%,#030108 74%,#000 100%);box-shadow:0 0 0 2px rgba(255,214,236,.2),0 0 34px 12px rgba(1,0,5,.9),inset 0 0 20px rgba(255,150,205,.22);transform:translate(var(--emx,62%),var(--emy,-38%));transition:transform 1.15s cubic-bezier(.3,.05,.25,1)}
+.card.lgx-eclipse .mn i{position:absolute;inset:0;border-radius:50%}
+.card.lgx-eclipse .mn .sk{background:conic-gradient(rgba(70,30,130,0),rgba(70,30,130,.55) 18%,rgba(0,0,0,0) 36%,rgba(120,40,150,.4) 62%,rgba(0,0,0,0) 82%,rgba(70,30,130,0));-webkit-mask:radial-gradient(closest-side,transparent 34%,#000 100%);mask:radial-gradient(closest-side,transparent 34%,#000 100%);opacity:.8}
+.card.lgx-eclipse .mn .sk2{background:conic-gradient(from 90deg,rgba(0,0,0,0),rgba(20,8,48,.9) 22%,rgba(0,0,0,0) 44%,rgba(90,30,120,.5) 70%,rgba(0,0,0,0));-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 90%);mask:radial-gradient(closest-side,transparent 20%,#000 90%);opacity:.7}
+.card.lgx-eclipse .mn .lm{inset:-3%;background:conic-gradient(from 20deg,rgba(255,170,215,0) 0,rgba(255,240,248,.95) 7%,rgba(255,170,215,0) 20%,rgba(255,170,215,0) 56%,rgba(255,226,240,.7) 66%,rgba(255,170,215,0) 78%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));opacity:var(--elm,0)}
+.card.lgx-eclipse[data-lg-phase] .mn .sk,.card.lgx-eclipse.is-revealing .mn .sk{animation:vxSpin 24s linear infinite}
+.card.lgx-eclipse[data-lg-phase] .mn .sk2,.card.lgx-eclipse.is-revealing .mn .sk2{animation:vxSpin 16s linear infinite reverse}
+.card.lgx-eclipse[data-lg-phase] .mn .lm,.card.lgx-eclipse.is-revealing .mn .lm{animation:vxSpin 9s linear infinite}
+/* tia sáng bị bẻ cong quanh vành tối (cung + vòng Einstein) */
+.card.lgx-eclipse .fxm-ecl-bend{opacity:var(--ebd,0)}
+.card.lgx-eclipse .fxm-ecl-bend i{position:absolute;left:50%;top:50%;height:var(--k);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid transparent;border-top-color:rgba(255,246,236,.95);border-left-color:rgba(255,150,205,.5);transform:rotate(var(--r))}
+.card.lgx-eclipse .fxm-ecl-bend .er{position:absolute;left:50%;top:50%;height:61%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid rgba(255,236,246,.55);box-shadow:0 0 14px rgba(255,170,215,.45),inset 0 0 12px rgba(255,170,215,.25);opacity:.5}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-bend i,.card.lgx-eclipse.is-revealing .fxm-ecl-bend i,.card.lgx-eclipse.is-idle .fxm-ecl-bend i{animation:eclArc var(--t) linear infinite}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-bend .er{animation:eclShim 2.2s ease-in-out infinite alternate}
+/* ánh sáng bị hút xoáy vào tâm */
+.card.lgx-eclipse .fxm-ecl-drain{opacity:var(--edr,0)}
+.card.lgx-eclipse .fxm-ecl-drain b{position:absolute;left:50%;top:50%;width:var(--L);height:2px;margin-top:-1px;transform-origin:0 50%;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,196,228,.7) 40%,transparent);opacity:0}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-drain b{animation:eclDrain var(--t) cubic-bezier(.4,.1,.8,.6) var(--d) infinite}
+/* lớp năng lượng đen: đợt bóng tối trùm (surge) + xúc tu đen viền chàm phun ra từ mặt trăng */
+.card.lgx-eclipse .fxm-ecl-umbra .sg{position:absolute;left:50%;top:50%;height:64%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#000 0,rgba(0,0,0,.94) 46%,rgba(14,4,32,.62) 70%,transparent 100%);opacity:0;transform:scale(.4)}
+.card.lgx-eclipse .fxm-ecl-umbra .td{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin-top:calc(var(--h)/-2);transform-origin:0 50%;transform:rotate(var(--a)) scaleX(var(--etd,0));transition:transform .8s cubic-bezier(.3,.1,.2,1)}
+.card.lgx-eclipse .fxm-ecl-umbra .td b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,transparent 0,#000 24%,#05020c 58%,rgba(86,40,150,.92) 86%,transparent);transform-origin:20% 50%}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-umbra .td b{animation:eclUnd var(--u) ease-in-out var(--dl) infinite alternate}
+.card.lgx-eclipse[data-lg-phase="5"] .fxm-ecl-umbra .sg,.card.lgx-eclipse[data-lg-phase="gap"] .fxm-ecl-umbra .sg{animation:eclSurge .75s cubic-bezier(.2,.8,.25,1) both}
+/* vành kim cương: cung sáng quanh mặt trăng + hạt sáng bùng ở rìa; glint quỹ đạo cho idle */
+.card.lgx-eclipse .fxm-ecl-ring .rg{position:absolute;left:50%;top:50%;height:56.5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:conic-gradient(rgba(255,236,246,0),rgba(255,246,252,.95) 6%,rgba(255,150,205,.35) 14%,rgba(255,236,246,0) 28%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));opacity:var(--erg,0)}
+.card.lgx-eclipse .fxm-ecl-ring .bd{position:absolute;left:50%;top:50%;height:56.5%;aspect-ratio:1;translate:-50% -50%;transform:rotate(-38deg)}
+.card.lgx-eclipse .fxm-ecl-ring .bd b{position:absolute;left:100%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle,#fff 0 14%,rgba(255,240,225,.95) 24%,rgba(255,170,215,.55) 46%,transparent 70%);transform:scale(var(--egl,0));transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
+.card.lgx-eclipse .fxm-ecl-ring .bd b::before{content:"";position:absolute;left:-170%;right:-170%;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.card.lgx-eclipse .fxm-ecl-ring .bd b::after{content:"";position:absolute;top:-170%;bottom:-170%;left:50%;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,#fff,transparent)}
+.card.lgx-eclipse[data-lg-phase] .fxm-ecl-ring .rg{animation:vxSpin 5s linear infinite}
+.card.lgx-eclipse .fxm-ecl-ring .gl{display:none;position:absolute;left:50%;top:50%;width:0;height:0}
+.card.lgx-eclipse .fxm-ecl-ring .gl i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,190,226,.85)}
+/* sóng reveal: ánh sáng trở lại + vòng "phản sáng" đen */
+.card.lgx-eclipse .fxm-ecl-wave i{position:absolute;left:50%;top:50%;height:54%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0}
+.card.lgx-eclipse .fxm-ecl-wave .w1{border:3px solid #FFF1E4;box-shadow:0 0 18px rgba(255,200,228,.9)}
+.card.lgx-eclipse .fxm-ecl-wave .w2{border:12px solid #02010a;box-shadow:0 0 0 2px #FF7DBE}
+.card.lgx-eclipse .fxm-ecl-wave .w3{background:radial-gradient(closest-side,transparent 70%,rgba(255,236,246,.5) 84%,transparent 100%)}
+/* ---- REVEAL: totality vỡ — vòng kim cương bùng, ánh sáng tràn về, mặt trăng trượt đi, bóng tối bị thổi tan ---- */
+.card.lgx-eclipse.is-revealing .fxm-ecl-moon,.card.lgx-eclipse.is-revealing .fxm-ecl-bend,.card.lgx-eclipse.is-revealing .fxm-ecl-drain,.card.lgx-eclipse.is-revealing .fxm-ecl-umbra,.card.lgx-eclipse.is-revealing .fxm-ecl-ring,.card.lgx-eclipse.is-revealing .fxm-ecl-wave{opacity:1}
+.card.lgx-eclipse.is-revealing .fxm-ecl-veil{animation:eclFadeOut 1.1s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-halo{animation:eclHaloRv 1.1s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-sun{animation:eclSunRv .95s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-corona{animation:eclCoronaRv 1.3s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-moon .mn{animation:eclMoonRv 1.15s cubic-bezier(.5,0,.8,.4) both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-bend{animation:eclFadeOut .8s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-drain b{animation:eclDrainOut .8s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-umbra .sg{animation:eclSurgeRv .95s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-umbra .td{animation:eclTdOut .6s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-ring .bd b{animation:eclBeadRv .9s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-ring .rg{animation:eclRgRv .8s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-wave .w1{animation:eclRing .8s ease-out .04s both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-wave .w2{animation:eclRing 1.05s ease-out .1s both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-wave .w3{animation:eclRing 1.2s ease-out .02s both}
+.card.fx-ec-enter.is-revealing .cc{animation:eclEnter .8s cubic-bezier(.16,1,.3,1) .22s both}
+.card.lgx-eclipse.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,rgba(255,246,236,.9),rgba(255,160,205,.45) 46%,transparent 74%);animation:eclTint .7s ease-out .28s both}
+/* ---- IDLE: corona ngọc trai mờ thở quanh lá bài + 2 cung bẻ sáng + một glint chạy quỹ đạo ---- */
+.card.lgx-eclipse.is-idle .fxm-ecl-veil,.card.lgx-eclipse.is-idle .fxm-ecl-halo,.card.lgx-eclipse.is-idle .fxm-ecl-sun,.card.lgx-eclipse.is-idle .fxm-ecl-moon,.card.lgx-eclipse.is-idle .fxm-ecl-drain,.card.lgx-eclipse.is-idle .fxm-ecl-umbra,.card.lgx-eclipse.is-idle .fxm-ecl-wave{display:none}
+.card.lgx-eclipse.is-idle .fxm-ecl-corona{opacity:.62;transform:scale(.9);animation:eclBreath 5s ease-in-out infinite alternate}
+.card.lgx-eclipse.is-idle .fxm-ecl-corona .r2{display:none}
+.card.lgx-eclipse.is-idle .fxm-ecl-bend{opacity:.7}
+.card.lgx-eclipse.is-idle .fxm-ecl-bend .er,.card.lgx-eclipse.is-idle .fxm-ecl-bend i:nth-of-type(n+3){display:none}
+.card.lgx-eclipse.is-idle .fxm-ecl-ring .rg,.card.lgx-eclipse.is-idle .fxm-ecl-ring .bd{display:none}
+.card.lgx-eclipse.is-idle .fxm-ecl-ring .gl{display:block;animation:eclOrbX var(--p) ease-in-out infinite alternate}
+.card.lgx-eclipse.is-idle .fxm-ecl-ring .gl i{animation:eclOrbY var(--p) ease-in-out calc(var(--p)*-.5) infinite alternate}
+@keyframes eclArc{from{transform:rotate(var(--r))}to{transform:rotate(calc(var(--r) + 360deg*var(--s)))}}
+@keyframes eclShim{from{opacity:.3}to{opacity:.9}}
+@keyframes eclPulse{from{opacity:.65}to{opacity:1}}
+@keyframes eclBreath{from{opacity:.42}to{opacity:.78}}
+@keyframes eclUnd{from{transform:scaleX(.7) skewX(-10deg)}to{transform:scaleX(1) skewX(12deg)}}
+@keyframes eclDrain{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--R)) scaleX(.7)}16%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 125deg)) translateX(calc(var(--R)*.1)) scaleX(.15)}}
+@keyframes eclDrainOut{0%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--R)*.15)) scaleX(.3)}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--R)*1.5)) scaleX(1.6)}}
+@keyframes eclSurge{0%{opacity:0;transform:scale(.4)}60%{opacity:.85}100%{opacity:.78;transform:scale(2.1)}}
+@keyframes eclSurgeRv{0%{opacity:.78;transform:scale(2.1)}100%{opacity:0;transform:scale(3.6)}}
+@keyframes eclTdOut{0%{opacity:1;transform:rotate(var(--a)) scaleX(1)}100%{opacity:0;transform:rotate(var(--a)) scaleX(1.7)}}
+@keyframes eclFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes eclHaloRv{0%{opacity:.2;transform:scale(.35)}18%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes eclSunRv{0%{opacity:0;transform:scale(.6)}12%{opacity:.85;transform:scale(.85)}60%{opacity:.7;transform:scale(1.6)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes eclCoronaRv{0%{opacity:1;transform:scale(1.22)}26%{opacity:1;transform:scale(1.5)}100%{opacity:.62;transform:scale(.9)}}
+@keyframes eclMoonRv{0%,16%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(-125%,62%) scale(1.2)}}
+@keyframes eclBeadRv{0%{transform:scale(1.3);opacity:1}14%{transform:scale(3.4);opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes eclRgRv{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes eclRing{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.5)}}
+@keyframes eclEnter{0%,12%{opacity:0;transform:scale(.7)}48%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes eclTint{0%,100%{opacity:0}35%{opacity:.85}}
+@keyframes eclOrbX{from{transform:translateX(calc(var(--ax)*-1))}to{transform:translateX(var(--ax))}}
+@keyframes eclOrbY{from{transform:translateY(calc(var(--ay)*-1))}to{transform:translateY(var(--ay))}}
+/* ===== LEGENDARY 6 — CHRONO FRACTURE (lgx-chrono) — thiết kế lại ở đợt 3: thao túng thời gian & không-thời gian. Chỉ scope .card.lgx-chrono =====
+   Suspense: mặt đồng hồ + 3 vòng quỹ đạo 3D, kim tăng tốc thật sự (transition góc theo phase), dư ảnh nhảy khung, mảnh vỡ & vết nứt không-thời gian.
+   Cao trào (phase 5/gap): THỜI GIAN DỪNG — kim "cạch" về 12:00, mọi vòng/hạt đóng băng giữa chừng, lưới băng + xung dừng. Reveal: giải phóng đột ngột. */
+.card.rarity-legendary.lgx-chrono.is-revealing .cc,.card.rarity-legendary.lgx-chrono.is-idle .cc{border-color:#7DF9FF;box-shadow:0 0 0 2px #04202c,0 0 0 4px #FFB54766,0 0 18px #00E5FF99}
+.card.lgx-chrono[data-lg-phase="1"]{--crd:.65s;--cre:cubic-bezier(.3,.1,.3,1);--crse:steps(4,end);--crm:40deg;--crh:4deg;--crs:130deg;--crfc:.55;--crt1:80deg;--crt2:84deg;--crt3:86deg;--crog:.25;--crfs:0;--crsw:0;--cra:.35;--crec:.25;--crsh:0;--crck:0;--crcs:.35;--crsd:.35;--crve:.55;--crfz:0}
+.card.lgx-chrono[data-lg-phase="2"]{--crd:.7s;--cre:cubic-bezier(.45,0,.75,.6);--crse:steps(10,end);--crm:560deg;--crh:60deg;--crs:1260deg;--crfc:.8;--crt1:70deg;--crt2:74deg;--crt3:80deg;--crog:.5;--crfs:.15;--crsw:0;--cra:.7;--crec:.45;--crsh:0;--crck:0;--crcs:.35;--crsd:.55;--crve:.7;--crfz:0}
+.card.lgx-chrono[data-lg-phase="3"]{--crd:.75s;--cre:cubic-bezier(.55,0,.9,.5);--crse:cubic-bezier(.55,0,.9,.5);--crm:2200deg;--crh:240deg;--crs:4600deg;--crfc:.9;--crt1:60deg;--crt2:62deg;--crt3:70deg;--crog:.75;--crfs:.55;--crsw:.45;--cra:1.2;--crec:.7;--crsh:.5;--crck:.5;--crcs:.6;--crsd:.7;--crve:.85;--crfz:0}
+.card.lgx-chrono[data-lg-phase="4"]{--crd:.75s;--cre:cubic-bezier(.6,0,1,.4);--crse:cubic-bezier(.6,0,1,.4);--crm:6240deg;--crh:700deg;--crs:13320deg;--crfc:1;--crt1:52deg;--crt2:54deg;--crt3:60deg;--crog:1;--crfs:1;--crsw:1;--cra:2.1;--crec:.9;--crsh:1;--crck:1;--crcs:.9;--crsd:.9;--crve:1;--crfz:0}
+.card.lgx-chrono[data-lg-phase="5"],.card.lgx-chrono[data-lg-phase="gap"]{--crd:.35s;--cre:cubic-bezier(.12,1.6,.35,1);--crse:cubic-bezier(.12,1.6,.35,1);--crm:6480deg;--crh:720deg;--crs:13680deg;--crfc:1;--crt1:52deg;--crt2:54deg;--crt3:60deg;--crog:1;--crfs:0;--crsw:0;--cra:2.6;--crec:1;--crsh:1;--crck:1;--crcs:1;--crsd:1;--crve:1;--crfz:1}
+.card.lgx-chrono .fxm-crn-veil{inset:-36%;opacity:var(--crve,0);background:radial-gradient(closest-side,rgba(3,22,32,.95),rgba(2,12,20,.86) 58%,transparent 82%)}
+/* mặt đồng hồ năng lượng: vạch phút/giờ (hổ phách), kim chuyển động bằng transition góc theo phase => tăng tốc rồi "cạch" dừng */
+.card.lgx-chrono .fxm-crn-face{inset:auto;left:50%;top:50%;height:104%;aspect-ratio:1;translate:-50% -50%;opacity:var(--crfc,0)}
+.card.lgx-chrono .fxm-crn-face b{position:absolute;border-radius:50%}
+.card.lgx-chrono .fxm-crn-face .fc{inset:0;border:2px solid rgba(0,229,255,.8);background:radial-gradient(closest-side,rgba(0,229,255,.1),transparent 72%);box-shadow:0 0 18px rgba(0,229,255,.35),inset 0 0 22px rgba(0,229,255,.2)}
+.card.lgx-chrono .fxm-crn-face .tk1{inset:3%;background:repeating-conic-gradient(rgba(190,250,255,.9) 0 .6deg,transparent .6deg 6deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.card.lgx-chrono .fxm-crn-face .tk2{inset:3%;background:repeating-conic-gradient(#FFB547 0 1.6deg,transparent 1.6deg 30deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px))}
+.card.lgx-chrono .fxm-crn-face .sw{inset:0;background:conic-gradient(rgba(0,229,255,0) 0 250deg,rgba(0,229,255,.5) 340deg,rgba(240,255,255,.95) 360deg);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 56%,#000 98%,transparent 100%);mask:radial-gradient(closest-side,transparent 52%,#000 56%,#000 98%,transparent 100%);opacity:var(--crsw,0);transition:opacity .12s linear}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-face .sw{animation:vxSpin .9s linear infinite}
+.card.lgx-chrono .fxm-crn-face .h{position:absolute;left:50%;top:50%;transform-origin:50% 100%;translate:-50% -100%;border-radius:3px;transition:transform var(--crd,.7s) var(--cre,ease)}
+.card.lgx-chrono .fxm-crn-face .hm{height:40%;width:3px;background:linear-gradient(#fff,#00E5FF);box-shadow:0 0 8px #00E5FF;transform:rotate(var(--crm,0deg))}
+.card.lgx-chrono .fxm-crn-face .hh{height:27%;width:5px;background:linear-gradient(#fff,#9DCEFF);box-shadow:0 0 8px #9DCEFF;transform:rotate(var(--crh,0deg))}
+.card.lgx-chrono .fxm-crn-face .hs{height:44%;width:2px;background:linear-gradient(#FFE0A8,#FFB547);box-shadow:0 0 8px #FFB547;transform:rotate(var(--crs,0deg));transition:transform var(--crd,.7s) var(--crse,ease)}
+.card.lgx-chrono .fxm-crn-face .hub{position:absolute;left:50%;top:50%;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px #00E5FF}
+/* 3 vòng quỹ đạo nghiêng 3D (gyroscope); vệt nhanh mờ dần vào theo phase thay cho việc đổi tốc độ đột ngột */
+.card.lgx-chrono .fxm-crn-orbits{perspective:640px}
+.card.lgx-chrono .fxm-crn-orbits .o{position:absolute;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%;opacity:var(--crog,0);transition:transform .9s cubic-bezier(.3,.1,.2,1),opacity .4s linear}
+.card.lgx-chrono .fxm-crn-orbits .o1{height:126%;transform:rotateX(var(--crt1,88deg))}
+.card.lgx-chrono .fxm-crn-orbits .o2{height:112%;transform:rotateX(18deg) rotateY(var(--crt2,88deg))}
+.card.lgx-chrono .fxm-crn-orbits .o3{height:98%;transform:rotateZ(-35deg) rotateX(var(--crt3,88deg))}
+.card.lgx-chrono .fxm-crn-orbits .sp{position:absolute;inset:0}
+.card.lgx-chrono .fxm-crn-orbits .rg{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(190,250,255,.9) 0 .8deg,transparent .8deg 7.5deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));box-shadow:inset 0 0 0 1px rgba(0,229,255,.5)}
+.card.lgx-chrono .fxm-crn-orbits .o2 .rg{background:repeating-conic-gradient(rgba(255,196,110,.95) 0 .8deg,transparent .8deg 9deg)}
+.card.lgx-chrono .fxm-crn-orbits .pl{position:absolute;left:50%;top:0;width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px #00E5FF}
+.card.lgx-chrono .fxm-crn-orbits .o2 .pl{box-shadow:0 0 10px 2px #FFB547}
+.card.lgx-chrono .fxm-crn-orbits .fs{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,229,255,0) 0 300deg,rgba(0,229,255,.85) 355deg,#fff 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:var(--crfs,0);transition:opacity .15s linear}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-orbits .o1 .sp{animation:vxSpin 18s linear infinite}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-orbits .o2 .sp{animation:vxSpin 26s linear infinite reverse}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-orbits .o3 .sp{animation:vxSpin 12s linear infinite}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-orbits .fs{animation:vxSpin .8s linear infinite}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-orbits .o2 .fs{animation-duration:1.1s;animation-direction:reverse}
+/* dư ảnh lệch pha: 3 khung thẻ cyan / hổ phách / trắng, nhảy khung rời rạc (steps) — biên độ tăng theo phase */
+.card.lgx-chrono .fxm-crn-echo{opacity:var(--crec,0)}
+.card.lgx-chrono .fxm-crn-echo i{position:absolute;inset:var(--vo,13.2%);border-radius:18px;border:2px solid var(--c);background:linear-gradient(160deg,var(--bg),transparent 62%);opacity:var(--o)}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-echo i{animation:crnStutter var(--t) steps(1,end) var(--d) infinite}
+/* mảnh vỡ thời gian (2 lần phơi lệch màu) + vết nứt không-thời gian */
+.card.lgx-chrono .fxm-crn-shards{opacity:var(--crsh,0)}
+.card.lgx-chrono .fxm-crn-shards svg,.card.lgx-chrono .fxm-crn-cracks svg{width:100%;height:100%;overflow:visible}
+.card.lgx-chrono .fxm-crn-shards polygon{transform-box:fill-box;transform-origin:center;vector-effect:non-scaling-stroke}
+.card.lgx-chrono .fxm-crn-shards .s1{fill:rgba(0,229,255,.18);stroke:rgba(230,255,255,.9);stroke-width:1px}
+.card.lgx-chrono .fxm-crn-shards .s2{fill:rgba(255,181,71,.12);stroke:rgba(255,181,71,.7);stroke-width:1px;translate:calc(1.2px*var(--cra,1)) calc(-.8px*var(--cra,1))}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-shards polygon,.card.lgx-chrono.is-idle .fxm-crn-shards polygon{animation:crnDrift var(--h) ease-in-out var(--d) infinite alternate}
+.card.lgx-chrono .fxm-crn-cracks{opacity:var(--crck,0);transform:scale(var(--crcs,.35))}
+.card.lgx-chrono .fxm-crn-cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.card.lgx-chrono .fxm-crn-cracks .g{stroke:rgba(0,229,255,.55);stroke-width:5px;opacity:.5}
+.card.lgx-chrono .fxm-crn-cracks .k{stroke:#F4FEFF;stroke-width:1.4px}
+.card.lgx-chrono .fxm-crn-cracks .a{stroke:#FFB547;stroke-width:1px;transform:translate(.8px,.5px)}
+.card.lgx-chrono[data-lg-phase="4"] .fxm-crn-cracks svg{animation:crnFlick .24s steps(2,end) infinite}
+/* bụi thời gian: bay lên, treo lơ lửng khi thời gian dừng */
+.card.lgx-chrono .fxm-crn-sand{opacity:var(--crsd,0)}
+.card.lgx-chrono .fxm-crn-sand b{position:absolute;width:var(--s);height:var(--s);background:var(--c);box-shadow:0 0 6px var(--c);transform:rotate(45deg);opacity:0}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-sand b{animation:crnRise var(--t) linear var(--d) infinite}
+/* đóng băng: lưới tinh thể + khung kép + loé trắng-cyan + xung dừng (chạy 1 lần lúc vào phase 5) */
+.card.lgx-chrono .fxm-crn-freeze{opacity:var(--crfz,0);transition:opacity .08s linear}
+.card.lgx-chrono .fxm-crn-freeze .lt{position:absolute;inset:-6%;background:repeating-linear-gradient(45deg,rgba(190,250,255,.38) 0 1px,transparent 1px 15px),repeating-linear-gradient(-45deg,rgba(190,250,255,.28) 0 1px,transparent 1px 15px);-webkit-mask:radial-gradient(closest-side,#000 22%,transparent 80%);mask:radial-gradient(closest-side,#000 22%,transparent 80%)}
+.card.lgx-chrono .fxm-crn-freeze .fr{position:absolute;inset:var(--vo,13.2%);border-radius:18px;border:1px solid rgba(240,255,255,.85);box-shadow:0 0 0 5px rgba(0,229,255,.2),0 0 22px rgba(0,229,255,.5)}
+.card.lgx-chrono .fxm-crn-freeze .fl,.card.lgx-chrono .fxm-crn-freeze .rp{position:absolute;left:50%;top:50%;height:130%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0}
+.card.lgx-chrono .fxm-crn-freeze .fl{background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(120,245,255,.5) 46%,transparent 74%)}
+.card.lgx-chrono .fxm-crn-freeze .rp{height:70%;border:3px solid #F4FEFF;box-shadow:0 0 18px #00E5FF}
+.card.lgx-chrono[data-lg-phase="5"] .fxm-crn-freeze .fl,.card.lgx-chrono[data-lg-phase="gap"] .fxm-crn-freeze .fl{animation:crnFlash .42s ease-out both}
+.card.lgx-chrono[data-lg-phase="5"] .fxm-crn-freeze .rp,.card.lgx-chrono[data-lg-phase="gap"] .fxm-crn-freeze .rp{animation:crnRing .5s ease-out both}
+/* THỜI GIAN DỪNG: tạm dừng mọi vòng lặp (trừ loé/xung) — vật thể treo cứng giữa chừng */
+.card.lgx-chrono[data-lg-phase="5"] .fxm :not(.fl):not(.rp),.card.lgx-chrono[data-lg-phase="gap"] .fxm :not(.fl):not(.rp){animation-play-state:paused}
+.card.lgx-chrono .fxm-crn-wave i{position:absolute;left:50%;top:50%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0}
+.card.lgx-chrono .fxm-crn-wave .cw1{height:52%;border:3px solid #00E5FF;box-shadow:0 0 16px #00E5FF}
+.card.lgx-chrono .fxm-crn-wave .cw2{height:40%;border:2px solid #FFB547;box-shadow:0 0 14px #FFB547}
+.card.lgx-chrono .fxm-crn-wave .cw3{height:60%;border:1px solid #fff}
+.card.lgx-chrono .fxm-crn-wave .cw4{height:120%;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(120,245,255,.4) 46%,transparent 74%)}
+/* ---- REVEAL: giải phóng đột ngột ---- */
+.card.lgx-chrono.is-revealing .fxm-crn-veil{animation:crnFadeOut .9s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-face{animation:crnFaceRv 1.2s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-face .h{animation:crnWhip .55s cubic-bezier(.1,.8,.2,1) both}
+.card.lgx-chrono.is-revealing .fxm-crn-orbits{animation:crnOrbRv 1.1s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-orbits .o{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-crn-echo{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-crn-echo i{animation:crnMerge .6s cubic-bezier(.5,0,.2,1) both}
+.card.lgx-chrono.is-revealing .fxm-crn-shards{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-crn-shards polygon{animation:crnShardOut .95s cubic-bezier(.2,.8,.3,1) var(--d) both}
+.card.lgx-chrono.is-revealing .fxm-crn-cracks{opacity:1;animation:crnFadeOut .75s ease-out .1s both}
+.card.lgx-chrono.is-revealing .fxm-crn-sand{opacity:1}
+.card.lgx-chrono.is-revealing .fxm-crn-sand b{animation:crnSandOut .85s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-freeze{opacity:1;animation:crnFadeOut .45s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-wave .cw1{animation:crnRing .8s ease-out .02s both}
+.card.lgx-chrono.is-revealing .fxm-crn-wave .cw2{animation:crnRing .7s ease-out .12s both}
+.card.lgx-chrono.is-revealing .fxm-crn-wave .cw3{animation:crnRing .55s ease-out both}
+.card.lgx-chrono.is-revealing .fxm-crn-wave .cw4{animation:crnFlash .5s ease-out both}
+.card.fx-ch-enter.is-revealing .cc{animation:crnEnter .85s steps(1,end) .1s both}
+.card.lgx-chrono.is-revealing .cc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background:radial-gradient(closest-side,rgba(244,254,255,.85),rgba(0,229,255,.4) 46%,transparent 74%);animation:crnTint .55s ease-out .14s both}
+/* ---- IDLE: mặt đồng hồ mờ lộ ở mép + vòng quỹ đạo mảnh + dư ảnh thỉnh thoảng giật khung + kim tích tắc từng giây ---- */
+.card.lgx-chrono.is-idle .fxm-crn-veil,.card.lgx-chrono.is-idle .fxm-crn-cracks,.card.lgx-chrono.is-idle .fxm-crn-sand,.card.lgx-chrono.is-idle .fxm-crn-freeze,.card.lgx-chrono.is-idle .fxm-crn-wave{display:none}
+.card.lgx-chrono.is-idle .fxm-crn-face{opacity:.5}
+.card.lgx-chrono.is-idle .fxm-crn-face .sw,.card.lgx-chrono.is-idle .fxm-crn-face .hs,.card.lgx-chrono.is-idle .fxm-crn-face .tk2{display:none}
+.card.lgx-chrono.is-idle .fxm-crn-face .hm{animation:vxSpin 60s steps(60,end) infinite}
+.card.lgx-chrono.is-idle .fxm-crn-face .hh{animation:vxSpin 720s linear infinite}
+.card.lgx-chrono.is-idle .fxm-crn-orbits{opacity:.4;transform:scale(.8)}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o{opacity:1}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o3,.card.lgx-chrono.is-idle .fxm-crn-orbits .fs{display:none}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o1{transform:rotateX(72deg)}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o2{transform:rotateX(18deg) rotateY(74deg)}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o1 .sp{animation:vxSpin 48s linear infinite}
+.card.lgx-chrono.is-idle .fxm-crn-orbits .o2 .sp{animation:vxSpin 64s linear infinite reverse}
+.card.lgx-chrono.is-idle .fxm-crn-echo{opacity:1}
+.card.lgx-chrono.is-idle .fxm-crn-echo i{opacity:0;animation:crnIdleGlitch 8s steps(1,end) var(--d) infinite}
+.card.lgx-chrono.is-idle .fxm-crn-echo i:nth-child(3){display:none}
+.card.lgx-chrono.is-idle .fxm-crn-shards{opacity:.55}
+.card.lgx-chrono.is-idle .fxm-crn-shards .s2{display:none}
+.card.lgx-chrono.is-idle .fxm-crn-shards polygon:nth-child(n+5){display:none}
+.card.lgx-chrono.is-idle .cc::after{content:"";position:absolute;left:0;right:0;top:0;height:14%;pointer-events:none;z-index:3;background:linear-gradient(180deg,transparent,rgba(120,250,255,.22) 40%,rgba(255,200,120,.18) 60%,transparent);mix-blend-mode:screen;opacity:0;animation:crnSlice 9s steps(1,end) infinite}
+@keyframes crnStutter{0%{transform:translate(0,0)}12%{transform:translate(calc(var(--dx)*var(--cra,1)),calc(var(--dy)*var(--cra,1)))}31%{transform:translate(calc(var(--dx)*-.5*var(--cra,1)),calc(var(--dy)*.7*var(--cra,1)))}47%{transform:translate(calc(var(--dx)*1.5*var(--cra,1)),calc(var(--dy)*-.8*var(--cra,1)))}64%{transform:translate(calc(var(--dx)*.3*var(--cra,1)),calc(var(--dy)*1.2*var(--cra,1)))}83%{transform:translate(0,0)}}
+@keyframes crnMerge{0%{opacity:var(--o);transform:translate(calc(var(--dx)*2.2),calc(var(--dy)*2.2))}100%{opacity:0;transform:translate(0,0)}}
+@keyframes crnIdleGlitch{0%,86%{opacity:0;transform:none}88%{opacity:.5;transform:translate(var(--dx),var(--dy))}90%{opacity:.4;transform:translate(calc(var(--dx)*-.8),0)}92%{opacity:.5;transform:translate(calc(var(--dx)*.4),var(--dy))}94%,100%{opacity:0;transform:none}}
+@keyframes crnDrift{from{transform:translate(0,0) rotate(0)}to{transform:translate(calc(var(--tx)*.25),calc(var(--ty)*.25)) rotate(calc(var(--r)*.2))}}
+@keyframes crnShardOut{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(calc(var(--tx)*3.5),calc(var(--ty)*3.5)) rotate(var(--r)) scale(.3)}}
+@keyframes crnFlick{0%{opacity:.6}100%{opacity:1}}
+@keyframes crnRise{0%{opacity:0;transform:translateY(var(--dy)) rotate(45deg)}20%{opacity:.9}100%{opacity:0;transform:translateY(calc(var(--dy)*-1)) rotate(45deg)}}
+@keyframes crnSandOut{0%{opacity:.9;transform:translate(0,0) rotate(45deg)}100%{opacity:0;transform:translate(var(--ox),var(--oy)) rotate(225deg)}}
+@keyframes crnFlash{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes crnRing{0%{opacity:1;transform:scale(.18)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes crnFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes crnFaceRv{0%{opacity:1;transform:scale(1)}20%{opacity:1;transform:scale(1.05)}100%{opacity:.5;transform:scale(1)}}
+@keyframes crnWhip{0%{transform:rotate(0)}100%{transform:rotate(1440deg)}}
+@keyframes crnOrbRv{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1.5)}100%{opacity:.4;transform:scale(.8)}}
+@keyframes crnEnter{0%{opacity:0;transform:translate(-14px,3px) scale(.9)}10%{opacity:.7;transform:translate(10px,-4px) scale(1.05)}22%{opacity:0;transform:scale(1)}34%{opacity:1;transform:translate(-6px,2px) scale(.98)}46%{opacity:1;transform:translate(4px,-1px) scale(1.02)}60%,100%{opacity:1;transform:none}}
+@keyframes crnTint{0%,100%{opacity:0}35%{opacity:.85}}
+@keyframes crnSlice{0%,80%{opacity:0;top:12%}82%{opacity:1;top:12%}84%{opacity:1;top:58%}86%{opacity:1;top:32%}88%,100%{opacity:0;top:32%}}
 @media(max-width:620px){
-.card.lgx-chrono.is-idle .fxm-ch-crystals b:nth-child(n+4){display:none}
-.card.lgx-chrono .fxm-ch-hands{width:76%}
-.card.lgx-eclipse.is-idle .fxm-ec-corona{transform:scale(.9)}
-.card.lgx-chrono.is-idle .fxm-ch-clock{transform:scale(.8)}
+.card.lgx-eclipse.is-idle .fxm-ecl-corona{transform:scale(.96)}
+.card.lgx-chrono.is-idle .fxm-crn-shards polygon:nth-child(n+4){display:none}
 }
 @media(prefers-reduced-motion:reduce){
 .card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{display:none}
-.card.lgx-eclipse .cc,.card.lgx-chrono .cc,.card.lgx-eclipse .cc::before,.card.lgx-chrono .cc::before,.card.lgx-chrono .cc::after{animation:none!important}
+.card.lgx-eclipse.is-idle .fxm-ecl-corona,.card.lgx-chrono.is-idle .fxm-crn-face{display:block}
+.card.lgx-eclipse .cc,.card.lgx-chrono .cc,.card.lgx-eclipse .cc::before,.card.lgx-chrono .cc::before{animation:none!important}
+.card.lgx-chrono .cc::after{display:none}
 }
 /* ===== LEGENDARY VARIANT 7: LEVIATHAN'S WRATH — THE ABYSSAL SOVEREIGN (lgx-leviathan) =====
    Phases: Abyss Awakening → Ocean Rupture → Leviathan Emergence → Sovereign's Roar → Tidal Devastation → Abyssal Throne.
@@ -1887,67 +1911,462 @@ FX.register({name:"lg-entrance",rarities:["legendary"],mount(c){c.el.classList.a
    lgx-inferno = HỎA NGỤC : if-fire (canvas: tụ nhiệt -> nứt -> bùng nổ -> cháy), if-enter
    lgx-thunder = LÔI PHẠT  : tf-storm (canvas: tụ điện -> nín -> phóng điện; idle lặp tụ/phóng), tf-enter
    Module không có variant (lg-phase, lg-card-hold, lg-entrance, lg-foil) dùng chung. Thêm biến thể mới: thêm tên vào VARIANTS + gán variant cho module. */
-/* ===== LEGENDARY VARIANT 3 & 4: DIVINE ASCENSION (lgx-divine) và COSMIC COLLAPSE (lgx-cosmic) =====
-   Mỗi biến thể = bộ module riêng (dv-* / cs-*) có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
+/* ===== LEGENDARY VARIANT 3 & 4: DIVINE (lgx-divine) và COSMIC (lgx-cosmic) =====
+   Mỗi biến thể = module canvas riêng (dv-sanctum / cs-deep) + dv-enter / cs-enter, có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
    Dùng chung duy nhất lg-phase (đồng hồ phase) và lg-card-hold (ẩn thẻ lúc suspense); mọi layer tím của Inferno/Thunder bị bỏ qua qua FX.skipFor.
    Chọn ngẫu nhiên đều 8 biến thể Legendary trong engine (WEIGHTS.legendary = 12.5% mỗi cái), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
 const LG_SHARED=["sweep","burst","backdrop","aura","ring","lines","core","particles","lg-entrance","lg-foil"];
 FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED).skipFor("lgx-eclipse",LG_SHARED).skipFor("lgx-chrono",LG_SHARED).skipFor("lgx-leviathan",LG_SHARED).skipFor("lgx-solar",LG_SHARED);
 const lgVar=(name,variant,mount,extra)=>FX.register(Object.assign({name,rarities:["legendary"],variant,mount:mount||function(){}},extra||{}));
 const lgCls=cls=>({mount(c){c.el.classList.add(cls)},unmount(c){c.el.classList.remove(cls)}});
-/* --- DIVINE ASCENSION: thứ tự đăng ký = thứ tự layer --- */
-lgVar("dv-backdrop","lgx-divine");
-lgVar("dv-halo","lgx-divine",c=>{c.layer.innerHTML='<b class="h2"></b><b class="h1"></b><b class="h3"></b>'});
-lgVar("dv-rays","lgx-divine",c=>{c.layer.innerHTML='<b class="r1"></b><b class="r2"></b>'});
-lgVar("dv-beam","lgx-divine");
-lgVar("dv-core","lgx-divine");
-lgVar("dv-motes","lgx-divine",c=>{const n=c.mobile?8:14;let h="";                                   // 14 hạt vàng (mobile 8) bay lên, nhịp riêng
-  for(let i=0;i<n;i++){const t=lgR(2.4,4);h+=`<b style="--x:${lgR(6,94).toFixed(1)}%;--y:${lgR(40,98).toFixed(1)}%;--s:${Math.round(lgR(3,6))}px;--dx:${Math.round(lgR(-18,18))}px;--rise:${Math.round(lgR(70,140))}px;--t:${t.toFixed(1)}s;--d:-${lgR(0,t).toFixed(1)}s"></b>`}
-  c.layer.innerHTML=h});
-lgVar("dv-glow","lgx-divine");
-lgVar("dv-flash","lgx-divine",c=>{c.layer.innerHTML='<i class="dvf"></i><i class="dvr"></i><i class="dvr dvr2"></i>'});
+/* --- DIVINE (Thánh Quang Giáng Thế) và COSMIC (Vũ Trụ Sụp Đổ): canvas 2D thuần (DCFX), mỗi biến thể một module riêng ---
+   Mỗi thẻ có 2 canvas: "back" (trong .fx, nằm sau mặt thẻ) và "front" (trên mặt thẻ, chỉ vẽ ngoài mép thẻ trừ khoảnh khắc cao trào).
+   Timeline đọc từ lg-phase (data-lg-phase) + state AyCFX; một rAF dùng chung, tự dừng khi không còn thẻ nào; mọi listener/DOM gỡ ở unmount.
+   DIVINE : tia sáng giáng từ trên xuống -> vòng ma thuật tự vẽ, 12 ký hiệu thần bí lần lượt sáng -> hào quang + hạt hội tụ -> NÍN THỞ -> Phán Quyết Ánh Sáng (chữ thập sáng, sóng, lông vũ ánh sáng).
+   COSMIC : không gian sâu (tinh vân, sao 3 tầng, thiên hà xoáy, quỹ đạo hành tinh, giếng hấp dẫn, vết nứt không gian) -> sụp đổ thành điểm kỳ dị -> NÍN THỞ -> siêu tân tinh, thẻ trồi ra từ điểm kỳ dị. */
+const DCFX=(function(){
+  const live=new Set(),TAU=Math.PI*2,R=lgR,cl=v=>v<0?0:v>1?1:v,out=v=>1-Math.pow(1-cl(v),3),sm=v=>{v=cl(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
+  let raf=0,last=0;
+  const SPR={},TEX={};
+  /* ---------- sprite / texture dựng 1 lần ---------- */
+  const SG={gold:[255,205,96],wht:[255,250,235],cy:[120,220,255],vi:[150,100,255],mg:[236,84,200],bl:[70,140,255],dk:[10,6,30]};
+  const spr=key=>{if(SPR[key])return SPR[key];const c=SG[key],e=document.createElement("canvas");e.width=e.height=64;const x=e.getContext("2d"),q=x.createRadialGradient(32,32,0,32,32,32);
+    q.addColorStop(0,`rgba(${c},1)`);q.addColorStop(.28,`rgba(${c},.55)`);q.addColorStop(.6,`rgba(${c},.16)`);q.addColorStop(1,`rgba(${c},0)`);x.fillStyle=q;x.fillRect(0,0,64,64);return SPR[key]=e};
+  const gl=(g,key,x,y,rad,al)=>{if(al<=.004||rad<=.5)return;g.globalAlpha=al>1?1:al;g.drawImage(spr(key),x-rad,y-rad,rad*2,rad*2);g.globalAlpha=1};
+  const beamTex=()=>{if(TEX.beam)return TEX.beam;const w=64,h=256,e=document.createElement("canvas");e.width=w;e.height=h;const x=e.getContext("2d"),im=x.createImageData(w,h),d=im.data;
+    for(let j=0;j<h;j++){const v=j/h,fy=Math.min(1,v*9)*Math.pow(1-v,1.35);
+      for(let i=0;i<w;i++){const dx=(i+.5)/w*2-1,core=Math.exp(-dx*dx*38),a=(Math.exp(-dx*dx*3.4)*.55+core*.6)*fy,o=(j*w+i)*4;
+        d[o]=255;d[o+1]=(222+33*core)|0;d[o+2]=(140+100*core)|0;d[o+3]=Math.min(255,a*255)|0}}
+    x.putImageData(im,0,0);return TEX.beam=e};
+  const nebTex=()=>{if(TEX.neb)return TEX.neb;const n=256,e=document.createElement("canvas");e.width=e.height=n;const x=e.getContext("2d");
+    const pal=[[124,77,255],[180,60,240],[50,140,255],[255,80,170],[60,210,255],[90,60,220]];
+    for(let i=0;i<30;i++){const p=pal[i%6],cx=R(.3,.7)*n,cy=R(.3,.7)*n,r=R(.14,.3)*n,a=R(.07,.17),q=x.createRadialGradient(cx,cy,0,cx,cy,r);
+      q.addColorStop(0,`rgba(${p},${a})`);q.addColorStop(.55,`rgba(${p},${a*.45})`);q.addColorStop(1,`rgba(${p},0)`);x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)}
+    for(let i=0;i<150;i++){const cx=R(.2,.8)*n,cy=R(.2,.8)*n,r=R(3,13),q=x.createRadialGradient(cx,cy,0,cx,cy,r);
+      q.addColorStop(0,"rgba(200,220,255,.1)");q.addColorStop(1,"rgba(200,220,255,0)");x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)}
+    return TEX.neb=e};
+  /* ---------- tiện ích vẽ ---------- */
+  const rr=(g,x,y,w,h,r)=>{g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const ln=(g,P,w,col)=>{g.lineWidth=w;g.strokeStyle=col;g.beginPath();for(let i=0;i<P.length;i++)i?g.lineTo(P[i][0],P[i][1]):g.moveTo(P[i][0],P[i][1]);g.stroke()};
+  const clipOut=(g,s)=>{g.beginPath();g.rect(-s.ml,-s.mt,s.w,s.h);rr(g,1,1,s.W-2,s.H-2,17);g.clip("evenodd")};   // chỉ vẽ phần NGOÀI mặt thẻ
+  /* ---------- vòng lặp ---------- */
+  function tick(now){
+    const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+    live.forEach(s=>{if(!s.c.el.isConnected)return drop(s.c);if(document.hidden||s.st==="is-hidden")return;
+      s.acc+=dt;if(s.st==="is-idle"&&s.acc<.031)return;const d=Math.min(.05,s.acc);s.acc=0;draw(s,d)});
+    raf=live.size?requestAnimationFrame(tick):0;
+  }
+  /* canvas = mặt thẻ + lề mỏng; lề không vượt quá nửa khoảng cách tới thẻ đối thủ và không tràn mép màn hình */
+  function fit(s){
+    const el=s.c.el,cc=el.querySelector(".cc");if(!cc)return;
+    const W=cc.offsetWidth,H=cc.offsetHeight,ox=cc.offsetLeft,oy=cc.offsetTop,a=el.getBoundingClientRect(),o=document.getElementById("c"+(s.c.side==="A"?"B":"A")),vw=document.documentElement.clientWidth,fx=s.c.fx;
+    let l=W*.2,r=W*.2,t=H*.32,bt=H*.2;
+    if(o&&o.offsetWidth){const b=o.getBoundingClientRect(),gx=Math.max(b.left-a.right,a.left-b.right),gy=Math.max(b.top-a.bottom,a.top-b.bottom);
+      if(gx>=0){const m=Math.max(4,gx/2);if(b.left>a.left)r=Math.min(r,m);else l=Math.min(l,m)}
+      else if(gy>=0){const m=Math.max(4,gy/2);if(b.top>a.top)bt=Math.min(bt,m);else t=Math.min(t,m)}}
+    l=Math.round(Math.max(4,Math.min(l,a.left+ox)));r=Math.round(Math.max(4,Math.min(r,vw-a.left-ox-W)));t=Math.round(t);bt=Math.round(bt);
+    const dpr=s.c.mobile?1:Math.min(1.5,devicePixelRatio||1),w=W+l+r,h=H+t+bt,oh=s.H;
+    if(oh&&oh!==H){s.p.forEach(q=>q.y+=(H-oh)/2);if(s.st!=="is-hidden"&&s.st!=="is-suspense")s.dy=(s.dy||0)+(oh-H)/2}                         // thẻ thật cao hơn khung chờ: tâm trượt từ vị trí cũ sang tâm mới
+    Object.assign(s,{W,H,ml:l,mr:r,mt:t,mb:bt,w,h,ox,oy,cx:W/2,cy:H/2,cy0:H/2,bx0:-(W/2+l),bx1:W/2+r,by0:-(H/2+t),by1:H/2+bt});
+    s.Rm=Math.max(30,Math.min(Math.max(W,H)*.5,W/2+Math.min(l,r)-2));                 // bán kính vòng ma thuật
+    s.Rg=Math.max(40,Math.min(Math.max(W,H)*.52,W/2+Math.min(l,r)+4));                 // bán kính thiên hà
+    s.Rc=H/2+t*.55;                                                                      // vòng lớn lộ ra ngoài thẻ khi idle
+    const mask="linear-gradient(transparent,#000 14%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 "+Math.min(14,l)+"px,#000 calc(100% - "+Math.min(14,r)+"px),transparent)";
+    [[s.back,ox-l-fx.offsetLeft,oy-t-fx.offsetTop],[s.front,ox-l,oy-t]].forEach(([cv,x,y],i)=>{
+      cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+      cv.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;max-width:none;pointer-events:none;-webkit-mask-image:${mask};-webkit-mask-composite:source-in;mask-image:${mask};mask-composite:intersect${i?";z-index:3":""}`;
+      cv.getContext("2d").setTransform(dpr,0,0,dpr,l*dpr,t*dpr)});                      // toạ độ vẽ: (0,0) = góc trên trái mặt thẻ
+    if(s.kind==="cs")csFit(s);
+  }
+  function add(c,kind){
+    const s={c,kind,st:"is-hidden",T:R(0,20),acc:0,boom:-1,k:0,rot:0,gt:0,p:[],pulse:R(2.5,4),pv:9,sus0:0,
+      back:document.createElement("canvas"),front:document.createElement("canvas")};
+    s.back.setAttribute("aria-hidden","true");s.front.setAttribute("aria-hidden","true");s.front.className="dcfx-front";
+    c.layer.appendChild(s.back);c.el.appendChild(s.front);
+    s.onR=()=>{fit(s);if(lgRed()&&s.st==="is-idle")draw(s,0)};addEventListener("resize",s.onR);c.dc=s;
+    fit(s);if(kind==="cs")csInit(s);live.add(s);
+  }
+  function drop(c){const s=c.dc;if(!s)return;removeEventListener("resize",s.onR);s.back.remove();s.front.remove();live.delete(s);c.dc=null;
+    if(!live.size&&raf){cancelAnimationFrame(raf);raf=0}}
+  function state(st,c){
+    const s=c.dc;if(!s)return;s.st=st;fit(s);
+    if(st==="is-suspense"){s.sus0=s.T;s.k=0;s.p=[];if(s.kind==="cs")csInit(s)}
+    if(st==="is-revealing"){s.boom=s.T;s.p=[];s.pv=9;s.shoot=null;burst(s)}
+    if(st==="is-idle"){if(s.boom<0||s.T-s.boom<.3)s.p=[];s.boom=-1;s.pulse=R(2.5,4);s.pv=9}   // skip: không phát lại one-shot
+    if(lgRed()){if(st==="is-idle"){s.k=0;draw(s,0)}return}                                     // giảm chuyển động: 1 khung tĩnh, không rAF
+    if(!raf&&st!=="is-hidden"){last=performance.now();raf=requestAnimationFrame(tick)}
+  }
+  function burst(s){
+    const{W,H,cx,cy}=s,m=s.c.mobile?.55:1;
+    if(s.kind==="dv"){
+      for(let i=0;i<34*m;i++){const a=R(0,TAU),v=R(W*.25,W*.8);s.p.push({k:1,x:cx+Math.cos(a)*W*.08,y:cy+Math.sin(a)*H*.08,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-H*.25,a:0,life:R(1.4,2.6),r:R(2,3.6),rot:R(0,TAU),vr:R(-2.4,2.4),ph:R(0,TAU)})}   // lông vũ ánh sáng
+      for(let i=0;i<46*m;i++){const a=R(0,TAU),v=R(W*.5,W*1.5);s.p.push({k:2,x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:0,life:R(.5,1.2),r:R(1,2.4)})}                                              // tia sáng bắn
+    }else{
+      for(let i=0;i<52*m;i++){const a=R(0,TAU),v=R(W*.45,W*1.7);s.p.push({k:3,x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.9,a:0,life:R(.6,1.5),r:R(1,2.6),c:i%3})}                                        // mảnh vụn siêu tân tinh
+    }
+  }
+  function draw(s,dt){
+    const cc=s.c.el.querySelector(".cc");if(cc&&(cc.offsetWidth!==s.W||cc.offsetHeight!==s.H||cc.offsetTop!==s.oy))fit(s);   // thẻ đổi kích thước khi nội dung hiện ra
+    if(!s.W)return;s.T+=dt;if(s.dy)s.dy=lgRed()||Math.abs(s.dy)<.4?0:s.dy*Math.exp(-dt*11);s.cy=s.cy0+(s.dy||0);
+    const b=s.back.getContext("2d"),f=s.front.getContext("2d");
+    [b,f].forEach(g=>{g.globalCompositeOperation="source-over";g.globalAlpha=1;g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.restore()});
+    if(s.st==="is-hidden")return;
+    const ph=s.c.el.dataset.lgPhase,sus=s.st==="is-suspense",idle=s.st==="is-idle",rev=s.st==="is-revealing",still=lgRed();
+    const TK={1:.06,2:.22,3:.44,4:.7,5:.93,gap:1};
+    const tg=sus?(TK[ph]||0):rev?1:0;s.k+=(tg-s.k)*(still?1:Math.min(1,dt*(ph==="gap"?30:4)));
+    const X={ph,sus,idle,rev,still,gap:sus&&ph==="gap",u:s.boom<0?9:s.T-s.boom,k:s.k};
+    (s.kind==="dv"?drawDV:drawCS)(s,dt,b,f,X);
+  }
+  /* =====================================================================  DIVINE  ===================================================================== */
+  const GL=[   // 12 ký hiệu thần bí (toạ độ -1..1, nhiều đường gấp khúc)
+    [[[0,-1],[0,1]],[[-.6,-.4],[0,-1],[.6,-.4]]],
+    [[[-.7,.7],[0,-.8],[.7,.7],[-.7,.7]],[[0,.1],[0,.25]]],
+    [[[0,-1],[.8,0],[0,1],[-.8,0],[0,-1]],[[-.4,0],[.4,0]]],
+    [[[0,-.1],[0,1]],[[-.6,.45],[.6,.45]],[[-.4,-.1],[-.3,-.8],[.3,-.8],[.4,-.1],[0,.1],[-.4,-.1]]],
+    [[[-1,0],[-.5,-.5],[.5,-.5],[1,0],[.5,.5],[-.5,.5],[-1,0]],[[0,-.22],[.22,0],[0,.22],[-.22,0],[0,-.22]]],
+    [[[-.9,.6],[0,-.8],[.9,.6]],[[-.5,.6],[0,-.1],[.5,.6]]],
+    [[[0,-.9],[0,-.5]],[[0,.5],[0,.9]],[[-.9,0],[-.5,0]],[[.5,0],[.9,0]],[[0,-.3],[.3,0],[0,.3],[-.3,0],[0,-.3]]],
+    [[[-.6,-.8],[.6,-.8],[-.6,.8],[.6,.8],[-.6,-.8]]],
+    [[[.5,-.9],[-.3,-.5],[-.6,0],[-.3,.5],[.5,.9]],[[.1,-.3],[.1,.3]]],
+    [[[-.7,-.2],[0,-.8],[.7,-.2]],[[-.7,.6],[0,0],[.7,.6]]],
+    [[[0,-.9],[0,.9]],[[-.6,-.9],[-.6,-.1],[0,.3],[.6,-.1],[.6,-.9]]],
+    [[[0,-.9],[.25,-.25],[.9,-.1],[.35,.2],[.5,.9],[0,.5],[-.5,.9],[-.35,.2],[-.9,-.1],[-.25,-.25],[0,-.9]]]
+  ];
+  function glyph(g,i,x,y,sz,rot,lw){g.save();g.translate(x,y);g.rotate(rot);g.scale(sz,sz);g.lineWidth=lw/sz;g.beginPath();
+    GL[i%12].forEach(pl=>pl.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])));g.stroke();g.restore()}
+  /* vòng ma thuật: d = mức đã tự vẽ (0..1), lit = tỉ lệ ký hiệu đã sáng (0..1), al = độ đậm, hot = nhấn sáng */
+  function sigil(g,s,cx,cy,Rr,rot,d,lit,al,hot){
+    if(al<=.01||Rr<4)return;
+    const lw=1+Rr/170,mob=s.c.mobile;g.save();g.translate(cx,cy);g.lineCap="round";g.lineJoin="round";g.globalCompositeOperation="lighter";
+    const ring=(rad,w,col,frac,a0)=>{if(frac<=0)return;g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.arc(0,0,rad,a0-1.5708,a0-1.5708+TAU*Math.min(1,frac));g.stroke()};
+    const gold=a=>`rgba(255,215,110,${a*al})`,wh=a=>`rgba(255,248,222,${a*al})`;
+    const d1=cl(d*3),d2=cl(d*3-.7),d3=cl(d*3-1.4),d4=cl(d*3-2);
+    // vành ngoài + vành tick
+    ring(Rr,lw*4.5,gold(.13+.1*hot),d1,0);ring(Rr,lw*1.6,wh(.95),d1,0);ring(Rr*.955,lw*.8,gold(.7),d1,0);
+    if(d2>0){const n=mob?48:72;g.lineWidth=lw*.8;g.strokeStyle=gold(.55*d2);g.beginPath();
+      for(let i=0;i<n;i++){const a=i*TAU/n-rot*.15,r0=Rr*(i%6?.93:.9);g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*Rr*.95,Math.sin(a)*Rr*.95)}g.stroke()}
+    // dải ký hiệu
+    ring(Rr*.865,lw,gold(.6),d2,0);ring(Rr*.69,lw,gold(.55),d2,0);
+    if(d2>.15){const gs=Rr*.07;
+      for(let i=0;i<12;i++){const a=i*TAU/12-rot*.35-1.5708,on=cl(lit*12-i),fl=on>0&&on<1?1.5:1,x=Math.cos(a)*Rr*.777,y=Math.sin(a)*Rr*.777;
+        g.strokeStyle=on>0?`rgba(255,${236+on*18|0},${170+on*60|0},${(.55+.45*on)*al*d2})`:gold(.2*d2);
+        glyph(g,i,x,y,gs*(1+(fl-1)*.35),a+1.5708,lw*(1+.7*on));
+        if(on>0)gl(g,"gold",x,y,gs*(1.6+1.6*on*fl)*(1+.3*hot),.55*al*on)}}
+    // hình học thiêng: hexagram + sao 8 cánh + vòng trong
+    if(d3>0){g.lineWidth=lw*.95;g.strokeStyle=gold(.8*d3);
+      for(let t=0;t<2;t++){g.beginPath();for(let i=0;i<=3;i++){const a=rot*.5+(t?Math.PI/3:0)+i*TAU/3-1.5708,r=Rr*.66;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}
+      g.strokeStyle=wh(.55*d3);g.lineWidth=lw*.8;
+      for(let t=0;t<2;t++){g.beginPath();for(let i=0;i<=4;i++){const a=-rot*.7+t*Math.PI/4+i*TAU/4,r=Rr*.46;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}
+      ring(Rr*.5,lw,gold(.6),d3,rot*.3)}
+    if(d4>0){g.setLineDash([Rr*.03,Rr*.045]);ring(Rr*.27,lw*1.1,wh(.7*d4),1,-rot);g.setLineDash([]);ring(Rr*.1,lw*1.2,gold(.9*d4),1,0)}
+    g.restore();
+  }
+  function beams(g,s,X,al,nb,conv){
+    const{W,H,cx,mt}=s,tex=beamTex(),T=s.T,wide=W*(s.c.mobile?.2:.14),SL=[0,-1,1,-2,2];
+    g.globalCompositeOperation="lighter";
+    for(let i=0;i<nb;i++){
+      const grow=X.sus?sm((X.k-.04-i*.05)/.2):(X.rev||X.idle)?1:0;if(grow<=0)continue;
+      const bx=cx+SL[i]*wide*1.55*(1-conv)+Math.sin(T*.7+i*1.9)*W*.008,bw=wide*(i?.8:1.15)*(1+.9*conv*(i?0:1)),Lb=(mt+H*.64)*grow;
+      g.globalAlpha=cl(al*(.8+.2*Math.sin(T*1.7+i*2.3)));g.drawImage(tex,bx-bw/2,-mt,bw,Lb);
+      if(i===0&&X.sus&&X.k>.5)g.drawImage(tex,bx-bw*.32,-mt,bw*.64,Lb);                                  // lõi sáng của cột chính
+    }
+    g.globalAlpha=1;g.globalCompositeOperation="source-over";
+  }
+  function halo(g,s,y,rx,al,T,spk){
+    if(al<=.01)return;const cx=s.cx,ry=rx*.2;g.save();g.globalCompositeOperation="lighter";
+    gl(g,"gold",cx,y,rx*1.5,.5*al);
+    [[7,.14],[3.6,.4],[1.5,.95]].forEach(([w,a],i)=>{g.lineWidth=w;g.strokeStyle=i===2?`rgba(255,250,230,${a*al})`:`rgba(255,208,100,${a*al})`;g.beginPath();g.ellipse(cx,y,rx,ry,0,0,TAU);g.stroke()});
+    if(spk)for(let i=0;i<5;i++){const a=T*1.1+i*TAU/5,x=cx+Math.cos(a)*rx,yy=y+Math.sin(a)*ry,fr=.6+.4*Math.sin(T*6+i*3);
+      gl(g,"wht",x,yy,6*fr,.9*al);g.strokeStyle=`rgba(255,250,230,${.6*al*fr})`;g.lineWidth=1;g.beginPath();g.moveTo(x-7*fr,yy);g.lineTo(x+7*fr,yy);g.moveTo(x,yy-7*fr);g.lineTo(x,yy+7*fr);g.stroke()}
+    g.restore();
+  }
+  function motes(g,s,dt,X,conv,want){
+    const{W,H,cx,cy}=s,mx=s.c.mobile?.6:1;
+    if(!X.still&&!X.gap&&s.p.length<(s.c.mobile?60:120)){
+      for(let n=want*mx*dt;n>0;n--)if(Math.random()<n){
+        if(conv){const a=R(0,TAU),d=Math.max(W,H)*R(.5,.78);s.p.push({k:0,x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d*.85,vx:0,vy:0,a:0,life:R(.8,1.5),r:R(1.2,2.8),ph:R(0,TAU),c:1})}
+        else s.p.push({k:0,x:R(-s.ml*.5,W+s.mr*.5),y:R(H*.35,H+s.mb*.8),vx:R(-8,8),vy:-R(H*.08,H*.22),a:0,life:R(2,4),r:R(1.2,3),ph:R(0,TAU),c:0})}}
+    const sus=X.sus,T=s.T;
+    for(let i=s.p.length-1;i>=0;i--){const q=s.p[i];q.a+=dt;if(q.a>q.life){s.p.splice(i,1);continue}
+      const v=q.a/q.life;let al=Math.sin(Math.min(1,v)*Math.PI)**.6;
+      if(q.k===0){
+        if(q.c&&!X.gap){const dx=cx-q.x,dy=cy-q.y,d=Math.hypot(dx,dy)||1,sp=(40+d*2.6)*(1+X.k);q.x+=(dx/d*sp-dy/d*sp*.55)*dt;q.y+=(dy/d*sp+dx/d*sp*.55)*dt;if(d<10)q.a=q.life}   // xoắn ốc hội tụ
+        else if(!q.c){q.x+=(q.vx+Math.sin(T*1.3+q.ph)*10)*dt;q.y+=q.vy*dt}
+        const face=!sus&&q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6;
+        g.globalAlpha=al*(face?.25:1)*.95;const z=q.r*5.5;g.drawImage(spr(q.c?"wht":"gold"),q.x-z/2,q.y-z/2,z,z)}
+      else if(q.k===1){                                                  // lông vũ ánh sáng: rơi chậm, đung đưa
+        q.vx*=1-dt*1.6;q.vy=q.vy*(1-dt*1.6)+H*.1*dt;q.x+=(q.vx+Math.sin(q.a*3+q.ph)*18)*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;
+        const face=q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6;g.globalAlpha=Math.min(1,al*1.6)*(face?.3:1);
+        g.save();g.translate(q.x,q.y);g.rotate(q.rot);g.scale(1,.3);g.fillStyle="rgba(255,238,185,.95)";g.beginPath();g.arc(0,0,q.r*3.2,0,TAU);g.fill();g.restore();
+        g.strokeStyle="rgba(255,252,235,.9)";g.lineWidth=.8;g.beginPath();g.moveTo(q.x-Math.cos(q.rot)*q.r*3.6,q.y-Math.sin(q.rot)*q.r*3.6);g.lineTo(q.x+Math.cos(q.rot)*q.r*3.6,q.y+Math.sin(q.rot)*q.r*3.6);g.stroke()}
+      else{q.vx*=1-dt*2.2;q.vy*=1-dt*2.2;q.x+=q.vx*dt;q.y+=q.vy*dt;const face=q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6;
+        g.globalAlpha=(1-v)*(face?.3:1);ln(g,[[q.x,q.y],[q.x-q.vx*.045,q.y-q.vy*.045]],q.r*1.4,"#fff1c0")}
+    }
+    g.globalAlpha=1;
+  }
+  function drawDV(s,dt,b,f,X){
+    const{W,H,cx,cy,mt,mb,ml,mr,w,h,Rm}=s,{u,k,sus,idle,rev,still,gap}=X,T=s.T,mob=s.c.mobile;
+    s.rot+=dt*(gap?0:sus?.14+k*k*1.5:rev?2.4*(1-cl(u/1.3))+.14:.09);const rot=s.rot;
+    // --- 0. màn tối ấm cho ánh vàng nổi lên
+    const veil=sus?cl(k*2.4)*.62*(gap?.5:1):rev?.62*(1-cl(u/1.1)):0;
+    if(veil>.01){const q=b.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.72);q.addColorStop(0,`rgba(16,9,0,${veil})`);q.addColorStop(.7,`rgba(10,6,0,${veil*.8})`);q.addColorStop(1,"rgba(10,6,0,0)");b.fillStyle=q;b.fillRect(-ml,-mt,w,h)}
+    // --- 1. tia sáng từ trên giáng xuống (hội tụ về một cột ở cuối suspense)
+    if(!gap){const conv=sus?sm((k-.78)/.15):0,al=sus?.5+.5*k:rev?(1-cl(u/1.4)*.78):.2;beams(b,s,X,al,idle?3:mob?3:5,conv)}
+    // --- 2. vòng ma thuật tự vẽ -> các ký hiệu lần lượt sáng -> co lại
+    {let d=1,lit=1,al=0,sc=1,hot=0,Rr=Rm;
+      if(sus){d=cl((k-.02)/.26);lit=cl((k-.14)/.58);al=gap?0:cl(k*3)*(.75+.25*Math.sin(T*3));sc=1-.2*sm((k-.74)/.2);hot=k}
+      else if(rev){d=1;lit=1;sc=1+.75*out(u/.9);al=1-sm(u/.9);hot=1.6;}
+      if(al>.01)sigil(b,s,cx,cy,Rr*sc,rot,d,lit,al,hot);
+      if(idle||still){const Rc=s.Rc,ia=.36+.1*Math.sin(T*1.2);sigil(b,s,cx,cy,Rc,rot*.6,1,.5+.5*Math.sin(T*.5),ia,0)}   // vòng lớn thấp thoáng ngoài mép thẻ
+      else if(rev){const Rc=s.Rc,ia=(.1+.3*cl(u/1.2))*cl((u-.2)/.4);if(ia>.01)sigil(b,s,cx,cy,Rc,rot*.6,1,1,ia,0)}
+    }
+    // --- 3. vòng sáng hội tụ vào thân thẻ (P3-P5)
+    if(sus&&k>.4&&!gap){b.globalCompositeOperation="lighter";const kk=cl((k-.4)/.5);
+      for(let i=0;i<3;i++){const q=(T*.85+i/3)%1,rad=Rm*(1.12-.92*q);b.lineWidth=1.2+2*q;b.strokeStyle=`rgba(255,220,130,${Math.sin(q*Math.PI)*.6*kk})`;b.beginPath();b.arc(cx,cy,rad,0,TAU);b.stroke()}
+      b.globalCompositeOperation="source-over"}
+    // --- 4. hào quang
+    if(sus||rev){b.globalCompositeOperation="lighter";
+      const rays=sus?sm((k-.5)/.35)*(gap?0:1):rev?(1-cl(u/1.3)):0,nr=mob?16:24;
+      if(rays>.01){const L=Math.max(W,H)*(.55+.45*(rev?out(u/.45):1)),q=b.createRadialGradient(cx,cy,L*.05,cx,cy,L);q.addColorStop(0,`rgba(255,226,140,${.55*rays})`);q.addColorStop(1,"rgba(255,200,90,0)");b.fillStyle=q;
+        for(let i=0;i<nr;i++){const a=i/nr*TAU+rot*.25,dw=(i%2?.032:.05)*(1+.25*Math.sin(T*3+i)),m=i%2?.7:1;b.beginPath();b.moveTo(cx,cy);b.lineTo(cx+Math.cos(a-dw)*L*m,cy+Math.sin(a-dw)*L*m);b.lineTo(cx+Math.cos(a+dw)*L*m,cy+Math.sin(a+dw)*L*m);b.fill()}}
+      b.globalCompositeOperation="source-over"}
+    // --- 5. lõi sáng hội tụ (nín thở ở gap: chỉ còn một điểm)
+    if(sus){b.globalCompositeOperation="lighter";const cr=gap?7:Math.min(W,H)*(.04+.2*sm((k-.5)/.45))*(1+.07*Math.sin(T*(6+k*18)));
+      if(k>.3||gap){gl(b,"gold",cx,cy,cr*2.6,(gap?.85:.8*cl((k-.3)*3)));gl(b,"wht",cx,cy,cr*1.1,1)}b.globalCompositeOperation="source-over"}
+    // --- 6. quầng thiêng ôm viền thẻ + nhịp xung idle
+    {const au=idle||still?.55+.12*Math.sin(T*1.6):rev?cl((u-.25)/.3)*(1-cl((u-1.2)/.4)*.45):0;
+      if(au>.01){b.globalCompositeOperation="lighter";[[18,.05],[11,.09],[5,.17]].forEach(([wd,a])=>{b.lineWidth=wd;b.strokeStyle=`rgba(255,205,96,${a*au})`;b.beginPath();rr(b,-wd/3,-wd/3,W+wd*.66,H+wd*.66,18+wd/3);b.stroke()});b.globalCompositeOperation="source-over"}
+      if(idle&&!still){s.pulse-=dt;if(s.pulse<0&&s.pv>=1){s.pv=0;s.pulse=R(5,7)}
+        if(s.pv<1){s.pv+=dt/1.5;const v=cl(s.pv),e=out(v),g2=Math.min(mt*.8,36)*e;b.globalCompositeOperation="lighter";b.lineWidth=3*(1-v)+1;b.strokeStyle=`rgba(255,226,150,${(1-v)*.6})`;b.beginPath();rr(b,-g2,-g2,W+g2*2,H+g2*2,18+g2);b.stroke();b.globalCompositeOperation="source-over"}}
+    }
+    // --- 7. vòng thiên thần phía trên thẻ
+    {const hx=Math.max(34,Math.min(W*.2,72));let ha=1,hy=-mt*.45+Math.sin(T*1.4)*2;
+      if(sus){ha=gap?.3:cl((k-.18)*3.4);hy=mix(-mt*.98,-mt*.45,out((k-.2)/.5))+Math.sin(T*1.4)*2}
+      else if(rev)ha=cl(u/.2)*(1-.25*cl((u-1.2)/.4));
+      halo(b,s,hy,hx,ha,T,!still)}
+    // --- 8. hạt sáng: bay lên (chờ) / xoắn hội tụ (cao trào) / lông vũ + tia (bùng nổ)
+    motes(b,s,dt,X,sus&&k>.55,sus?(k>.55?34:14):idle?6:rev?10:0);
+    // --- 9. Phán Quyết Ánh Sáng (reveal): sóng, chữ thập, loé
+    if(rev&&u<1.6){
+      b.globalCompositeOperation="lighter";
+      [[0,"255,246,215",1],[.09,"255,205,100",.8],[.2,"255,236,170",.6]].forEach(([dl,c,m])=>{const v=(u-dl)/.85;if(v<=0||v>=1)return;const e=out(v);b.lineWidth=1+12*(1-v)*m;b.strokeStyle=`rgba(${c},${(1-v)*.95})`;b.beginPath();b.arc(cx,cy,Rm*(.2+1.75*e),0,TAU);b.stroke()});
+      b.globalCompositeOperation="source-over"}
+    // --- FRONT: chữ thập sáng + loé (đè lên mặt thẻ ≤ 0.5s) và phần viền chỉ lộ ngoài thẻ
+    if(rev&&u<1.1){
+      f.globalCompositeOperation="lighter";
+      const v=cl(u/.9),pw=W*(.1+.05*(1-v));
+      f.globalAlpha=cl(1.15-v);f.drawImage(beamTex(),cx-pw/2,-mt,pw,h*.98);f.save();f.translate(0,H+mb);f.scale(1,-1);f.drawImage(beamTex(),cx-pw/2,0,pw,h*.98);f.restore();   // trụ sáng dọc 2 chiều
+      f.globalAlpha=1;
+      const hw=Math.max(W,H)*(.9+.5*out(u/.5));f.save();f.translate(cx,cy);f.scale(1,.05+.02*(1-v));gl(f,"wht",0,0,hw,cl(1.2-u/.7));f.restore();                                           // vệt ngang
+      if(u<.5){const fl=Math.pow(1-u/.5,1.5);f.save();f.beginPath();rr(f,0,0,W,H,18);f.clip();
+        const q=f.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.75);q.addColorStop(0,`rgba(255,252,238,${fl})`);q.addColorStop(.5,`rgba(255,226,140,${fl*.85})`);q.addColorStop(1,`rgba(255,190,70,${fl*.12})`);f.fillStyle=q;f.fillRect(0,0,W,H);f.restore()}
+      gl(f,"wht",cx,cy,Math.max(W,H)*.55*(.4+out(u/.4)),cl(1-u/.55)*.9);
+      f.globalCompositeOperation="source-over"}
+  }
+  /* =====================================================================  COSMIC  ===================================================================== */
+  const SC=["rgba(255,255,255,1)","rgba(190,225,255,1)","rgba(222,205,255,1)","rgba(255,236,200,1)"],ROLL=-.38;
+  const PL=[{a:.64,b:.3,rot:.34,per:9,r:.065,ph:0,kind:0,at:.15},{a:.93,b:.26,rot:-.22,per:15,r:.04,ph:2.4,kind:1,at:.4}];
+  function rsStar(s,q,mode){   // mode 1: bất kỳ chỗ nào | 2: sát mép | 0: gần tâm (sao mới sinh ra rồi trôi ra xa)
+    const a=R(0,TAU);
+    if(mode===1){q.x=R(s.bx0,s.bx1);q.y=R(s.by0,s.by1)}
+    else if(mode===2){const e=R(.8,1);q.x=Math.cos(a)*e*(Math.cos(a)>0?s.bx1:-s.bx0);q.y=Math.sin(a)*e*(Math.sin(a)>0?s.by1:-s.by0)}
+    else{const d=R(.03,.18);q.x=Math.cos(a)*d*s.bx1;q.y=Math.sin(a)*d*s.by1}
+    q.z=R(.12,1);q.sz=.7+q.z*1.5+(Math.random()<.08?1.1:0);
+  }
+  function csInit(s){
+    if(!s.W)return;
+    const mob=s.c.mobile,G=[[],[],[],[]],ng=mob?130:230;
+    s.sw=s.W;s.sh=s.H;
+    s.stars=Array.from({length:mob?55:100},(_,i)=>{const q={x:0,y:0,z:0,sz:1,c:i%4};rsStar(s,q,1);return q});            // 3 tầng sâu: z nhỏ = xa, chậm, mờ
+    for(let i=0;i<ng;i++){const r=Math.pow(Math.random(),1.45)*.96+.04,arm=i%2,th=arm*Math.PI+3.7*Math.log(1+r*5)+R(-.32,.32)*(.45+r),cls=r<.2?0:r<.5?1:Math.random()<.14?3:2;
+      G[cls].push({r,th,w:.3/Math.pow(.5+r,.4),sz:R(.8,2.1)})}                                                           // thiên hà 2 nhánh xoắn log
+    s.gal=G;
+    s.gblob=Array.from({length:mob?12:22},(_,i)=>{const r=R(.3,.92);return{r,th:(i%2)*Math.PI+3.7*Math.log(1+r*5)+R(-.2,.2),w:.3/Math.pow(.5+r,.4),sz:R(.14,.28),k:i%3}});
+    s.riftSt=Array.from({length:16},()=>({u:R(-1,1),v:R(-1,1),z:R(.5,1.4)}));
+    s.gt=0;s.shoot=null;s.p2=R(3,5);s.rp=9;
+  }
+  function csFit(s){if(s.stars&&(s.sw!==s.W||s.sh!==s.H))csInit(s)}
+  function galaxy(g,s,al,S,tilt){
+    const{cx,cy,Rg}=s,RR=Rg*S,cr=Math.cos(ROLL),sr=Math.sin(ROLL),gt=s.gt;
+    g.globalCompositeOperation="lighter";
+    gl(g,"vi",cx,cy,RR*.95,.34*al);gl(g,"bl",cx,cy,RR*.55,.2*al);
+    for(const m of s.gblob){const a=m.th+gt*m.w,X=Math.cos(a)*m.r*RR,Y=Math.sin(a)*m.r*RR*tilt;gl(g,m.k===0?"vi":m.k===1?"bl":"mg",cx+X*cr-Y*sr,cy+X*sr+Y*cr,RR*m.sz,.15*al)}   // vệt bụi sáng dọc nhánh xoắn
+    const COL=["rgba(255,246,225,","rgba(190,215,255,","rgba(176,140,255,","rgba(255,160,224,"],AL=[.95,.85,.75,.8];
+    for(let c=0;c<4;c++){g.fillStyle=COL[c]+(AL[c]*al)+")";
+      for(const p of s.gal[c]){const a=p.th+gt*p.w,X=Math.cos(a)*p.r*RR,Y=Math.sin(a)*p.r*RR*tilt;g.fillRect(cx+X*cr-Y*sr-p.sz/2,cy+X*sr+Y*cr-p.sz/2,p.sz,p.sz)}}
+    gl(g,"wht",cx,cy,RR*.2,.85*al);gl(g,"gold",cx,cy,RR*.36,.28*al);
+    g.globalCompositeOperation="source-over";
+  }
+  /* quỹ đạo + hành tinh. which: 0 = nửa sau (đi sau thiên hà) | 1 = nửa trước | 2 = cả hai. pa = độ hiện (0..1) */
+  function planets(g,s,T,S,pa,which,orbits){
+    const{cx,cy,Rg}=s;
+    PL.forEach(p=>{
+      const a=cl((pa-p.at)*3.5);if(a<=.01)return;
+      const ra=p.a*Rg*S,rb=p.b*Rg*S,cr=Math.cos(p.rot),sr=Math.sin(p.rot);
+      if(orbits){g.save();g.translate(cx,cy);g.rotate(p.rot);g.setLineDash([3,7]);g.lineWidth=1;g.strokeStyle=`rgba(160,210,255,${.2*a})`;g.beginPath();g.ellipse(0,0,ra,rb,0,0,TAU);g.stroke();g.setLineDash([]);g.restore()}
+      const ang=T*TAU/p.per+p.ph,sn=Math.sin(ang);if(which===0&&sn>=0||which===1&&sn<0)return;
+      const X=Math.cos(ang)*ra,Y=sn*rb,px=cx+X*cr-Y*sr,py=cy+X*sr+Y*cr,pr=Math.max(1.5,p.r*Rg*(.4+.6*S)*(1+.28*sn));
+      const lx=cx-px,ly=cy-py,ld=Math.hypot(lx,ly)||1,q=g.createRadialGradient(px+lx/ld*pr*.4,py+ly/ld*pr*.4,pr*.05,px,py,pr);
+      if(p.kind===0){q.addColorStop(0,"#ffe9c9");q.addColorStop(.45,"#c88a52");q.addColorStop(1,"#2a1738")}else{q.addColorStop(0,"#dff6ff");q.addColorStop(.5,"#5aa7e8");q.addColorStop(1,"#101a46")}
+      g.globalAlpha=a;g.fillStyle=q;g.beginPath();g.arc(px,py,pr,0,TAU);g.fill();
+      g.strokeStyle="rgba(150,210,255,.4)";g.lineWidth=1;g.beginPath();g.arc(px,py,pr+1,0,TAU);g.stroke();
+      if(p.kind===0){g.save();g.translate(px,py);g.rotate(.5);g.strokeStyle="rgba(255,230,190,.7)";g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,pr*2,pr*.55,0,0,TAU);g.stroke();
+        g.strokeStyle="rgba(255,230,190,.3)";g.beginPath();g.ellipse(0,0,pr*2.45,pr*.68,0,0,TAU);g.stroke();g.restore()}
+      else{const ma=T*2.6,mx=px+Math.cos(ma)*pr*2.1,my=py+Math.sin(ma)*pr*.8;g.fillStyle="#e8f4ff";g.beginPath();g.arc(mx,my,Math.max(1,pr*.22),0,TAU);g.fill()}      // mặt trăng
+      g.globalAlpha=1;
+    });
+  }
+  /* giếng hấp dẫn: lưới không-thời gian bị kéo lõm xuống tâm */
+  function funnel(g,s,al,S,T){
+    const{cx,cy,H,Rg}=s,RF=Rg*.95*S,D=H*.24,N=7,SP=s.c.mobile?10:14,rot=T*.08,rho=i=>RF*Math.pow((i+1)/N,1.2),yc=i=>cy+D*Math.pow(1-rho(i)/RF,1.7)-D*.2;
+    g.save();g.globalCompositeOperation="lighter";g.lineCap="round";g.lineWidth=1;
+    for(let i=0;i<N;i++){const r=rho(i);g.strokeStyle=`rgba(${(120+60*(1-i/N))|0},200,255,${al*(.3+.55*(1-r/RF))*.85})`;g.beginPath();g.ellipse(cx,yc(i),r,r*.32,0,0,TAU);g.stroke()}
+    g.strokeStyle=`rgba(150,190,255,${al*.45})`;
+    for(let j=0;j<SP;j++){const th=j*TAU/SP+rot;g.beginPath();g.moveTo(cx,cy+D*.8);for(let i=0;i<N;i++){const r=rho(i);g.lineTo(cx+Math.cos(th)*r,yc(i)+Math.sin(th)*r*.32)}g.stroke()}
+    for(let i=0;i<3;i++){const q=(T*.5+i/3)%1,r=RF*(1-q*.9);g.strokeStyle=`rgba(210,240,255,${Math.sin(q*Math.PI)*.4*al})`;g.beginPath();g.ellipse(cx,cy+D*Math.pow(q*.9,1.7)-D*.2,r,r*.32,0,0,TAU);g.stroke()}   // gợn chảy vào giếng
+    g.restore();
+  }
+  /* vết nứt không gian: khe hình thấu kính, bên trong là vũ trụ sâu */
+  function rift(g,s,wn,T){
+    if(wn<=.01)return;
+    const{cx,cy,W,H,Rg}=s,L=Rg*.95*(.3+.7*sm(wn*1.5)),wd=Math.min(W,H)*.11*wn,N=24,U=[],D=[],lk=Math.min(1,wn*2.2);
+    for(let i=0;i<=N;i++){const v=i/N,env=Math.pow(Math.sin(v*Math.PI),.7),j1=(Math.sin(v*17+T*2.6)*.5+Math.sin(v*41-T*4.3)*.3)*.2,x=(v*2-1)*L;U.push([x,-wd*env*(1+j1)]);D.push([x,wd*env*(1-j1*.8)*.85])}
+    g.save();g.translate(cx,cy);g.rotate(-.42);
+    g.beginPath();U.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=D.length-1;i>=0;i--)g.lineTo(D[i][0],D[i][1]);g.closePath();
+    g.save();g.clip();
+    const q=g.createLinearGradient(-L,0,L,0);q.addColorStop(0,"#050414");q.addColorStop(.35,"#1a0a45");q.addColorStop(.5,"#2b0f66");q.addColorStop(.65,"#0c2a5a");q.addColorStop(1,"#050414");g.fillStyle=q;g.fillRect(-L,-wd*1.2,L*2,wd*2.4);
+    g.globalCompositeOperation="lighter";gl(g,"mg",-L*.1,0,wd*2.2,.45);gl(g,"cy",L*.25,0,wd*2,.4);
+    s.riftSt.forEach(p=>{const fl=.5+.5*Math.sin(T*3+p.u*9);g.fillStyle=`rgba(255,255,255,${.85*fl})`;g.fillRect(p.u*L*.8-.8*p.z,p.v*wd*.5-.8*p.z,1.6*p.z,1.6*p.z)});
+    g.restore();
+    g.globalCompositeOperation="lighter";g.lineJoin="round";g.lineCap="round";
+    [[U,7*lk,"rgba(100,200,255,.2)"],[D,7*lk,"rgba(200,100,255,.2)"],[U,2.2*lk,"rgba(190,235,255,.85)"],[D,2.2*lk,"rgba(215,175,255,.85)"],[U,1*lk,"#fff"],[D,1*lk,"#fff"]].forEach(([P,w,col])=>ln(g,P,w,col));
+    g.restore();
+  }
+  /* điểm kỳ dị: hố đen + vòng photon + đĩa bồi tụ nghiêng (nửa sau / nửa trước) + ánh sáng bẻ cong qua đỉnh */
+  function hole(g,s,kS,T){
+    const{cx,cy,W,H}=s,rb=Math.min(W,H)*(.04+.085*kS);
+    g.save();g.translate(cx,cy);g.globalCompositeOperation="lighter";
+    gl(g,"vi",0,0,rb*5.5,.5*kS);gl(g,"cy",0,0,rb*3,.28*kS);g.rotate(ROLL);
+    const disk=(a0,a1)=>{for(let i=0;i<12;i++){const q=i/11,rx=rb*(1.45+q*3.1),ry=rx*.2,hot=1-q,cg=g.createLinearGradient(-rx,0,rx,0);
+      cg.addColorStop(0,`rgba(255,${(200+40*hot)|0},${(150+80*hot)|0},${(.95-.5*q)*kS})`);cg.addColorStop(.5,`rgba(${(150+90*hot)|0},120,255,${.28*kS*(1-q*.5)})`);cg.addColorStop(1,`rgba(120,170,255,${.75*(1-q)*kS})`);
+      g.strokeStyle=cg;g.lineWidth=2.8-1.9*q+hot;g.beginPath();g.ellipse(0,0,rx,ry,0,a0,a1);g.stroke()}};
+    disk(Math.PI,TAU);
+    g.globalCompositeOperation="source-over";g.fillStyle="#000";g.beginPath();g.arc(0,0,rb,0,TAU);g.fill();
+    g.globalCompositeOperation="lighter";g.strokeStyle=`rgba(225,242,255,${.95*kS})`;g.lineWidth=1.6+rb*.05;g.beginPath();g.arc(0,0,rb*1.05,0,TAU);g.stroke();
+    disk(0,Math.PI);
+    g.strokeStyle=`rgba(190,225,255,${.45*kS})`;g.lineWidth=1.2;g.beginPath();g.arc(0,0,rb*1.5,Math.PI*1.08,Math.PI*1.92);g.stroke();
+    g.restore();
+  }
+  function drawCS(s,dt,b,f,X){
+    const{W,H,cx,cy,mt,mb,ml,mr,w,h,Rg}=s,{u,k,sus,idle,rev,still,gap}=X,T=s.T,mob=s.c.mobile,tm=W<H?1.5:1;
+    const cn=sus?sm((k-.7)/.26):0,S=sus?(gap?.06:1-.94*cn):rev?mix(.06,1,out(u/1)+(.12*sm((u-1)/.6))):1.12;                       // mức sụp đổ / tỉ lệ co của cả hệ
+    let spd=still||gap?0:idle?.07:sus?(k<.1?.1:k<.3?.22:k<.55?.5:k<.8?1.15:-2.4):rev?Math.max(0,4.4*(1-u/1.1)):0;   // tốc độ trượt qua không gian (âm = bị hút vào)
+    s.gt+=dt*(sus?.5+k*k*5:rev?2:.35);
+    // --- 0. màn tối vũ trụ
+    const vv=sus?cl(k*3)*.8*(gap?.7:1):rev?.8*(1-cl(u/1)):0;
+    if(vv>.01){const q=b.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.72);q.addColorStop(0,`rgba(3,4,20,${vv})`);q.addColorStop(.7,`rgba(4,5,26,${vv*.85})`);q.addColorStop(1,"rgba(4,5,26,0)");b.fillStyle=q;b.fillRect(-ml,-mt,w,h)}
+    // --- 1. tinh vân (2 tầng quay ngược nhau, thị sai)
+    const na=sus?cl(k*2.2)*(gap?.35:1):rev?.95*(1-cl(u/1.4)*.6)+.25*cl(1-u/.6):.6;
+    if(na>.01){const N=nebTex(),Sn=Math.max(w,h)*1.45;b.globalCompositeOperation="lighter";
+      b.save();b.translate(cx,cy);b.rotate(T*.025);b.globalAlpha=cl(na);b.drawImage(N,-Sn/2,-Sn/2,Sn,Sn);b.restore();
+      b.save();b.translate(cx,cy);b.rotate(-T*.04+1.2);b.scale(1.35,1.35);b.globalAlpha=cl(na*.65);b.drawImage(N,-Sn/2,-Sn/2,Sn,Sn);b.restore();
+      b.globalAlpha=1;b.globalCompositeOperation="source-over"}
+    // --- 2. sao 3 tầng: trượt ra ngoài (tiến) / bị hút vào (sụp đổ) / vệt sáng khi tốc độ cao
+    const sa=sus?cl(k*4+.2)*(gap?.35:1):rev?1-.4*cl(u/1.4):.8;
+    if(sa>.01){const st=s.stars;b.globalCompositeOperation="lighter";
+      if(dt>0)for(const q of st){const e=1+spd*dt*(.35+q.z);q.x*=e;q.y*=e;
+        if(spd>=0){if(q.x<s.bx0||q.x>s.bx1||q.y<s.by0||q.y>s.by1)rsStar(s,q,0)}else if(Math.abs(q.x)<5&&Math.abs(q.y)<5)rsStar(s,q,2)}
+      for(let c=0;c<4;c++){b.fillStyle=SC[c];b.strokeStyle=SC[c];
+        for(const q of st){if(q.c!==c)continue;const x=cx+q.x,y=cy+q.y,vel=spd*(.35+q.z),sl=Math.abs(vel)*.05*Math.hypot(q.x,q.y);
+          b.globalAlpha=cl(sa*(.3+.7*q.z)*(.65+.35*Math.sin(T*2.3+q.z*53)));
+          if(sl>1.6){b.lineWidth=q.sz;b.beginPath();b.moveTo(x,y);b.lineTo(x-q.x*vel*.05,y-q.y*vel*.05);b.stroke()}else b.fillRect(x-q.sz/2,y-q.sz/2,q.sz,q.sz)}}
+      b.globalAlpha=1;b.globalCompositeOperation="source-over"}
+    // --- 3. quỹ đạo + hành tinh (nửa sau), thiên hà xoáy, hành tinh (nửa trước)
+    const pa=sus?cl((k-.1)*3)*(1-cn)*(gap?0:1):rev?cl(u/.5):.9;
+    const ga=sus?cl((k-.06)*3.2)*(gap?0:1):rev?cl(u/.2)*(1-.3*cl((u-.8)/.8)):.62;
+    const tilt=Math.min(.95,(sus?mix(.34,.52,cl(k/.6)):rev?mix(.9,.62,out(u/1.2)):.62)*tm+(sus?cn*.5:0));
+    if(pa>.01&&S>.1)planets(b,s,T,S,pa,sus?0:0,true);
+    if(ga>.01&&S>.07)galaxy(b,s,ga,S,tilt);
+    if(pa>.01&&S>.1&&sus)planets(b,s,T,S,pa,1,false);
+    // --- 4. giếng hấp dẫn + vết nứt không gian (P3-P5)
+    if(sus&&!gap){if(k>.36)funnel(b,s,cl((k-.36)*3),S,T);
+      if(k>.38)rift(b,s,sm((k-.4)/.25)*(1-sm((k-.84)/.1)),T)}
+    // --- 5. điểm kỳ dị hình thành; ở gap chỉ còn một chấm sáng
+    if(sus){if(gap){b.globalCompositeOperation="lighter";gl(b,"cy",cx,cy,22,.7);gl(b,"wht",cx,cy,9,1);b.globalCompositeOperation="source-over"}
+      else if(k>.72)hole(b,s,sm((k-.74)/.2),T)}
+    // --- 6. CAO TRÀO: siêu tân tinh, sóng xung kích nghiêng, mảnh vụn
+    if(rev&&u<1.7){
+      b.globalCompositeOperation="lighter";
+      [["wht",0,.7],["cy",0,1.1],["vi",.05,1.3],["mg",.12,1.2],["bl",.18,1.45]].forEach(([key,dl,sz])=>{const v=(u-dl)/1.05;if(v<=0||v>=1)return;gl(b,key,cx,cy,Rg*(.25+sz*out(v)),Math.pow(1-v,1.3)*.9)});
+      [[0,"220,245,255",1,0],[.09,"140,200,255",.8,0],[.2,"170,120,255",.65,0],[.05,"255,255,255",.5,1]].forEach(([dl,c,m,round])=>{const v=(u-dl)/.9;if(v<=0||v>=1)return;const rx=Rg*(.15+1.7*out(v))*m;
+        b.save();b.translate(cx,cy);b.rotate(ROLL);b.lineWidth=1+10*(1-v)*m;b.strokeStyle=`rgba(${c},${(1-v)*.95})`;b.beginPath();b.ellipse(0,0,rx,round?rx:rx*.34,0,0,TAU);b.stroke();b.restore()});
+      b.globalCompositeOperation="source-over"}
+    for(let i=s.p.length-1;i>=0;i--){const q=s.p[i];q.a+=dt;if(q.a>q.life){s.p.splice(i,1);continue}
+      q.vx*=1-dt*1.8;q.vy*=1-dt*1.8;q.x+=q.vx*dt;q.y+=q.vy*dt;b.globalCompositeOperation="lighter";b.lineCap="round";b.globalAlpha=1-q.a/q.life;
+      ln(b,[[q.x,q.y],[q.x-q.vx*.05,q.y-q.vy*.05]],q.r*1.5,q.c===0?"#dff6ff":q.c===1?"#c9b0ff":"#ffffff")}
+    b.globalAlpha=1;b.globalCompositeOperation="source-over";
+    // --- 7. idle: gợn hấp dẫn thoáng qua + sao băng (chỉ ngoài mép thẻ)
+    if(idle&&!still){
+      s.p2-=dt;if(s.p2<0&&s.rp>=1){s.rp=0;s.p2=R(6,9)}
+      if(s.rp<1){s.rp+=dt/2.2;const v=cl(s.rp),rx=Rg*(.5+.95*out(v));b.save();b.translate(cx,cy);b.rotate(ROLL);b.globalCompositeOperation="lighter";b.lineWidth=1.5*(1-v)+.6;b.strokeStyle=`rgba(150,210,255,${(1-v)*.35})`;b.beginPath();b.ellipse(0,0,rx,rx*.34,0,0,TAU);b.stroke();b.restore()}
+      s.pulse-=dt;if(!s.shoot&&s.pulse<0){const a=R(.35,.6);s.shoot={t:0,x:R(W*.2,W*1.05),y:R(-mt*.9,-mt*.2),dx:-Math.cos(a),dy:Math.sin(a),sp:Math.max(W,H)*1.6,len:Math.max(W,H)*.2};s.pulse=R(4,7)}
+      if(s.shoot){const q=s.shoot;q.t+=dt;const d=q.t*q.sp,hx=q.x+q.dx*d,hy=q.y+q.dy*d,al=Math.sin(cl(q.t/.7)*Math.PI);
+        f.save();clipOut(f,s);f.globalCompositeOperation="lighter";const tg=f.createLinearGradient(hx,hy,hx-q.dx*q.len,hy-q.dy*q.len);tg.addColorStop(0,`rgba(255,255,255,${al})`);tg.addColorStop(1,"rgba(150,200,255,0)");
+        f.lineCap="round";f.lineWidth=1.8;f.strokeStyle=tg;f.beginPath();f.moveTo(hx,hy);f.lineTo(hx-q.dx*q.len,hy-q.dy*q.len);f.stroke();gl(f,"wht",hx,hy,5,al);f.restore();
+        if(q.t>.7)s.shoot=null}}
+    // --- FRONT: hành tinh đi ngang phía trước mép thẻ; loé điểm kỳ dị đè lên thẻ ≤ 0.45s
+    if((rev||idle)&&pa>.01&&S>.1){f.save();clipOut(f,s);planets(f,s,T,S,pa,1,false);f.restore()}
+    if(rev&&u<1){
+      f.globalCompositeOperation="lighter";
+      if(u<.45){const fl=Math.pow(1-u/.45,1.4);f.save();f.beginPath();rr(f,0,0,W,H,18);f.clip();
+        const q=f.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);q.addColorStop(0,`rgba(245,252,255,${fl})`);q.addColorStop(.45,`rgba(150,215,255,${fl*.8})`);q.addColorStop(1,`rgba(120,80,255,${fl*.12})`);f.fillStyle=q;f.fillRect(0,0,W,H);f.restore()}
+      f.save();f.translate(cx,cy);f.rotate(ROLL);f.scale(1,.06);gl(f,"cy",0,0,Math.max(W,H)*(.7+.9*out(u/.5)),cl(1.15-u/.6));f.restore();     // vệt sáng ngang theo mặt phẳng thiên hà
+      gl(f,"wht",cx,cy,Math.max(W,H)*.45*(.35+out(u/.4)),cl(1-u/.5)*.85);
+      f.globalCompositeOperation="source-over"}
+  }
+  FX.register({name:"dv-sanctum",rarities:["legendary"],variant:"lgx-divine",mount:c=>add(c,"dv"),enter:state,unmount:drop});
+  FX.register({name:"cs-deep",rarities:["legendary"],variant:"lgx-cosmic",mount:c=>add(c,"cs"),enter:state,unmount:drop});
+  return{count:()=>live.size,running:()=>!!raf};
+})();
 lgVar("dv-enter","lgx-divine",null,lgCls("fx-dv-enter"));
-/* --- COSMIC COLLAPSE --- */
-function csArm(rot){const P=[];for(let i=0;i<=44;i++){const t=i/44*7.54,r=4*Math.exp(.42*t);P.push([100+r*Math.cos(t+rot),100+r*Math.sin(t+rot)])}return"M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
-lgVar("cs-space","lgx-cosmic");
-lgVar("cs-vortex","lgx-cosmic",c=>{                                                                    // xoáy thiên hà: 3 nhánh xoắn × 3 lớp (quầng/giữa/lõi) + lớp bụi quay ngược
-  const id="csg"+c.side,A=[["#7c4dff","#3da5ff"],["#3da5ff","#8fe3ff"],["#b44dff","#7c4dff"]];let a="",d="";
-  A.forEach((k,i)=>{const p=csArm(i*2.0944);a+=`<path d="${p}" fill="none" stroke="${k[0]}" stroke-width="9" stroke-linecap="round" opacity=".25"/><path d="${p}" fill="none" stroke="${k[1]}" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="${p}" fill="none" stroke="#e6f4ff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>`});
-  for(let i=0;i<14;i++){const t=lgR(0,6.283),r=lgR(30,95);d+=`<circle cx="${(100+r*Math.cos(t)).toFixed(1)}" cy="${(100+r*Math.sin(t)).toFixed(1)}" r="${lgR(.8,1.5).toFixed(1)}" fill="#fff"/>`}
-  c.layer.innerHTML=`<svg class="cva" viewBox="0 0 200 200"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#4b2fb5" stop-opacity=".7"/><stop offset=".6" stop-color="#1b1f6b" stop-opacity=".35"/><stop offset="1" stop-color="#1b1f6b" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#${id})"/>${a}</svg><svg class="cvb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="none" stroke="#8fe3ff" stroke-width=".8" stroke-dasharray="2 7" opacity=".5"/><circle cx="100" cy="100" r="88" fill="none" stroke="#b44dff" stroke-width=".8" stroke-dasharray="1 9" opacity=".5"/>${d}</svg>`});
-lgVar("cs-orbit","lgx-cosmic",c=>{const n=c.mobile?7:12,H=c.fx.clientHeight||260,C=["#ffffff","#bfe9ff","#b44dff","#8fe3ff"];let h="";   // 12 sao/mảnh (mobile 7) quay trên quỹ đạo elip nghiêng 3D
-  for(let i=0;i<n;i++){const t=lgR(5,11);h+=`<b class="${i%4===3?"sh":""}" style="--r:${Math.round(H*.75*lgR(.4,1))}px;--s:${Math.round(lgR(3,7))}px;--c:${C[i%4]};--t:${t.toFixed(1)}s;--d:-${lgR(0,t).toFixed(1)}s"></b>`}
-  c.layer.innerHTML=h});
-lgVar("cs-warp","lgx-cosmic",c=>{c.layer.innerHTML="<i></i><i></i><i></i>"});
-lgVar("cs-core","lgx-cosmic");
-lgVar("cs-wave","lgx-cosmic");
-lgVar("cs-flash","lgx-cosmic",c=>{c.layer.innerHTML='<i class="csf f1"></i><i class="csf f2"></i>'});
 lgVar("cs-enter","lgx-cosmic",null,lgCls("fx-cs-enter"));
-/* ===== LEGENDARY 5 & 6: ABYSSAL ECLIPSE (lgx-eclipse / ec-*) và CHRONO FRACTURE (lgx-chrono / ch-*).
-   Module riêng, chỉ chạy đúng variant. Dùng chung lg-phase + lg-card-hold. Không sửa hiệu ứng cũ. ===== */
-lgVar("ec-ribbons","lgx-eclipse",c=>{const n=c.mobile?3:5;let h="";
-  for(let i=0;i<n;i++)h+=`<i style="--w:${lgR(34,50).toFixed(0)}%;--t:${lgR(9,14).toFixed(1)}s;--d:-${lgR(0,6).toFixed(1)}s;--u:${lgR(1.4,2.2).toFixed(1)}s"><b></b></i>`;
-  c.layer.innerHTML=h});
-lgVar("ec-corona","lgx-eclipse",c=>{c.layer.innerHTML='<b class="acc"></b><b class="spin c1"></b><b class="spin c2"></b>'});
-lgVar("ec-sun","lgx-eclipse",c=>{c.layer.innerHTML='<i class="disk"></i><i class="limb"></i>'});
-lgVar("ec-motes","lgx-eclipse",c=>{const n=c.mobile?6:11,w=c.fx.clientWidth||400,h=c.fx.clientHeight||260,orb=Math.round(Math.min(w,h)*(c.mobile?0.3:0.36));let s="";
-  for(let i=0;i<n;i++){const a=lgR(0,6.283),r=lgR(.55,.98);
-    s+=`<b style="--sx:${Math.round(Math.cos(a)*w/2*r)}px;--sy:${Math.round(Math.sin(a)*h/2*r)}px;--a:${Math.round(a*57.3)}deg;--orb:${orb}px;--s:${Math.round(lgR(3,6))}px;--t:${lgR(1.5,2.5).toFixed(2)}s;--d:-${lgR(0,2).toFixed(2)}s"></b>`}
+/* ===== LEGENDARY 5 & 6 (đợt 3, thiết kế lại): TOTAL ECLIPSE (lgx-eclipse / ecl-*) và CHRONO FRACTURE (lgx-chrono / crn-*).
+   Module riêng, chỉ chạy đúng variant. Dùng chung lg-phase + lg-card-hold. Không sửa hiệu ứng khác. Mọi phần tử nằm trong .fx (pointer-events:none); layer bị xóa khi cancel. ===== */
+const eclCone=(rgb,n,amin,amax)=>{let a=0,s=[];const k=360/n;
+  for(let i=0;i<n&&a<350;i++){const gap=lgR(.2,1.3)*k*.5,w=lgR(.35,1.1)*k*.7,al=lgR(amin,amax).toFixed(2);
+    a+=gap;s.push(`rgba(${rgb},0) ${a.toFixed(1)}deg`,`rgba(${rgb},${al}) ${(a+w*.5).toFixed(1)}deg`,`rgba(${rgb},0) ${(a+w).toFixed(1)}deg`);a+=w}
+  return`conic-gradient(from ${Math.round(lgR(0,360))}deg,${s.join(",")},rgba(${rgb},0) 360deg)`};
+lgVar("ecl-veil","lgx-eclipse");
+lgVar("ecl-halo","lgx-eclipse");
+lgVar("ecl-sun","lgx-eclipse");
+lgVar("ecl-corona","lgx-eclipse",c=>{c.layer.innerHTML='<b class="r1"></b><b class="r2"></b><b class="r3"></b>';
+  c.layer.querySelector(".r1").style.background=eclCone("255,246,236",c.mobile?18:26,.3,.85);
+  c.layer.querySelector(".r2").style.background=eclCone("255,170,215",c.mobile?10:14,.2,.55)});
+lgVar("ecl-moon","lgx-eclipse",c=>{c.layer.innerHTML='<i class="mn"><i class="sk"></i><i class="sk2"></i><i class="lm"></i></i>'});
+lgVar("ecl-bend","lgx-eclipse",c=>{const n=c.mobile?3:5;let s='<b class="er"></b>';
+  for(let i=0;i<n;i++)s+=`<i style="--k:${(66+i*14+lgR(-3,3)).toFixed(0)}%;--r:${Math.round(lgR(0,360))}deg;--t:${(8+i*2.2+lgR(0,2)).toFixed(1)}s;--s:${i%2?-1:1}"></i>`;
   c.layer.innerHTML=s});
-lgVar("ec-flare","lgx-eclipse");
-lgVar("ec-wave","lgx-eclipse",c=>{c.layer.innerHTML='<i class="w1"></i><i class="w2"></i><i class="w3"></i>'});
-lgVar("ec-enter","lgx-eclipse",null,lgCls("fx-ec-enter"));
-/* ec-screen: overlay toàn màn hình của Abyssal Eclipse. Một phần tử duy nhất (.ec-screen) trong <body>, dùng chung cho cả hai bên:
+lgVar("ecl-drain","lgx-eclipse",c=>{const n=c.mobile?8:14,R=Math.max(c.fx.clientWidth||400,c.fx.clientHeight||260)*.5;let s="";
+  for(let i=0;i<n;i++)s+=`<b style="--a:${(i*360/n+lgR(-12,12)).toFixed(0)}deg;--R:${Math.round(R*lgR(.62,1))}px;--L:${Math.round(lgR(26,56))}px;--t:${lgR(1.5,2.6).toFixed(2)}s;--d:-${lgR(0,2.6).toFixed(2)}s"></b>`;
+  c.layer.innerHTML=s});
+lgVar("ecl-umbra","lgx-eclipse",c=>{const n=c.mobile?4:6;let s='<i class="sg"></i>';
+  for(let i=0;i<n;i++)s+=`<i class="td" style="--a:${(i*360/n+lgR(-14,14)).toFixed(0)}deg;--w:${Math.round(lgR(38,60))}%;--h:${Math.round(lgR(7,11))}px;--u:${lgR(1.4,2.2).toFixed(1)}s;--dl:-${lgR(0,2).toFixed(1)}s"><b></b></i>`;
+  c.layer.innerHTML=s});
+lgVar("ecl-ring","lgx-eclipse",c=>{const w=c.fx.clientWidth||400,h=c.fx.clientHeight||260;
+  c.layer.innerHTML=`<b class="rg"></b><i class="bd"><b></b></i><i class="gl" style="--ax:${Math.round(w*.43)}px;--ay:${Math.round(h*.43)}px;--p:${lgR(4.6,6).toFixed(1)}s"><i></i></i>`});
+lgVar("ecl-wave","lgx-eclipse",c=>{c.layer.innerHTML='<i class="w1"></i><i class="w2"></i><i class="w3"></i>'});
+lgVar("ecl-enter","lgx-eclipse",null,lgCls("fx-ec-enter"));
+/* ec-screen: overlay toàn màn hình của Eclipse. Một phần tử duy nhất (.ec-screen) trong <body>, dùng chung cho cả hai bên:
    mỗi bên đang chạy eclipse đăng ký tâm riêng (getBoundingClientRect của thẻ, cập nhật khi resize/scroll) qua mask radial; hai tâm gộp bằng mask-composite:intersect.
-   Độ tối theo data-lg-phase của lg-phase (1..5/gap), mờ dần lúc reveal, gỡ ngay khi idle / skip / cancel (unmount). */
+   Độ tối theo data-lg-phase (1..5/gap) — đỉnh ở totality; mờ dần lúc reveal (ánh sáng trở lại), gỡ ngay khi idle / skip / cancel (unmount). pointer-events:none. */
 const ECS=(function(){
-  const act={},TBL={"1":[.45,650],"2":[.7,700],"3":[.85,750],"4":[.92,750],"5":[.95,550],"gap":[.95,130],"rv":[0,1000]};   // phase -> [độ tối, ms chuyển]
+  const act={},TBL={"1":[.4,650],"2":[.62,700],"3":[.8,750],"4":[.9,750],"5":[.96,350],"gap":[.97,130],"rv":[0,1100]};   // phase -> [độ tối, ms chuyển]
   let el=null,raf=0;
   const sides=()=>Object.keys(act);
   function apply(){if(!el)return;let o=0,d=300;sides().forEach(s=>{const t=TBL[act[s].ph]||[0,0];if(t[0]>=o){o=t[0];d=t[1]}});el.style.transitionDuration=d+"ms";el.style.opacity=o}
   function place(){raf=0;if(!el)return;
     const g=sides().map(s=>{const r=act[s].el.getBoundingClientRect(),m=Math.max(r.width,r.height);
-      return`radial-gradient(circle at ${(r.left+r.width/2).toFixed(0)}px ${(r.top+r.height/2).toFixed(0)}px,rgba(0,0,0,.5) 0,rgba(0,0,0,.5) ${(m*.35).toFixed(0)}px,#000 ${(m*1.25).toFixed(0)}px)`}).join(",");
+      return`radial-gradient(circle at ${(r.left+r.width/2).toFixed(0)}px ${(r.top+r.height/2).toFixed(0)}px,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) ${(m*.3).toFixed(0)}px,#000 ${(m*1.2).toFixed(0)}px)`}).join(",");
     const st=el.style;st.webkitMaskImage=g;st.maskImage=g;st.webkitMaskComposite="source-in";st.maskComposite="intersect"}
   const sched=()=>{if(!raf)raf=requestAnimationFrame(place)};
   const bind=on=>{const f=on?"addEventListener":"removeEventListener";window[f]("resize",sched);window[f]("scroll",sched,{passive:true});if(window.visualViewport)visualViewport[f]("resize",sched)};
@@ -1965,26 +2384,35 @@ const ECS=(function(){
     remove:drop,count:()=>sides().length
   };
 })();
-lgVar("ec-screen","lgx-eclipse",c=>ECS.add(c),{enter:(st,c)=>ECS.state(c,st),unmount:c=>ECS.remove(c.side)});
-lgVar("ec-lift","lgx-eclipse",null,lgCls("fx-ec-lift"));
-function chCrack(x0,y0,x1,y1){const P=[[x0,y0]],n=5;
+lgVar("ecl-screen","lgx-eclipse",c=>ECS.add(c),{enter:(st,c)=>ECS.state(c,st),unmount:c=>ECS.remove(c.side)});
+lgVar("ecl-lift","lgx-eclipse",null,lgCls("fx-ec-lift"));
+/* ---------- CHRONO ---------- */
+function crnCrack(x0,y0,x1,y1){const P=[[x0,y0]],n=5;
   for(let i=1;i<n;i++){const t=i/n;P.push([x0+(x1-x0)*t+(i%2?1:-1)*lgR(1.2,3.4),y0+(y1-y0)*t+lgR(-2.2,2.2)])}
-  P.push([x1,y1]);return "M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
-lgVar("ch-veil","lgx-chrono");
-lgVar("ch-clock","lgx-chrono",c=>{c.layer.innerHTML='<b class="d0"></b><b class="d1"></b><b class="d2"></b><i class="hub"></i>'});
-lgVar("ch-echo","lgx-chrono",c=>{const G=c.mobile?[[-12,7,.42,0],[12,-6,.28,.18]]:[[-16,8,.5,0],[15,-7,.34,.14],[-6,-13,.22,.28]];
-  c.layer.innerHTML=G.map(g=>`<i style="--dx:${g[0]}px;--dy:${g[1]}px;--o:${g[2]};--d:${g[3]}s"></i>`).join("")});
-lgVar("ch-crystals","lgx-chrono",c=>{const n=c.mobile?5:8;let h="";
-  for(let i=0;i<n;i++){const a=(i/n)*6.2832+lgR(-.2,.2),x=50+Math.cos(a)*lgR(34,44),y=50+Math.sin(a)*lgR(30,42);
-    h+=`<b style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--tx:${Math.round(Math.cos(a)*lgR(80,140))}px;--ty:${Math.round(Math.sin(a)*lgR(70,120))}px;--dx:${Math.round(Math.cos(a)*12)}px;--dy:${Math.round(Math.sin(a)*14)}px;--r:${Math.round(a*57.3)}deg;--s:${Math.round(lgR(c.mobile?8:10,c.mobile?12:16))}px;--d:${(i*.045).toFixed(2)}s"></b>`}
-  c.layer.innerHTML=h});
-lgVar("ch-cracks","lgx-chrono",c=>{const n=c.mobile?4:7;let d="";
-  for(let i=0;i<n;i++){const a=i/n*6.283+lgR(-.25,.25),r1=lgR(40,48),p=chCrack(50+Math.cos(a)*6,50+Math.sin(a)*6,50+Math.cos(a)*r1,50+Math.sin(a)*r1);
-    d+=`<path class="g" pathLength="1" d="${p}"/><path class="k" pathLength="1" d="${p}"/>`}
+  P.push([x1,y1]);return"M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")}
+lgVar("crn-veil","lgx-chrono");
+lgVar("crn-face","lgx-chrono",c=>{c.layer.innerHTML='<b class="fc"></b><b class="tk1"></b><b class="tk2"></b><b class="sw"></b><i class="h hs"></i><i class="h hh"></i><i class="h hm"></i><i class="hub"></i>'});
+lgVar("crn-orbits","lgx-chrono",c=>{const o=k=>`<i class="o o${k}"><i class="sp"><b class="rg"></b><i class="pl"></i></i><b class="fs"></b></i>`;
+  c.layer.innerHTML=o(1)+o(2)+o(3)});
+lgVar("crn-echo","lgx-chrono",c=>{const G=c.mobile?[[-12,7,.42,0,"#00E5FF","rgba(0,229,255,.1)",1.3],[12,-6,.32,-.4,"#FFB547","rgba(255,181,71,.08)",1.9]]:[[-16,8,.5,0,"#00E5FF","rgba(0,229,255,.1)",1.3],[15,-7,.4,-.4,"#FFB547","rgba(255,181,71,.08)",1.9],[-6,-13,.28,-.9,"#F4FEFF","rgba(244,254,255,.06)",2.4]];
+  c.layer.innerHTML=G.map(g=>`<i style="--dx:${g[0]}px;--dy:${g[1]}px;--o:${g[2]};--d:${g[3]}s;--c:${g[4]};--bg:${g[5]};--t:${g[6]}s"></i>`).join("")});
+lgVar("crn-shards","lgx-chrono",c=>{const n=c.mobile?6:9;let a="",b="";
+  for(let i=0;i<n;i++){const an=i/n*6.2832+lgR(-.3,.3),r=i<4?lgR(40,48):lgR(28,40),cx=50+Math.cos(an)*r*1.15,cy=50+Math.sin(an)*r*.95,sz=lgR(3.5,7),m=3+(i%2);let P=[];
+    for(let k=0;k<m;k++){const t=k/m*6.2832+lgR(-.4,.4),q=sz*lgR(.6,1.2);P.push((cx+Math.cos(t)*q).toFixed(1)+","+(cy+Math.sin(t)*q).toFixed(1))}
+    const st=`--tx:${(Math.cos(an)*lgR(10,22)).toFixed(1)}px;--ty:${(Math.sin(an)*lgR(10,22)).toFixed(1)}px;--r:${Math.round(lgR(-200,200))}deg;--d:${(i*.05).toFixed(2)}s;--h:${lgR(2.6,4.4).toFixed(1)}s`;
+    a+=`<polygon class="s1" points="${P.join(" ")}" style="${st}"/>`;b+=`<polygon class="s2" points="${P.join(" ")}" style="${st}"/>`}
+  c.layer.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${a}${b}</svg>`});
+lgVar("crn-cracks","lgx-chrono",c=>{const n=c.mobile?4:7;let d="";
+  for(let i=0;i<n;i++){const a=i/n*6.283+lgR(-.25,.25),r1=lgR(40,48),p=crnCrack(50+Math.cos(a)*6,50+Math.sin(a)*6,50+Math.cos(a)*r1,50+Math.sin(a)*r1);
+    d+=`<path class="g" d="${p}"/><path class="k" d="${p}"/><path class="a" d="${p}"/>`}
   c.layer.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${d}</svg>`});
-lgVar("ch-hands","lgx-chrono",c=>{c.layer.innerHTML='<i class="h h1"></i><i class="h h2"></i>'});
-lgVar("ch-wave","lgx-chrono",c=>{c.layer.innerHTML='<i class="cw"></i><i class="cw cw2"></i>'});
-lgVar("ch-enter","lgx-chrono",null,lgCls("fx-ch-enter"));
+lgVar("crn-sand","lgx-chrono",c=>{const n=c.mobile?8:14,C=["#00E5FF","#FFB547","#F4FEFF"];let s="";
+  for(let i=0;i<n;i++){const x=lgR(12,88),y=lgR(18,82);
+    s+=`<b style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${Math.round(lgR(3,5.5))}px;--dy:${Math.round(lgR(28,60))}px;--t:${lgR(2.2,3.8).toFixed(1)}s;--d:-${lgR(0,3).toFixed(1)}s;--c:${C[i%3]};--ox:${Math.round((x-50)*4)}px;--oy:${Math.round((y-50)*3)}px"></b>`}
+  c.layer.innerHTML=s});
+lgVar("crn-freeze","lgx-chrono",c=>{c.layer.innerHTML='<i class="lt"></i><i class="fr"></i><i class="fl"></i><i class="rp"></i>'});
+lgVar("crn-wave","lgx-chrono",c=>{c.layer.innerHTML='<i class="cw1"></i><i class="cw2"></i><i class="cw3"></i><i class="cw4"></i>'});
+lgVar("crn-enter","lgx-chrono",null,lgCls("fx-ch-enter"));
 /* ===== LEGENDARY VARIANT 7 & 8: LEVIATHAN'S WRATH (Abyssal Sovereign) + SOLAR CATACLYSM (Stellar Annihilation) =====
    Fully redesigned cinematic modules. Shared purple layers still skipped via FX.skipFor. */
 /* --- LEVIATHAN'S WRATH — THE ABYSSAL SOVEREIGN --- */
