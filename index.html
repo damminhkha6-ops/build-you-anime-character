@@ -1241,7 +1241,7 @@ function render(){
   const ready=phase==="draw"&&!busy&&!cur;
   $("go").disabled=!ready;
   $("msg").textContent=phase!=="draw"?"So sánh tổng điểm 5 ô để tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
-  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&c.sacrificed;return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}${window.AyC_RealLife&&AyC_RealLife.isOff(i)?' <i class="kdis">🚫</i>':""}<small>${sac?"0 điểm (đã hiến tế)":c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
+  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&c.sacrificed;return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}${window.AyC_RealLife&&AyC_RealLife.isOff(i)?' <i class="kdis">🚫</i>':""}${window.AyC_RealLife&&AyC_RealLife.mark?AyC_RealLife.mark(s,c):""}<small>${sac?"0 điểm (đã hiến tế)":c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
 }
 function burst(el){
   for(let i=0;i<14;i++){const p=document.createElement("span");p.className="p";p.textContent=rnd(EM);
@@ -5853,7 +5853,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       const old=p.cur,from=Number(old.s[i])||0;
       p.cur=Object.assign({},old,{s:old.s.map((v,k)=>k===i?(Number(v)||0)*2:v)});   // bản sao mới: chỉ chỉ số được chọn ×2, không chặn ở 100; Blessing đã hoàn tất (delete p.rl) nên không thể áp lần hai
       R.log.push({b:"Brilliant",at:R.seen.length,by:uid,c:old.n,i,from,to:from*2});
-      return finish("PHONG · Brilliant: "+who+" tăng 100% một chỉ số của "+old.n,true);
+      return finish("PHONG · Brilliant: "+who+" tăng 100% một chỉ số của "+old.n,true,{k:"B",u:uid,n:who,c:old.n,i});   // fx chỉ chứa tên thẻ + chỉ số đã chọn (không lộ giá trị)
     }
     if(type==="Toxic"){
       const spare=t.pool.length-this.rlRollsLeft();                                // thẻ dư sau khi chừa cho các lượt random còn lại của cả bàn
@@ -5875,7 +5875,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       q.S[i]=n2;q.rolled=q.rolled.map(x=>x.n===c.n?lite(n2):x);                       // đối thủ: thẻ mới thay đúng ô đã chọn
       const tn=(O.players[tid]||{}).name||"?";
       R.log.push({b:"Toxic",at:R.seen.length,by:uid,from:old.n,to:n1.n,vs:tid,vc:c.n,vt:n2.n,m:m1,m2});
-      return finish("PHONG · Toxic: "+who+" random lại "+old.n+" → "+n1.n+" ("+RN[r1]+") · "+tn+" random lại "+c.n+" (ô "+K[i]+") → "+n2.n+" ("+RN[r2]+") → "+(m1>1?who+" +50%, "+tn+" −50%":m1<1?tn+" +50%, "+who+" −50%":"độ hiếm bằng nhau, giữ nguyên")+" cả 5 chỉ số",true);
+      return finish("PHONG · Toxic: "+who+" random lại "+old.n+" → "+n1.n+" ("+RN[r1]+") · "+tn+" random lại "+c.n+" (ô "+K[i]+") → "+n2.n+" ("+RN[r2]+") → "+(m1>1?who+" +50%, "+tn+" −50%":m1<1?tn+" +50%, "+who+" −50%":"độ hiếm bằng nhau, giữ nguyên")+" cả 5 chỉ số",true,{k:"Tx",u:uid,n:who,t:tn,a:old.n,b:n1.n,c:c.n,d:n2.n,r:r1,q:r2,m:m1});   // fx = kết quả Host đã tính (độ hiếm + hệ số), client chỉ hiển thị
     }
     if(type==="Cheating"){
       const okIdx=p.S.map((c,k)=>c&&!c.sacrificed&&!c.blackholed?k:-1).filter(k=>k>=0);
@@ -5885,28 +5885,29 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       if(!Number.isInteger(own)||!okIdx.includes(own))return"Thẻ không hợp lệ.";
       R.chs=Array.isArray(R.chs)?R.chs:[];R.chs.push({u:uid,n:p.S[own].n,i});           // chỉ GHI lựa chọn (Host quyết định); phép cộng nằm trong hostCompare()
       R.log.push({b:"Cheating",at:R.seen.length,by:uid,c:p.S[own].n,i});
-      return finish("PHONG · Cheating: "+who+" đã chọn thẻ và chỉ số sẽ được cộng khi tính Overall",true);
+      return finish("PHONG · Cheating: "+who+" đã chọn thẻ và chỉ số sẽ được cộng khi tính Overall",true,{k:"Ch",u:uid,n:who,c:p.S[own].n,i,p:p.S.filter((c,k)=>k!==own&&c&&!c.sacrificed&&!c.blackholed).map(c=>c.n)});   // p: thẻ khác đang trên sân lúc kích hoạt (chỉ để hiển thị)
     }
     /* ----- KHÔI ----- */
     if(type==="Eat"){
       if(act!=="use")return"Hãy bấm Kích hoạt.";
       const slots=[];Object.keys(t.p).forEach(id=>t.p[id].S.forEach((c,k)=>{if(c&&!c.sacrificed&&!c.blackholed)slots.push({id,k})}));   // chụp danh sách thẻ trên sân của MỌI người đúng lúc kích hoạt
-      if(!slots.length){R.log.push({b:"Eat",at:R.seen.length,by:uid,n:0,of:0});return finish("KHÔI · Eat: "+who+" kích hoạt nhưng chưa có thẻ nào trên sân nên Blessing mất tác dụng",false)}
+      if(!slots.length){R.log.push({b:"Eat",at:R.seen.length,by:uid,n:0,of:0});return finish("KHÔI · Eat: "+who+" kích hoạt nhưng chưa có thẻ nào trên sân nên Blessing mất tác dụng",false,{k:"E",u:uid,n:who,p:Object.keys(t.p).map(id=>({nm:(O.players[id]||{}).name||"?",s:[0,0,0,0,0]}))})}
       const room=Math.max(0,t.pool.length-this.rlRollsLeft()),pit=G.getPity();   // chừa đủ thẻ cho các lượt Random còn lại để ván không bị kẹt
       const sh=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const m=Math.floor(Math.random()*(j+1));[a[j],a[m]]=[a[m],a[j]]}return a};
       let n=0;
+      const kSn=Object.keys(t.p).map(id=>({id,nm:(O.players[id]||{}).name||"?",s:t.p[id].S.map(c=>c&&!c.sacrificed&&!c.blackholed?c.n:0)})),kRr={};   // chỉ để HIỂN THỊ
       sh(slots).slice(0,room).forEach(s=>{
         const q=t.p[s.id],old=q.S[s.k],ch=G.pickChar(t.pool,G.pickTier(SIDES2[q.k]||"A"));if(!ch)return;   // đúng cơ chế gacha trên Host; thẻ cũ đã dùng nên không thể bị random lại
         const nc=cloneChar(ch);t.seq++;nc.id=t.seq;t.pool=t.pool.filter(x=>x!==ch);this.rlHist(ch.n);
-        q.S[s.k]=nc;q.rolled=q.rolled.map(x=>x.n===old.n?lite(nc):x);n++;                              // cùng ô, chỉ đổi thẻ
+        kRr[s.id+"|"+s.k]=[old.n,nc.n,G.trueRarityOf(ch)];q.S[s.k]=nc;q.rolled=q.rolled.map(x=>x.n===old.n?lite(nc):x);n++;                              // cùng ô, chỉ đổi thẻ
       });
       try{G.setPity(pit)}catch(x){}                                                                        // pity không bị hiệu ứng làm lệch
       R.log.push({b:"Eat",at:R.seen.length,by:uid,n,of:slots.length});
-      return finish("KHÔI · Eat: "+who+" random lại "+n+"/"+slots.length+" thẻ trên sân"+(n<slots.length?" (kho không đủ — các thẻ còn lại giữ nguyên)":""),n>0);
+      return finish("KHÔI · Eat: "+who+" random lại "+n+"/"+slots.length+" thẻ trên sân"+(n<slots.length?" (kho không đủ — các thẻ còn lại giữ nguyên)":""),n>0,{k:"E",u:uid,n:who,p:kSn.map(r=>({nm:r.nm,s:r.s.map((c,i)=>c?(kRr[r.id+"|"+i]||[c]):0)}))});
     }
     if(type==="Independence"){
       const list=this.rlInd();
-      if(act==="ok"){if(list.length)return"Hãy chọn 1 thẻ.";return finish("KHÔI · Independence: "+who+" không còn thẻ nào chưa từng random nên Blessing mất tác dụng",false)}
+      if(act==="ok"){if(list.length)return"Hãy chọn 1 thẻ.";return finish("KHÔI · Independence: "+who+" không còn thẻ nào chưa từng random nên Blessing mất tác dụng",false,{k:"I",u:uid,n:who,z:1})}
       if(act!=="pick")return"Hãy chọn 1 thẻ.";
       if(!Number.isInteger(i)||i<0||i>=C.length)return"Thẻ không hợp lệ.";
       const ch=C[i];
@@ -5915,18 +5916,20 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       t.pool=t.pool.filter(x=>x!==ch);this.rlHist(ch.n);
       p.cur=nc;p.rolled=p.rolled.map(x=>x.n===old.n?lite(nc):x);
       R.log.push({b:"Independence",at:R.seen.length,by:uid,from:old.n,to:nc.n});
-      return finish("KHÔI · Independence: "+who+" thay "+old.n+" bằng "+nc.n,true);
+      return finish("KHÔI · Independence: "+who+" thay "+old.n+" bằng "+nc.n,true,{k:"I",u:uid,n:who,a:old.n,b:nc.n,r:G.trueRarityOf(ch)});
     }
     if(type==="Arrogant"){
       if(act!=="use")return"Hãy bấm Kích hoạt.";
       const RLm=AyC_RealLife,ids=Object.keys(t.p),nm=id=>(O.players[id]||{}).name||"?",
-        pl=RLm.arrogantPlan(ids.map(id=>({id,total:t.p[id].S.reduce((a,c)=>a+RLm.cardTotal(c),0)})));   // tổng điểm của mọi người tính cùng 1 thời điểm
+        tl=ids.map(id=>({id,total:t.p[id].S.reduce((a,c)=>a+RLm.cardTotal(c),0)})),pl=RLm.arrogantPlan(tl),
+        kRows=ids.map(id=>({nm:nm(id),c:t.p[id].S.filter(c=>c&&!c.sacrificed&&!c.blackholed).map(c=>c.n).slice(0,5),a:tl.find(x=>x.id===id).total,m:pl.hi.includes(id)?1.5:pl.lo.includes(id)?.5:1}));   // chỉ để HIỂN THỊ (cùng dữ liệu arrogantPlan)   // tổng điểm của mọi người tính cùng 1 thời điểm
       let n=0;
       ids.forEach(id=>{const m=pl.hi.includes(id)?1.5:pl.lo.includes(id)?.5:1;if(m===1)return;const q=t.p[id];
         q.S=q.S.map(c=>{if(c&&!c.sacrificed&&!c.blackholed){n++;return RLm.scaleCard(c,m)}return c})});     // chỉ thẻ ĐANG trên sân; thẻ đặt sau không bị ảnh hưởng
       R.log.push({b:"Arrogant",at:R.seen.length,by:uid,hi:pl.hi,lo:pl.lo,n});
-      if(!n)return finish("KHÔI · Arrogant: "+who+" kích hoạt nhưng không có người cao nhất/thấp nhất có thẻ trên sân nên Blessing mất tác dụng",false);
-      return finish("KHÔI · Arrogant: "+(pl.hi.length?pl.hi.map(nm).join(", ")+" cao nhất → +50% thẻ trên sân. ":"")+(pl.lo.length?pl.lo.map(nm).join(", ")+" thấp nhất → −50% thẻ trên sân.":""),true);
+      kRows.forEach((r,j)=>{r.b=t.p[ids[j]].S.reduce((a,c)=>a+RLm.cardTotal(c),0)});const kFx={k:"A",u:uid,n:who,p:kRows};
+      if(!n)return finish("KHÔI · Arrogant: "+who+" kích hoạt nhưng không có người cao nhất/thấp nhất có thẻ trên sân nên Blessing mất tác dụng",false,kFx);
+      return finish("KHÔI · Arrogant: "+(pl.hi.length?pl.hi.map(nm).join(", ")+" cao nhất → +50% thẻ trên sân. ":"")+(pl.lo.length?pl.lo.map(nm).join(", ")+" thấp nhất → −50% thẻ trên sân.":""),true,kFx);
     }
     /* ----- KHÁNH (giữ nguyên) ----- */
     if(act==="ok"){if(type==="Gambler"?!rl.r:this.rlTargets(uid).length)return"Hãy dùng Blessing trước.";return finish(null,type==="Gambler",type==="Gambler"?{k:"G",u:uid,n:who,w:!!(rl.r&&rl.r[0]===rl.r[1]&&rl.r[1]===rl.r[2])}:undefined)}
@@ -6488,6 +6491,154 @@ window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join
 .kx.k-TheChosenOne{--kc:#ff3d6e;border-color:#ff3d6e!important;background:radial-gradient(100% 80% at 50% 0,#4d1030,#10040f 75%)!important;box-shadow:0 0 34px #ff3d6eaa!important}
 .kha-dv+.kx-tag{animation-delay:1.25s}.kc-st+.kx-tag{animation-delay:2.3s}.kha-ch+.kx-tag{animation-delay:2.4s}
 .k-Developer.r-legendary .kx-tag{color:#ffe27a}.k-Developer.r-epic .kx-tag{color:#e2c4ff}
+
+/* ===== PHONG · Blessing VFX (Brilliant / Toxic / Cheating) — chỉ .k-Brilliant/.k-Toxic/.k-Cheating + .kh-p/.pb-*/.px-*/.pc-*/.pmk ===== */
+.kx.k-Brilliant{--kc:#ffb21c;border-color:#ffd56a!important;background:radial-gradient(90% 60% at 50% 36%,#6b3d06,#1a0d03 58%,#070302 92%)!important;box-shadow:0 0 40px #ffb21cbb,inset 0 0 50px #ffb21c22!important}
+.kx.k-Toxic{--kc:#9dff3d;border-color:#9dff3d!important;background:radial-gradient(90% 55% at 12% 0,#2f6a0c,transparent 62%),radial-gradient(90% 60% at 96% 100%,#52156b,#0a0612 80%)!important;box-shadow:0 0 40px #9dff3d88,0 0 64px #7a2cc044!important}
+.kx.k-Cheating{--kc:#2ee6c8;border-color:#2ee6c8!important;background:linear-gradient(#2ee6c80d 1px,transparent 1px) 0 0/100% 12px,radial-gradient(120% 70% at 50% 0,#064a46,#03101a 76%)!important;box-shadow:0 0 40px #2ee6c8aa!important}
+.kx.pfx0{animation:none!important}
+.kx.pfx0,.kx.pfx0 *{animation:none!important}
+#kfxP.pl .bx{margin-top:6vh;animation:kxIn .45s both,kxOut .5s 6.6s both}
+#kfxP.pl .bx.kx{overflow:auto;max-height:90vh}
+/* ---- header (BLESSING OWNER / RECIPIENT / TARGET / CONTRIBUTORS) ---- */
+.kh-p{position:relative;overflow:hidden;background:linear-gradient(135deg,#000c,color-mix(in srgb,var(--kc) 24%,transparent));box-shadow:0 0 18px color-mix(in srgb,var(--kc) 45%,transparent)}
+.kh-p::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffffff2e 50%,transparent 60%);transform:translateX(-120%);animation:phSh 3s .6s 2 ease-in-out}
+.kh-p .kh1 b{font-size:24px;letter-spacing:.14em}
+.kh-p .kh-ic{border-radius:50%;box-shadow:0 0 18px var(--kc),inset 0 0 10px #fff8}
+.php-sb{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--kc)}
+.php-sb::before,.php-sb::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--kc))}.php-sb::after{transform:scaleX(-1)}
+.kh-p .kh2 span{border-left:3px solid var(--kc)}
+.kh-p .kh2 .tg{border:1px dashed var(--kc);border-left:3px solid var(--kc)}
+.kh-ct{grid-column:1/-1;font-size:12px}
+.php-ch{display:inline-block;font-style:normal;font-size:11px;margin:2px 4px 0 0;padding:1px 7px;border-radius:999px;border:1px solid var(--kc);background:#0008}
+@keyframes phSh{to{transform:translateX(120%)}}
+/* ---- BRILLIANT · Celestial Overdrive ---- */
+.pbr{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px 0 4px;padding:6px 2px 4px}
+.pb-bg{position:absolute;inset:-8px;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.pb-bg>*{position:absolute}
+.pb-rays{left:50%;top:40%;width:240%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffd56a30 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 58%);mask:radial-gradient(circle,#000 6%,transparent 58%);animation:pbSpin 16s linear infinite,pbFade 1s backwards}
+.pb-fl{inset:0;background:radial-gradient(circle at 50% 42%,#fff,#fff0 62%);opacity:0;animation:pbFlash .9s 2.8s ease-out}
+.pb-hd{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:6px;animation:pbFade .6s .05s backwards}
+.pb-hd b{font-size:11px;letter-spacing:.2em;color:#fff1a8;text-shadow:0 0 10px #ffb21c}.pb-hd small{font-size:9px;letter-spacing:.2em;opacity:.7}
+.pb-cd{position:relative;z-index:1;width:min(70px,20vw);display:flex;flex-direction:column;align-items:center;animation:pbCard .8s .1s cubic-bezier(.2,1.3,.3,1) backwards,pbHit .8s 2.9s}
+.pb-cd .art{width:100%;box-shadow:0 0 16px #ffb21caa}
+.pb-cd b{font-size:11px;margin-top:3px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 8px #ffb21c}
+.pb-halo{position:absolute;left:50%;top:40%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffd56a77,transparent 66%);animation:pbHalo 1.3s 2.8s ease-out}
+.pb-row{position:relative;z-index:1;display:flex;gap:7px;justify-content:center;align-items:center;margin-top:14px}
+.pb-s{position:relative;width:min(46px,13.5vw);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffd56a66;background:radial-gradient(circle at 50% 35%,#ffe9a366,#1a0d0399 70%);filter:saturate(.55);animation:pbIn .4s calc(.45s + var(--j)*.07s) backwards}
+.pb-s i{font-style:normal;font-size:17px;line-height:1}.pb-s b{font-size:9px;letter-spacing:.06em}
+.pb-s::after{content:"";position:absolute;inset:0;border-radius:50%;background:#0a0603;opacity:.62;animation:pbVeil .5s 1.2s backwards}
+.pb-s u{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;opacity:0}
+.pb-s.pb-t{filter:none;transform:scale(1.28);z-index:2;border-color:#fff1a8;background:radial-gradient(circle at 50% 35%,#fff7cf,#ffb21c66 55%,#ff6a0055);box-shadow:0 0 20px #ffb21c,0 0 40px #ff6a00aa;animation:pbIn .4s .45s backwards,pbCharge 1.6s 1.2s backwards,pbPulse .6s 2.8s}
+.pb-s.pb-t::after{display:none}
+.pb-s.pb-t u{opacity:1;background:conic-gradient(#fff1a8,#ffb21c00 35%,#ff6a00,#fff1a8);-webkit-mask:radial-gradient(circle,transparent 63%,#000 65%);mask:radial-gradient(circle,transparent 63%,#000 65%);animation:pbSpin .9s linear infinite,pbRing 1.6s 1.2s backwards}
+.pb-x{position:relative;z-index:1;margin-top:14px;display:flex;align-items:baseline;gap:8px;animation:pbX .6s 2.9s cubic-bezier(.2,1.6,.3,1) backwards}
+.pb-x b{font-size:38px;line-height:1;color:#fff6c8;text-shadow:0 0 10px #ffb21c,0 0 26px #ff6a00}.pb-x span{font-weight:800;letter-spacing:.06em;color:#ffb21c}
+.pb-bar{position:relative;z-index:1;width:min(210px,70%);height:7px;margin-top:6px;border-radius:5px;background:#ffffff1f;animation:pbFade .5s 2.9s backwards}
+.pb-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:5px;background:linear-gradient(90deg,#ffb21c,#fff1a8);box-shadow:0 0 12px #ffb21c;animation:pbBar .8s 3s cubic-bezier(.2,.9,.3,1) backwards}
+.pb-bar em{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:#fff;font-style:normal;font-size:0}
+.pb-sub{position:relative;z-index:1;display:block;opacity:.85;letter-spacing:.12em;font-size:10px;margin-top:6px}
+.k-Brilliant .kx-tag{color:#fff1a8;animation-delay:4.3s}
+@keyframes pbSpin{to{rotate:360deg}}
+@keyframes pbFade{from{opacity:0}}
+@keyframes pbFlash{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
+@keyframes pbCard{from{opacity:0;translate:0 -16px;scale:.6}}
+@keyframes pbHit{0%{transform:none}30%{transform:scale(1.14);filter:brightness(1.8)}100%{transform:none}}
+@keyframes pbHalo{0%{opacity:0;scale:.4}30%{opacity:1}100%{opacity:0;scale:1.8}}
+@keyframes pbIn{from{opacity:0;translate:0 10px;scale:.5}}
+@keyframes pbVeil{from{opacity:0}}
+@keyframes pbCharge{0%{transform:scale(1);border-color:#ffffff33;background:#0008;box-shadow:0 0 0 #0000;filter:none}12%{transform:scale(1.28);border-color:#fff1a8;background:radial-gradient(circle at 50% 35%,#fff7cf,#ffb21c66 55%,#ff6a0055);box-shadow:0 0 14px #ffb21c}60%{transform:scale(1.3);box-shadow:0 0 28px #ffb21c,0 0 44px #ff6a00;filter:brightness(1.25)}100%{transform:scale(1.38);box-shadow:0 0 44px #fff1a8,0 0 76px #ff6a00;filter:brightness(1.8)}}
+@keyframes pbPulse{0%{transform:scale(1.38);filter:brightness(3)}40%{transform:scale(1.75);filter:brightness(2)}100%{transform:scale(1.28);filter:none}}
+@keyframes pbRing{from{opacity:0;scale:.5}}
+@keyframes pbX{from{opacity:0;scale:2.6}}
+@keyframes pbBar{from{width:50%}}
+/* ---- TOXIC · Corrupted Mutation ---- */
+.ptx{position:relative;margin:6px 0 4px;padding:6px 0 2px}
+.px-bg{position:absolute;inset:-6px;z-index:0;pointer-events:none;overflow:hidden;border-radius:14px}
+.px-fog{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 25% 70%,#9dff3d33,transparent),radial-gradient(45% 45% at 78% 35%,#b45cff33,transparent);animation:pxFog 5s ease-in-out infinite alternate}
+.px-sc{position:absolute;left:0;right:0;top:-30%;height:26%;background:linear-gradient(transparent,#9dff3d2a,transparent);animation:pxSc 2.2s .2s 2 linear}
+.ptx-hd{position:relative;z-index:1;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.18em;font-weight:800;color:#c8ff7a;margin-bottom:6px;animation:pxIn .5s .05s backwards}.ptx-hd em{font-style:normal;color:#d9a6ff}
+.ptx-g{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:2px}
+.px-col{display:flex;flex-direction:column;align-items:center;min-width:0;--z:#9dff3d}.px-col.zb{--z:#c24dff}
+.px-lab{text-align:center;max-width:100%;margin-bottom:4px}.px-lab small{display:block;font-size:9px;letter-spacing:.14em;color:var(--z)}.px-lab b{display:block;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-fr{position:relative;padding:8px;border:1px solid var(--z);border-radius:10px;background:#0007;box-shadow:0 0 14px color-mix(in srgb,var(--z) 55%,transparent);animation:pxLock .5s .25s cubic-bezier(.2,1.4,.3,1) backwards,pxFrame 1s 3.6s backwards}
+.px-fr>i{position:absolute;width:10px;height:10px;border:2px solid #e8ffb0;pointer-events:none}
+.px-fr .c1{left:-3px;top:-3px;border-right:0;border-bottom:0}.px-fr .c2{right:-3px;top:-3px;border-left:0;border-bottom:0}.px-fr .c3{left:-3px;bottom:-3px;border-right:0;border-top:0}.px-fr .c4{right:-3px;bottom:-3px;border-left:0;border-top:0}
+.px-lk{position:absolute;right:-4px;top:-9px;font-style:normal;font-size:11px;animation:pxPop .4s .55s backwards}
+.px-col.w .px-fr{border-color:#7dff6a;box-shadow:0 0 24px #7dff6a}.px-col.l .px-fr{border-color:#ff4d6d;box-shadow:0 0 10px #ff4d6d88;filter:saturate(.6)}
+.px-stack{position:relative;display:grid;width:min(78px,22vw);border-radius:6px;overflow:hidden}.px-stack>*{grid-area:1/1}.px-stack .art{width:100%}
+.px-old{opacity:0;animation:pxOld 1.3s .55s backwards}
+.px-new{animation:pxNew .7s 1.65s backwards}
+.px-cor{opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,#9dff3d55 0 2px,transparent 2px 5px),radial-gradient(circle,#b45cffaa,#9dff3d66 55%,transparent 80%);mix-blend-mode:screen;animation:pxCor 1.6s .35s backwards}
+.px-gl{opacity:0;pointer-events:none;background:linear-gradient(120deg,#e8ffb0,#fff);animation:pxFl .5s 1.62s}
+.px-nm{font-size:12px;margin-top:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-common{--rc:#cfd8dc}.rr-uncommon{--rc:#7dff9a}.rr-rare{--rc:#6fb6ff}.rr-epic{--rc:#d19bff}.rr-legendary{--rc:#ffd34d}
+.px-rar{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;padding:2px 9px;border-radius:999px;margin-top:3px;background:#000b;border:1px solid var(--rc);color:var(--rc);box-shadow:0 0 8px var(--rc);animation:pxSlam .5s 2.2s cubic-bezier(.2,1.6,.3,1) backwards}
+.px-mt{display:flex;gap:3px;margin-top:4px}.px-mt i{width:min(13px,3.6vw);height:5px;border-radius:2px;background:#ffffff22}.px-mt i.on{background:var(--rc);box-shadow:0 0 6px var(--rc);animation:pxPip .25s calc(2.5s + var(--k)*.12s) backwards}
+.px-ind{margin-top:5px;font-weight:900;font-size:12px;letter-spacing:.04em;text-align:center;animation:pxPop .5s 3.6s cubic-bezier(.2,1.6,.3,1) backwards}
+.px-ind.up{color:#7dff6a;text-shadow:0 0 10px #7dff6a}.px-ind.dn{color:#ff4d6d;text-shadow:0 0 10px #ff4d6d}.px-ind.eq{color:#d6d9e4;font-size:10px;letter-spacing:.1em}
+.px-col.w .px-stack{animation:pxUp 1s 3.6s}.px-col.l .px-stack{animation:pxDn 1s 3.6s}
+.px-vs{align-self:center;display:flex;flex-direction:column;align-items:center;min-width:30px;margin-top:28px}
+.px-vs i{font-style:normal;font-size:16px;animation:pxPop .4s 3.1s backwards}.px-vs b{font-size:20px;color:#fff;text-shadow:0 0 10px #c24dff,0 0 18px #9dff3d;animation:pxVs .9s 3.1s steps(2)}
+.px-rs{position:relative;z-index:1;display:flex;gap:6px;margin-top:8px;animation:pxIn .5s 4s backwards}
+.px-rs>div{flex:1;min-width:0;padding:5px 6px;border-radius:8px;background:#000a;border:1px solid #fff3;font-size:11px;line-height:1.25;word-break:break-word}
+.px-rs u{display:block;text-decoration:none;font-size:8px;letter-spacing:.14em;opacity:.75}.px-rs b{display:block;font-size:14px;margin-top:2px}
+.px-rs .up{border-color:#7dff6a}.px-rs .up b{color:#7dff6a}.px-rs .dn{border-color:#ff4d6d}.px-rs .dn b{color:#ff4d6d}.px-rs .eq{text-align:center;border-color:#fff6}.px-rs .eq b{color:#d6d9e4}
+.k-Toxic .kx-tag{color:#e8ffb0;animation-delay:4.4s}
+@keyframes pxFog{to{transform:translate(4%,-3%) scale(1.1)}}
+@keyframes pxSc{to{top:110%}}
+@keyframes pxIn{from{opacity:0;translate:0 8px}}
+@keyframes pxLock{from{opacity:0;scale:1.5}}
+@keyframes pxFrame{from{border-color:var(--z);box-shadow:0 0 14px var(--z);filter:none}}
+@keyframes pxPop{from{opacity:0;scale:2.4}}
+@keyframes pxOld{0%{opacity:1;clip-path:inset(0)}15%{clip-path:inset(10% 0 55% 0);transform:translateX(-4px);filter:hue-rotate(80deg)}30%{clip-path:inset(50% 0 10% 0);transform:translateX(5px) skewX(-8deg)}45%{clip-path:inset(0);transform:translateX(-2px);filter:hue-rotate(160deg) saturate(2.5) contrast(1.3)}60%{clip-path:inset(25% 0 30% 0);transform:translateX(3px) skewX(6deg);opacity:.9}80%{clip-path:inset(0 0 70% 0);opacity:.6;filter:blur(2px) hue-rotate(200deg)}100%{opacity:0;filter:blur(8px);transform:scale(.8)}}
+@keyframes pxCor{0%{opacity:0;clip-path:circle(0% at 50% 100%)}40%{opacity:1;clip-path:circle(140% at 50% 100%)}80%{opacity:1}100%{opacity:0}}
+@keyframes pxNew{from{opacity:0;clip-path:inset(0 0 100% 0);filter:blur(6px) hue-rotate(-90deg) brightness(2)}60%{clip-path:inset(0);filter:brightness(1.8)}}
+@keyframes pxFl{0%{opacity:0}20%{opacity:.95}100%{opacity:0}}
+@keyframes pxSlam{from{opacity:0;scale:2.6}}
+@keyframes pxPip{from{background:#ffffff22;box-shadow:none;transform:scaleY(.4)}}
+@keyframes pxVs{50%{transform:translateX(3px);color:#9dff3d}}
+@keyframes pxUp{40%{transform:translateY(-6px) scale(1.1);filter:brightness(1.5)}}
+@keyframes pxDn{to{filter:brightness(.55) saturate(.4)}}
+/* ---- CHEATING · Forbidden Data Extraction ---- */
+.pch{position:relative;margin:6px 0 4px;padding:6px 2px 2px}
+.pc-bg{position:absolute;inset:-6px;z-index:0;overflow:hidden;border-radius:14px;pointer-events:none}
+.pc-grid{position:absolute;inset:0;background:linear-gradient(#2ee6c814 1px,transparent 1px) 0 0/100% 10px,linear-gradient(90deg,#2ee6c810 1px,transparent 1px) 0 0/14px 100%;animation:pcGrid 4s linear infinite}
+.pc-scan{position:absolute;left:0;right:0;top:-4%;height:3px;background:linear-gradient(90deg,transparent,#9ffcf0,transparent);box-shadow:0 0 14px #2ee6c8;animation:pcScan 1.8s .2s 2 linear}
+.pc-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;letter-spacing:.16em;color:#9ffcf0;padding:4px 8px;border:1px solid #2ee6c855;background:#021a1acc;border-radius:6px;animation:pcIn .5s .1s backwards}
+.pc-top em{font-style:normal;color:#ff5a7a;animation:pcBlink .6s 1s 3}
+.pc-sel{position:relative;z-index:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.pc-sc{font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;border:1px solid #2ee6c844;background:#0009;color:#7fbfb8;opacity:.55;animation:pcIn .35s calc(.4s + var(--j)*.07s) backwards}
+.pc-sc.on{opacity:1;color:#04201c;background:#2ee6c8;border-color:#9ffcf0;box-shadow:0 0 14px #2ee6c8;transform:scale(1.12);animation:pcIn .35s calc(.4s + var(--j)*.07s) backwards,pcSel .8s 1s}
+.pc-row{position:relative;z-index:1;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;min-height:64px;margin-top:8px}
+.pc-c{position:relative;width:min(48px,13.5vw);animation:pcIn .4s calc(1.3s + var(--i)*.15s) backwards}
+.pc-c .art{width:100%;border:1px solid #2ee6c8aa}
+.pc-id{position:absolute;left:50%;top:-9px;translate:-50% 0;z-index:2;font-style:normal;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;background:#2ee6c8;color:#04201c;white-space:nowrap}
+.pc-c b{display:block;font-size:9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;color:#bffff4}
+.pc-br{position:absolute;left:-3px;right:-3px;top:-3px;aspect-ratio:3/4;pointer-events:none;border:1px dashed #9ffcf0;border-radius:6px;animation:pcBr .5s calc(1.5s + var(--i)*.15s) backwards}
+.pc-em{align-self:center;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7fbfb8;padding:8px 12px;border:1px dashed #2ee6c866;border-radius:8px}.pc-em small{display:block;font-size:9px;font-weight:400;letter-spacing:.04em;opacity:.8}
+.pc-gap{height:36px}
+.pc-tt{position:relative;z-index:1;width:min(92px,26vw);margin:4px auto 4px;border-radius:10px;animation:pcT .6s .6s backwards,pcOv .7s 3.7s}
+.pc-tt .art{width:100%;box-shadow:0 0 22px #2ee6c8aa}
+.pc-lock{position:absolute;inset:-7px;pointer-events:none;background:linear-gradient(#9ffcf0,#9ffcf0) 0 0/12px 2px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 0 0/2px 12px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 100% 0/12px 2px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 100% 0/2px 12px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 0 100%/12px 2px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 0 100%/2px 12px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 100% 100%/12px 2px no-repeat,linear-gradient(#9ffcf0,#9ffcf0) 100% 100%/2px 12px no-repeat;animation:pcLk .6s .9s backwards}
+.pc-st{position:absolute;left:50%;top:-22px;translate:-50% 0;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:#2ee6c8;color:#04201c;box-shadow:0 0 10px #2ee6c8}
+.pc-plus{position:absolute;right:-14px;top:-10px;font-size:22px;color:#9ffcf0;text-shadow:0 0 10px #2ee6c8;animation:pcPlus .5s 3.8s cubic-bezier(.2,1.6,.3,1) backwards}
+.pc-nm{position:relative;z-index:1;font-size:10px;letter-spacing:.12em;color:#9ffcf0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-rs{position:relative;z-index:1;margin-top:8px;padding:6px 8px;border:1px solid #2ee6c866;border-radius:8px;background:#021a1acc;font-size:11px;line-height:1.35;text-align:left;animation:pcIn .5s 4s backwards}
+.pc-rs b{color:#9ffcf0}.pc-rs small{display:block;opacity:.8;font-size:10px;margin-top:2px}
+.k-Cheating .kx-tag{animation-delay:4.4s}
+@keyframes pcGrid{to{background-position:0 10px,14px 0}}
+@keyframes pcScan{to{top:104%}}
+@keyframes pcIn{from{opacity:0;translate:0 8px}}
+@keyframes pcBlink{50%{opacity:.2}}
+@keyframes pcSel{0%,60%{box-shadow:0 0 32px #fff}100%{box-shadow:0 0 14px #2ee6c8}}
+@keyframes pcBr{from{opacity:0;scale:1.6}}
+@keyframes pcT{from{opacity:0;scale:.7}}
+@keyframes pcOv{0%{transform:none}25%{transform:translateX(-4px) scale(1.08);filter:hue-rotate(40deg) brightness(1.8)}50%{transform:translateX(4px) scale(1.1);filter:brightness(2.2)}100%{transform:none}}
+@keyframes pcLk{from{opacity:0;scale:1.5}}
+@keyframes pcPlus{from{opacity:0;scale:2.4}}
+@media(prefers-reduced-motion:reduce){.pb-s,.pb-x,.px-old,.px-new,.px-ind,.px-rar,.pc-c,.pc-plus,.pc-tt::before{animation:none!important}.px-old{opacity:0}}
+.pmk{font-style:normal;font-size:10px;margin-left:4px;padding:0 4px;border-radius:6px;border:1px solid #2ee6c8aa;color:#2ee6c8;background:#2ee6c81f;white-space:nowrap}
 @keyframes khFade{from{opacity:0}}
 @keyframes khPop{from{opacity:0;transform:scale(1.9)}}
 /* Developer · giao diện chọn (3 ứng viên THẬT) */
@@ -6559,6 +6710,178 @@ window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join
 /* chỉ số bị vô hiệu hóa: dấu hiệu nhỏ, bền vững trên danh sách ô (Offline + Online) */
 .kdis{font-style:normal;font-size:.8em}
 .kdis::after{content:" OFF";font:800 9px/1 sans-serif;letter-spacing:.1em;color:#ff6b8b;border:1px solid #ff6b8b88;border-radius:4px;padding:1px 3px;margin-left:3px;vertical-align:middle}
+/* ===== KHÔI · Blessing VFX (Eat / Independence / Arrogant) — chỉ .k-Eat/.k-Independence/.k-Arrogant + .kh-k/.eo-*/.ind-*/.ir*/.ar-* (không đụng KHÁNH/KHA/PHONG) ===== */
+.kx.k-Eat{--kc:#a63bff;border-color:#a63bff!important;background:radial-gradient(90% 60% at 50% 42%,#3b0a52,#12031c 62%,#050008 96%)!important;box-shadow:0 0 40px #8a2be2aa,0 0 72px #c4123a44!important}
+.kx.k-Independence{--kc:#ffd76a;border-color:#ffd76a!important;background:radial-gradient(90% 60% at 50% 0,#1b3f86,#091743 62%,#030818 96%)!important;box-shadow:0 0 40px #ffd76a88,0 0 64px #35d8ff33!important}
+.kx.k-Arrogant{--kc:#ffc933;border-color:#ffd56a!important;background:linear-gradient(180deg,#4d3408,#170d03 44%,#1c0414 56%,#07020b)!important;box-shadow:0 0 38px #ffc9339a,0 0 54px #8b0f3a55!important}
+#kfxP.pl.pk-E .bx{animation:kxIn .45s both,kxOut .5s 8.7s both}
+#kfxP.pl.pk-I .bx{animation:kxIn .45s both,kxOut .5s 7.5s both}
+#kfxP.pl.pk-A .bx{animation:kxIn .45s both,kxOut .5s 9.7s both}
+.k-Eat .kx-tag{color:#f0cfff;border-color:#c24dff;animation-delay:6.6s}
+.k-Independence .kx-tag{color:#fff1b0;animation-delay:2.7s}
+.k-Arrogant .kx-tag{color:#ffe27a;animation-delay:7s}
+.kh-k .kh-ic{border-radius:14px}
+.kh-k .kh2 .kh-ct{grid-column:1/-1}
+/* ---- EAT · The Great Consumption ---- */
+.eat{position:relative;margin:6px 0 4px;padding:4px 0 6px;isolation:isolate}
+.eo-bg{position:absolute;inset:-8px;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.eo-bg>*{position:absolute;left:50%;top:46%;translate:-50% -50%;border-radius:50%}
+.eo-bg .eo-dark{left:0;top:0;width:100%;height:100%;translate:none;border-radius:0;background:radial-gradient(circle at 50% 46%,#0000 18%,#000d 92%);animation:eoFade .9s backwards,eoOutA 1.4s 6.2s forwards}
+.eo-vx{width:230%;aspect-ratio:1;background:conic-gradient(#000 0 6%,#6a12b8 13%,#000 22%,#c4123a 33%,#000 45%,#7a2cff 57%,#000 69%,#c4123a 82%,#000 92%);-webkit-mask:radial-gradient(circle,#0000 3%,#000 11%,#0000 58%);mask:radial-gradient(circle,#0000 3%,#000 11%,#0000 58%);opacity:.85;animation:eoIn 1.3s backwards,eoSpin 7s linear both,eoOut 1.2s 6.2s forwards}
+.eo-vx2{width:150%;aspect-ratio:1;background:conic-gradient(#0000 0 10%,#e3b8ff55 16%,#0000 26%,#ff3d6e44 42%,#0000 56%,#a63bff66 70%,#0000 84%);-webkit-mask:radial-gradient(circle,#0000 8%,#000 16%,#0000 54%);mask:radial-gradient(circle,#0000 8%,#000 16%,#0000 54%);animation:eoIn 1.1s .2s backwards,eoSpinR 6s linear both,eoOut 1.2s 6.2s forwards}
+.eo-core{width:44px;height:44px;background:radial-gradient(circle,#000 38%,#7a2cff 60%,#c4123a 76%,#0000 80%);box-shadow:0 0 30px #7a2cff,0 0 60px #c4123a;animation:eoIn 1s backwards,eoPulse 1.1s 1.2s 4 ease-in-out,eoOut 1s 6.2s forwards}
+.eo-hd{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:6px;animation:eoFade .6s .05s backwards}
+.eo-hd b{font-size:11px;letter-spacing:.2em;color:#e9c8ff;text-shadow:0 0 10px #a63bff}.eo-hd small{font-size:9px;letter-spacing:.2em;opacity:.7}
+.eo-fld{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.eo-pl small{display:block;font-size:9px;letter-spacing:.14em;color:#d9a6ff;text-align:left;margin:0 0 3px 2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eo-sl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.eo-s{position:relative;aspect-ratio:3/4;min-width:0;border-radius:8px}
+.eo-s .art{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+.eo-s .fb b,.eo-s .fb small{display:none}
+.eo-e{border:1px dashed #ffffff2e;background:#0005}.eo-e::after{content:"—";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;opacity:.35}
+.eo-old,.eo-new{position:absolute;inset:0;border-radius:8px}
+.eo-old{animation:eoShake .12s calc(1.8s + var(--g)*.05s) 12,eoDiss .7s calc(3.2s + var(--g)*.05s) forwards}
+.eo-new{--rc:#c24dff;outline:2px solid var(--rc);box-shadow:0 0 12px var(--rc);animation:eoBorn .7s calc(4.5s + var(--g)*.15s) cubic-bezier(.2,1.4,.3,1) backwards}
+.eo-new[data-r=common]{--rc:#b8bfd0}.eo-new[data-r=uncommon]{--rc:#4dd16a}.eo-new[data-r=rare]{--rc:#4da6ff}.eo-new[data-r=epic]{--rc:#b46bff}.eo-new[data-r=legendary]{--rc:#ffd34d}
+.eo-lk{position:absolute;inset:-3px;border-radius:10px;border:2px solid #c24dff;box-shadow:0 0 12px #a63bff,inset 0 0 10px #a63bff88;opacity:0;pointer-events:none;animation:eoLkL 2.4s calc(.9s + var(--g)*.05s) both}
+.eo-pt{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff 0,#c24dff 24%,#7a2cff55 48%,#0000 70%);opacity:0;pointer-events:none;animation:eoPt .9s calc(4.4s + var(--g)*.15s) ease-out backwards}
+.eo-k .eo-lk{border-style:dashed;border-color:#ff3d6e;box-shadow:0 0 10px #ff3d6e99;opacity:.5;animation:eoLkK 4s calc(.9s + var(--g)*.05s) both}
+.eo-kp{position:absolute;left:0;right:0;bottom:0;font-size:7px;font-style:normal;font-weight:900;letter-spacing:.1em;text-align:center;background:#000d;color:#ff9bb0;border-radius:0 0 8px 8px;padding:1px 0;animation:eoFade .4s 3.6s backwards}
+.eo-st{position:relative;z-index:1;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:eoX .6s 6.3s cubic-bezier(.2,1.6,.3,1) backwards}
+.eo-st b{font-size:30px;color:#f6e0ff;text-shadow:0 0 10px #a63bff,0 0 24px #c4123a}.eo-st small{display:block;font-size:10px;letter-spacing:.08em;color:#ff9bb0;margin-top:2px}
+@keyframes eoFade{from{opacity:0}}
+@keyframes eoOutA{to{opacity:0}}
+@keyframes eoIn{from{opacity:0;scale:.2}}
+@keyframes eoOut{to{opacity:0;scale:.25}}
+@keyframes eoSpin{to{rotate:300deg}}
+@keyframes eoSpinR{to{rotate:-260deg}}
+@keyframes eoPulse{50%{scale:1.3;filter:brightness(1.7)}}
+@keyframes eoLkL{0%{opacity:0;scale:1.5}14%{opacity:1;scale:1}86%{opacity:1}100%{opacity:0;scale:.8}}
+@keyframes eoLkK{0%{opacity:0;scale:1.5}10%{opacity:1;scale:1}60%{opacity:1}68%{opacity:1;translate:2px 0}76%{translate:-2px 0}100%{opacity:.5;translate:0 0}}
+@keyframes eoShake{0%{translate:-1.5px 0}50%{translate:1.5px 1px}100%{translate:-1px -1px}}
+@keyframes eoDiss{to{opacity:0;scale:.1;rotate:24deg;filter:blur(5px) brightness(2.4) hue-rotate(60deg)}}
+@keyframes eoBorn{from{opacity:0;scale:.2;filter:brightness(3) blur(4px)}}
+@keyframes eoPt{from{opacity:0;scale:.2}30%{opacity:1}to{opacity:0;scale:1.4}}
+@keyframes eoX{from{opacity:0;scale:2.2}}
+.pfx0 .eo-bg,.pfx0 .eo-old{display:none}
+@media(prefers-reduced-motion:reduce){.eo-bg,.eo-old{display:none}}
+/* ---- INDEPENDENCE · The Unbound Soul ---- */
+.ind-sc{position:relative;margin:4px 0}
+.ind-fate{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px 0 2px}
+.ind-old{position:relative;width:min(78px,22vw);margin:10px 0 4px}
+.ind-card .art{width:100%}
+.ind-card{display:block;animation:inRej 1s 1.3s forwards}
+.ind-seal{position:absolute;inset:-18px;border-radius:50%;border:2px dashed #ffd76a;box-shadow:0 0 16px #ffd76a88,inset 0 0 16px #35d8ff44;pointer-events:none;animation:inSeal .8s backwards,inSpin 9s linear both}
+.ind-seal.s2{inset:-9px;border:1px solid #35d8ffaa;border-style:dotted;animation:inSeal .8s .15s backwards,inSpinR 7s linear both}
+.ind-ch{position:absolute;width:44px;height:7px;border-radius:4px;background:repeating-linear-gradient(90deg,#e4e9f6 0 7px,#6d7690 7px 10px);box-shadow:0 0 8px #35d8ff;opacity:0;pointer-events:none;left:50%;top:50%;margin:-3px -22px;animation:inCh 2s .25s both}
+.ind-ch.c1{--r:38deg;--dx:-34px;--dy:-30px;rotate:38deg;translate:-8px -18px}
+.ind-ch.c2{--r:-38deg;--dx:36px;--dy:-26px;rotate:-38deg;translate:8px -18px}
+.ind-ch.c3{--r:-38deg;--dx:-36px;--dy:30px;rotate:-38deg;translate:-8px 18px}
+.ind-ch.c4{--r:38deg;--dx:34px;--dy:28px;rotate:38deg;translate:8px 18px}
+.ind-rj{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;white-space:nowrap;font-size:10px;letter-spacing:.14em;padding:2px 6px;border:2px solid #ff6b8b;color:#ff9bb0;background:#000a;border-radius:4px;animation:inStamp .5s 1.7s cubic-bezier(.2,1.6,.3,1) backwards}
+.ind-nm{font-size:11px;opacity:.8;margin-top:6px;animation:eoFade .5s 1.6s backwards}
+.ind-meta{display:flex;justify-content:center;gap:14px;font-size:10px;letter-spacing:.12em;margin:4px 0 6px;animation:eoFade .5s 1.5s backwards}
+.ind-meta span:first-child{color:#fff1b0}.ind-meta span:last-child{color:#8fa4cf}
+.ind-cd{position:relative;border:1px solid #ffd76a44;border-radius:12px;padding:8px 4px;background:#050f33cc;animation:inLock 1.7s both}
+.ind-cd button{--rc:#b8bfd0;position:relative;overflow:hidden;border:2px solid var(--rc);background:#0a1a4a;box-shadow:0 0 12px color-mix(in srgb,var(--rc) 55%,transparent),inset 0 0 10px #ffd76a22;transition:transform .18s,box-shadow .18s;animation:inCd .5s calc(1.7s + min(var(--i),14)*.06s) backwards}
+.ind-cd button[data-r=uncommon]{--rc:#4dd16a}.ind-cd button[data-r=rare]{--rc:#4da6ff}.ind-cd button[data-r=epic]{--rc:#b46bff}.ind-cd button[data-r=legendary]{--rc:#ffd34d}
+.ind-cd button::after{content:"";position:absolute;left:-60%;top:0;bottom:0;width:40%;background:linear-gradient(100deg,#0000,#fff6,#0000);transform:skewX(-18deg);animation:inSh 2.4s calc(2.2s + min(var(--i),14)*.06s) 1}
+.ind-cd button:hover,.ind-cd button:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 0 20px var(--rc),0 0 34px #ffd76a66}
+.ind-cd button small{color:var(--rc);font-weight:800;letter-spacing:.08em}
+/* kết quả */
+.ir{position:relative;margin:6px 0 2px;padding:4px 0}
+.ir-bg{position:absolute;inset:-8px;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.ir-ray{position:absolute;left:50%;top:56%;width:230%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffd76a2c 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 5%,#0000 56%);mask:radial-gradient(circle,#000 5%,#0000 56%);animation:eoFade 1s 1.9s backwards,inSpin 14s linear both}
+.ir-hd{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:6px;animation:eoFade .6s .05s backwards}
+.ir-hd b{font-size:11px;letter-spacing:.2em;color:#fff1b0;text-shadow:0 0 10px #ffd76a}.ir-hd small{font-size:9px;letter-spacing:.2em;opacity:.7}
+.ir-row{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1.25fr;align-items:end;gap:6px;padding:8px 4px 2px}
+.ir-o,.ir-n{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.ir-o small,.ir-n small{font-size:9px;letter-spacing:.14em;margin-bottom:3px}
+.ir-o small{color:#ff9bb0}.ir-n small{color:#fff1b0}
+.ir-o .art,.ir-n .art{width:100%}
+.ir-o{width:min(74px,20vw);justify-self:end;opacity:.6;filter:grayscale(.8);animation:irOld 1.2s .1s backwards}
+.ir-n{width:min(104px,28vw);--rc:#ffd76a}
+.ir-n[data-r=common]{--rc:#b8bfd0}.ir-n[data-r=uncommon]{--rc:#4dd16a}.ir-n[data-r=rare]{--rc:#4da6ff}.ir-n[data-r=epic]{--rc:#b46bff}.ir-n[data-r=legendary]{--rc:#ffd34d}
+.ir-n .art{outline:2px solid var(--rc);box-shadow:0 0 18px var(--rc),0 0 36px color-mix(in srgb,var(--rc) 55%,transparent);animation:irTr 1.3s .7s cubic-bezier(.2,.9,.25,1.1) backwards,irHit .7s 2s}
+.ir-n b,.ir-o b{font-size:11px;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ir-n b{text-shadow:0 0 8px var(--rc);animation:eoFade .5s 2.4s backwards}
+.ir-o b{text-decoration:line-through;opacity:.8}
+.ir-x{position:absolute;left:50%;top:38%;translate:-50% -50%;font-style:normal;font-size:26px;color:#ff6b8b;text-shadow:0 0 10px #ff3d6e;animation:inStamp .5s .5s backwards}
+.ir-bm{align-self:center;width:34px;height:3px;border-radius:2px;background:linear-gradient(90deg,#35d8ff,#ffd76a);box-shadow:0 0 10px #ffd76a;transform-origin:left;animation:irBm .7s .7s backwards}
+.ir-halo{position:absolute;left:50%;top:56%;width:190%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff6,#ffd76a44 36%,#0000 68%);pointer-events:none;animation:irHalo 1.4s 1.9s ease-out backwards}
+.ir-seal{position:absolute;left:50%;top:56%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px dashed var(--rc);box-shadow:0 0 14px var(--rc);pointer-events:none;opacity:.8;animation:irSeal .9s 2.1s backwards,inSpin 12s 2.1s linear both}
+.ir0-s{position:relative;z-index:1;width:84px;height:84px;margin:10px auto 6px;border-radius:50%;border:2px dashed #6f7fa6;display:grid;place-items:center;font-size:30px;filter:grayscale(.7);animation:eoFade .8s .2s backwards}
+.ir0-s::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:linear-gradient(#0000,#ff6b8b,#0000);rotate:28deg;box-shadow:0 0 8px #ff6b8b;animation:eoFade .5s .9s backwards}
+.ir0-t{position:relative;z-index:1;font-size:12px;opacity:.9}
+.ind-cf{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0}
+.ind-cn{width:min(80px,22vw)}.ind-cn small{display:block;font-size:9px;letter-spacing:.14em;color:#ff9bb0}.ind-cn.n small{color:#fff1b0}
+.ind-cn .art{width:100%}.ind-cn:not(.n){opacity:.65;filter:grayscale(.7)}.ind-cn.n .art{outline:2px solid #ffd76a;box-shadow:0 0 18px #ffd76a;animation:inCd .6s backwards}
+.ind-cf .ind-bm{width:34px;height:3px;border-radius:2px;background:linear-gradient(90deg,#35d8ff,#ffd76a);box-shadow:0 0 10px #ffd76a;transform-origin:left;animation:irBm .7s backwards}
+@keyframes inSpin{to{rotate:360deg}}
+@keyframes inSpinR{to{rotate:-360deg}}
+@keyframes inSeal{from{opacity:0;scale:1.8}}
+@keyframes inCh{0%{opacity:0;scale:.2}14%{opacity:1;scale:1}50%{opacity:1;scale:.88}62%{opacity:1;scale:1.12}100%{opacity:0;translate:var(--dx) var(--dy);rotate:calc(var(--r)*3)}}
+@keyframes inRej{to{filter:grayscale(1) brightness(.55);scale:.88}}
+@keyframes inStamp{from{opacity:0;scale:2.6}}
+@keyframes inLock{0%,99%{pointer-events:none}100%{pointer-events:auto}}
+@keyframes inCd{from{opacity:0;translate:0 14px;scale:.8}}
+@keyframes inSh{to{left:140%}}
+@keyframes irOld{from{opacity:0;translate:0 -10px}}
+@keyframes irBm{from{scale:0 1;opacity:0}}
+@keyframes irTr{from{opacity:0;translate:-90px 120px;scale:.35;filter:blur(3px) brightness(2)}60%{opacity:1}}
+@keyframes irHit{0%{filter:none}35%{filter:brightness(1.8)}100%{filter:none}}
+@keyframes irHalo{0%{opacity:0;scale:.4}30%{opacity:1}100%{opacity:0;scale:1.6}}
+@keyframes irSeal{from{opacity:0;scale:1.8}}
+.pfx0 .ind-ch{display:none}
+@media(prefers-reduced-motion:reduce){.ind-ch{display:none}.ind-cd{pointer-events:auto}}
+/* ---- ARROGANT · Throne of the Strongest ---- */
+.arr{position:relative;margin:6px 0 4px;padding:2px 0 4px;isolation:isolate}
+.ar-bg{position:absolute;inset:-8px;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.ar-bg>*{position:absolute;left:0;right:0}
+.ar-au{top:0;height:56%;background:radial-gradient(70% 90% at 50% 0,#ffd56a66,#ffd56a00 70%);animation:eoFade 1s 3s backwards}
+.ar-dk{bottom:0;height:56%;background:radial-gradient(70% 90% at 50% 100%,#c4123a66,#5a1b8a22 55%,#0000 75%);animation:eoFade 1s 4.8s backwards}
+.ar-dv{top:50%;height:2px;background:linear-gradient(90deg,#0000,#ffd56a,#c4123a,#0000);box-shadow:0 0 14px #ffd56a;animation:arDv .8s 6.4s backwards}
+.ar-hd{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:2px;animation:eoFade .6s .05s backwards}
+.ar-hd b{font-size:11px;letter-spacing:.2em;color:#ffe9a8;text-shadow:0 0 10px #ffc933}.ar-hd small{font-size:9px;letter-spacing:.2em;opacity:.7}
+.ar-sc{position:relative;z-index:1;height:50px;display:grid;place-items:center;animation:eoFade .6s .25s backwards}
+.ar-sc span{position:relative;font-size:28px;filter:drop-shadow(0 0 10px #ffd56a)}
+.ar-sc i{position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%;border:1px solid #ffd56a88}
+.ar-r1{width:44px;height:44px;border-style:dashed!important;animation:inSpin 8s linear both}.ar-r2{width:58px;height:58px;border-color:#c4123a88!important;animation:inSpinR 8s linear both}
+.ar-p{position:relative;z-index:1;margin:6px 0;padding:6px 8px;border-radius:12px;border:1px solid #ffffff22;background:#0007;text-align:left;animation:arIn .4s calc(.1s + var(--j)*.1s) backwards}
+.ar-top{display:flex;align-items:center;gap:6px}
+.ar-nm{font-weight:800;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-bd{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:999px;animation:inStamp .5s 2.3s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-hi .ar-bd{background:linear-gradient(90deg,#ffd56a,#ff9f1c);color:#2a1700;box-shadow:0 0 12px #ffc933}
+.ar-lo .ar-bd{background:#2a0614;color:#ff9bb0;border:1px solid #c4123a;box-shadow:0 0 12px #c4123a}
+.ar-pt{display:flex;align-items:baseline;gap:8px;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ar-pt i{font-style:normal}.ar-p0{opacity:.85;animation:eoFade .5s .9s backwards}
+.ar-hi .ar-p1{color:#fff1b0;font-weight:800;text-shadow:0 0 8px #ffc933;animation:arPop .5s 3.8s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-lo .ar-p1{color:#ff9bb0;font-weight:800;animation:arPop .5s 5.6s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-m{margin-left:auto;font-size:15px;font-weight:900;letter-spacing:.04em}
+.ar-hi .ar-m{color:#ffe27a;text-shadow:0 0 10px #ffc933;animation:arPop .5s 3.7s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-lo .ar-m{color:#ff6b8b;text-shadow:0 0 10px #c4123a;animation:arPop .5s 5.5s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-cd{display:flex;gap:4px;margin-top:5px;min-height:30px}
+.ar-cd span{width:34px;flex:none}.ar-cd .art{width:100%;border-radius:6px}.ar-cd .fb b,.ar-cd .fb small{display:none}
+.ar-em{font-style:normal;font-size:10px;opacity:.5;align-self:center}
+.ar-hi .ar-cd{animation:arRise 1.2s 3s ease-out}.ar-lo .ar-cd{animation:arSink 1.4s 4.8s ease-in forwards}
+.ar-st{display:flex;gap:4px;margin-top:5px}
+.ar-sy{flex:1;min-width:0;text-align:center;padding:2px 0;border-radius:8px;background:#ffffff10;border:1px solid #ffffff22;line-height:1.1}
+.ar-sy i{display:block;font-style:normal;font-size:13px}.ar-sy u{display:block;text-decoration:none;font-size:7px;letter-spacing:.08em;opacity:.7}.ar-sy b{display:block;font-size:9px}
+.ar-hi{border-color:#ffd56a;background:linear-gradient(135deg,#4d3208cc,#0008);box-shadow:0 0 22px #ffc93388;animation:arIn .4s calc(.1s + var(--j)*.1s) backwards,arHi 1.2s 3s backwards}
+.ar-hi .ar-sy{border-color:#ffd56a;background:radial-gradient(circle,#ffe9a866,#4d320899);box-shadow:0 0 10px #ffc933;animation:arLit .45s calc(3s + var(--s)*.14s) backwards}.ar-hi .ar-sy b{color:#ffe27a}
+.ar-lo{border-color:#c4123a;background:linear-gradient(135deg,#2a0614cc,#0a020ecc);box-shadow:0 0 18px #c4123a66;animation:arIn .4s calc(.1s + var(--j)*.1s) backwards,arLo 1.2s 4.8s backwards}
+.ar-lo .ar-sy{border-color:#7a1030;background:#1a0510;filter:saturate(.5) brightness(.7);animation:arDim .5s calc(4.8s + var(--s)*.14s) backwards}.ar-lo .ar-sy b{color:#ff6b8b}
+.ar-fin{position:relative;z-index:1;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.1em;animation:eoX .6s 6.5s cubic-bezier(.2,1.6,.3,1) backwards}
+.ar-fin b{font-size:26px;color:#fff1b0;text-shadow:0 0 10px #ffc933,0 0 24px #c4123a}.ar-fin small{display:block;font-size:10px;letter-spacing:.08em;opacity:.85;margin-top:2px}
+@keyframes arIn{from{opacity:0;translate:0 14px}}
+@keyframes arPop{from{opacity:0;scale:2.4}}
+@keyframes arDv{from{opacity:0;scale:0 1}}
+@keyframes arHi{from{border-color:#ffffff22;background:#0007;box-shadow:none}}
+@keyframes arLo{from{border-color:#ffffff22;background:#0007;box-shadow:none}}
+@keyframes arLit{from{border-color:#ffffff22;background:#ffffff10;box-shadow:none;scale:.9}60%{scale:1.14}}
+@keyframes arDim{from{filter:none;border-color:#ffffff22;background:#ffffff10}60%{filter:brightness(.4)}}
+@keyframes arRise{0%{translate:0 0}40%{translate:0 -4px;filter:brightness(1.4)}100%{translate:0 0}}
+@keyframes arSink{0%{translate:0 0}100%{translate:0 2px;filter:saturate(.45) brightness(.75)}}
 </style>
 <script>
 (function(){
@@ -6694,7 +7017,7 @@ function split(total){
 
 /* ===================== OFFLINE ===================== */
 let ST=fresh(),ov,head;
-const reset=()=>{ST=fresh()};
+const reset=()=>{ST=fresh();try{KFX.clear()}catch(e){}};   // ván mới/đổi chế độ: dọn popup + canvas VFX còn sót
 const offDis=()=>(window.G&&G.getMode&&G.getMode()==="real_life")?ST.dis.slice():[];
 const isOff=i=>offDis().includes(i);
 const offBonus=s=>(window.G&&G.getMode&&G.getMode()==="real_life"&&S[s])?bonuses(ST.chs.filter(e=>e.u===s),S[s],(c,i)=>ST.dis.includes(i)?0:G.statOf(c,i)):[0,0,0,0,0];   // PHONG · Cheating: điểm cộng theo ô, chỉ để compare() cộng lúc Overall (chỉ số bị The Chosen One vô hiệu hóa không được cộng)
@@ -6703,9 +7026,15 @@ const other=s=>s==="A"?"B":"A", label=s=>s==="A"?"Bên Trái":"Bên Phải";
 const KFX=(()=>{
 const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const TH={Gambler:{ic:"🎰",c:"#ffd34d"},Sleep:{ic:"🌙",c:"#8f7bff"},Talkative:{ic:"💬",c:"#34d6ff"},
-  Developer:{ic:"🧑‍💻",c:"#3df2c0",o:"KHA"},Calm:{ic:"🧘",c:"#9fb4c8",o:"KHA"},"The Chosen One":{ic:"👁️",c:"#ff3d6e",o:"KHA"}};   // o: Blessing Owner (mặc định KHÁNH)
+  Developer:{ic:"🧑‍💻",c:"#3df2c0",o:"KHA"},Calm:{ic:"🧘",c:"#9fb4c8",o:"KHA"},"The Chosen One":{ic:"👁️",c:"#ff3d6e",o:"KHA"},
+  Brilliant:{ic:"⚡",c:"#ffb21c",o:"PHONG"},Toxic:{ic:"☣️",c:"#9dff3d",o:"PHONG"},Cheating:{ic:"🃏",c:"#2ee6c8",o:"PHONG"},
+  Eat:{ic:"🕳️",c:"#a63bff",o:"KHÔI"},Independence:{ic:"🕊️",c:"#ffd76a",o:"KHÔI"},Arrogant:{ic:"👑",c:"#ffc933",o:"KHÔI"}};   // o: Blessing Owner (mặc định KHÁNH)
 const COL={Gambler:["#ffd34d","#ff9f1c","#fff4b0"],Sleep:["#8f7bff","#c9bfff","#5a3fd0"],Talkative:["#34d6ff","#7cf0ff","#ffffff"],
-  Developer:["#3df2c0","#7cf0ff","#d9fff7"],Calm:["#9fb4c8","#5b6b7f","#2a3342"],"The Chosen One":["#ff3d6e","#ffb0c4","#ffffff"]};
+  Developer:["#3df2c0","#7cf0ff","#d9fff7"],Calm:["#9fb4c8","#5b6b7f","#2a3342"],"The Chosen One":["#ff3d6e","#ffb0c4","#ffffff"],
+  Brilliant:["#ffb21c","#fff1a8","#ff6a00"],Toxic:["#9dff3d","#c24dff","#e8ffb0"],Cheating:["#2ee6c8","#9ffcf0","#ffffff"],
+  Eat:["#a63bff","#c4123a","#e9c8ff"],Independence:["#ffd76a","#35d8ff","#ffffff"],Arrogant:["#ffc933","#fff1b0","#ffffff"]};
+const PH={Brilliant:1,Toxic:1,Cheating:1};
+const KO={Eat:1,Independence:1,Arrogant:1};   // KHÔI: dùng đường koBurst/koEmit/koFx riêng   // PHONG: dùng đường phBurst/phEmit/phFx riêng, không đụng nhánh KHÁNH/KHA
 const KH={"Developer":1,"Calm":1,"The Chosen One":1},DL=["#ffd34d","#ffb21c","#fff4b0"],GL=["0","1","0","1","{","}","<",">","/","#"];
 const cols=()=>(act.k==="Developer"&&act.r==="legendary")?DL:COL[act.k];
 let cfg=null,act=null,cv=null,cx=null,raf=0,ps=[],ph="",t0=0,last=0,W=0,H=0,em=0,tm=0,pt=0;
@@ -6714,6 +7043,8 @@ const add=o=>{if(ps.length<110)ps.push(Object.assign({a:0,L:1,dl:0,x:0,y:0,vx:0,
 function stop(){cancelAnimationFrame(raf);raf=0;clearInterval(tm);tm=0;ps=[];cv=cx=null}
 function burst(){
   if(KH[act.k]){khBurst();return}
+  if(PH[act.k]){phBurst();return}
+  if(KO[act.k]){koBurst();return}
   const C=COL[act.k],x=W/2,y=H*.42;
   if(ph==="jp"){for(let i=0;i<46;i++){const a=R(0,6.28),v=R(120,380);add({k:i%3?"c":"s",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:420,L:R(1.4,2.4),s:R(4,8),c:pk(C),rot:R(0,6)})}
     [0,.18,.36].forEach(d=>add({k:"r",x,y,dl:d,L:1.1,s:10,vx:360,c:C[0]}))}
@@ -6741,6 +7072,157 @@ function khFx(T){
   if(act.k==="Developer"&&ph==="rv"&&act.r==="legendary"&&T>.5&&T<2.8){const p=act.cp||(act.cp=ctr(".kd-new"));cx.save();cx.translate(p.x,p.y);cx.rotate(T*.5);cx.globalAlpha=Math.min(.35,(2.8-T)*.3);cx.fillStyle="#ffe27a";for(let i=0;i<10;i++){cx.rotate(.6283);cx.beginPath();cx.moveTo(0,0);cx.lineTo(W,-22);cx.lineTo(W,22);cx.fill()}cx.restore()}
   if(act.k==="The Chosen One"&&ph==="res"&&!act.sb&&T>1.9){act.sb=1;const p=ctr(".ks.tg"),C=cols();for(let i=0;i<22;i++){const a=R(0,6.28),v=R(90,300);add({k:i%2?"x":"s",x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:260,L:R(.9,1.6),s:R(3,6),c:pk(C),rot:R(0,6)})}add({k:"r",x:p.x,y:p.y,L:.8,s:6,vx:320,c:"#fff"})}
 }
+/* ---- PHONG: chỉ HIỂN THỊ dữ liệu logic/Host đã quyết định (không random, không chọn thẻ/chỉ số/người thắng) ---- */
+const bxo=sel=>{const b=cv&&cv.parentNode,e=b&&b.querySelector(sel);if(!e)return null;const a=b.getBoundingClientRect(),r=e.getBoundingClientRect(),k=a.width/W||1;return{x:(r.left-a.left+r.width/2)/k,y:(r.top-a.top+r.height/2)/k,w:r.width/k,h:r.height/k}};
+const ctrs=sel=>{const b=cv&&cv.parentNode;if(!b)return[];const a=b.getBoundingClientRect(),k=a.width/W||1;return[...b.querySelectorAll(sel)].map(e=>{const r=e.getBoundingClientRect();return{x:(r.left-a.left+r.width/2)/k,y:(r.top-a.top+r.height/2)/k,w:r.width/k,h:r.height/k}})};
+const jag=(ax,ay,bx,by,n,amp)=>{cx.beginPath();cx.moveTo(ax,ay);for(let i=1;i<n;i++){const u=i/n,e=Math.sin(u*Math.PI);cx.lineTo(ax+(bx-ax)*u+R(-amp,amp)*e,ay+(by-ay)*u+R(-amp,amp)*e)}cx.lineTo(bx,by);cx.stroke()};
+const ring=(x,y,C,n,dl)=>{for(let i=0;i<n;i++)add({k:"r",x,y,dl:dl+i*.14,L:1,s:8,vx:W*.5,c:C[i%C.length]})};
+const spark=(x,y,C,n,v,kd)=>{for(let i=0;i<n;i++){const a=R(0,6.28),s=R(v*.4,v);add({k:kd||(i%3?"s":"q"),x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:50,L:R(.8,1.5),s:R(2,4.5),c:pk(C),rot:R(0,6)})}};
+function phBurst(){act.cp=act.pp=act.cd=null;act.f1=act.f2=act.f3=0}
+function phEmit(dt,T){
+  const k=act.k,C=COL[k],inn=ph==="in";
+  if(inn?T>6.5:T>4.8)return;
+  if(inn||T>4.4){       // màn chờ + đuôi: hạt nền theo chủ đề
+    if(em>(inn?.18:.12)){em=0;
+      if(k==="Brilliant")add({k:"s",x:R(0,W),y:H+4,vy:-R(50,130),L:2,s:R(2,4),c:pk(C)});
+      else if(k==="Toxic")add({k:Math.random()<.4?"g":"d",x:R(0,W),y:-4,vy:R(50,130),L:2.6,s:R(2,4),c:pk(C),t:pk(["▓","░","0","1","#","%"])});
+      else add({k:"g",x:R(0,W),y:-6,vy:R(40,100),L:3,s:R(2.5,4),c:pk(C),t:pk(GL)})}
+    return}
+  if(k==="Brilliant"){
+    if(T>.2&&T<1.2&&em>.1){em=0;add({k:"s",x:W/2+R(-W*.3,W*.3),y:H*.4+R(-30,30),vy:-R(30,80),L:1.4,s:R(1.5,3),c:pk(C)})}                         // chamber: bụi sáng
+    if(T>1.3&&T<2.8&&em>.035){em=0;const t=act.cp||(T>.9?act.cp=bxo(".pb-t"):null);if(t){const a=R(0,6.28),d=Math.max(W,H)*R(.4,.6),x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;add({k:"f",x,y,x0:x,y0:y,x1:t.x,y1:t.y,L:R(.45,.8),s:R(1.8,3),c:pk(C)})}}  // hạt hội tụ vào chỉ số đã chọn
+  }else if(k==="Toxic"){
+    if(T>.4&&T<3.2&&em>.06){em=0;const q=act.pp||(T>.8?act.pp=ctrs(".px-a,.px-b"):null),s=q&&q.length?pk(q):{x:R(0,W),y:H*.7};add({k:"d",x:s.x+R(-34,34),y:s.y+R(10,40),vy:-R(30,90),vx:R(-15,15),L:R(1,1.8),s:R(2,4.5),c:pk(C)});if(Math.random()<.3)add({k:"g",x:s.x+R(-30,30),y:s.y,vy:-R(20,60),L:1.2,s:R(2.5,4),c:pk(C),t:pk(["▓","░","%","#","☣"])})}
+  }else{
+    if(T>2.2&&T<3.7&&em>.09){em=0;const q=act.pp,t=act.cp;if(q&&t)q.slice(0,4).forEach(s=>add({k:"f",t:pk(["0","1","{","}","<",">","#"]),x:s.x,y:s.y,x0:s.x,y0:s.y,x1:t.x,y1:t.y,L:R(.55,.8),s:R(2.2,3),c:pk(C)}))}   // gói dữ liệu từ chính các thẻ nguồn thật → thẻ đích
+    else if(T<2.2&&em>.12){em=0;add({k:"g",x:R(0,W),y:-6,vy:R(50,110),L:2.5,s:R(2.5,4),c:pk(C),t:pk(GL)})}
+  }
+}
+function fxB(T,C){
+  if(T<.6)return;
+  const t=act.cp||(act.cp=bxo(".pb-t")),cd=act.cd||(act.cd=bxo(".pb-cd"));if(!t)return;
+  if(T>1.3&&T<2.8){                                                   // tia điện từ rìa hội tụ vào đúng chỉ số được chọn
+    const u=Math.min(1,(T-1.3)/.4),fd=T>2.65?(2.8-T)/.15:1,pr=Math.min(1,(T-1.4)/1.4),S=[[0,0],[W,0],[0,H*.5],[W,H*.5],[0,H],[W,H]];
+    cx.save();cx.lineWidth=1.6;cx.shadowColor=C[0];cx.shadowBlur=8;
+    S.forEach((s,j)=>{cx.globalAlpha=u*fd*.8;cx.strokeStyle=j%2?"#fff":C[1];jag(s[0],s[1],s[0]+(t.x-s[0])*u,s[1]+(t.y-s[1])*u,7,14*(1-pr*.6))});
+    const r=12+44*pr,g=cx.createRadialGradient(t.x,t.y,0,t.x,t.y,r);g.addColorStop(0,"#fff");g.addColorStop(.4,C[1]);g.addColorStop(1,"#ffb21c00");cx.globalAlpha=(.25+.6*pr)*fd;cx.fillStyle=g;cx.beginPath();cx.arc(t.x,t.y,r,0,6.3);cx.fill();   // lõi tích điện
+    cx.globalAlpha=fd;cx.fillStyle="#fff";for(let i=0;i<8;i++){const a=T*7+i*.785,d=62*(1-pr)+14;cx.beginPath();cx.arc(t.x+Math.cos(a)*d,t.y+Math.sin(a)*d,1.8,0,6.3);cx.fill()}   // tia lửa xoáy vào tâm
+    cx.restore()}
+  if(T>2.8&&!act.f1){act.f1=1;ring(t.x,t.y,[C[1],C[0],"#fff"],3,0);spark(t.x,t.y,C,28,320)}                // xung năng lượng
+  if(T>2.8&&T<3.7){const e=(T-2.8)/.9,w=14*(1-e);cx.save();cx.globalAlpha=(1-e)*.85;const g=cx.createLinearGradient(t.x-w,0,t.x+w,0);g.addColorStop(0,"#ffb21c00");g.addColorStop(.5,"#fff");g.addColorStop(1,"#ffb21c00");cx.fillStyle=g;cx.fillRect(t.x-w,0,w*2,H);cx.restore()}   // cột sáng
+  if(cd&&T>2.9&&T<4.4){                                              // năng lượng lan quanh thẻ nhân vật
+    if(!act.f2){act.f2=1;for(let i=0;i<16;i++){const a=R(0,6.28),s=R(50,150);add({k:"s",x:cd.x+Math.cos(a)*cd.w*.5,y:cd.y+Math.sin(a)*cd.h*.5,vx:Math.cos(a)*s,vy:Math.sin(a)*s,L:R(.8,1.4),s:R(2,4),c:pk(C)})}}
+    cx.save();cx.strokeStyle=C[1];cx.lineWidth=2.5;cx.shadowColor=C[0];cx.shadowBlur=12;
+    [0,.25].forEach(d=>{const e=(T-2.9-d)/1.1;if(e<0||e>1)return;const x=cd.x-cd.w/2-e*34,y=cd.y-cd.h/2-e*34,w=cd.w+e*68,h=cd.h+e*68;cx.globalAlpha=(1-e)*.8;cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,10+e*20):cx.rect(x,y,w,h);cx.stroke()});
+    cx.restore()}
+}
+function fxT(T,C){
+  if(T<.8)return;
+  const q=act.pp||(act.pp=ctrs(".px-a,.px-b"));if(q.length!==2)return;
+  if(T<1.9){cx.save();cx.shadowBlur=8;cx.lineWidth=1.6;const al=T<1.7?1:(1.9-T)/.2;                                             // ăn mòn lan: tia độc giữa hai khung + vệt glitch
+    [[C[0],0],[C[1],1]].forEach(([c,j])=>{cx.globalAlpha=al*.8;cx.strokeStyle=cx.shadowColor=c;const a=q[j],b=q[1-j];jag(a.x,a.y,b.x,b.y,8,12)});
+    if(T>.9&&Math.random()<.6)q.forEach((s,j)=>{cx.globalAlpha=.55;cx.fillStyle=j?C[1]:C[0];cx.fillRect(s.x-s.w/2+R(-8,8),s.y+R(-s.h/2,s.h/2),R(20,s.w),R(1.5,4))});
+    cx.restore()}
+  if(T>1.65&&!act.f1){act.f1=1;q.forEach((s,j)=>{ring(s.x,s.y,[j?C[1]:C[0],C[2]],2,0);spark(s.x,s.y,[C[0],C[1],C[2]],14,200,"q")})}   // đột biến đồng thời cả hai thẻ
+  const rr=act.rr||(T>2.4?act.rr=ctrs(".px-rar"):null);
+  if(rr&&rr.length===2&&T>3.1&&T<3.7){const e=(T-3.1)/.6;cx.save();cx.lineWidth=2.5;cx.shadowBlur=14;cx.globalAlpha=Math.min(1,e*3)*(1-e*.4);       // đối đầu độ hiếm
+    [[C[0],0],[C[1],1]].forEach(([c,j])=>{cx.strokeStyle=cx.shadowColor=c;jag(rr[j].x,rr[j].y,(rr[0].x+rr[1].x)/2,(rr[0].y+rr[1].y)/2,6,10)});
+    cx.fillStyle="#fff";cx.globalAlpha=e;cx.beginPath();cx.arc((rr[0].x+rr[1].x)/2,(rr[0].y+rr[1].y)/2,3+e*9,0,6.3);cx.fill();cx.restore()}
+  if(T>3.6&&!act.f2){act.f2=1;const w=bxo(".px-w"),l=bxo(".px-col.l .px-stack");   // chỉ thẻ thắng/thua THẬT mới có hiệu ứng; bằng nhau → xung trung tính
+    if(w&&l){ring(w.x,w.y,[C[0],"#7dff6a"],2,0);spark(w.x,w.y,[C[0],C[2],"#7dff6a"],22,260);for(let i=0;i<12;i++)add({k:"x",x:l.x+R(-l.w/2,l.w/2),y:l.y+R(-l.h/2,l.h/2),vx:R(-60,60),vy:R(-20,40),g:240,L:R(1,1.6),s:R(2,4),c:i%2?C[1]:"#ff4d6d",rot:R(0,6)})}
+    else{const v=bxo(".px-vs");if(v)ring(v.x,v.y,["#d6d9e4"],2,0)}}
+}
+function fxC(T,C){
+  if(T<.9)return;
+  const t=act.cp||(act.cp=bxo(".pc-t"));if(!t)return;
+  const r=t.w*.62;cx.save();cx.strokeStyle=C[1];cx.lineWidth=1;cx.globalAlpha=.45;cx.setLineDash([5,6]);cx.lineDashOffset=-T*30;cx.beginPath();cx.arc(t.x,t.y,r,0,6.3);cx.stroke();cx.restore();   // vòng khóa mục tiêu
+  const q=act.pp||(T>2.2?act.pp=ctrs(".pc-c"):null),n=q?q.length:0;
+  if(q&&n&&T>2.2&&T<3.9){
+    const e=T-2.2,fd=T>3.7?(3.9-T)/.2:1;cx.save();cx.lineCap="round";cx.shadowColor=C[0];cx.shadowBlur=10;
+    q.forEach((s,j)=>{cx.globalAlpha=.3*fd;cx.strokeStyle=C[0];cx.lineWidth=1;cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(t.x,t.y);cx.stroke();cx.setLineDash([]);   // mỗi nguồn → một luồng riêng
+      const u=(e*.9+j*.17)%1,x=s.x+(t.x-s.x)*u,y=s.y+(t.y-s.y)*u,x2=s.x+(t.x-s.x)*Math.max(0,u-.12),y2=s.y+(t.y-s.y)*Math.max(0,u-.12);
+      cx.globalAlpha=fd;cx.strokeStyle=j%2?C[1]:"#fff";cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x,y);cx.stroke()});
+    cx.setLineDash([]);cx.lineWidth=3.5;const seg=6.283/n;                                                                         // vòng tích lũy: mỗi nguồn một cung
+    q.forEach((s,j)=>{const f=Math.max(0,Math.min(1,(e/1.4-j/n)*n*.9));if(f<=0)return;cx.globalAlpha=fd;cx.strokeStyle=j%2?C[1]:C[0];cx.beginPath();cx.arc(t.x,t.y,r+7,-1.57+j*seg+.06,-1.57+j*seg+.06+(seg-.12)*f);cx.stroke()});
+    cx.restore()}
+  if(T>3.7&&!act.f1){act.f1=1;if(n){ring(t.x,t.y,[C[1],C[0],"#fff"],3,0);for(let i=0;i<22;i++){const a=R(0,6.28),s=R(100,300);add({k:"g",t:pk(["0","1","{","}","#"]),x:t.x,y:t.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:80,L:R(.8,1.4),s:R(2.5,4),c:pk(C)})}}   // quá tải dữ liệu chỉ khi có nguồn thật
+    else ring(t.x,t.y,[C[1]],1,0)}
+  if(n&&T>3.7&&T<4.2){cx.save();cx.globalAlpha=Math.max(0,.22-(T-3.7)*.44);cx.fillStyle=C[0];cx.fillRect(0,0,W,H);cx.restore()}
+}
+function phFx(T){const C=COL[act.k];if(ph!=="res")return;if(act.k==="Brilliant")fxB(T,C);else if(act.k==="Toxic")fxT(T,C);else fxC(T,C)}
+/* ---- KHÔI: chỉ HIỂN THỊ kết quả do logic/Host đã quyết định (không random, không chọn thẻ, không tính điểm) ---- */
+function koBurst(){act.cp=act.pp=act.pq=act.pk=act.hr=act.lr=null;act.f1=act.f2=act.f3=act.f4=0;act.bn=[]}
+function koEmit(dt,T){
+  const k=act.k,C=COL[k],inn=ph==="in";
+  if(inn?T>6.5:T>8.4)return;
+  if(inn){                                              // màn chờ / chọn: hạt nền theo chủ đề
+    if(em>.17){em=0;
+      if(k==="Eat"){const a=R(0,6.28),x=W/2+Math.cos(a)*W*.7,y=H*.46+Math.sin(a)*H*.5;add({k:"f",x,y,x0:x,y0:y,x1:W/2,y1:H*.46,L:R(1.2,2),s:R(1.5,3),c:pk(C)})}
+      else if(k==="Independence")add({k:"s",x:R(0,W),y:H+4,vy:-R(40,110),L:2.4,s:R(2,4),c:pk(C)});
+      else add({k:"s",x:R(0,W),y:Math.random()<.5?H+4:-4,vy:(Math.random()<.5?-1:1)*R(30,80),L:2,s:R(2,3.5),c:Math.random()<.5?C[0]:"#9a2a6a"})}
+    return}
+  if(k==="Eat"){
+    const c=act.cp||(act.cp=bxo(".eo-core")),q=act.pq||(T>.2?act.pq=ctrs(".eo-s.eo-r"):null);
+    if(c&&q&&q.length&&T>.3&&T<3.2&&em>.055){em=0;const s=pk(q),x=s.x+R(-s.w/2,s.w/2),y=s.y+R(-s.h/2,s.h/2);add({k:"f",x,y,x0:x,y0:y,x1:c.x,y1:c.y,L:R(.6,1),s:R(1.5,3),c:pk(C)})}   // mảnh thẻ thật bị hút về xoáy
+    else if(c&&T>6&&T<8.2&&em>.16){em=0;add({k:"s",x:c.x+R(-60,60),y:c.y+R(-40,40),vy:-R(10,40),L:1.4,s:R(1.5,3),c:pk(C)})}   // tàn dư sau khi xoáy sụp
+  }else if(k==="Independence"){
+    if(T<2.6&&em>.1){em=0;add({k:"s",x:R(0,W),y:H+4,vy:-R(50,120),L:1.8,s:R(2,4),c:pk(C)})}
+  }else{
+    const hr=act.hr,lr=act.lr;
+    if(hr&&T>3&&T<4.5&&em>.04){em=0;const s=pk(hr);add({k:"s",x:s.x+R(-s.w/2,s.w/2),y:s.y+s.h/2,vy:-R(60,140),L:R(.8,1.3),s:R(1.5,3),c:Math.random()<.5?C[0]:C[1]})}
+    else if(lr&&T>4.8&&T<6.2&&em>.04){em=0;const s=pk(lr);add({k:"d",x:s.x+R(-s.w/2,s.w/2),y:s.y-s.h/2,vy:R(60,130),L:R(.8,1.3),s:R(1.5,3),c:Math.random()<.5?"#c4123a":"#7a2cc0"})}
+  }
+}
+function koEat(T,C){
+  const c=act.cp||(act.cp=bxo(".eo-core"));if(!c)return;
+  const q=act.pq||(T>.2?act.pq=ctrs(".eo-s.eo-r"):null);
+  if(T>.15&&T<6.2){const al=T<.9?T/.9:T>5.7?(6.2-T)/.5:1;cx.save();cx.strokeStyle=C[0];cx.lineWidth=1.2;   // vòng méo lực hấp dẫn
+    for(let i=0;i<3;i++){const r=34+((T*40+i*44)%132);cx.globalAlpha=.32*al*(1-(r-34)/132);cx.beginPath();cx.ellipse(c.x,c.y,r*1.5,r*.7,T*.5,0,6.3);cx.stroke()}cx.restore()}
+  if(q&&q.length&&T>1.6&&T<3.4){                         // xúc tu năng lượng: vòng từ xoáy tới ĐÚNG các ô bị Eat random lại
+    const u=Math.min(1,(T-1.6)/.55),fd=T>3.1?(3.4-T)/.3:1;cx.save();cx.lineCap="round";cx.shadowBlur=12;
+    q.forEach((s,j)=>{const ex=c.x+(s.x-c.x)*u,ey=c.y+(s.y-c.y)*u,w=Math.sin(T*6+j)*16*(1-u*.4),mx=(c.x+ex)/2-(ey-c.y)*.18+w,my=(c.y+ey)/2+(ex-c.x)*.18,col=j%2?C[1]:C[0];
+      cx.shadowColor=col;cx.strokeStyle=col;cx.globalAlpha=.85*fd;cx.lineWidth=3+Math.sin(T*9+j);cx.beginPath();cx.moveTo(c.x,c.y);cx.quadraticCurveTo(mx,my,ex,ey);cx.stroke();
+      cx.strokeStyle="#fff";cx.globalAlpha=.9*fd;cx.lineWidth=1;cx.stroke()});
+    cx.restore()}
+  if(q&&T>3.3&&!act.f1){act.f1=1;q.forEach(s=>{ring(s.x,s.y,[C[0],C[1]],1,0);spark(s.x,s.y,C,5,170,"q")});ring(c.x,c.y,[C[1],C[2]],2,0)}   // nội phá
+  if(T>3.3&&T<3.5){cx.save();cx.globalAlpha=(3.5-T)*.7;cx.fillStyle=C[0];cx.fillRect(0,0,W,H);cx.restore()}                           // chớp ngắn, nhẹ
+  const kp=act.pk||(T>.3?act.pk=ctrs(".eo-s.eo-k"):null);
+  if(kp&&T>3.4&&!act.f3){act.f3=1;kp.forEach(s=>spark(s.x,s.y,["#ff3d6e","#ffb0c4"],5,120,"x"))}                                      // thẻ giữ nguyên (kho không đủ): mảnh đỏ, không bị nuốt
+  if(q)q.forEach((s,j)=>{if(T>4.4+j*.15&&!act.bn[j]){act.bn[j]=1;ring(s.x,s.y,[C[2],C[0]],1,0);spark(s.x,s.y,C,6,210)}});            // tái sinh từng ô
+  if(T>6&&!act.f2){act.f2=1;ring(c.x,c.y,[C[1],C[0]],2,0);spark(c.x,c.y,C,14,200)}                                                     // xoáy sụp
+}
+function koInd(T,C){
+  if(ph==="in"){                                          // Phase 1-2: bác bỏ số phận — chỉ vẽ trên thẻ vừa rút THẬT
+    const o=act.cp||(T>.05?act.cp=bxo(".ind-card"):null);if(!o)return;
+    if(T<1.45){const tg=Math.min(1,T/1.25),fd=T>1.25?(1.45-T)/.2:1,A=[[W*.12,0],[W*.5,0],[W*.88,0],[0,H*.3],[W,H*.3]];
+      cx.save();cx.lineWidth=1.6;cx.shadowBlur=9;
+      A.forEach((a,j)=>{const col=j%2?C[1]:C[0];cx.shadowColor=col;cx.strokeStyle=col;cx.globalAlpha=.8*fd*Math.min(1,T/.3);cx.beginPath();
+        for(let i=0;i<=18;i++){const u=i/18,w=Math.sin(u*9+T*10+j)*(1-tg)*16*Math.sin(u*Math.PI),x=a[0]+(o.x-a[0])*u+w,y=a[1]+(o.y-a[1])*u+w*.5;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()});   // sợi chỉ định mệnh siết dần
+      cx.restore()}
+    if(T>1.3&&!act.f1){act.f1=1;ring(o.x,o.y,[C[0],C[1],"#fff"],3,0);spark(o.x,o.y,C,22,300,"x")}                                       // đứt xích
+    return}
+  const n=act.cp||(T>.1?act.cp=bxo(".ir-n .art"):null),o=act.pp||(T>.1?act.pp=bxo(".ir-o .art"):null);if(!n)return;
+  if(o&&T>.3&&!act.f3){act.f3=1;spark(o.x,o.y,["#ff6b8b","#ffb0c4"],8,130,"x")}                                                         // thẻ bị bác bỏ
+  if(T>.7&&T<2){const u=Math.min(1,(T-.7)/.5),fd=T>1.8?(2-T)/.2:1,h=H-n.y,g=cx.createLinearGradient(0,H,0,n.y);   // tia thiên giới từ lựa chọn → vị trí thẻ cũ
+    g.addColorStop(0,"#35d8ff00");g.addColorStop(.6,C[1]);g.addColorStop(1,"#fff");cx.save();cx.globalAlpha=.7*fd;cx.fillStyle=g;cx.fillRect(n.x-5-Math.sin(T*20)*1.5,n.y+h*(1-u),10+Math.sin(T*20)*3,h*u);cx.restore()}
+  if(T>1.95&&!act.f1){act.f1=1;ring(n.x,n.y,[C[0],C[1],"#fff"],3,0);spark(n.x,n.y,C,26,300);if(act.r==="legendary")spark(n.x,n.y,["#fff1b0","#ffd34d"],18,380)}   // lộ thẻ thay thế
+}
+function koArr(T,C){
+  const sc=act.cp||(act.cp=bxo(".ar-sc span"));if(!sc)return;
+  const cd=act.pp||(T>.95?act.pp=ctrs(".ar-p"):null),hr=act.hr||(T>.95?act.hr=ctrs(".ar-p.ar-hi"):null),lr=act.lr||(T>.95?act.lr=ctrs(".ar-p.ar-lo"):null);
+  if(cd&&T>1&&T<2.3){const u=Math.min(1,(T-1)/.5),fd=T>2?(2.3-T)/.3:1;cx.save();cx.lineWidth=1.6;cx.shadowBlur=8;         // phán xét: mọi thẻ trên sân → cán cân trung tâm
+    cd.forEach((s,j)=>{const col=j%2?C[0]:C[1];cx.strokeStyle=cx.shadowColor=col;cx.globalAlpha=.75*fd;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x+(sc.x-s.x)*u,s.y+(sc.y-s.y)*u);cx.stroke();
+      const d=((T*1.6+j*.31)%1)*u;cx.fillStyle="#fff";cx.globalAlpha=fd;cx.beginPath();cx.arc(s.x+(sc.x-s.x)*d,s.y+(sc.y-s.y)*d,2.4,0,6.3);cx.fill()});cx.restore()}
+  if(T>2.3&&!act.f1){act.f1=1;if(hr&&hr.length)ring(sc.x,sc.y,[C[0],C[1]],2,0);if(lr&&lr.length)ring(sc.x,sc.y,["#c4123a","#7a2cc0"],2,.1)}
+  if(hr&&hr.length&&T>3&&T<4.6){const e=(T-3)/1.6,fd=e>.8?(1-e)/.2:1;                                                     // thăng thiên: cột vàng dâng lên các thẻ của người cao nhất
+    hr.forEach(s=>{const g=cx.createLinearGradient(0,s.y+s.h/2,0,s.y-s.h/2);g.addColorStop(0,"#ffc93300");g.addColorStop(1,"#fff1b0");cx.save();cx.globalAlpha=.3*fd*Math.min(1,e*4);cx.fillStyle=g;cx.fillRect(s.x-s.w/2,s.y-s.h/2,s.w,s.h);
+      cx.globalAlpha=.8*fd;cx.fillStyle="#fff";for(let i=0;i<5;i++){const x=s.x-s.w/2+s.w*((i+.5)/5),y=s.y+s.h/2-((T*120+i*37)%s.h);cx.fillRect(x-1,y-12,2,12)}cx.restore()})}
+  if(lr&&lr.length&&T>4.8&&T<6.4){const e=(T-4.8)/1.6,fd=e>.8?(1-e)/.2:1;                                                // áp chế: năng lượng tối trút xuống thẻ người thấp nhất
+    lr.forEach(s=>{const g=cx.createLinearGradient(0,s.y-s.h/2,0,s.y+s.h/2);g.addColorStop(0,"#8b0f3a");g.addColorStop(1,"#5a1b8a00");cx.save();cx.globalAlpha=.4*fd*Math.min(1,e*4);cx.fillStyle=g;cx.fillRect(s.x-s.w/2,s.y-s.h/2,s.w,s.h);
+      cx.globalAlpha=.75*fd;cx.fillStyle="#c4123a";for(let i=0;i<5;i++){const x=s.x-s.w/2+s.w*((i+.5)/5),y=s.y-s.h/2+((T*100+i*41)%s.h);cx.fillRect(x-1,y,2,12)}cx.restore()})}
+  if(T>6.5&&!act.f3){act.f3=1;if(hr&&hr.length){ring(sc.x,sc.y,[C[0],"#fff"],2,0);spark(sc.x,sc.y,[C[0],C[1]],12,220)}if(lr&&lr.length)spark(sc.x,sc.y,["#c4123a","#7a2cc0"],10,160,"x")}
+}
+function koFx(T){const C=COL[act.k];if(act.k==="Eat"){if(ph==="res")koEat(T,C)}else if(act.k==="Independence")koInd(T,C);else if(ph==="res")koArr(T,C)}
 function emit(dt,T){
   const k=act.k,C=COL[k];em+=dt;
   if(k==="Gambler"){
@@ -6750,6 +7232,8 @@ function emit(dt,T){
     if(ph==="in"&&em>.09){em=0;add({k:"s",x:R(0,W),y:R(0,H),L:2.2,s:R(2,4),c:C[1]});if(Math.random()<.15)add({k:"m",x:R(0,W),y:R(H*.5,H),vx:R(-10,10),vy:-12,L:4,s:R(40,80),c:C[2]});if(Math.random()<.1)add({k:"r",x:W/2,y:H*.5,L:1.6,s:10,vx:150,c:C[0]})}
     if(ph==="res"&&em>.18){em=0;const x=W/2,y=H*.42;if(Math.random()<.35)add({k:"z",x:x+R(10,34),y,vx:12,vy:-34,L:2.4,s:R(5,8),c:C[1],t:Math.random()<.5?"Z":"z"});add({k:"d",x:x+R(-30,30),y:y+R(-10,30),vy:-R(40,90),L:1.4,s:R(2,4),c:C[0]});if(Math.random()<.25)add({k:"m",x:x+R(-40,40),y:y+30,vy:-14,L:2.5,s:R(30,50),c:C[2]})}
   }else if(KH[k]){khEmit(dt,T)
+  }else if(PH[k]){phEmit(dt,T)
+  }else if(KO[k]){koEmit(dt,T)
   }else if(ph==="in"&&em>.16){em=0;const f=Math.random()<.5;add({k:"p",L:1.2,s:4,c:pk(C),f,t:Math.random()<.3?"…":""})}
   else if(ph==="res"&&T<1.6&&em>.08){em=0;add({k:"p",L:1,s:4,c:pk(C),f:Math.random()<.5,w:1})}
 }
@@ -6757,7 +7241,7 @@ function draw(p){
   const t=p.a/p.L,al=Math.min(1,p.a/.15)*(1-t*t);cx.globalAlpha=Math.max(0,al);cx.fillStyle=cx.strokeStyle=p.c;
   if(p.k==="c"||p.k==="o"){cx.save();cx.translate(p.x,p.y);cx.scale(Math.abs(Math.cos(p.rot+p.a*8))+.15,1);cx.beginPath();cx.arc(0,0,p.s,0,6.3);cx.fill();cx.strokeStyle="#8a5a00";cx.lineWidth=1.5;cx.stroke();cx.restore()}
   else if(p.k==="s"){const r=p.s*(1+Math.sin(p.a*9)*.3);cx.beginPath();cx.moveTo(p.x,p.y-r*2);cx.lineTo(p.x+r*.5,p.y);cx.lineTo(p.x,p.y+r*2);cx.lineTo(p.x-r*.5,p.y);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(p.x-r*2,p.y);cx.lineTo(p.x,p.y+r*.5);cx.lineTo(p.x+r*2,p.y);cx.lineTo(p.x,p.y-r*.5);cx.closePath();cx.fill()}
-  else if(p.k==="g"){cx.font="700 "+(p.s*3.2)+"px monospace";cx.fillText(p.t,p.x,p.y)}
+  else if(p.k==="g"||(p.k==="f"&&p.t)){cx.font="700 "+(p.s*3.2)+"px monospace";cx.fillText(p.t,p.x,p.y)}
   else if(p.k==="q"){cx.fillRect(p.x-p.s,p.y-p.s,p.s*2,p.s*2)}
   else if(p.k==="x"){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot+p.a*5);cx.beginPath();cx.moveTo(0,-p.s*2);cx.lineTo(p.s,p.s);cx.lineTo(-p.s,p.s*.6);cx.closePath();cx.fill();cx.restore()}
   else if(p.k==="m"){cx.globalAlpha*=.25;cx.beginPath();cx.arc(p.x,p.y,p.s*(1+t),0,6.3);cx.fill()}
@@ -6769,28 +7253,30 @@ function loop(n){
   if(!cv||!cv.isConnected){stop();return}
   const dt=Math.min(.05,(n-last)/1e3),T=(n-t0)/1e3;last=n;
   const h=cv.parentNode.clientHeight;if(h&&Math.abs(h-H)>2){H=h;cv.height=h*cv._d;cx.setTransform(cv._d,0,0,cv._d,0,0)}
-  emit(dt,T);cx.clearRect(0,0,W,H);if(KH[act.k])khFx(T);
+  emit(dt,T);cx.clearRect(0,0,W,H);if(KH[act.k])khFx(T);else if(PH[act.k])phFx(T);else if(KO[act.k])koFx(T);
   if(act.k==="Gambler"&&ph==="jp"&&T<2.8){cx.save();cx.translate(W/2,H*.42);cx.rotate(T*.6);cx.globalAlpha=(1-T/2.8)*.5;cx.fillStyle="#ffe27a";for(let i=0;i<12;i++){cx.rotate(.5236);cx.beginPath();cx.moveTo(0,0);cx.lineTo(W,-26);cx.lineTo(W,26);cx.fill()}cx.restore()}
   ps=ps.filter(p=>{
     if((p.dl-=dt)>0)return true;p.a+=dt;
-    if(p.k==="o"){const a=p.a0+p.a*p.w;p.x=W/2+Math.cos(a)*W*.43;p.y=H*.5+Math.sin(a)*H*.2;p.rot=a}
+    if(p.k==="f"){const u=p.a/p.L;p.x=p.x0+(p.x1-p.x0)*u;p.y=p.y0+(p.y1-p.y0)*u}
+    else if(p.k==="o"){const a=p.a0+p.a*p.w;p.x=W/2+Math.cos(a)*W*.43;p.y=H*.5+Math.sin(a)*H*.2;p.rot=a}
     else if(p.k==="p"){const q=p.a/p.L,u=p.f?q:1-q,x0=W*.16,x1=W*.84,y0=H*.3,yc=H*.3-(p.w?40:60)+(p.f?0:100)*(p.w?1:0);p.x=(1-u)*(1-u)*x0+2*(1-u)*u*(W/2)+u*u*x1;p.y=(1-u)*(1-u)*y0+2*(1-u)*u*yc+u*u*y0}
     else{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
     draw(p);return p.a<p.L});
   cx.globalAlpha=1;
-  if(!ps.length&&((ph==="jp"&&T>3.5)||ph==="nj"||(act.k==="Talkative"&&ph==="res"&&T>3)||(KH[act.k]&&T>(ph==="in"?7:3.6)))){raf=0;return}
+  if(!ps.length&&((ph==="jp"&&T>3.5)||ph==="nj"||(act.k==="Talkative"&&ph==="res"&&T>3)||((KH[act.k]||PH[act.k])&&T>(ph==="in"?7:PH[act.k]?5.4:4.2))||(KO[act.k]&&T>(ph==="in"?7:9.6)))){raf=0;return}
   raf=requestAnimationFrame(loop);
 }
 function mount(o){
   if(!cfg){stop();return}
   const b=o.firstChild;if(!b)return;
   stop();act=cfg;ph=cfg.ph;b.className="bx kx k-"+act.k.replace(/\s+/g,"")+(ph==="jp"?" jp":"")+(act.r?" r-"+act.r:"");
-  if(RM())return;
+  if((PH[act.k]||KO[act.k])&&window.AyCFX&&AyCFX.isEnabled&&!AyCFX.isEnabled())b.classList.add("pfx0");   // hiệu ứng tắt: chỉ còn nội dung tĩnh
+  if(RM()||b.classList.contains("pfx0"))return;
   const c=document.createElement("canvas"),d=Math.min(window.devicePixelRatio||1,1.5);c.className="kxc";b.insertBefore(c,b.firstChild);
   W=b.clientWidth;H=b.clientHeight;c._d=d;c.width=W*d;c.height=H*d;cv=c;cx=c.getContext("2d");cx.setTransform(d,0,0,d,0,0);
   t0=last=performance.now();em=0;burst();raf=requestAnimationFrame(loop);
 }
-const hd=(b,rec,tg)=>{const t=TH[b];return '<div class="kh" style="--kc:'+t.c+'" aria-label="'+(t.o||"KHÁNH")+' · '+b.toUpperCase()+'"><div class="kh1"><i class="kh-ic">'+t.ic+'</i><div><small>BLESSING OWNER</small><b>'+(t.o||"KHÁNH")+'</b></div><em>'+b.toUpperCase()+'</em></div><div class="kh2"><span><u>🎁 ACTIVATED FOR</u>'+esc(rec)+'</span><span class="'+(tg?"tg":"no")+'"><u>🎯 TARGET</u>'+(tg?esc(tg):"Không có mục tiêu đối thủ trực tiếp")+'</span></div></div>'};
+const hd=(b,rec,tg,ct)=>{const t=TH[b];if(t.o==="KHÔI"){const L=ct==null?KOS[b]:Array.isArray(ct)?ct:String(ct).split(", ");return '<div class="kh kh-p kh-k" style="--kc:'+t.c+'" aria-label="KHÔI · '+b.toUpperCase()+'"><div class="kh1"><i class="kh-ic">'+t.ic+'</i><div><small>BLESSING OWNER</small><b>KHÔI</b></div><em>'+b.toUpperCase()+'</em></div><div class="php-sb">'+KOT[b]+'</div><div class="kh2"><span><u>🎁 RECIPIENT · ACTIVATING PLAYER</u>'+esc(rec)+'</span><span class="'+(tg?"tg":"no")+'"><u>🎯 TARGET</u>'+(tg?esc(tg):"—")+'</span><span class="kh-ct"><u>🔗 SCOPE</u>'+L.map(n=>'<i class="php-ch">'+esc(String(n))+'</i>').join("")+'</span></div></div>'}if(t.o==="PHONG"){const L=ct==null?null:Array.isArray(ct)?ct:(ct?String(ct).split(", "):[]);return '<div class="kh kh-p" style="--kc:'+t.c+'" aria-label="PHONG · '+b.toUpperCase()+'"><div class="kh1"><i class="kh-ic">'+t.ic+'</i><div><small>BLESSING OWNER</small><b>PHONG</b></div><em>'+b.toUpperCase()+'</em></div><div class="php-sb">'+(PHT[b]||"")+'</div><div class="kh2"><span><u>🎁 RECIPIENT</u>'+esc(rec)+'</span><span class="'+(tg?"tg":"no")+'"><u>🎯 TARGET</u>'+(tg?esc(tg):"Không có mục tiêu đối thủ trực tiếp")+'</span>'+(L?'<span class="kh-ct"><u>🔗 CONTRIBUTORS · '+L.length+'</u>'+(L.length?L.map(n=>'<i class="php-ch">'+esc(String(n))+'</i>').join(""):"Chưa có thẻ nào khác trên sân")+'</span>':"")+'</div></div>'};return '<div class="kh" style="--kc:'+t.c+'" aria-label="'+(t.o||"KHÁNH")+' · '+b.toUpperCase()+'"><div class="kh1"><i class="kh-ic">'+t.ic+'</i><div><small>BLESSING OWNER</small><b>'+(t.o||"KHÁNH")+'</b></div><em>'+b.toUpperCase()+'</em></div><div class="kh2"><span><u>🎁 ACTIVATED FOR</u>'+esc(rec)+'</span><span class="'+(tg?"tg":"no")+'"><u>🎯 TARGET</u>'+(tg?esc(tg):"Không có mục tiêu đối thủ trực tiếp")+'</span></div></div>'};
 const reel=(a,b,c,cl)=>'<div class="reel kx-reel '+(cl||"")+'"><b class="'+(cl?"lk":"")+'">'+a+'</b><b class="'+(cl?"lk":"")+'">'+b+'</b><b class="'+(cl?"lk":"")+'">'+c+'</b></div>';
 const res=(r,win)=>reel(r[0],r[1],r[2],win?"jw":"nj")+(win?'<div class="kx-jp">'+"JACKPOT".split("").map((ch,i)=>'<i style="--i:'+i+'">'+ch+'</i>').join("")+'</div>':"");
 const art2=n=>art(C.find(x=>x.n===n)||{n,e:"❔",se:""});
@@ -6798,16 +7284,67 @@ const sl=n=>'<div class="kx-st"><div class="kz"><i class="z z1">Z</i><i class="z
 const tk=(a,b,la,lb)=>'<div class="kx-st kt"><div class="kt-a">'+art2(a)+'<small>'+esc(la)+'</small></div><i class="kt-ring"></i><div class="kt-b">'+art2(b)+'<small>'+esc(lb)+'</small></div></div><span class="kx-tag">SWAP COMPLETE</span><p>🗣️ Đã đổi <b>'+esc(a)+'</b> ⇄ <b>'+esc(b)+'</b></p>';
 /* ---- KHA · khối HTML hiển thị (chỉ dựng từ dữ liệu logic/Host đã quyết định) ---- */
 const SH=["STR","SPD","HAX","DUR","IQ"],IC=["💪","⚡","🌀","🛡️","🧠"],RN={epic:"EPIC",legendary:"LEGENDARY"};
-const PRE={"Developer":"Thẻ vừa rút → 1 trong 3 Epic/Legendary","Calm":"Mọi thẻ trên sân (2 bên) + thẻ vừa rút","The Chosen One":"1 chỉ số · cả hai bên"};
+const PRE={"Developer":"Thẻ vừa rút → 1 trong 3 Epic/Legendary","Calm":"Mọi thẻ trên sân (2 bên) + thẻ vừa rút","The Chosen One":"1 chỉ số · cả hai bên","Brilliant":"Thẻ vừa rút · chọn 1 chỉ số","Toxic":"Thẻ vừa rút + 1 thẻ trên sân đối thủ","Cheating":"1 thẻ trên sân của bạn · chọn 1 chỉ số","Eat":"Mọi ô có thẻ · mọi người chơi","Independence":"Thẻ vừa rút → 1 thẻ chưa từng random","Arrogant":"Cao nhất ↑ · thấp nhất ↓ · thẻ trên sân"};
 const pre=b=>PRE[b]||"Đang chọn…";
 const dv=(a,b,r)=>{const q=r==="legendary"?"legendary":"epic";return '<div class="kha-dv" data-r="'+q+'"><div class="kd-old"><small>REPLACED</small>'+art2(a)+'<b>'+esc(a)+'</b></div><i class="kd-ar">➜</i><div class="kd-new"><small>'+RN[q]+'</small>'+art2(b)+'<b>'+esc(b)+'</b></div></div><span class="kx-tag">'+RN[q]+' SUMMONED</span>'};
 const cm=rows=>'<div class="kha-cm">'+rows.map((r,j)=>{let i=0;const tk=(r.c||[]).slice(0,5).map(n=>'<div class="kc-t" style="--i:'+(i++)+'">'+art2(String(n))+'</div>').join("")+(r.d?'<div class="kc-t kc-n" style="--i:'+(i++)+'">'+(typeof r.d==="string"?art2(r.d):'<div class="art"><div class="fb"><span>🂠</span></div></div>')+'</div>':"");return '<div class="kc-row" style="--j:'+j+'"><small>'+esc(r.nm)+(r.d?' · + THẺ VỪA RÚT':'')+'</small><div class="kc-tk">'+(tk||'<i class="kc-em">— sân trống —</i>')+'</div></div>'}).join("")+'</div><div class="kc-st">'+SH.map((s,i)=>'<span style="--i:'+i+'">'+s+' −50%</span>').join("")+'</div><span class="kx-tag">ABSOLUTE SUPPRESSION</span>';
 const ch=(i,prev,scope)=>'<div class="kha-ch"><div class="ks-row">'+[0,1,2,3,4].map(j=>'<div class="ks'+(j===i?' tg':prev.includes(j)?' off':'')+'" style="--j:'+j+'"><u class="gl"></u><i class="ic">'+IC[j]+'</i><b>'+SH[j]+'</b></div>').join("")+'</div><div class="ks-ann"><b>'+esc(K[i]).toUpperCase()+'</b> DISABLED</div><small class="ks-sub">'+scope+' · HẾT VÁN NÀY</small></div><span class="kx-tag">STAT NULLIFIED</span>';
+
+/* ---- PHONG · khối HTML hiển thị (chỉ dựng từ dữ liệu logic/Host đã quyết định; không lộ chỉ số thẻ) ---- */
+const RRN={common:"COMMON",uncommon:"UNCOMMON",rare:"RARE",epic:"EPIC",legendary:"LEGENDARY"};
+const RK=["common","uncommon","rare","epic","legendary"],PHT={Brilliant:"CELESTIAL OVERDRIVE · STAT ASCENSION",Toxic:"CORRUPTED MUTATION · DUAL CARD REBIRTH",Cheating:"FORBIDDEN DATA EXTRACTION · ENERGY TRANSFER"};
+/* PHONG · Brilliant: i = chỉ số THẬT đã chọn, cn = tên thẻ thật. Chỉ hiển thị — không có số liệu thẻ, không áp ×2 lần nữa. */
+const bril=(i,cn)=>{const c=cn?String(cn):"";
+  return '<div class="pbr"><div class="pb-bg"><i class="pb-rays"></i><i class="pb-fl"></i></div><div class="pb-hd"><b>◈ CELESTIAL OVERDRIVE</b><small>ENHANCEMENT CHAMBER</small></div>'
+  +(c?'<div class="pb-cd"><i class="pb-halo"></i>'+art2(c)+'<b>'+esc(c)+'</b></div>':'')
+  +'<div class="pb-row">'+[0,1,2,3,4].map(j=>'<div class="pb-s'+(j===i?' pb-t':'')+'" style="--j:'+j+'"><u></u><i>'+IC[j]+'</i><b>'+SH[j]+'</b></div>').join('')+'</div>'
+  +'<div class="pb-x"><b>×2</b><span>+100%</span></div><div class="pb-bar" aria-hidden="true"><i></i><em>BASE</em></div>'
+  +'<small class="pb-sub">'+esc(K[i]).toUpperCase()+' · OVERDRIVE ENGAGED</small></div><span class="kx-tag">POWER AMPLIFIED</span>'};
+/* PHONG · Toxic: d = kết quả Host/logic đã tính (2 thẻ MỚI thật, độ hiếm thật, hệ số m). Không tạo thẻ giả. */
+const tox=d=>{const m=d.m>1?1:d.m<1?-1:0,rk=r=>Math.max(0,RK.indexOf(r)),A=d.rn,B=d.tn,
+  col=(side,role,who,o,n,r,w)=>'<div class="px-col '+(side?'zb':'za')+(w>0?' w':w<0?' l':' e')+'"><div class="px-lab"><small>'+role+'</small><b>'+esc(who)+'</b></div><div class="px-fr"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><em class="px-lk">🔒</em><div class="px-stack '+(side?'px-b':'px-a')+(w>0?' px-w':'')+'"><div class="px-old">'+art2(o)+'</div><div class="px-new">'+art2(n)+'</div><i class="px-cor"></i><i class="px-gl"></i></div></div><b class="px-nm">'+esc(n)+'</b><em class="px-rar rr-'+r+'">'+(RRN[r]||"?")+'</em><div class="px-mt rr-'+r+'">'+[0,1,2,3,4].map(k=>'<i'+(k<=rk(r)?' class="on"':'')+' style="--k:'+k+'"></i>').join('')+'</div>'+(w>0?'<span class="px-ind up">+50% ALL STATS</span>':w<0?'<span class="px-ind dn">−50% ALL STATS</span>':'<span class="px-ind eq">NO CHANGE</span>')+'</div>',
+  row=(cl,role,who,card,txt)=>'<div class="'+cl+'"><u>'+role+'</u>'+esc(who)+' · '+esc(card)+'<b>'+txt+'</b></div>',
+  rs=m?row(m>0?'up':'dn','RECIPIENT',A,d.b,m>0?'+50%':'−50%')+row(m>0?'dn':'up','TARGET',B,d.d,m>0?'−50%':'+50%'):'<div class="eq"><u>EQUAL RARITY</u>Không bên nào nhận hay mất chỉ số<b>±0</b></div>';
+  return '<div class="ptx"><div class="px-bg"><i class="px-fog"></i><i class="px-sc"></i></div><div class="ptx-hd"><span>☣ CONTAMINATED LAB</span><em>DUAL MUTATION</em></div><div class="ptx-g">'+col(0,'RECIPIENT',A,d.a,d.b,d.r1,m)+'<div class="px-vs"><i>'+(m?'⚔':'⚖')+'</i><b>VS</b></div>'+col(1,'TARGET',B,d.c,d.d,d.r2,-m)+'</div><div class="px-rs">'+rs+'</div></div><span class="kx-tag">'+(m?'RARITY DOMINATION':'RARITY STALEMATE')+'</span>'};
+/* PHONG · Cheating: t = thẻ đích, i = chỉ số thật, cs = thẻ khác THẬT đang trên sân (không ô trống, không gồm thẻ đích). Chỉ hiển thị; phép cộng vẫn tính lúc Overall. */
+const che=(t,i,cs)=>{const n=cs.length;
+  return '<div class="pch"><div class="pc-bg"><i class="pc-grid"></i><i class="pc-scan"></i></div><div class="pc-top"><span>◈ FORBIDDEN DATABASE</span><em>● BREACH</em></div>'
+  +'<div class="pc-sel">'+[0,1,2,3,4].map(j=>'<span class="pc-sc'+(j===i?' on':'')+'" style="--j:'+j+'">'+IC[j]+' '+SH[j]+'</span>').join('')+'</div>'
+  +'<div class="pc-row">'+(n?cs.slice(0,4).map((x,j)=>'<div class="pc-c" style="--i:'+j+'"><i class="pc-id">SRC-0'+(j+1)+'</i>'+art2(String(x))+'<u class="pc-br"></u><b>'+esc(String(x))+'</b></div>').join(''):'<div class="pc-em">NO SOURCE CARDS<small>Sân chưa có thẻ nào khác</small></div>')+'</div><div class="pc-gap"></div>'
+  +'<div class="pc-tt pc-t"><i class="pc-lock"></i><span class="pc-st">'+IC[i]+' '+SH[i]+'</span>'+art2(t)+'<b class="pc-plus">+Σ</b></div><div class="pc-nm">TARGET · '+esc(t)+'</div>'
+  +'<div class="pc-rs"><b>'+esc(SH[i])+' +Σ</b> '+(n?'từ '+n+' thẻ nguồn đang trên sân':'— chưa có thẻ nguồn nào lúc này')+'<small>Tổng được tính khi Overall từ các thẻ hợp lệ khác trên sân · thẻ nguồn và chỉ số gốc KHÔNG đổi</small></div></div><span class="kx-tag">STAT EXTRACTION</span>'};
+/* ---- KHÔI · khối HTML hiển thị (chỉ dựng từ dữ liệu logic/Host đã quyết định; không tạo thẻ giả, không tính lại điểm) ---- */
+const KOT={Eat:"DEVOURING DIMENSION · FIELD REBIRTH",Independence:"DESTINY REJECTION · UNBOUND CHOICE",Arrogant:"ABSOLUTE SUPREMACY · THRONE JUDGMENT"};
+const KOS={Eat:["ALL PLAYERS","ALL OCCUPIED SLOTS","SLOT POSITIONS KEPT"],Independence:["DRAWN CARD ⇄ UNUSED CARD","NEVER RANDOMIZED THIS MATCH"],Arrogant:["HIGHEST +50%","LOWEST −50%","FIELD CARDS ONLY · ONCE"]};
+const clear=()=>{clearTimeout(pt);const o=document.getElementById("kfxP");if(o)o.remove();stop()};
+/* Eat: f.p = [{nm, s:[5 ô: 0 = trống | [thẻ cũ] = giữ nguyên | [thẻ cũ, thẻ mới, độ hiếm]]}] — dữ liệu THẬT do Host/logic tạo */
+const koEatD=f=>{const rows=(Array.isArray(f&&f.p)?f.p:[]).slice(0,6).map(x=>({nm:String((x&&x.nm)||"?"),s:[0,1,2,3,4].map(i=>{const e=x&&x.s&&x.s[i];return Array.isArray(e)&&e[0]?[String(e[0]),e[1]?String(e[1]):"",RRN[e[2]]?e[2]:"common"]:0})}));let of=0,n=0;rows.forEach(r=>r.s.forEach(e=>{if(e){of++;if(e[1])n++}}));return{rows,of,n}};
+const eat=d=>{let g=0;return '<div class="eat"><div class="eo-bg"><i class="eo-dark"></i><i class="eo-vx"></i><i class="eo-vx2"></i><i class="eo-core"></i></div><div class="eo-hd"><b>◈ THE GREAT CONSUMPTION</b><small>DEVOURING DIMENSION</small></div><div class="eo-fld">'
+  +d.rows.map(r=>'<div class="eo-pl"><small>'+esc(r.nm)+'</small><div class="eo-sl">'+r.s.map(e=>{
+    if(!e)return '<div class="eo-s eo-e"></div>';
+    if(e[1]){const j=g++;return '<div class="eo-s eo-r" style="--g:'+j+'"><span class="eo-old">'+art2(e[0])+'</span><span class="eo-new" data-r="'+e[2]+'">'+art2(e[1])+'</span><i class="eo-lk"></i><i class="eo-pt"></i></div>'}
+    return '<div class="eo-s eo-k" style="--g:'+g+'">'+art2(e[0])+'<i class="eo-lk"></i><em class="eo-kp">KEPT</em></div>'}).join('')+'</div></div>').join('')
+  +'</div><div class="eo-st">'+(d.of?'<b>'+d.n+'</b>/'+d.of+' CARDS REBORN'+(d.n<d.of?'<small>'+(d.of-d.n)+' thẻ giữ nguyên · kho thẻ không đủ</small>':''):'<b>0</b> CARDS ON FIELD<small>Chưa có thẻ nào trên sân để nuốt</small>')+'</div></div><span class="kx-tag">'+(d.n?'FIELD CONSUMED':'NOTHING CONSUMED')+'</span>'};
+/* Independence */
+const indSeal=old=>'<div class="ind-fate"><div class="ind-old"><i class="ind-seal"></i><i class="ind-seal s2"></i><span class="ind-card">'+art2(old)+'</span><i class="ind-ch c1"></i><i class="ind-ch c2"></i><i class="ind-ch c3"></i><i class="ind-ch c4"></i><b class="ind-rj">FATE REJECTED</b></div><small class="ind-nm">◈ '+esc(old)+'</small></div>';
+const indCf=(a,b)=>'<div class="ind-cf"><div class="ind-cn"><small>REJECTED</small>'+art2(a)+'</div><i class="ind-bm"></i><div class="ind-cn n"><small>CHOSEN</small>'+art2(b)+'</div></div>';
+const indRes=(a,b,r)=>{const q=RRN[r]?r:"common";return '<div class="ir"><div class="ir-bg"><i class="ir-ray"></i></div><div class="ir-hd"><b>◈ DESTINY CONFIRMED</b><small>THE UNBOUND SOUL</small></div><div class="ir-row"><div class="ir-o"><small>REJECTED</small>'+art2(a)+'<i class="ir-x">✕</i><b>'+esc(a)+'</b></div><i class="ir-bm"></i><div class="ir-n" data-r="'+q+'"><i class="ir-halo"></i><small>CHOSEN · '+RRN[q]+'</small>'+art2(b)+'<u class="ir-seal"></u><b>'+esc(b)+'</b></div></div></div><span class="kx-tag">DESTINY CHOSEN</span>'};
+const ind0=()=>'<div class="ir"><div class="ir-hd"><b>◈ DESTINY EXHAUSTED</b><small>NO UNUSED CARD REMAINS</small></div><div class="ir0-s">🕯️</div><div class="ir0-t">Không còn thẻ nào chưa từng được random trong ván này.<br><b>Blessing không có tác dụng.</b></div></div><span class="kx-tag">NO EFFECT</span>';
+/* Arrogant: f.p = [{nm, c:[thẻ trên sân], a:tổng TRƯỚC, b:tổng SAU, m:1.5|0.5|1}] — đúng kết quả arrogantPlan()/scaleCard() */
+const koArrD=f=>{const rows=(Array.isArray(f&&f.p)?f.p:[]).slice(0,6).map((x,i)=>({o:i,nm:String((x&&x.nm)||"?"),c:(Array.isArray(x&&x.c)?x.c:[]).slice(0,5).map(String),a:Number(x&&x.a)||0,b:Number(x&&x.b)||0,m:x&&x.m>1?1.5:x&&x.m<1?.5:1}));let c=0;rows.forEach(r=>{if(r.m!==1)c+=r.c.length});rows.sort((p,q)=>q.a-p.a||p.o-q.o);return{rows,c}};
+const arr=d=>{const hi=d.rows.some(r=>r.m>1),lo=d.rows.some(r=>r.m<1);
+  return '<div class="arr"><div class="ar-bg"><i class="ar-au"></i><i class="ar-dk"></i><i class="ar-dv"></i></div><div class="ar-hd"><b>⚖ ABSOLUTE SUPREMACY</b><small>THRONE OF THE STRONGEST</small></div><div class="ar-sc"><i class="ar-r1"></i><i class="ar-r2"></i><span>⚖️</span></div>'
+  +d.rows.map((r,j)=>{const t=r.m>1?"hi":r.m<1?"lo":"eq";return '<div class="ar-p ar-'+t+'" style="--j:'+j+'"><div class="ar-top"><span class="ar-nm">'+esc(r.nm)+'</span>'+(t==="hi"?'<em class="ar-bd">👑 HIGHEST</em>':t==="lo"?'<em class="ar-bd">⛓ LOWEST</em>':'')+'</div>'
+    +'<div class="ar-pt"><i class="ar-p0">TOTAL '+r.a+'</i>'+(t==="eq"?'':'<i class="ar-p1">→ '+r.b+'</i><b class="ar-m">'+(t==="hi"?"+50%":"−50%")+'</b>')+'</div>'
+    +'<div class="ar-cd">'+(r.c.length?r.c.map(n=>'<span>'+art2(n)+'</span>').join(''):'<i class="ar-em">— sân trống —</i>')+'</div>'
+    +'<div class="ar-st">'+[0,1,2,3,4].map(s=>'<span class="ar-sy" style="--s:'+s+'"><i>'+IC[s]+'</i><u>'+SH[s]+'</u>'+(t==="eq"?'':'<b>'+(t==="hi"?"×1.5":"×0.5")+'</b>')+'</span>').join('')+'</div></div>'}).join('')
+  +'<div class="ar-fin">'+(d.c?'<b>'+d.c+'</b> THẺ BỊ ẢNH HƯỞNG':'<b>±0</b> KHÔNG THẺ NÀO ĐỔI')+'<small>'+(hi?'▲ +50% ':'')+(lo?'▼ −50% ':'')+(!hi&&!lo?'Tổng điểm bằng nhau — không có ngôi vương':'· chỉ thẻ đang trên sân lúc này')+'</small></div></div><span class="kx-tag">'+(d.c?'SUPREMACY DECLARED':'JUDGMENT: EQUAL')+'</span>'};
 function play(f,id){   // Host gửi fx trong note → MỌI client (kể cả Host) chỉ hiển thị; không ảnh hưởng gameplay
   if(!f||!f.k)return;
   if(id&&Math.abs(Date.now()-id)>30000)return;
   const O=(window.AyC_Online&&AyC_Online.state&&AyC_Online.state())||{};
-  if(f.k==="G"&&f.u===O.uid)return;   // người quay đã xem trực tiếp
+  if(f.k==="G"&&f.u===O.uid)return;
+  if(f.k==="I"&&f.z&&f.u===O.uid)return;   // KHÔI · Independence hết thẻ: người kích hoạt đã xem trực tiếp   // người quay đã xem trực tiếp
   let k,h,body,p="res",rr;
   if(f.k==="G"){k="Gambler";h=hd(k,f.n,null);p=f.w?"jp":"nj";body=(f.w?res(["★","★","★"],1):reel("?","?","?","nj"))+"<p>"+(f.w?"JACKPOT!":"Không trúng")+"</p>"}   // không gửi số cụ thể → không lộ tổng chỉ số thẻ đối thủ
   else if(f.k==="S"){k="Sleep";h=hd(k,f.n,f.t+" · "+f.c);body=sl(f.c)}
@@ -6815,13 +7352,20 @@ function play(f,id){   // Host gửi fx trong note → MỌI client (kể cả H
   else if(f.k==="D"&&f.a&&f.b){k="Developer";p="rv";rr=f.r==="legendary"?"legendary":"epic";h=hd(k,f.n,f.a+" → "+f.b);body=dv(String(f.a),String(f.b),rr)+"<p>🧑‍💻 <b>"+esc(f.a)+"</b> → <b>"+esc(f.b)+"</b></p>"}
   else if(f.k==="C"&&Array.isArray(f.p)){k="Calm";const rows=f.p.slice(0,6).map(x=>({nm:String((x&&x.nm)||"?"),c:Array.isArray(x&&x.c)?x.c.slice(0,5):[],d:x&&x.d?1:0})),cnt=rows.reduce((a,r)=>a+r.c.length+(r.d?1:0),0);h=hd(k,f.n,"Cả phòng · "+cnt+" thẻ");body=cm(rows)+"<p>🧘 "+cnt+" thẻ giảm 50% mọi chỉ số.</p>"}
   else if(f.k==="X"&&Number.isInteger(f.i)&&f.i>=0&&f.i<5){k="The Chosen One";h=hd(k,f.n,K[f.i]+" · cả phòng");body=ch(f.i,Array.isArray(f.p)?f.p.filter(Number.isInteger):[],"CẢ PHÒNG")+"<p>🚫 <b>"+esc(K[f.i])+"</b> bị vô hiệu hóa cho cả hai bên trong ván này.</p>"}
+  else if(f.k==="B"&&Number.isInteger(f.i)&&f.i>=0&&f.i<5&&f.c){k="Brilliant";h=hd(k,f.n,String(f.c)+" · "+K[f.i]);body=bril(f.i,f.c)+"<p>⚡ <b>"+esc(String(f.c))+"</b>: "+esc(K[f.i])+" tăng 100% (×2).</p>"}
+  else if(f.k==="Tx"&&f.a&&f.b&&f.c&&f.d&&RRN[f.r]&&RRN[f.q]){k="Toxic";h=hd(k,f.n,String(f.t)+" · "+String(f.c));body=tox({rn:String(f.n),tn:String(f.t),a:String(f.a),b:String(f.b),c:String(f.c),d:String(f.d),r1:f.r,r2:f.q,m:f.m>1?2:f.m<1?0:1})}
+  else if(f.k==="Ch"&&f.c&&Number.isInteger(f.i)&&f.i>=0&&f.i<5){k="Cheating";const cs=Array.isArray(f.p)?f.p.slice(0,4).map(String):[];h=hd(k,f.n,String(f.c)+" · "+K[f.i],cs);body=che(String(f.c),f.i,cs)+"<p>🃏 <b>"+esc(String(f.c))+"</b> sẽ nhận thêm tổng "+esc(K[f.i])+" của các thẻ khác khi tính Overall.</p>"}
+  else if(f.k==="E"&&Array.isArray(f.p)){k="Eat";const d=koEatD(f);h=hd(k,f.n,"Mọi ô có thẻ · "+d.of+" thẻ");body=eat(d)+"<p>🕳️ Đã random lại <b>"+d.n+"/"+d.of+"</b> thẻ trên sân"+(d.n<d.of?" · "+(d.of-d.n)+" thẻ giữ nguyên (kho không đủ)":"")+".</p>"}
+  else if(f.k==="I"&&f.z){k="Independence";h=hd(k,f.n,"Không còn thẻ chưa từng random");body=ind0()}
+  else if(f.k==="I"&&f.a&&f.b){k="Independence";rr=RRN[f.r]?f.r:"common";h=hd(k,f.n,String(f.a)+" → "+String(f.b));body=indRes(String(f.a),String(f.b),rr)+"<p>🕊️ <b>"+esc(f.a)+"</b> → <b>"+esc(f.b)+"</b> · "+RRN[rr]+"</p>"}
+  else if(f.k==="A"&&Array.isArray(f.p)){k="Arrogant";const d=koArrD(f);h=hd(k,f.n,"Cao nhất ↑ · thấp nhất ↓ · "+d.c+" thẻ");body=arr(d)+"<p>👑 "+(d.c?d.c+" thẻ trên sân bị ảnh hưởng.":"Không ai bị ảnh hưởng.")+"</p>"}
   else return;
   clearTimeout(pt);const old=document.getElementById("kfxP");if(old)old.remove();
-  const d=document.createElement("div");d.id="kfxP";d.innerHTML='<div class="bx">'+h+body+'</div>';document.body.appendChild(d);
+  const d=document.createElement("div");d.id="kfxP";d.innerHTML='<div class="bx">'+h+body+'</div>';if(PH[k])d.className="pl";else if(KO[k])d.className="pl pk-"+k[0];document.body.appendChild(d);
   const prev=cfg;cfg={k,ph:p,r:rr};mount(d);cfg=prev;
-  pt=setTimeout(()=>{d.remove()},3900);
+  pt=setTimeout(()=>{d.remove()},PH[k]?7200:KO[k]?({E:9400,I:8200,A:10400})[k[0]]:3900);
 }
-return{set:v=>{cfg=v},mount,stop,phase:p=>{if(act&&cv){ph=p;t0=performance.now();burst()}},tick:id=>{clearInterval(tm);tm=id},hd,reel,res,sl,tk,play,dv,cm,ch,pre};
+return{set:v=>{cfg=v},mount,stop,phase:p=>{if(act&&cv){ph=p;t0=performance.now();burst()}},tick:id=>{clearInterval(tm);tm=id},hd,reel,res,sl,tk,play,dv,cm,ch,pre,bril,tox,che,eat,arr,koEatD,koArrD,indSeal,indCf,indRes,ind0,clear};
 })();
 function screen(html,choices){
   ov.innerHTML='<div class="bx">'+head+html+'</div>';
@@ -6959,7 +7503,8 @@ function brilliant(side,done){
     const from=Number(c.s[i])||0;
     cur[side]=Object.assign({},c,{s:c.s.map((v,k)=>k===i?(Number(v)||0)*2:v)});card(side,cur[side]);
     ST.log.push({b:"Brilliant",at:ST.seen.length,c:c.n,i,from,to:from*2});
-    end("✨ <b>"+esc(c.n)+"</b>: "+esc(K[i])+" tăng 100% (×2).",done);   // màn hình chung: không lộ giá trị chỉ số (thẻ vẫn hiện ???)
+    head=KFX.hd("Brilliant",label(side),c.n+" · "+K[i]);KFX.set({k:"Brilliant",ph:"res"});   // i = chỉ số THẬT đã chọn; chỉ hiển thị, không áp ×2 lần nữa
+    screen(KFX.bril(i,c.n)+"<p>✨ <b>"+esc(c.n)+"</b>: "+esc(K[i])+" tăng 100% (×2).</p>",[["Tiếp tục",done]]);   // màn hình chung: không lộ giá trị chỉ số (thẻ vẫn hiện ???)
   });
 }
 /* PHONG · Toxic (cơ chế mới): người nhận chọn 1 thẻ đang trên sân đối thủ → CẢ HAI cùng random lại bằng ĐÚNG cơ chế gacha hiện tại (pickTier/pickChar trên kho thật).
@@ -6983,7 +7528,8 @@ function toxicRun(side,x,done){
   cur[side]=n1;card(side,n1);S[o][x.i]=n2;G.showPity();
   ST.log.push({b:"Toxic",at:ST.seen.length,from:old.n,to:n1.n,vs:o,vc:oc.n,vt:n2.n,m:m1,m2});
   const tx=m1>1?label(side)+" cao hơn → +50%, "+label(o)+" thấp hơn → −50% cả 5 chỉ số":m1<1?label(o)+" cao hơn → +50%, "+label(side)+" thấp hơn → −50% cả 5 chỉ số":"độ hiếm bằng nhau → giữ nguyên chỉ số";
-  end("☠️ "+label(side)+": "+esc(old.n)+" → <b>"+esc(n1.n)+"</b> ("+RARN[r1]+")<br>"+label(o)+" (ô "+esc(K[x.i])+"): "+esc(oc.n)+" → <b>"+esc(n2.n)+"</b> ("+RARN[r2]+")<br>"+tx+".",done);
+  head=KFX.hd("Toxic",label(side),label(o)+" · "+oc.n);KFX.set({k:"Toxic",ph:"res"});   // chỉ hiển thị: thẻ mới + kết quả so sánh đã tính ở trên (m1)
+  screen(KFX.tox({rn:label(side),tn:label(o),a:old.n,b:n1.n,c:oc.n,d:n2.n,r1,r2,m:m1})+"<p>☠️ "+label(side)+": "+esc(old.n)+" → <b>"+esc(n1.n)+"</b> ("+RARN[r1]+")<br>"+label(o)+" (ô "+esc(K[x.i])+"): "+esc(oc.n)+" → <b>"+esc(n2.n)+"</b> ("+RARN[r2]+")<br>"+tx+".</p>",[["Tiếp tục",done]]);
 }
 function toxic(side,done){
   const o=other(side),list=onBoard(o);
@@ -7001,45 +7547,57 @@ function cheating(side,done){
     const ok=onBoard(side).some(y=>y.c.n===x.n);                     // thẻ vẫn còn trên sân
     if(!ok)return end("Thẻ đã chọn không còn trên sân — Blessing bị hủy.",()=>done(null));
     ST.chs.push({u:side,n:x.n,i:j});ST.log.push({b:"Cheating",at:ST.seen.length,c:x.n,i:j});
-    end("🃏 <b>"+esc(x.n)+"</b> sẽ nhận thêm tổng <b>"+esc(K[j])+"</b> của các thẻ còn lại khi tính Overall.",done);
+    const cs=onBoard(side).filter(y=>y.i!==x.i).map(y=>y.c.n);   // chỉ để hiển thị: các thẻ khác đang trên sân lúc kích hoạt
+    head=KFX.hd("Cheating",label(side),x.n+" · "+K[j],cs);KFX.set({k:"Cheating",ph:"res"});
+    screen(KFX.che(x.n,j,cs)+"<p>🃏 <b>"+esc(x.n)+"</b> sẽ nhận thêm tổng <b>"+esc(K[j])+"</b> của các thẻ còn lại khi tính Overall.</p>",[["Tiếp tục",done]]);
   });
 }
-/* ===== KHÔI (Offline) ===== */
+const koShow=(side,k,tg,html,msg,fn)=>{head=KFX.hd(k,label(side),tg);KFX.set({k,ph:"res"});screen(html+"<p>"+msg+"</p>",[["Tiếp tục",fn]])};   // KHÔI: màn kết quả (chỉ hiển thị dữ liệu thật)
+function indTiles(oldName,sealed){return (msg,list,onPick)=>{                       // KHÔI · Independence: giao diện chọn — chỉ liệt kê thẻ THẬT còn đủ điều kiện (chưa từng random)
+  ov.innerHTML='<div class="bx">'+head+'<div class="ind-sc">'+KFX.indSeal(oldName)+'<p>'+msg+'</p><div class="ind-meta"><span>✦ UNBOUND · <b>'+list.length+'</b></span><span>🔒 SEALED · <b>'+Math.max(0,sealed)+'</b></span></div><div class="opts ind-cd'+(list.length>3?' many':'')+'">'+list.map((c,i)=>'<button type="button" data-o="'+i+'" data-r="'+(c.r||"common")+'" style="--i:'+i+'">'+art(c)+'<b>'+esc(c.n)+'</b><small>'+esc(String(c.r||"").toUpperCase())+'</small></button>').join("")+'</div></div></div>';
+  ov.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ov.querySelectorAll("button").forEach(x=>x.disabled=true);onPick(+b.dataset.o)});
+  KFX.mount(ov);}}
+/* ===== KHÔI (Offline) =====
 /* Eat: random lại mọi thẻ đang đặt trên sân (cả 2 bên), giữ nguyên ô. Dùng đúng cơ chế gacha (pickTier/pickChar trên kho thật);
    bộ đếm pity được khôi phục để hiệu ứng không làm lệch pity. Chừa lại đủ thẻ cho các lượt random còn lại. */
 function eat(side,done){
   const slots=[];["A","B"].forEach(s=>onBoard(s).forEach(x=>slots.push({s,i:x.i})));
-  if(!slots.length)return end("🍽️ Eat: chưa có thẻ nào trên sân nên Blessing mất tác dụng.",()=>done(false));
+  if(!slots.length)return koShow(side,"Eat","Chưa có thẻ nào trên sân",KFX.eat(KFX.koEatD({p:["A","B"].map(s=>({nm:label(s),s:[0,0,0,0,0]}))})),"🕳️ Eat: chưa có thẻ nào trên sân nên Blessing mất tác dụng.",()=>done(false));
+  const kS={A:S.A.map(c=>c&&!c.sacrificed?c.n:0),B:S.B.map(c=>c&&!c.sacrificed?c.n:0)},kR={};   // chỉ để HIỂN THỊ
   const reserve=Math.max(0,5-S.A.filter(Boolean).length-1)*2,room=Math.max(0,pool.length-reserve),pit=G.getPity();let n=0;
   shuffle(slots).slice(0,room).forEach(x=>{
     const pk=G.pickChar(pool,G.pickTier(x.s));if(!pk)return;
-    S[x.s][x.i]=cloneChar(pk);pool=pool.filter(c=>c!==pk);ST.hist.push(pk.n);n++;
+    kR[x.s+x.i]=[S[x.s][x.i].n,pk.n,G.trueRarityOf(pk)];S[x.s][x.i]=cloneChar(pk);pool=pool.filter(c=>c!==pk);ST.hist.push(pk.n);n++;
   });
   G.setPity(pit);G.showPity();
+  const kEat=()=>KFX.eat(KFX.koEatD({p:["A","B"].map(s=>({nm:label(s),s:kS[s].map((c,i)=>c?(kR[s+i]||[c]):0)}))}));
   ST.log.push({b:"Eat",at:ST.seen.length,n,of:slots.length});
-  if(!n)return end("🍽️ Eat: kho thẻ không đủ để random lại nên Blessing mất tác dụng.",()=>done(false));
-  end("🍽️ Eat: "+n+" thẻ trên sân đã được random lại"+(n<slots.length?" (kho không đủ — "+(slots.length-n)+" thẻ giữ nguyên)":"")+".",done);
+  if(!n)return koShow(side,"Eat","0/"+slots.length+" thẻ trên sân",kEat(),"🕳️ Eat: kho thẻ không đủ để random lại nên Blessing mất tác dụng.",()=>done(false));
+  koShow(side,"Eat",n+"/"+slots.length+" thẻ trên sân",kEat(),"🕳️ Eat: "+n+" thẻ trên sân đã được random lại"+(n<slots.length?" (kho không đủ — "+(slots.length-n)+" thẻ giữ nguyên)":"")+".",done);
 }
 /* Independence: chọn 1 thẻ CHƯA TỪNG được random (kho chưa dùng, trừ lịch sử ST.hist) để thay thẻ vừa random. */
 function independence(side,done){
   const old=cur&&cur[side],list=pool.filter(c=>!ST.hist.includes(c.n));
-  if(!old||!list.length)return end("Không còn thẻ nào chưa từng được random — Blessing mất tác dụng.",()=>done(false));
-  tiles("Chọn 1 thẻ chưa từng được random để thay <b>"+esc(old.n)+"</b>:",list.map(c=>Object.assign({},c,{r:G.trueRarityOf(c)})),i=>{
+  if(!old)return end("Không còn thẻ nào chưa từng được random — Blessing mất tác dụng.",()=>done(false));
+  if(!list.length)return koShow(side,"Independence","Không còn thẻ chưa từng random",KFX.ind0(),"Không còn thẻ nào chưa từng được random — Blessing mất tác dụng.",()=>done(false));
+  indTiles(old.n,C.length-list.length)("Chọn 1 thẻ chưa từng được random để thay <b>"+esc(old.n)+"</b>:",list.map(c=>Object.assign({},c,{r:G.trueRarityOf(c)})),i=>{
     const ch=list[i];
     if(!ch||!pool.includes(ch)||ST.hist.includes(ch.n))return end("Lựa chọn không hợp lệ — Blessing bị hủy, không tính là đã xuất hiện.",()=>{done(null)});
     cur[side]=cloneChar(ch);pool=pool.filter(x=>x!==ch);ST.hist.push(ch.n);card(side,cur[side]);
     ST.log.push({b:"Independence",at:ST.seen.length,from:old.n,to:ch.n});
-    end("🕊️ "+esc(old.n)+" được thay bằng "+esc(ch.n)+" ("+G.label(ch)+").",done);
+    koShow(side,"Independence",old.n+" → "+ch.n,KFX.indRes(old.n,ch.n,G.trueRarityOf(ch)),"🕊️ "+esc(old.n)+" được thay bằng "+esc(ch.n)+" ("+G.label(ch)+").",done);
   });
 }
 /* Arrogant: tổng 5 chỉ số của mọi thẻ trên sân từng bên → cao nhất ×1.5, thấp nhất ×0.5 (đồng hạng chia chung; bằng nhau hết = không đổi). Chỉ thẻ đang trên sân lúc này. */
 function arrogant(side,done){
   const sides=["A","B"],pl=arrogantPlan(sides.map(s=>({id:s,total:onBoard(s).reduce((a,x)=>a+cardTotal(x.c),0)})));
   let n=0;
+  const kRows=sides.map(s=>({nm:label(s),c:onBoard(s).map(x=>x.c.n).slice(0,5),a:onBoard(s).reduce((a,x)=>a+cardTotal(x.c),0),m:pl.hi.includes(s)?1.5:pl.lo.includes(s)?.5:1}));   // chỉ để HIỂN THỊ (cùng dữ liệu arrogantPlan)
   sides.forEach(s=>{const m=pl.hi.includes(s)?1.5:pl.lo.includes(s)?.5:1;if(m===1)return;onBoard(s).forEach(x=>{S[s][x.i]=scaleCard(x.c,m);n++})});
+  kRows.forEach((r,j)=>{r.b=onBoard(sides[j]).reduce((a,x)=>a+cardTotal(x.c),0)});
   ST.log.push({b:"Arrogant",at:ST.seen.length,hi:pl.hi,lo:pl.lo,n});
-  if(!n)return end("👑 Arrogant: không có bên cao nhất/thấp nhất có thẻ trên sân nên Blessing mất tác dụng.",()=>done(false));
-  end("👑 Arrogant: "+(pl.hi.length?pl.hi.map(label).join(", ")+" cao nhất → +50% mọi chỉ số thẻ trên sân. ":"")+(pl.lo.length?pl.lo.map(label).join(", ")+" thấp nhất → −50% mọi chỉ số thẻ trên sân.":""),done);
+  if(!n)return koShow(side,"Arrogant","Tổng điểm bằng nhau",KFX.arr(KFX.koArrD({p:kRows})),"👑 Arrogant: không có bên cao nhất/thấp nhất có thẻ trên sân nên Blessing mất tác dụng.",()=>done(false));
+  koShow(side,"Arrogant","Cao nhất ↑ · thấp nhất ↓ · "+n+" thẻ",KFX.arr(KFX.koArrD({p:kRows})),"👑 Arrogant: "+(pl.hi.length?pl.hi.map(label).join(", ")+" cao nhất → +50% mọi chỉ số thẻ trên sân. ":"")+(pl.lo.length?pl.lo.map(label).join(", ")+" thấp nhất → −50% mọi chỉ số thẻ trên sân.":""),done);
 }
 function afterRoll(){
   if(!cur)return;
@@ -7055,7 +7613,7 @@ function afterRoll(){
     const w=ST.wait[0];
     if(!w){ov.remove();busy=false;render();return}                  // hết hàng đợi = hết chuỗi → trả điều khiển cho game
     const e=parse(w.id);
-    const kh=e.p.name==="KHÁNH"||e.p.name==="KHA";KFX.set(kh?{k:e.b.name,ph:"in"}:null);
+    const kh=e.p.name==="KHÁNH"||e.p.name==="KHA"||e.p.name==="PHONG"||e.p.name==="KHÔI";KFX.set(kh?{k:e.b.name,ph:"in"}:null);
     head=kh?KFX.hd(e.b.name,label(side),e.b.name==="Gambler"?null:KFX.pre(e.b.name)):"<h2>"+e.p.name+" · "+e.b.name+"</h2><small>Dành cho "+label(side)+"</small>";
     let closed=false;
     const fin=eff=>{if(closed)return;closed=true;ST.wait.shift();if(eff!==null)done(ST,w.id,eff);next()};   // eff===null: bị hủy → không tính
@@ -7074,7 +7632,7 @@ function online(mine,note,send){
   if(key===sig||!mine.cur)return;sig=key;
   ov=document.getElementById("rlOv")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"rlOv"}));
   const b=PEOPLE[rl.p].blessings[rl.b],T=rl.targets||[];
-  const kh=PEOPLE[rl.p].name==="KHÁNH"||PEOPLE[rl.p].name==="KHA",me=((O0()||{}).players||{})[(O0()||{}).uid],meN=(me&&me.name)||"Bạn";
+  const kh=PEOPLE[rl.p].name==="KHÁNH"||PEOPLE[rl.p].name==="KHA"||PEOPLE[rl.p].name==="PHONG"||PEOPLE[rl.p].name==="KHÔI",me=((O0()||{}).players||{})[(O0()||{}).uid],meN=(me&&me.name)||"Bạn";
   KFX.set(kh?{k:b.name,ph:"in"}:null);
   head=kh?KFX.hd(b.name,meN,b.name==="Gambler"?null:KFX.pre(b.name))+"<p>"+b.desc+"</p>":"<h2>"+PEOPLE[rl.p].name+" · "+b.name+"</h2><p>"+b.desc+"</p>";
   const ok=["Tiếp tục",()=>send("ok")];
@@ -7093,9 +7651,9 @@ function online(mine,note,send){
   if(b.name==="Calm"||b.name==="Eat"||b.name==="Arrogant")return screen("",[["Kích hoạt",()=>send("use")]]);   // Host tự tính/random; client chỉ bấm kích hoạt
   if(b.name==="Independence"){                                       // danh sách thẻ chưa từng random do Host gửi; Host kiểm tra lại khi nhận lựa chọn
     const o=(rl.o||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean).map(c=>({n:c.n,e:c.e,se:c.se,image:c.image,r:G.trueRarityOf(c)}));   // Host chỉ gửi TÊN thẻ (nhẹ); client tự dựng ảnh/độ hiếm từ dữ liệu thẻ công khai
-    if(!o.length)return screen("<p>Không còn thẻ nào chưa từng được random nên Blessing mất tác dụng.</p>",[ok]);
-    const step=()=>tiles("Chọn 1 thẻ chưa từng được random để thay thẻ vừa rút:",o,i=>{const x=o[i],ix=C.findIndex(c=>c.n===x.n);
-      screen("<p>Thay thẻ vừa rút bằng <b>"+esc(x.n)+"</b>?<br><small>Thẻ vừa rút sẽ bị loại khỏi lượt này.</small></p>",[["✅ Xác nhận",()=>send("pick",null,ix)],["↩ Chọn lại",step]])});
+    if(!o.length){KFX.set({k:"Independence",ph:"res"});return screen(KFX.ind0(),[ok])}
+    const step=()=>indTiles(mine.cur.n,C.length-o.length)("Chọn 1 thẻ chưa từng được random để thay <b>"+esc(mine.cur.n)+"</b>:",o,i=>{const x=o[i],ix=C.findIndex(c=>c.n===x.n);
+      screen(KFX.indCf(mine.cur.n,x.n)+"<p>Thay thẻ vừa rút bằng <b>"+esc(x.n)+"</b>?<br><small>Thẻ vừa rút sẽ bị loại khỏi lượt này.</small></p>",[["✅ Xác nhận",()=>send("pick",null,ix)],["↩ Chọn lại",step]])});
     return step();
   }
   if(b.name==="The Chosen One")return statScreen(rl.dis||[],i=>send("stat",null,i));
@@ -7120,7 +7678,8 @@ function online(mine,note,send){
     screen("<p>Chọn nhân vật của bạn</p>",own.concat([[mine.cur.n+" (vừa rút)",()=>send("use",q.id,c.i,null)]]));
   }]))}]));
 }
-window.AyC_RealLife={afterRoll,online,reset,offDis,isOff,offBonus,bonuses,gamblerRoll,config:CFG,people:PEOPLE,split,typeOf,fresh,norm,choose,eligible,done,parse,arrogantPlan,cardTotal,scaleCard,fx:KFX.play};
+const mark=(s,c)=>{try{if(!c||c.sacrificed||!(window.G&&G.getMode&&G.getMode()==="real_life"))return"";const m=ST.chs.filter(e=>e.u===s&&e.n===c.n);return m.length?' <i class="pmk" title="PHONG · Cheating">🃏'+m.map(e=>SYM[e.i]).join("")+'</i>':""}catch(x){return""}};   // dấu nhỏ bền vững trên ô của thẻ đã chọn (chỉ hiển thị)
+window.AyC_RealLife={mark,afterRoll,online,reset,offDis,isOff,offBonus,bonuses,gamblerRoll,config:CFG,people:PEOPLE,split,typeOf,fresh,norm,choose,eligible,done,parse,arrogantPlan,cardTotal,scaleCard,fx:KFX.play};
 })();
 </script>
 <button type="button" id="langBtn" data-noi18n style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:2147483000;padding:6px 10px;font-size:13px"></button>
