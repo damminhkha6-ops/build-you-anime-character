@@ -491,6 +491,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.rarity-legendary.lgx-eclipse.is-revealing .cc,.card.rarity-legendary.lgx-eclipse.is-idle .cc{border-color:#F6EEFF;box-shadow:0 0 0 2px #07040f,0 0 18px #FF6FB5aa}
 .card.lgx-eclipse.is-revealing .fxm,.card.lgx-eclipse.is-idle .fxm,.card.lgx-chrono.is-revealing .fxm,.card.lgx-chrono.is-idle .fxm{transition:none}
 .card.lgx-eclipse:not([data-lg-phase]) .fxm *,.card.lgx-chrono:not([data-lg-phase]) .fxm *{transition:none}
+.card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{contain:layout}   /* giới hạn lan truyền invalidation của các lớp xoay/animate bên trong: idle không còn raster lại mỗi frame */
 .card.lgx-eclipse[data-lg-phase="1"]{--emx:62%;--emy:-38%;--emo:1;--evl:.45;--ehal:1;--ehs:1.1;--esun:1;--eco:0;--ecs:.7;--ebd:0;--edr:.35;--etd:0;--erg:0;--egl:0;--elm:0}
 .card.lgx-eclipse[data-lg-phase="2"]{--emx:34%;--emy:-21%;--emo:1;--evl:.65;--ehal:.95;--ehs:1;--esun:1;--eco:.2;--ecs:.8;--ebd:.4;--edr:.6;--etd:0;--erg:0;--egl:0;--elm:.2}
 .card.lgx-eclipse[data-lg-phase="3"]{--emx:13%;--emy:-8%;--emo:1;--evl:.82;--ehal:.75;--ehs:.8;--esun:1;--eco:.55;--ecs:.92;--ebd:.8;--edr:.85;--etd:.35;--erg:.3;--egl:0;--elm:.5}
@@ -557,11 +558,11 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-eclipse.is-revealing .fxm-ecl-halo{animation:eclHaloRv 1.1s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-sun{animation:eclSunRv .95s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-corona{animation:eclCoronaRv 1.3s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ecl-moon .mn{animation:eclMoonRv 1.15s cubic-bezier(.5,0,.8,.4) both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-moon .mn{transition:none;animation:eclMoonRv 1.15s cubic-bezier(.5,0,.8,.4) both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-bend{animation:eclFadeOut .8s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-drain b{animation:eclDrainOut .8s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-umbra .sg{animation:eclSurgeRv .95s ease-out both}
-.card.lgx-eclipse.is-revealing .fxm-ecl-umbra .td{animation:eclTdOut .6s ease-out both}
+.card.lgx-eclipse.is-revealing .fxm-ecl-umbra .td{transition:none;animation:eclTdOut .6s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-ring .bd b{animation:eclBeadRv .9s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-ring .rg{animation:eclRgRv .8s ease-out both}
 .card.lgx-eclipse.is-revealing .fxm-ecl-wave .w1{animation:eclRing .8s ease-out .04s both}
@@ -646,11 +647,13 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-chrono[data-lg-phase] .fxm-crn-echo i{animation:crnStutter var(--t) steps(1,end) var(--d) infinite}
 /* mảnh vỡ thời gian (2 lần phơi lệch màu) + vết nứt không-thời gian */
 .card.lgx-chrono .fxm-crn-shards{opacity:var(--crsh,0)}
-.card.lgx-chrono .fxm-crn-shards svg,.card.lgx-chrono .fxm-crn-cracks svg{width:100%;height:100%;overflow:visible}
-.card.lgx-chrono .fxm-crn-shards polygon{transform-box:fill-box;transform-origin:center;vector-effect:non-scaling-stroke}
+.card.lgx-chrono .fxm-crn-cracks svg{width:100%;height:100%;overflow:visible}
+.card.lgx-chrono .fxm-crn-shards .sh{position:absolute;display:block;overflow:visible}
+.card.lgx-chrono .fxm-crn-shards polygon{vector-effect:non-scaling-stroke}
 .card.lgx-chrono .fxm-crn-shards .s1{fill:rgba(0,229,255,.18);stroke:rgba(230,255,255,.9);stroke-width:1px}
-.card.lgx-chrono .fxm-crn-shards .s2{fill:rgba(255,181,71,.12);stroke:rgba(255,181,71,.7);stroke-width:1px;translate:calc(1.2px*var(--cra,1)) calc(-.8px*var(--cra,1))}
-.card.lgx-chrono[data-lg-phase] .fxm-crn-shards polygon,.card.lgx-chrono.is-idle .fxm-crn-shards polygon{animation:crnDrift var(--h) ease-in-out var(--d) infinite alternate}
+.card.lgx-chrono .fxm-crn-shards .s2{fill:rgba(255,181,71,.12);stroke:rgba(255,181,71,.7);stroke-width:1px}
+.card.lgx-chrono .fxm-crn-shards .h2{translate:calc(1.2px*var(--cra,1)) calc(-.8px*var(--cra,1))}
+.card.lgx-chrono[data-lg-phase] .fxm-crn-shards .sh,.card.lgx-chrono.is-idle .fxm-crn-shards .sh{animation:crnDrift var(--h) ease-in-out var(--d) infinite alternate}
 .card.lgx-chrono .fxm-crn-cracks{opacity:var(--crck,0);transform:scale(var(--crcs,.35))}
 .card.lgx-chrono .fxm-crn-cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .card.lgx-chrono .fxm-crn-cracks .g{stroke:rgba(0,229,255,.55);stroke-width:5px;opacity:.5}
@@ -680,13 +683,13 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 /* ---- REVEAL: giải phóng đột ngột ---- */
 .card.lgx-chrono.is-revealing .fxm-crn-veil{animation:crnFadeOut .9s ease-out both}
 .card.lgx-chrono.is-revealing .fxm-crn-face{animation:crnFaceRv 1.2s ease-out both}
-.card.lgx-chrono.is-revealing .fxm-crn-face .h{animation:crnWhip .55s cubic-bezier(.1,.8,.2,1) both}
+.card.lgx-chrono.is-revealing .fxm-crn-face .h{transition:none;animation:crnWhip .55s cubic-bezier(.1,.8,.2,1) both}
 .card.lgx-chrono.is-revealing .fxm-crn-orbits{animation:crnOrbRv 1.1s ease-out both}
 .card.lgx-chrono.is-revealing .fxm-crn-orbits .o{opacity:1}
 .card.lgx-chrono.is-revealing .fxm-crn-echo{opacity:1}
 .card.lgx-chrono.is-revealing .fxm-crn-echo i{animation:crnMerge .6s cubic-bezier(.5,0,.2,1) both}
 .card.lgx-chrono.is-revealing .fxm-crn-shards{opacity:1}
-.card.lgx-chrono.is-revealing .fxm-crn-shards polygon{animation:crnShardOut .95s cubic-bezier(.2,.8,.3,1) var(--d) both}
+.card.lgx-chrono.is-revealing .fxm-crn-shards .sh{animation:crnShardOut .95s cubic-bezier(.2,.8,.3,1) var(--d) both}
 .card.lgx-chrono.is-revealing .fxm-crn-cracks{opacity:1;animation:crnFadeOut .75s ease-out .1s both}
 .card.lgx-chrono.is-revealing .fxm-crn-sand{opacity:1}
 .card.lgx-chrono.is-revealing .fxm-crn-sand b{animation:crnSandOut .85s ease-out both}
@@ -714,9 +717,9 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 .card.lgx-chrono.is-idle .fxm-crn-echo i{opacity:0;animation:crnIdleGlitch 8s steps(1,end) var(--d) infinite}
 .card.lgx-chrono.is-idle .fxm-crn-echo i:nth-child(3){display:none}
 .card.lgx-chrono.is-idle .fxm-crn-shards{opacity:.55}
-.card.lgx-chrono.is-idle .fxm-crn-shards .s2{display:none}
-.card.lgx-chrono.is-idle .fxm-crn-shards polygon:nth-child(n+5){display:none}
-.card.lgx-chrono.is-idle .cc::after{content:"";position:absolute;left:0;right:0;top:0;height:14%;pointer-events:none;z-index:3;background:linear-gradient(180deg,transparent,rgba(120,250,255,.22) 40%,rgba(255,200,120,.18) 60%,transparent);mix-blend-mode:screen;opacity:0;animation:crnSlice 9s steps(1,end) infinite}
+.card.lgx-chrono.is-idle .fxm-crn-shards .h2{display:none}
+.card.lgx-chrono.is-idle .fxm-crn-shards .sh:nth-child(n+5){display:none}
+.card.lgx-chrono.is-idle .cc::after{content:"";position:absolute;left:0;right:0;top:12%;height:14%;pointer-events:none;z-index:3;background:linear-gradient(180deg,transparent,rgba(120,250,255,.22) 40%,rgba(255,200,120,.18) 60%,transparent);mix-blend-mode:screen;opacity:0;animation:crnSlice 9s steps(1,end) infinite}
 @keyframes crnStutter{0%{transform:translate(0,0)}12%{transform:translate(calc(var(--dx)*var(--cra,1)),calc(var(--dy)*var(--cra,1)))}31%{transform:translate(calc(var(--dx)*-.5*var(--cra,1)),calc(var(--dy)*.7*var(--cra,1)))}47%{transform:translate(calc(var(--dx)*1.5*var(--cra,1)),calc(var(--dy)*-.8*var(--cra,1)))}64%{transform:translate(calc(var(--dx)*.3*var(--cra,1)),calc(var(--dy)*1.2*var(--cra,1)))}83%{transform:translate(0,0)}}
 @keyframes crnMerge{0%{opacity:var(--o);transform:translate(calc(var(--dx)*2.2),calc(var(--dy)*2.2))}100%{opacity:0;transform:translate(0,0)}}
 @keyframes crnIdleGlitch{0%,86%{opacity:0;transform:none}88%{opacity:.5;transform:translate(var(--dx),var(--dy))}90%{opacity:.4;transform:translate(calc(var(--dx)*-.8),0)}92%{opacity:.5;transform:translate(calc(var(--dx)*.4),var(--dy))}94%,100%{opacity:0;transform:none}}
@@ -733,10 +736,11 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 @keyframes crnOrbRv{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1.5)}100%{opacity:.4;transform:scale(.8)}}
 @keyframes crnEnter{0%{opacity:0;transform:translate(-14px,3px) scale(.9)}10%{opacity:.7;transform:translate(10px,-4px) scale(1.05)}22%{opacity:0;transform:scale(1)}34%{opacity:1;transform:translate(-6px,2px) scale(.98)}46%{opacity:1;transform:translate(4px,-1px) scale(1.02)}60%,100%{opacity:1;transform:none}}
 @keyframes crnTint{0%,100%{opacity:0}35%{opacity:.85}}
-@keyframes crnSlice{0%,80%{opacity:0;top:12%}82%{opacity:1;top:12%}84%{opacity:1;top:58%}86%{opacity:1;top:32%}88%,100%{opacity:0;top:32%}}
+@keyframes crnSlice{0%,80%{opacity:0;transform:translateY(0)}82%{opacity:1;transform:translateY(0)}84%{opacity:1;transform:translateY(328.571%)}86%{opacity:1;transform:translateY(142.857%)}88%,100%{opacity:0;transform:translateY(142.857%)}}   /* tương đương top:12%→58%→32% nhưng chạy trên compositor */
+.card[data-lgq="0"].lgx-chrono .fxm-crn-sand b:nth-child(even),.card[data-lgq="0"].lgx-chrono .fxm-crn-shards .h2,.card[data-lgq="0"].lgx-eclipse .fxm-ecl-drain b:nth-child(even){display:none}   /* chỉ ở tier thấp nhất, chốt từ đầu lượt */
 @media(max-width:620px){
 .card.lgx-eclipse.is-idle .fxm-ecl-corona{transform:scale(.96)}
-.card.lgx-chrono.is-idle .fxm-crn-shards polygon:nth-child(n+4){display:none}
+.card.lgx-chrono.is-idle .fxm-crn-shards .sh:nth-child(n+4){display:none}
 }
 @media(prefers-reduced-motion:reduce){
 .card.lgx-eclipse .fxm,.card.lgx-chrono .fxm{display:none}
@@ -989,6 +993,78 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 @media(max-width:760px){.auc .ab{grid-template-columns:1fr 1fr}.auc .lot{grid-column:1/-1;order:-1}.auc .money{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.auc .lot,.r-Legendary,.auc .lot.won .art{animation:none}}
 </style>
+<style id="lb-style">
+/* ===== LIMIT BREAKER (rarity bí mật) — mọi selector scope .lb-* / [data-lb] / .rb-limitbreaker; không đụng Legendary ===== */
+.rb-limitbreaker{background:linear-gradient(90deg,#fff,#7DF9FF,#FF4FD8,#FFD76A,#fff) 0 0/300% 100%;color:#10061f;font-weight:900;letter-spacing:1.2px;box-shadow:0 0 10px #7DF9FF,0 0 20px #FF4FD8aa;animation:lbBadge 3s linear infinite}
+.rb-limitbreaker::before{content:"✦ "}
+@keyframes lbBadge{to{background-position:300% 0}}
+.card.lb-lift{z-index:7}
+.card.lb-shake{animation:lbSh .55s linear!important}
+@keyframes lbSh{0%,100%{translate:0 0}10%{translate:-7px 3px}25%{translate:6px -4px}40%{translate:-5px -3px}55%{translate:4px 3px}75%{translate:-2px 1px}}
+.card .lb-stage{position:absolute;inset:0;z-index:3;pointer-events:none}
+.card.lb-on>.cc{opacity:0}
+.card.lb-rev .fx{display:none}
+.lb-tr{position:absolute;inset:0}
+.lb-tr .ch{position:absolute;left:50%;top:-30%;width:150%;height:80%;translate:-50% 0;background:radial-gradient(closest-side,#fff 0,#9be9ffaa 30%,transparent 70%);opacity:0;animation:lbCh 1.1s ease-in forwards}
+@keyframes lbCh{to{opacity:1;transform:scale(1.3)}}
+.lb-tr::after{content:"";position:absolute;inset:-2px;border-radius:20px;box-shadow:0 0 0 2px #cfffff,0 0 26px #7DF9FF;opacity:0;animation:lbEdge 1.1s ease-in forwards}
+@keyframes lbEdge{to{opacity:1}}
+.lb-tr u{position:absolute;left:calc(50% + var(--x));top:-12%;width:2px;height:16px;background:#dfffff;box-shadow:0 0 6px #7DF9FF;opacity:0;animation:lbSp .45s linear var(--d) infinite}
+@keyframes lbSp{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(80px)}}
+.lb-tr .sw{position:absolute;left:50%;top:38%;width:60%;aspect-ratio:1;translate:-50% -50%;border:3px solid #fff;border-radius:50%;opacity:0;animation:lbSw .7s ease-out forwards}
+@keyframes lbSw{0%{opacity:1;transform:scale(.1)}100%{opacity:0;transform:scale(2.6)}}
+.lb-ck{position:absolute;inset:0;width:100%;height:100%}
+.lb-ck path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--L,900);stroke-dashoffset:var(--L,900);animation:lbCk .7s ease-out var(--dl,0ms) forwards}
+.lb-ck .cg{stroke:#7DF9FF;stroke-width:7;opacity:.5}.lb-ck .k{stroke:#fff;stroke-width:2.2}.lb-ck .m{animation-duration:.9s}
+@keyframes lbCk{to{stroke-dashoffset:0}}
+.card[data-lb=break] .lb-ck{opacity:0;transition:opacity .6s .2s}
+.card .lb-half.cc{position:absolute;inset:0;margin:0;transition:transform .8s cubic-bezier(.16,1,.3,1);will-change:transform;pointer-events:none;border-color:#fff!important;box-shadow:0 0 0 2px #2a0f5c,0 0 16px #7DF9FF!important}
+.lb-l{transform-origin:0 100%}.lb-r{transform-origin:100% 100%}
+.card.lb-go .lb-l{transform:translate(-4%,0) rotate(-2deg)}
+.card.lb-go .lb-r{transform:translate(4%,0) rotate(2deg)}
+.card[data-lb=idle] .lb-half{animation:lbBob 4s ease-in-out infinite!important}
+.card[data-lb=idle] .lb-r{animation-delay:-2s!important}
+@keyframes lbBob{50%{translate:0 -3px}}
+.card .lb-back{position:absolute;inset:0;border-radius:18px;overflow:hidden;opacity:0;transition:opacity .5s;background:radial-gradient(60% 90% at 50% 50%,#fff 0,#bff7ff 25%,#c46bff 55%,#2a0f5c 85%)}
+.card.lb-go .lb-back{opacity:1}
+.lb-back::after{content:"";position:absolute;inset:0 -20px;background:repeating-linear-gradient(90deg,transparent 0 9px,#ffffff80 9px 11px);animation:lbScan 1.2s linear infinite}
+@keyframes lbScan{to{transform:translateX(20px)}}
+.lb-ban{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;white-space:nowrap;font:900 var(--bf,34px)/.92 Impact,"Arial Black",sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 6px #7DF9FF,0 0 18px #FF4FD8,0 2px 0 #1a0a40;opacity:0;animation:lbBan 1.9s ease-out forwards}
+.lb-ban b{display:block}
+@keyframes lbBan{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.15)}}
+.card .lb-aura{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transform:scale(.3)}
+.card.lb-rev .lb-aura{opacity:1;transform:scale(1);transition:transform 1.2s cubic-bezier(.2,1,.3,1),opacity .8s}
+.lb-aura>i{position:absolute;left:50%;top:50%;width:var(--lbS,300px);aspect-ratio:1;translate:-50% -50%;border-radius:50%}
+.lb-aura .a1{background:conic-gradient(#7DF9FF,#fff,#FF4FD8,#FFD76A,#7DF9FF);-webkit-mask-image:radial-gradient(closest-side,transparent 55%,#000 66%,transparent 82%);mask-image:radial-gradient(closest-side,transparent 55%,#000 66%,transparent 82%);opacity:.8;animation:lbSpin 9s linear infinite}
+.lb-aura .a2{background:conic-gradient(#FFD76A,#FF4FD8,#fff,#7DF9FF,#FFD76A);-webkit-mask-image:radial-gradient(closest-side,transparent 45%,#000 55%,transparent 68%);mask-image:radial-gradient(closest-side,transparent 45%,#000 55%,transparent 68%);opacity:.6;animation:lbSpin 14s linear infinite reverse}
+.lb-aura .a3{background:radial-gradient(closest-side,#ffffff88 0,#7DF9FF55 38%,#FF4FD833 62%,transparent 82%);animation:lbPulse 3s ease-in-out infinite}
+.lb-aura .a4{background:repeating-conic-gradient(#ffffff40 0 2.5deg,transparent 2.5deg 11deg);-webkit-mask-image:radial-gradient(closest-side,transparent 30%,#000 55%,transparent 85%);mask-image:radial-gradient(closest-side,transparent 30%,#000 55%,transparent 85%);opacity:.55;animation:lbSpin 30s linear infinite}
+@keyframes lbSpin{to{transform:rotate(360deg)}}
+@keyframes lbPulse{50%{transform:scale(1.1);opacity:.7}}
+.lb-aura .rg{border:3px solid #fff;opacity:0}
+.card.lb-rev .lb-aura .rg{animation:lbRg 1.4s ease-out forwards}.lb-aura .rg.r2{animation-delay:.25s!important}
+.card[data-lb=idle] .lb-aura .rg{display:none}
+@keyframes lbRg{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(1.1)}}
+.lb-aura .pt{position:absolute;inset:0}
+.lb-aura .pt b{position:absolute;left:calc(50% + var(--x));bottom:15%;width:var(--z);height:var(--z);border-radius:50%;background:#fff;box-shadow:0 0 8px #7DF9FF;opacity:0;animation:lbRise var(--t) linear var(--d) infinite}
+@keyframes lbRise{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-150px)}}
+.lb-fs{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:6;pointer-events:none}
+.lb-fs .dm{position:absolute;inset:0;background:#02010a;opacity:0;animation:lbDm .9s ease-out forwards;-webkit-mask-image:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),transparent 55%,#000 100%);mask-image:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),transparent 55%,#000 100%)}
+@keyframes lbDm{to{opacity:.78}}@keyframes lbDmOut{from{opacity:.78}to{opacity:0}}
+.lb-fs[data-p=out] .dm{animation:lbDmOut 1.2s ease-out forwards}
+.lb-fs .fl{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
+.lb-fs[data-p=strike] .fl{animation:lbFl1 .5s ease-out}.lb-fs[data-p=break] .fl{animation:lbFl2 .6s ease-out}.lb-fs[data-p=out] .fl{animation:lbFl3 .8s ease-out}
+@keyframes lbFl1{0%{opacity:.95}100%{opacity:0}}@keyframes lbFl2{0%{opacity:.7}100%{opacity:0}}@keyframes lbFl3{0%{opacity:.9}100%{opacity:0}}
+.lb-bolt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
+.lb-bolt g{opacity:0}.lb-bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lb-bolt .bw{stroke:#6fd8ff;stroke-width:12;opacity:.45}.lb-bolt .bc{stroke:#fff;stroke-width:3.5}
+.lb-fs[data-p=strike] .bv{animation:lbBv .5s steps(1,end) forwards}
+.lb-fs[data-p=strike] .bv1{animation-delay:.07s}.lb-fs[data-p=strike] .bv2{animation-delay:.14s}
+@keyframes lbBv{0%{opacity:1}30%{opacity:.15}45%{opacity:1}75%{opacity:.35}100%{opacity:0}}
+@media(max-width:620px){.card .lb-half.cc{transition-duration:.7s}.card.lb-go .lb-l{transform:translate(-3.5%,0) rotate(-1.5deg)}.card.lb-go .lb-r{transform:translate(3.5%,0) rotate(1.5deg)}}
+@media(prefers-reduced-motion:reduce){.lb-aura *,.lb-half,.rb-limitbreaker,.lb-back::after,.card.lb-shake{animation:none!important;transition:none!important}.lb-fs{display:none}}
+
+</style>
 </head>
 <body>
 <div class="flash" id="fl"></div>
@@ -1159,7 +1235,7 @@ function card(s,c,spin){
   const el=$("c"+s);
   if(!c&&typeof G!=="undefined")G.clear(s);
   const cc=shell(el);
-  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c)}">${G.label(c)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${(window.AYC_SIDE_LABEL&&AYC_SIDE_LABEL(s))||(s==="A"?"Bên Trái":"Bên Phải")}</div>`;
+  cc.innerHTML=c?`${spin?"":`<span class="rb rb-${G.rarityOf(c,s)}">${G.label(c,s)}</span>`}${art(c,spin)}<div class="nm">${c.n}</div><div class="se">${c.se}</div><div class="st">🔒 ${K.map(k=>k.split(" ")[0].slice(0,3)+" ???").join(" · ")}</div>${spin?"":`<button class="ib sm" data-n="${c.n}">Đổi ảnh</button>`}`:`<div class="em">❔</div><div class="se">${(window.AYC_SIDE_LABEL&&AYC_SIDE_LABEL(s))||(s==="A"?"Bên Trái":"Bên Phải")}</div>`;
 }
 function render(){
   const ready=phase==="draw"&&!busy&&!cur;
@@ -1419,7 +1495,8 @@ const CFG=window.GACHA_CONFIG={
    cho Epic/Legendary (trừ từ Common...). Trượt hardAt lượt liên tiếp thì lượt kế chắc chắn Epic+.
    Ra Epic/Legendary thì reset về 0. persist=true: giữ pity qua các ván (localStorage). */
 const ORDER=["legendary","epic","rare","uncommon","common"];
-const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary"};
+const LABEL={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary",limitbreaker:"Limit Breaker"};
+const LBM={};   // Limit Breaker: mặt nạ hiển thị "Legendary" tạm thời theo bên (side -> tên thẻ) cho tới khi tia sét phá thẻ
 const KEY="ayc_gacha_pity2";
 let P={A:0,B:0,C:0,D:0};
 let MODE="normal";   // "normal" | "legendary" | "bugs" | "upgrade" | "reverse" — giữ khi Chơi lại; chỉ đổi qua nút #legMode
@@ -1428,8 +1505,11 @@ const savePity=()=>{if(CFG.pity.persist)try{localStorage.setItem(KEY,JSON.string
 // Bậc của nhân vật = f(tổng 5 chỉ số gốc). Đây là căn cứ duy nhất: không hash tên, không c.rarity, không overrides.
 // fakeRarity (nếu có) chỉ dùng để hiển thị tạm trong Bugs Everywhere — không ảnh hưởng rarity gốc.
 function statTotal(c){return(c.s||[]).reduce((a,b)=>a+(+b||0),0)}
-function rarityOf(c){
+/* LIMIT BREAKER: CẢ 5 chỉ số >= 100 (kiểm tra từng chỉ số, không dùng tổng; chỉ số do Awakening vẫn tính). Không giới hạn trên. */
+function isLB(c){const s=c&&c.s;return Array.isArray(s)&&s.length===5&&s.every(v=>Number(v)>=100)}
+function rarityOf(c,side){   // bậc HIỂN THỊ: Limit Breaker > Legendary(>=420) > Epic(>=370) > Rare(>=330) > Uncommon(>=300) > Common
   if(c&&c.fakeRarity)return c.fakeRarity;
+  if(isLB(c)&&!(side&&LBM[side]===c.n))return"limitbreaker";
   const t=statTotal(c);
   for(const r of ORDER)if(r!=="common"&&t>=CFG.thresholds[r])return r;
   return"common";
@@ -1741,6 +1821,38 @@ FX.register({name:"lg-entrance",rarities:["legendary"],mount(c){c.el.classList.a
    Mỗi biến thể = module canvas riêng (dv-sanctum / cs-deep) + dv-enter / cs-enter, có variant tương ứng, nên chỉ chạy đúng khi biến thể đó được chọn.
    Dùng chung duy nhất lg-phase (đồng hồ phase) và lg-card-hold (ẩn thẻ lúc suspense); mọi layer tím của Inferno/Thunder bị bỏ qua qua FX.skipFor.
    Chọn ngẫu nhiên đều 8 biến thể Legendary trong engine (WEIGHTS.legendary = 12.5% mỗi cái), độc lập hoàn toàn với tỉ lệ Gacha / pity. */
+/* ===== LGPerf — QUẢN LÝ HIỆU NĂNG CHUNG CHO 8 LEGENDARY =====
+   - tier 2 (cao) / 1 (vừa) / 0 (thấp): ước lượng ban đầu theo phần cứng, rồi tinh chỉnh bằng EMA frame-time có trễ (hysteresis) + thời gian hồi.
+   - Chỉ MỘT rAF lấy mẫu, chỉ chạy khi có thẻ Legendary đang tồn tại; không lấy mẫu lúc cao trào (phase 5/gap/reveal) hay khi tab ẩn/vừa quay lại.
+   - Tier được "chốt" ở đầu mỗi lượt (độ phân giải canvas, lưới lửa, class data-lgq): KHÔNG đổi giữa chừng nên không nhấp nháy; chỉ mật độ hạt phụ thay đổi mượt theo thời gian thực.
+   - warm(): dựng sẵn texture/sprite/bảng nhiễu lúc rảnh sau khi tải trang, để frame đầu tiên của Legendary không phải khởi tạo gì nặng. */
+const LGP=window.LGPerf=(function(){
+  const nv=navigator,cores=nv.hardwareConcurrency||4,mem=nv.deviceMemory||4,mob=()=>matchMedia("(max-width:620px)").matches||matchMedia("(pointer:coarse)").matches;
+  const score=(cores>=8?2:cores>=4?1:0)+(mem>=8?2:mem>=4?1:0)-(mob()?1:0),base=score>=2?2:score>=1?1:0;
+  let tier=base,ema=.0167,bad=0,good=0,lastChg=0,raf=0,last=0,users=0,noUp=0,lastUp=-1e9;const cards=new Set();
+  const DPRS=[.8,.92,1],DENS=[.55,.8,1],FIRE=[1.3,1.12,1];
+  const calm=()=>{for(const el of cards){const p=el.dataset.lgPhase,st=el.dataset.fxState;if(p==="5"||p==="gap"||st==="is-revealing"||st==="is-hidden")return false}return cards.size>0};
+  function loop(now){
+    raf=users>0?requestAnimationFrame(loop):0;
+    const dt=(now-last)/1000;last=now;
+    if(document.hidden||!(dt>0)||dt>.25||!calm()){bad=Math.max(0,bad-.05);good=0;return}      // tab ẩn / vừa quay lại / cao trào: bỏ qua mẫu
+    ema+=(dt-ema)*.06;
+    if(ema>.027){bad+=dt;good=0}else if(ema<.0195){good+=dt;bad=Math.max(0,bad-dt*.5)}else{bad=Math.max(0,bad-dt*.25);good=Math.max(0,good-dt*.25)}
+    if(now-lastChg<6000)return;
+    if(bad>2.2&&tier>0){tier--;bad=0;lastChg=now;ema=.0167;noUp=now+(now-lastUp<30000?180000:60000)}   // xuống bậc: cần >2,2s liên tục chậm (<37 fps); khóa nâng bậc 60s (180s nếu vừa nâng đã phải hạ lại) => không dao động
+    else if(good>12&&tier<base&&now>noUp){tier++;good=0;lastChg=now;lastUp=now}                          // lên bậc: cần >12s ổn định (>51 fps) và hết thời gian khóa
+  }
+  const api={base,tier:()=>tier,
+    dpr:m=>(m?1:Math.min(1.5,devicePixelRatio||1))*DPRS[tier],density:()=>DENS[tier],fire:()=>FIRE[tier],
+    attach(el){cards.add(el);users++;if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}},
+    detach(el){if(cards.delete(el))users=Math.max(0,users-1)},
+    force:t=>{tier=Math.max(0,Math.min(2,t|0));lastChg=performance.now()+1e9},     // dùng khi kiểm thử
+    warm(list){const q=list.slice(),idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:6000}):f=>setTimeout(f,250);
+      const step=()=>{if(!q.length)return;if(FX.isBusy()){idle(step);return}try{q.shift()()}catch(e){}idle(step)};
+      const go=()=>setTimeout(()=>idle(step),1200);document.readyState==="complete"?go():addEventListener("load",go,{once:true})}};
+  FX.register({name:"lg-quality",rarities:["legendary"],mount(c){c.el.dataset.lgq=tier;api.attach(c.el)},unmount(c){delete c.el.dataset.lgq;api.detach(c.el)}});
+  return api;
+})();
 const LG_SHARED=["sweep","burst","backdrop","aura","ring","lines","core","particles","lg-entrance","lg-foil"];
 FX.skipFor("lgx-divine",LG_SHARED).skipFor("lgx-cosmic",LG_SHARED).skipFor("lgx-eclipse",LG_SHARED).skipFor("lgx-chrono",LG_SHARED).skipFor("lgx-leviathan",LG_SHARED).skipFor("lgx-solar",LG_SHARED);
 const lgVar=(name,variant,mount,extra)=>FX.register(Object.assign({name,rarities:["legendary"],variant,mount:mount||function(){}},extra||{}));
@@ -1791,12 +1903,13 @@ const DCFX=(function(){
       if(gx>=0){const m=Math.max(4,gx/2);if(b.left>a.left)r=Math.min(r,m);else l=Math.min(l,m)}
       else if(gy>=0){const m=Math.max(4,gy/2);if(b.top>a.top)bt=Math.min(bt,m);else t=Math.min(t,m)}}
     l=Math.round(Math.max(4,Math.min(l,a.left+ox)));r=Math.round(Math.max(4,Math.min(r,vw-a.left-ox-W)));t=Math.round(t);bt=Math.round(bt);
-    const dpr=s.c.mobile?1:Math.min(1.5,devicePixelRatio||1),w=W+l+r,h=H+t+bt,oh=s.H;
+    const dpr=s.dv||(s.dv=LGP.dpr(s.c.mobile)),w=W+l+r,h=H+t+bt,oh=s.H;
     if(oh&&oh!==H){s.p.forEach(q=>q.y+=(H-oh)/2);if(s.st!=="is-hidden"&&s.st!=="is-suspense")s.dy=(s.dy||0)+(oh-H)/2}                         // thẻ thật cao hơn khung chờ: tâm trượt từ vị trí cũ sang tâm mới
     Object.assign(s,{W,H,ml:l,mr:r,mt:t,mb:bt,w,h,ox,oy,cx:W/2,cy:H/2,cy0:H/2,bx0:-(W/2+l),bx1:W/2+r,by0:-(H/2+t),by1:H/2+bt});
     s.Rm=Math.max(30,Math.min(Math.max(W,H)*.5,W/2+Math.min(l,r)-2));                 // bán kính vòng ma thuật
     s.Rg=Math.max(40,Math.min(Math.max(W,H)*.52,W/2+Math.min(l,r)+4));                 // bán kính thiên hà
     s.Rc=H/2+t*.55;                                                                      // vòng lớn lộ ra ngoài thẻ khi idle
+    const fk=[w,h,dpr,l,t,ox,oy,fx.offsetLeft,fx.offsetTop].join();if(s.fk===fk)return;s.fk=fk;   // kích thước không đổi: không cấp phát lại canvas (tránh khựng ở mỗi lần đổi state)
     const mask="linear-gradient(transparent,#000 14%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 "+Math.min(14,l)+"px,#000 calc(100% - "+Math.min(14,r)+"px),transparent)";
     [[s.back,ox-l-fx.offsetLeft,oy-t-fx.offsetTop],[s.front,ox-l,oy-t]].forEach(([cv,x,y],i)=>{
       cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
@@ -2152,7 +2265,9 @@ const DCFX=(function(){
   }
   FX.register({name:"dv-sanctum",rarities:["legendary"],variant:"lgx-divine",mount:c=>add(c,"dv"),enter:state,unmount:drop});
   FX.register({name:"cs-deep",rarities:["legendary"],variant:"lgx-cosmic",mount:c=>add(c,"cs"),enter:state,unmount:drop});
-  return{count:()=>live.size,running:()=>!!raf};
+  const warm=[()=>{const x=document.createElement("canvas").getContext("2d");x.fillStyle=x.createRadialGradient(8,8,0,8,8,8);x.drawImage(spr("gold"),0,0)},   // làm nóng đường ống canvas
+    ()=>["gold","wht","cy","vi","mg","bl","dk"].forEach(spr),()=>beamTex(),()=>nebTex()];
+  return{count:()=>live.size,running:()=>!!raf,warm};
 })();
 lgVar("dv-enter","lgx-divine",null,lgCls("fx-dv-enter"));
 lgVar("cs-enter","lgx-cosmic",null,lgCls("fx-cs-enter"));
@@ -2222,12 +2337,14 @@ lgVar("crn-orbits","lgx-chrono",c=>{const o=k=>`<i class="o o${k}"><i class="sp"
   c.layer.innerHTML=o(1)+o(2)+o(3)});
 lgVar("crn-echo","lgx-chrono",c=>{const G=c.mobile?[[-12,7,.42,0,"#00E5FF","rgba(0,229,255,.1)",1.3],[12,-6,.32,-.4,"#FFB547","rgba(255,181,71,.08)",1.9]]:[[-16,8,.5,0,"#00E5FF","rgba(0,229,255,.1)",1.3],[15,-7,.4,-.4,"#FFB547","rgba(255,181,71,.08)",1.9],[-6,-13,.28,-.9,"#F4FEFF","rgba(244,254,255,.06)",2.4]];
   c.layer.innerHTML=G.map(g=>`<i style="--dx:${g[0]}px;--dy:${g[1]}px;--o:${g[2]};--d:${g[3]}s;--c:${g[4]};--bg:${g[5]};--t:${g[6]}s"></i>`).join("")});
-lgVar("crn-shards","lgx-chrono",c=>{const n=c.mobile?6:9;let a="",b="";
-  for(let i=0;i<n;i++){const an=i/n*6.2832+lgR(-.3,.3),r=i<4?lgR(40,48):lgR(28,40),cx=50+Math.cos(an)*r*1.15,cy=50+Math.sin(an)*r*.95,sz=lgR(3.5,7),m=3+(i%2);let P=[];
-    for(let k=0;k<m;k++){const t=k/m*6.2832+lgR(-.4,.4),q=sz*lgR(.6,1.2);P.push((cx+Math.cos(t)*q).toFixed(1)+","+(cy+Math.sin(t)*q).toFixed(1))}
-    const st=`--tx:${(Math.cos(an)*lgR(10,22)).toFixed(1)}px;--ty:${(Math.sin(an)*lgR(10,22)).toFixed(1)}px;--r:${Math.round(lgR(-200,200))}deg;--d:${(i*.05).toFixed(2)}s;--h:${lgR(2.6,4.4).toFixed(1)}s`;
-    a+=`<polygon class="s1" points="${P.join(" ")}" style="${st}"/>`;b+=`<polygon class="s2" points="${P.join(" ")}" style="${st}"/>`}
-  c.layer.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${a}${b}</svg>`});
+lgVar("crn-shards","lgx-chrono",c=>{const n=c.mobile?6:9,fw=c.fx.clientWidth||400,fh=c.fx.clientHeight||260;let a="",b="";   // mỗi mảnh = 1 <svg> nhỏ (phần tử HTML) để animation transform chạy trên compositor
+  for(let i=0;i<n;i++){const an=i/n*6.2832+lgR(-.3,.3),r=i<4?lgR(40,48):lgR(28,40),cx=50+Math.cos(an)*r*1.15,cy=50+Math.sin(an)*r*.95,sz=lgR(3.5,7),m=3+(i%2);let P=[],X=[],Y=[];
+    for(let k=0;k<m;k++){const t=k/m*6.2832+lgR(-.4,.4),q=sz*lgR(.6,1.2),px=cx+Math.cos(t)*q,py=cy+Math.sin(t)*q;P.push(px.toFixed(1)+","+py.toFixed(1));X.push(px);Y.push(py)}
+    const x0=Math.min(...X),y0=Math.min(...Y),bw=Math.max(.5,Math.max(...X)-x0),bh=Math.max(.5,Math.max(...Y)-y0),tx=Math.cos(an)*lgR(10,22),ty=Math.sin(an)*lgR(10,22);
+    const st=`left:${x0.toFixed(2)}%;top:${y0.toFixed(2)}%;width:${bw.toFixed(2)}%;height:${bh.toFixed(2)}%;--tx:${(tx*fw/100).toFixed(1)}px;--ty:${(ty*fh/100).toFixed(1)}px;--r:${Math.round(lgR(-200,200))}deg;--d:${(i*.05).toFixed(2)}s;--h:${lgR(2.6,4.4).toFixed(1)}s`,
+      vb=`${x0.toFixed(2)} ${y0.toFixed(2)} ${bw.toFixed(2)} ${bh.toFixed(2)}`,mk=k=>`<svg class="sh h${k}" viewBox="${vb}" preserveAspectRatio="none" style="${st}"><polygon class="s${k}" points="${P.join(" ")}"/></svg>`;
+    a+=mk(1);b+=mk(2)}
+  c.layer.innerHTML=a+b});
 lgVar("crn-cracks","lgx-chrono",c=>{const n=c.mobile?4:7;let d="";
   for(let i=0;i<n;i++){const a=i/n*6.283+lgR(-.25,.25),r1=lgR(40,48),p=crnCrack(50+Math.cos(a)*6,50+Math.sin(a)*6,50+Math.cos(a)*r1,50+Math.sin(a)*r1);
     d+=`<path class="g" d="${p}"/><path class="k" d="${p}"/><path class="a" d="${p}"/>`}
@@ -2358,7 +2475,7 @@ function fit(s){const{el,fx,side,mobile}=s.c,W=el.offsetWidth,H=el.offsetHeight,
   if(o&&o.offsetWidth){const q=o.getBoundingClientRect(),gx=Math.max(q.left-a.right,a.left-q.right),gy=Math.max(q.top-a.bottom,a.top-q.bottom);
     if(gx>=0){const m=Math.max(4,gx/2);if(q.left>a.left)r=Math.min(r,m);else l=Math.min(l,m)}else if(gy>=0){const m=Math.max(4,gy/2);if(q.top>a.top)bt=Math.min(bt,m);else tp=Math.min(tp,m)}}
   l=Math.max(0,Math.min(l,a.left));r=Math.max(0,Math.min(r,document.documentElement.clientWidth-a.right));
-  const w=W+l+r,h=H+tp+bt,d=mobile?1:Math.min(1.5,devicePixelRatio||1);Object.assign(s,{W,H,l,r,tp,bt,w,h});
+  const w=W+l+r,h=H+tp+bt,d=s.dv||(s.dv=LGP.dpr(mobile));Object.assign(s,{W,H,l,r,tp,bt,w,h});
   const mask=`linear-gradient(transparent,#000 ${tp*.45}px,#000 calc(100% - ${bt*.5}px),transparent),linear-gradient(90deg,transparent,#000 ${Math.min(22,l)}px,#000 calc(100% - ${Math.min(22,r)}px),transparent)`;
   [[s.back,-l-fx.offsetLeft,-tp-fx.offsetTop],[s.front,-l,-tp]].forEach(([cv,x,y])=>{cv.width=w*d;cv.height=h*d;
     cv.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;max-width:none;pointer-events:none;-webkit-mask-image:${mask};-webkit-mask-composite:source-in;mask-image:${mask};mask-composite:intersect`;
@@ -2392,7 +2509,8 @@ function drop(c){const s=c.px;if(!s)return;removeEventListener("resize",s.onR);s
 function state(st,c){const s=c.px;if(!s)return;s.st=st;if(st==="is-revealing"){s.b=0;s.idle=false}}
 lgVar("px-lv","lgx-leviathan",c=>add(c,leviathan),{enter:state,unmount:drop});
 lgVar("px-sc","lgx-solar",c=>add(c,solar),{enter:state,unmount:drop});
-return{live};
+const warm=[()=>{const x=document.createElement("canvas").getContext("2d");x.fillStyle=x.createRadialGradient(8,8,0,8,8,8)},()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"150,20,0",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"18,4,2",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"2,8,30",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"220,255,240",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"230,255,255",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"235,255,255",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,120,20",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,140,20",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,140,30",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,150,30",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,170,40",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,190,70",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,220,110",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,225,130",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,230,160",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,235,170",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,240,150",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,70,10",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"255,70,20",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"40,12,75",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"40,220,230",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"40,255,210",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"60,240,230",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"70,255,220",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"90,140,255",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"90,240,235",.5),()=>glow(document.createElement("canvas").getContext("2d"),0,0,2,"90,255,235",.5)];
+return{live,warm};
 })();
 
 
@@ -2430,14 +2548,15 @@ const ITFX=(function(){
       if(gx>=0){const m=Math.max(4,gx/2);if(b.left>a.left)r=Math.min(r,m);else l=Math.min(l,m)}
       else if(gy>=0){const m=Math.max(4,gy/2);if(b.top>a.top)bt=Math.min(bt,m);else t=Math.min(t,m)}}
     l=Math.round(Math.max(4,Math.min(l,a.left+ox)));r=Math.round(Math.max(4,Math.min(r,vw-a.left-ox-W)));t=Math.round(t);bt=Math.round(bt);
-    const dpr=s.c.mobile?1:Math.min(1.5,devicePixelRatio||1),w=W+l+r,h=H+t+bt,fx=s.c.fx;
-    Object.assign(s,{W,H,l,r,mt:t,bt,w,h,ox,oy});   // mt = lề trên (trước đây ghi nhầm vào s.t là đồng hồ)
+    const dpr=s.dv||(s.dv=LGP.dpr(s.c.mobile)),w=W+l+r,h=H+t+bt,fx=s.c.fx;
+    Object.assign(s,{W,H,l,r,mt:t,bt,w,h,ox,oy});
+    const fk=[w,h,dpr,l,t,ox,oy,fx.offsetLeft,fx.offsetTop].join();if(s.fk===fk)return;s.fk=fk;   // kích thước không đổi: giữ nguyên canvas + buffer lửa (không cấp phát lại)   // mt = lề trên (trước đây ghi nhầm vào s.t là đồng hồ)
     const mask="linear-gradient(transparent,#000 14%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 "+Math.min(14,l)+"px,#000 calc(100% - "+Math.min(14,r)+"px),transparent)";
     [[s.back,ox-l-fx.offsetLeft,oy-t-fx.offsetTop],[s.front,ox-l,oy-t]].forEach(([cv,x,y],i)=>{
       cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
       cv.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;max-width:none;pointer-events:none;-webkit-mask-image:${mask};-webkit-mask-composite:source-in;mask-image:${mask};mask-composite:intersect${i?";z-index:3":""}`;
       cv.getContext("2d").setTransform(dpr,0,0,dpr,l*dpr,t*dpr)});   // toạ độ vẽ: (0,0) = góc trên trái mặt thẻ
-    if(s.kind==="if"){const sc=s.c.mobile?3.4:3.2;s.sc=sc;s.gw=Math.ceil(w/sc);s.gh=Math.ceil(h/sc);s.buf.width=s.gw;s.buf.height=s.gh;s.img=s.buf.getContext("2d").createImageData(s.gw,s.gh)}
+    if(s.kind==="if"){const sc=(s.c.mobile?3.4:3.2)*(s.fq||(s.fq=LGP.fire()));s.sc=sc;s.gw=Math.ceil(w/sc);s.gh=Math.ceil(h/sc);s.buf.width=s.gw;s.buf.height=s.gh;s.img=s.buf.getContext("2d").createImageData(s.gw,s.gh)}
   }
   function add(c,kind){
     init();
@@ -2524,7 +2643,7 @@ const ITFX=(function(){
     // nhịp phát tán tàn lửa / tro
     if(!still){
       if(sus&&ph==="gap"){s.p.forEach(q=>{q.x+=(W/2-q.x)*Math.min(1,dt*16);q.y+=(H/2-q.y)*Math.min(1,dt*16)})}
-      else{const rate=(s.c.mobile?.55:1)*(sus?10+55*k:u<1.6?30:11)*dt;
+      else{const rate=(s.c.mobile?.55:1)*LGP.density()*(sus?10+55*k:u<1.6?30:11)*dt;
         for(let n=rate;n>0;n--)if(Math.random()<n){const ash=Math.random()<.22;spark(s,R(-10,W+10),sus&&k<.3?R(H*.88,H):R(H*.45,H+6),R(-24,24),R(-H*.55,-H*.16),R(.8,2),ash?R(2,4.2):R(.8,2.1),ash?2:0)}}
     }
     for(let i=s.p.length-1;i>=0;i--){const q=s.p[i];q.a+=dt;if(q.a>q.life){s.p.splice(i,1);continue}
@@ -3064,6 +3183,195 @@ const ITFX=(function(){
     f.restore();
     for(let i=v.ev.length-1;i>=0;i--)if(v.ev[i].a>=v.ev[i].dur)v.ev.splice(i,1);
   }
+  /* ===================== LỚP 4 — NÂNG CẤP TOÀN TIẾN TRÌNH: INFERNO + THUNDER =====================
+     Chạy SAU xFire2 / xStorm2 (xem draw()); không sửa drawFire, drawStorm, xFire, xStorm, fireV2, stormV2. Mọi trạng thái nằm trong s.x.v3 và được giải phóng cùng s.x ở drop().
+     Không timer / listener / DOM mới: dùng chung rAF của ITFX. Có try/catch + bộ đo chi phí (v.lite) để tự giảm mật độ nếu máy yếu.
+     Điểm khác với các lớp trước: cường độ I (0..1.35) là MỘT đại lượng liên tục, đi theo data-lg-phase trong suspense (1→5), vọt lên ở reveal rồi hạ dần về idle.
+     Mọi thành phần dưới đây đều được "mở khoá" dần theo I (ngưỡng riêng từng ngọn lửa / tia điện), nên pha 1 đã có chuyển động và mỗi pha dày hơn pha trước.
+     Trong suspense, mặt thẻ còn là phiến tối nên lớp này vẽ cả BÊN TRONG phiến (lò lửa / mạng plasma) lẫn lề ngoài; sang reveal/idle chỉ vẽ ngoài mép thẻ (outside) nên không che nhân vật.
+     Kỹ thuật tham khảo: pool hạt có giới hạn + 3 tầng sâu (tsParticles/PixelFX), cộng sáng nhiều tầng (Sprite Fusion), đường dẫn xoắn có z để chia trước/sau thẻ. */
+  const zsm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+  const ZPH=[.2,.36,.56,.78,1],ZPAL=[["110,8,80","235,50,24","255,150,50"],["190,26,44","255,112,28","255,226,150"]];
+  function zinit(s){const m=s.x.m;
+    return s.x.v3={st:null,m,I:.16,ru:9,dead:0,cost:0,lite:0,bt:0,fs:0,wd:0,pool:[],wp:[],wh:[],ev:[],fl:null,fi:null,nd:null,lk:null,ac:null,mk:null,hx:null,
+      n1:R(.1,.4),n2:R(.3,.9),n3:R(.1,.4),n4:R(.5,1),n5:R(.8,1.8)}}
+  function zclr(v){v.pool.length=0;v.wp.length=0;v.wh.length=0;v.ev.length=0;v.fs=0}
+  function zstate(s,v){if(v.st===s.st)return 0;const prev=v.st;v.st=s.st;
+    if(s.st==="is-revealing"){zclr(v);v.ru=0;return 1}
+    if(s.st==="is-idle"){if(!(prev==="is-revealing"&&v.ru>=1.3)){zclr(v);v.ru=9}}   // reveal chạy hết: tàn lửa / tia điện còn sót tiếp tục; skip: xoá sạch như các lớp khác
+    else{zclr(v);v.I=.16;v.ru=9}
+    return 0}
+  function zI(s,v,dt,idleT){const sus=s.st==="is-suspense",ph=s.c.el.dataset.lgPhase;let tg,r;
+    if(sus){tg=ph==="gap"?.3:ZPH[(+ph||1)-1];r=3.2}
+    else{v.ru+=dt;tg=idleT+(1.35-idleT)*Math.exp(-v.ru*1.5);r=v.ru<.25?18:4}
+    v.I+=(tg-v.I)*Math.min(1,dt*r);return v.I}
+  const zpush=(a,q,cap)=>{if(a.length>=cap)a.shift();a.push(q)};
+  /* ---------------- INFERNO lớp 4 ---------------- */
+  function zShape(g,bx,by,ux,uy,w,hh,cm,ct,al,pal){const px=-uy,py=ux;   // ngọn lửa 3 lớp lồng nhau; cm/ct = độ cong thân / ngọn
+    for(let j=0;j<3;j++){const f=[1,.64,.32][j],h=hh*[1,.78,.52][j],ww=w*f,tx=bx+ux*h+px*ct*h,ty=by+uy*h+py*ct*h,mx=bx+ux*h*.5+px*cm*h,my=by+uy*h*.5+py*cm*h;
+      g.fillStyle=`rgba(${pal[j]},${al*[.62,.85,1][j]})`;g.beginPath();g.moveTo(bx-px*ww,by-py*ww);
+      g.quadraticCurveTo(mx-px*ww*.6,my-py*ww*.6,tx,ty);g.quadraticCurveTo(mx+px*ww*.6,my+py*ww*.6,bx+px*ww,by+py*ww);g.closePath();g.fill()}}
+  function zFlInit(s){const n=s.x.m?15:30;   // nhiều kích cỡ: đa số nhỏ, ít ngọn to; mỗi ngọn có ngưỡng mở khoá thr riêng nên số ngọn tăng dần theo I
+    return Array.from({length:n},(_,i)=>{const big=Math.random()<.22;
+      return{u:upU(s),w:big?R(24,46):R(7,22),h:big?R(.65,1.15):R(.22,.75),sp:R(1.3,5.2),ph:R(0,TAU),ln:R(-1,1),cv:R(.4,1.4),thr:i<n*.25?R(0,.1):R(.1,.95),bk:big||Math.random()<.35?1:0,pal:Math.random()<.3?0:1}})}
+  function zFlames(s,v,g,back,I,sur,al0){const T=s.t,W=s.W;
+    for(const q of v.fl){if(!!q.bk!==back)continue;const vis=zsm(q.thr,q.thr+.2,I);if(vis<.03)continue;
+      const p=rr(s,q.u+.006*Math.sin(T*.4+q.ph),0),bx=p[0],by=p[1];let dx=p[2]*.45,dy=p[3]*.45-.9;const dl=Math.hypot(dx,dy);dx/=dl;dy/=dl;
+      const ang=Math.atan2(dy,dx)+(q.ln*(.5+.5*Math.sin(T*q.sp*.5+q.ph))+Math.sin(T*q.sp*1.7+q.ph*2)*.2+v.wd)*.5;let ux=Math.cos(ang),uy=Math.sin(ang);
+      let gn=1;for(const e of sur)gn+=e.k*Math.exp(-Math.pow(cdist(q.u,e.u)/.1,2));
+      const avail=Math.max(8,Math.min(by+s.mt-4,s.H*.55)),fl=.7+.3*Math.sin(T*q.sp+q.ph)*Math.sin(T*q.sp*.43+q.ph*1.9)+.1*Math.sin(T*q.sp*2.9+q.ph),
+        hh=Math.min(avail,avail*q.h*(.3+.7*Math.min(1,I))*fl*gn*vis);if(hh<5)continue;
+      const tx=bx+ux*hh,cx=Math.max(-s.l+3,Math.min(W+s.r-3,tx));if(cx!==tx){ux=(cx-bx)/hh;uy=-Math.sqrt(Math.max(.05,1-ux*ux))}
+      const cm=q.cv*.16*Math.sin(T*q.sp*.9+q.ph),ct=-cm*.8+q.cv*.07*Math.sin(T*q.sp*2.3+q.ph*1.7);
+      zShape(g,bx,by,ux,uy,q.w*(.6+.4*vis),hh,cm,ct,al0*vis,ZPAL[q.pal])}}
+  function zWhNew(s,v){return{u:upU(s),a:0,life:R(1.7,3.2),r0:R(10,22),Hw:R(.55,1)*Math.min(s.mt*.95,s.H*.5),dir:Math.random()<.5?1:-1,ph:R(0,TAU),
+    pt:Array.from({length:v.m?9:16},(_,i)=>({h:(i+R(0,1))/(v.m?9:16),th:R(0,TAU),om:R(5,9),rs:R(.8,1.2),vh:R(.22,.5)}))}}
+  function zWhirl(s,w,gf,gb){   // lốc xoáy lửa: hạt chạy xoắn quanh trục, phễu rộng dần lên trên; nửa gần (z>0) vẽ trước thẻ, nửa xa vẽ sau thẻ
+    const T=s.t,p=rr(s,w.u,0),bx=p[0],by=p[1],env=Math.pow(Math.sin(Math.PI*cl(w.a/w.life)),.6);if(env<.03||w.Hw<10)return;
+    glow(gb,bx,by-4,w.r0*2.2,`rgba(255,160,70,${.3*env})`,`rgba(255,60,20,${.12*env})`);
+    for(const q of w.pt){const h=(q.h+T*q.vh)%1,th=q.th+T*q.om*w.dir,rad=w.r0*(.3+.9*h)*q.rs,sw=Math.sin(T*1.3+w.ph+h*2.6)*w.Hw*.1*h,Y=by-h*w.Hw,
+        X=Math.max(-s.l+3,Math.min(s.W+s.r-3,bx+p[2]*h*w.Hw*.12+Math.sin(th)*rad+sw)),X2=Math.max(-s.l+3,Math.min(s.W+s.r-3,bx+p[2]*h*w.Hw*.12+Math.sin(th-.34*w.dir)*rad+sw)),z=Math.cos(th),
+        al=env*(.95-h*.55)*(.7+.3*z),g=z>0?gf:gb,col=h<.35?"255,236,170":h<.7?"255,140,40":"200,36,70";
+      line(g,[[X2,Y+1.5*Math.cos(th-.34*w.dir)],[X,Y]],(1.2+1.8*(1-h))*(.75+.35*z)*2.4,`rgba(${col},${.22*al})`);line(g,[[X2,Y+1.5*Math.cos(th-.34*w.dir)],[X,Y]],(1.2+1.8*(1-h))*(.75+.35*z),`rgba(${col},${al})`)}}
+  function zWpNew(s,v,p){if(v.wp.length>=(v.m?6:12))return;v.wp.push({x:p[0],y:p[1],vx:R(-14,14),vy:-R(s.H*.25,s.H*.7),a:0,life:R(1.1,2.3),ph:R(0,TAU),r:R(1.6,3.6),tr:[]})}
+  function zWisp(s,v,dt,g){   // dải lửa mảnh bốc lên theo đường cong (nhiễu xoáy), đầu sáng – đuôi nguội
+    const T=s.t,N=v.m?8:13;
+    for(let i=v.wp.length-1;i>=0;i--){const q=v.wp[i];q.a+=dt;if(q.a>=q.life){v.wp.splice(i,1);continue}
+      q.vx+=(Math.sin(q.y*.035+T*2.2+q.ph)*80-q.vx*1.2)*dt;q.vy-=s.H*.05*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.tr.unshift([q.x,q.y]);if(q.tr.length>N)q.tr.pop();
+      const w=q.a/q.life,al=Math.sin(Math.PI*w),n=q.tr.length;if(n<3)continue;
+      [[0,.4,1,"255,236,170",.9],[.35,.75,.65,"255,130,34",.6],[.7,1,.35,"200,30,56",.35]].forEach(([a,b,k,c,aa])=>line(g,q.tr.slice(Math.floor(a*(n-1)),Math.ceil(b*(n-1))+1),q.r*k*2,`rgba(${c},${aa*al})`))}}
+  function zEm(s,v,sus){const W=s.W,H=s.H,r=Math.random(),z=r<.5?0:r<.85?1:2,inside=sus&&Math.random()<.55,k=H/316;
+    zpush(v.pool,{k:0,z,x:inside?R(6,W-6):R(-s.l*.8,W+s.r*.8),y:inside?R(H*.45,H-4):R(-s.mt*.2,H+s.bt*.7),vx:R(-8,8),vy:-[R(6,16),R(18,45),R(40,100)][z]*k,a:0,life:[R(3,6),R(2,4),R(1.2,2.5)][z],r:[R(.7,1.3),R(1.2,2.2),R(2.2,3.6)][z],ph:R(0,TAU)},v.m?64:132)}
+  function zEmbers(s,v,dt,b,f,sus){   // 3 tầng sâu: xa (nhỏ, mờ, chậm — sau thẻ) / vừa / gần (to, sáng, nhanh — trước thẻ); k=1: tia lửa bắn
+    const T=s.t,W=s.W,H=s.H;
+    for(let i=v.pool.length-1;i>=0;i--){const q=v.pool[i];q.a+=dt;if(q.a>=q.life){v.pool.splice(i,1);continue}const w=q.a/q.life;
+      if(q.k===1){q.vx*=1-dt*1.6;q.vy=q.vy*(1-dt*1.6)-H*.18*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const face=!sus&&q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6,al=(1-w)*(face?.28:1),g=sus?b:f;
+        line(g,[[q.x,q.y],[q.x-q.vx*.04,q.y-q.vy*.04]],q.r*2.6,`rgba(255,80,20,${.28*al})`);line(g,[[q.x,q.y],[q.x-q.vx*.034,q.y-q.vy*.034]],q.r,`rgba(255,${230-120*w|0},${160-130*w|0},${al})`);continue}
+      q.vx+=(Math.sin(T*1.6+q.ph+q.y*.02)*22*(1+q.z)-q.vx*.8)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+      const face=!sus&&q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6,g=sus||q.z===0?b:f,al=Math.pow(Math.sin(Math.PI*w),.7)*(.55+.45*Math.sin(T*(7+q.z*3)+q.ph))*(q.z?1:.55)*(face&&g===f?.28:1);
+      g.fillStyle=`rgba(255,${70+30*q.z},24,${.2*al})`;g.beginPath();g.arc(q.x,q.y,q.r*3.2,0,TAU);g.fill();
+      g.fillStyle=`rgba(255,${160+50*(1-w)|0},${90+40*q.z},${.95*al})`;g.beginPath();g.arc(q.x,q.y,q.r*(1-w*.4),0,TAU);g.fill()}}
+  function zHaze(s,b,I){   // luồng khí nóng: dải mờ lượn sóng bốc lên, mỗi dải một nhịp
+    const W=s.W,H=s.H,T=s.t,n=s.x.m?3:5;b.lineCap="round";
+    for(let i=0;i<n;i++){const x0=W*(.08+i*.84/Math.max(1,n-1))+Math.sin(T*.35+i)*W*.04,al=.07*I*(.6+.4*Math.sin(T*.9+i*1.7)),P=[];
+      for(let j=0;j<=9;j++){const k=j/9;P.push([x0+Math.sin(j*.8+T*1.8+i*2)*(5+11*k),H*.1-k*(H*.1+s.mt*.85)])}
+      line(b,P,18,`rgba(255,120,50,${al*.5})`);line(b,P,6,`rgba(255,190,120,${al})`)}}
+  function zFurnace(s,v,b,I,dt){   // BÊN TRONG phiến thẻ khi còn ẩn: nền than hồng + lưỡi lửa mọc từ đáy + hai vòng xoáy ngược chiều + xung nhịp + loé lửa
+    const W=s.W,H=s.H,T=s.t,m=v.m;b.save();b.beginPath();rrect(b,1,1,W-2,H-2,17);b.clip();b.globalCompositeOperation="lighter";b.lineCap="round";
+    glow(b,W/2,H*1.04,W*(.5+.35*I),`rgba(255,96,20,${.14+.34*I})`,`rgba(160,14,64,${.08+.18*I})`);
+    for(const q of v.fi){const vis=zsm(q.thr,q.thr+.25,I*1.05);if(vis<.03)continue;
+      const fl=.72+.28*Math.sin(T*q.sp+q.ph)*Math.sin(T*q.sp*.47+q.ph*1.7)+.08*Math.sin(T*q.sp*3.1+q.ph),hh=H*(.12+.6*I)*q.h*fl*vis,lean=.28*Math.sin(T*q.sp*.6+q.ph)+.12*v.wd,ux=Math.sin(lean),uy=-Math.cos(lean);
+      zShape(b,q.x*W,H+2,ux,uy,W*q.w*(.55+.45*vis),hh,q.cv*.14*Math.sin(T*q.sp*.9+q.ph),-.08*q.cv*Math.sin(T*q.sp*2.1+q.ph),.42,ZPAL[q.pal])}
+    for(let k=0;k<2;k++){const dir=k?1:-1,n=m?9:16;   // vòng xoáy: hạt chạy theo quỹ đạo elip co giãn
+      for(let i=0;i<n;i++){const f=i/n,r=.14+.8*((f+T*.08*(1+I)*(k?1:.7))%1),th=T*(1.4+1.3*I)*dir+f*TAU*(k?1:1.7),a=.5*I*Math.pow(1-r,.5)*Math.sin(Math.PI*r),
+          X=r*W*.5,Y=r*H*.5*.9,c=`255,${120+80*(1-r)|0},50`,P=[[W/2+Math.cos(th-.38*dir)*X,H*.55+Math.sin(th-.38*dir)*Y],[W/2+Math.cos(th)*X,H*.55+Math.sin(th)*Y]];
+        line(b,P,3.2*(1-r)+1,`rgba(${c},${.25*a})`);line(b,P,1.2+1.4*(1-r),`rgba(${c},${a})`)}}
+    for(let i=v.ev.length-1;i>=0;i--){const e=v.ev[i];if(e.t==="pu"){const r=e.a/e.dur,ee=out(r),P=[];for(let n=0;n<=28;n++){const a=n/28*TAU,j=1+(n%2?.03:-.02)*(1-r);P.push([W/2+Math.cos(a)*W*.56*ee*j,H*.55+Math.sin(a)*H*.56*ee*j])}
+        line(b,P,7*(1-r)+1,`rgba(255,100,30,${.2*(1-r)*(.4+.6*I)})`);line(b,P,1.6*(1-r)+.5,`rgba(255,200,120,${.5*(1-r)*(.4+.6*I)})`)}
+      else if(e.t==="fa"){const r=e.a/e.dur,al=Math.sin(Math.PI*r);glow(b,e.x,e.y,W*.36*e.s,`rgba(255,215,140,${.5*al})`,`rgba(255,80,20,${.22*al})`)}}
+    b.restore()}
+  function zFire(s,dt,b,f,x,v){
+    if(!s.W)return;
+    const W=s.W,H=s.H,T=s.t,m=x.m,lt=v.lite?.55:1,sus=s.st==="is-suspense",ph=s.c.el.dataset.lgPhase,gap=sus&&ph==="gap",rv=zstate(s,v);
+    if(gap)return;   // nín thở: lớp này im lặng như các lớp trước
+    const I=zI(s,v,dt,.52+.06*Math.sin(T*.8)),A=Math.min(1,.3+.8*I);v.wd=.5*Math.sin(T*.37)+.3*Math.sin(T*.91+1.3);
+    if(!v.fl){v.fl=zFlInit(s);v.fi=Array.from({length:m?6:11},()=>({x:R(.04,.96),w:R(.05,.14),h:R(.35,1),sp:R(1.5,4.2),ph:R(0,TAU),cv:R(.4,1.3),thr:R(0,.9),pal:Math.random()<.4?0:1}))}
+    if(rv){for(let i=0;i<(m?2:3);i++)v.wh.push(zWhNew(s,v));for(let i=0;i<(m?10:18);i++)zWpNew(s,v,rr(s,upU(s),0));   // lúc thẻ lộ diện: lốc xoáy + dải lửa + tia lửa bắn đồng loạt
+      for(let i=0;i<(m?24:48);i++){const p=rr(s,upU(s),0),a=Math.atan2(p[3],p[2])+R(-.9,.9),sp=W*R(.4,1.2);zpush(v.pool,{k:1,z:1,x:p[0],y:p[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-W*.2,a:0,life:R(.6,1.4),r:R(.9,1.9),ph:0},m?64:132)}
+      v.ev.push({t:"sg",u:upU(s),k:1.2,a:0,dur:1.1},{t:"sg",u:upU(s),k:1,a:0,dur:.9})}
+    // lịch ngẫu nhiên, tốc độ theo I: bùng cục bộ / lốc xoáy / dải lửa / hạt / xung nhịp / loé
+    v.n1-=dt*(.5+I*1.4);if(v.n1<=0){v.ev.push({t:"sg",u:upU(s),k:R(.5,1.1),a:0,dur:R(.6,1.2)});v.n1=R(.7,2)}
+    v.n2-=dt*(.3+I);if(v.n2<=0){if(v.wh.length<(m?1:3)&&I>.26)v.wh.push(zWhNew(s,v));v.n2=R(1,2.6)}
+    for(let n=dt*(m?2.4:5)*I*lt;n>0;n--)if(Math.random()<n)zWpNew(s,v,rr(s,upU(s),0));
+    for(let n=dt*I*lt*(m?18:40);n>0;n--)if(Math.random()<n)zEm(s,v,sus);
+    if(sus){v.n4-=dt*(.8+2*I);if(v.n4<=0){v.ev.push({t:"pu",a:0,dur:.75});if(I>.3&&x.ev.length<7)x.ev.push({t:"rg",a:0,dur:.9,c:"255,120,40",c2:"255,200,120",w:6+8*I,al:.1+.14*I});v.n4=R(.9,1.6)}
+      v.n5-=dt*(.5+I*1.6);if(v.n5<=0){v.ev.push({t:"fa",a:0,dur:.35,x:R(.15,.85)*W,y:R(.3,.9)*H,s:R(.5,1)});
+        for(let i=0;i<Math.round(10*(m?.55:1));i++){const a=R(0,TAU),sp=W*R(.2,.7);zpush(v.pool,{k:1,z:1,x:W/2,y:H*.6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-W*.2,a:0,life:R(.5,1.1),r:R(.8,1.6),ph:0},m?64:132)}v.n5=R(.8,2.2)/(.4+I)}}
+    for(const e of v.ev)e.a+=dt;for(let i=v.ev.length-1;i>=0;i--)if(v.ev[i].a>=v.ev[i].dur)v.ev.splice(i,1);
+    for(let i=v.wh.length-1;i>=0;i--){v.wh[i].a+=dt;if(v.wh[i].a>=v.wh[i].life)v.wh.splice(i,1)}
+    const sur=v.ev.filter(e=>e.t==="sg").map(e=>({u:e.u,k:e.k*Math.sin(Math.PI*cl(e.a/e.dur))}));
+    // ===== LỚP SAU =====
+    b.save();b.globalCompositeOperation="lighter";b.lineCap="round";b.lineJoin="round";
+    glow(b,W/2,H*.3,W*.95,`rgba(255,84,24,${.05+.12*I})`,`rgba(150,20,70,${.03+.07*I})`);   // ánh đỏ cam lan ra từ pha 1
+    zHaze(s,b,I);
+    if(sus)zFurnace(s,v,b,I,dt);
+    zFlames(s,v,b,true,I,sur,.5*A);
+    b.restore();
+    // ===== LỚP TRƯỚC (chỉ ngoài viền thẻ) =====
+    f.save();outside(f,s);f.globalCompositeOperation="lighter";f.lineCap="round";f.lineJoin="round";
+    zFlames(s,v,f,false,I,sur,.55*A);
+    v.wh.forEach(w=>zWhirl(s,w,f,b));
+    zWisp(s,v,dt,f);
+    f.restore();
+    b.save();b.globalCompositeOperation="lighter";f.save();outside(f,s);f.globalCompositeOperation="lighter";zEmbers(s,v,dt,b,f,sus);f.restore();b.restore();
+  }
+  /* ---------------- THUNDER lớp 4 ---------------- */
+  function zBeads(g,L,dt,al){if(!L.P||L.P.length<2)return;   // hạt điện chạy dọc tia sét
+    for(const o of L.bd){o.p+=o.v*dt;if(o.p>1)o.p-=1;const q=o.p*(L.P.length-1),i=Math.min(L.P.length-2,q|0),k=q-i,A=L.P[i],B=L.P[i+1],px=A[0]+(B[0]-A[0])*k,py=A[1]+(B[1]-A[1])*k;
+      g.fillStyle=`rgba(120,170,255,${.3*al})`;g.beginPath();g.arc(px,py,3.6,0,TAU);g.fill();g.fillStyle=`rgba(235,245,255,${al})`;g.beginPath();g.arc(px,py,1.5,0,TAU);g.fill()}}
+  const zLk=(a,b,ch)=>({a,b,ch,ttl:R(0,.15),P:null,bd:[{p:Math.random(),v:R(1.2,3)},{p:Math.random(),v:R(1.2,3)}]});
+  function zLkStep(L,A,B,on,dt,disp){L.ttl-=dt;if(L.ttl>0)return;
+    if(Math.random()<on){L.P=zig(A[0],A[1],B[0],B[1],Math.hypot(B[0]-A[0],B[1]-A[1])*disp,4);L.ttl=R(.05,.17)}else{L.P=null;L.ttl=R(.04,.22)}}
+  function zInterior(s,v,x,f,I,dt,pulse){   // BÊN TRONG phiến thẻ khi còn ẩn: mạng plasma — các nút trôi, tia nối nút, hạt điện chạy dọc tia, tia nối viền, phóng điện lớn xen tia ngắn
+    const W=s.W,H=s.H,T=s.t,m=v.m;f.save();f.beginPath();rrect(f,1,1,W-2,H-2,17);f.clip();f.globalCompositeOperation="lighter";f.lineJoin="round";f.lineCap="round";
+    glow(f,W/2,H/2,Math.max(W,H)*(.55+.2*I),`rgba(80,130,255,${.12+.3*I*pulse})`,`rgba(40,50,200,${.06+.12*I})`);
+    const n=Math.min(v.nd.length,4+Math.round(I*(m?1.4:4.2))),N=v.nd.slice(0,n).map(q=>[Math.max(10,Math.min(W-10,W*(.5+q.ax*Math.sin(T*q.fx+q.ph)*1.2))),Math.max(10,Math.min(H-10,H*(.5+q.ay*Math.sin(T*q.fy+q.ph*1.3)*1.2)))]);
+    // điện trường: vòng nét đứt quanh nút chính, quay ngược chiều
+    if(N[0]){const r=Math.min(W,H)*(.14+.26*I);for(let i=0;i<2;i++){f.setLineDash([12,9]);f.lineDashOffset=-T*(i?-1:1)*(24+40*I);f.lineWidth=1+I;f.strokeStyle=`rgba(120,170,255,${(.08+.22*I)*(i?.6:1)})`;f.beginPath();f.ellipse(N[0][0],N[0][1],r*(1+i*.55),r*(1+i*.55)*.8,T*.3*(i?-1:1),0,TAU);f.stroke();f.setLineDash([])}}
+    for(const L of v.lk){if(L.a>=n||L.b>=n||(L.ch&&v.lite))continue;zLkStep(L,N[L.a],N[L.b],(L.ch?.65:1)*(.45+.55*I),dt,.1+.08*Math.random());
+      if(L.P){bolt(f,L.P,1.2+1.3*I,.7+.3*I);zBeads(f,L,dt,.95)}}
+    N.forEach((p,i)=>{const e=.5+.5*Math.sin(T*(5+i)+i*2);glow(f,p[0],p[1],5+9*I*(.5+.5*pulse)+3*e,`rgba(235,245,255,${.5+.4*e})`,`rgba(110,160,255,${.25+.2*I})`)});
+    for(let i=v.ev.length-1;i>=0;i--){const e=v.ev[i];
+      if(e.t==="gr"){const al=1-cl(e.a/e.dur);bolt(f,e.P,.8+.8*I,al)}
+      else if(e.t==="bd"){const al=1-cl(e.a/e.dur);strike(f,e.B,1.6+1.6*I,al,1);f.fillStyle=`rgba(170,200,255,${.16*al})`;f.fillRect(0,0,W,H);glow(f,e.hx,e.hy,W*.3,`rgba(235,245,255,${.7*al})`,`rgba(80,120,255,${.25*al})`)}}
+    f.restore()}
+  function zStorm(s,dt,b,f,x,v){
+    if(!s.W)return;
+    const W=s.W,H=s.H,T=s.t,m=x.m,lt=v.lite?.55:1,sus=s.st==="is-suspense",ph=s.c.el.dataset.lgPhase,gap=sus&&ph==="gap",rv=zstate(s,v);
+    if(gap)return;   // nín thở: mọi điện tích co về một điểm (xem drawStorm), lớp này im lặng
+    const I=zI(s,v,dt,.3+.42*stormQ(s)),rev=s.st==="is-revealing";
+    if(!v.nd){v.nd=Array.from({length:m?5:8},()=>({ax:R(.12,.4),ay:R(.12,.38),fx:R(.3,.9),fy:R(.3,.9),ph:R(0,TAU)}));
+      v.lk=[];for(let i=0;i<v.nd.length;i++){v.lk.push(zLk(i,(i+1)%v.nd.length,0));v.lk.push(zLk(i,(i+2)%v.nd.length,1))}
+      const K=m?5:8;v.ac=Array.from({length:K},(_,i)=>({u:i/K+R(-.03,.03),o:R(8,30),ph:R(0,TAU)}));
+      v.mk=[];for(let i=0;i<K;i++){v.mk.push(Object.assign(zLk(i,(i+1)%K,0),{g:0}));v.mk.push(Object.assign(zLk(i,i,0),{g:1}))}
+      v.hx=Array.from({length:m?1:2},(_,i)=>({u:R(0,1),dir:i?-1:1,v:R(.04,.09),len:R(.2,.34),o0:R(10,22),amp:R(5,11),kk:R(14,26),w:R(.6,1.2),P1:null,P2:null,t:0}))}
+    if(rv){v.fs=1;for(let i=0;i<(m?14:30);i++){const p=rr(s,R(0,1),0),a=Math.atan2(p[3],p[2])+R(-1,1),sp=W*R(.3,.9);zpush(v.pool,{t:"sp",x:p[0],y:p[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:0,life:R(.3,.8),r:R(.8,1.7)},m?60:120)}}
+    const b0=Math.floor(v.bt);v.bt+=dt*(1.1+4.6*I);const pulse=Math.pow(.5+.5*Math.sin(v.bt*TAU),3);
+    if(!rev&&Math.floor(v.bt)>b0&&I>.3&&x.ev.length<7)x.ev.push({t:"er",a:0,dur:.5,c:"70,110,255",c2:"190,220,255",w:6+7*I,al:.14+.3*I});   // mỗi nhịp tích điện: một xung điện trường lan ra quanh thẻ
+    v.fs*=Math.exp(-dt*2.4);
+    // lịch ngẫu nhiên (tia nối viền, phóng điện lớn bên trong, hạt điện)
+    if(sus){v.n3-=dt*(1+I*1.8);if(v.n3<=0){const u=R(0,1),p=rr(s,u,-3),k=Math.floor(R(0,Math.max(1,Math.min(v.nd.length,4+Math.round(I*(m?1.4:4.2)))))),q=[W*(.5+v.nd[k].ax*Math.sin(T*v.nd[k].fx+v.nd[k].ph)*1.2),H*(.5+v.nd[k].ay*Math.sin(T*v.nd[k].fy+v.nd[k].ph*1.3)*1.2)];
+        if(v.ev.length<12)v.ev.push({t:"gr",a:0,dur:R(.06,.14),P:zig(p[0],p[1],q[0],q[1],Math.hypot(q[0]-p[0],q[1]-p[1])*.12,4)});v.n3=R(.07,.3)}
+      v.n5-=dt*(I>.3?.6+I:0);if(v.n5<=0){const p=rr(s,R(0,1),-3),hx=W*R(.25,.75),hy=H*R(.3,.7);
+        if(v.ev.length<12)v.ev.push({t:"bd",a:0,dur:.17,hx,hy,B:tree(p[0],p[1],hx,hy,Math.hypot(hx-p[0],hy-p[1])*.09,m?2:4)});v.n5=R(.6,1.4)}}
+    for(let n=dt*(.25+I)*lt*(m?18:40);n>0;n--)if(Math.random()<n){const inside=sus&&Math.random()<.6;zpush(v.pool,{t:"mo",x:inside?R(6,W-6):R(-s.l*.8,W+s.r*.8),y:inside?R(6,H-6):R(-s.mt*.8,H+s.bt*.8),vx:R(-14,14),vy:R(-14,14),a:0,life:R(.4,1.2),r:R(.8,1.8)},m?60:120)}
+    for(const e of v.ev)e.a+=dt;for(let i=v.ev.length-1;i>=0;i--)if(v.ev[i].a>=v.ev[i].dur)v.ev.splice(i,1);
+    // ===== BÊN TRONG (chỉ khi thẻ còn ẩn) =====
+    if(sus)zInterior(s,v,x,f,I,dt,pulse);
+    // ===== LỀ NGOÀI: mạng hồ quang nối nhiều điểm + dòng điện xoắn đan xen =====
+    f.save();outside(f,s);f.globalCompositeOperation="lighter";f.lineJoin="round";f.lineCap="round";
+    const AP=v.ac.map(a=>{const u=(a.u+.012*Math.sin(T*.5+a.ph)+1)%1,p0=rr(s,u,0),o=Math.max(2,Math.min(a.o*(.6+.4*I),mrg(s,p0[2],p0[3])*.8));return{p:rr(s,u,o),b:p0}}),
+      on=Math.min(1,(.35+.6*I)*(rev?1.1:1)+v.fs*.6);
+    for(const L of v.mk){if(L.g?false:(L.ch&&v.lite))continue;const A=AP[L.a],B=L.g?{p:A.b}:AP[L.b];zLkStep(L,A.p,B.p,L.g?on*.7:on,dt,L.g?.12:.13);
+      if(L.P){bolt(f,L.P,.8+.9*I+.8*v.fs,.5+.5*I);zBeads(f,L,dt,.9);if(!L.g)glow(f,A.p[0],A.p[1],5+5*I,`rgba(225,240,255,.45)`,`rgba(80,120,255,.12)`)}}
+    for(const q of v.hx){if(v.lite&&q!==v.hx[0])continue;q.u=(q.u+q.dir*q.v*dt+1)%1;q.t-=dt;
+      if(q.t<=0||!q.P1){q.t=.06;const N=m?16:24,P1=[],P2=[];for(let i=0;i<=N;i++){const k=i/N,th=q.kk*k-T*4*q.w,env=Math.sin(Math.PI*k),j=(.5+I)*.6,uu=q.u+q.dir*k*q.len,p0=rr(s,uu,0),lim=mrg(s,p0[2],p0[3])*.8,
+          oa=Math.max(1.5,Math.min(lim,q.o0*(.7+.3*I)+q.amp*env*Math.sin(th))),ob=Math.max(1.5,Math.min(lim,q.o0*(.7+.3*I)-q.amp*env*Math.sin(th))),pa=rr(s,uu,oa),pb=rr(s,uu,ob);
+          P1.push([pa[0]+R(-j,j),pa[1]+R(-j,j)]);P2.push([pb[0]+R(-j,j),pb[1]+R(-j,j)])}q.P1=P1;q.P2=P2}
+      const a=(.3+.6*I)*(rev?1.1:1);bolt(f,q.P1,.9+.4*I,a);bolt(f,q.P2,.9+.4*I,a*.9);
+      for(let i=2;i<q.P1.length-2;i++){const d1=q.P1[i],d2=q.P2[i];if(Math.hypot(d1[0]-d2[0],d1[1]-d2[1])<4)glow(f,d1[0],d1[1],6+4*I,"rgba(235,245,255,.6)","rgba(90,130,255,.15)")}}   // chỗ hai dòng đan nhau sáng lên
+    // hạt điện / tia bắn
+    for(let i=v.pool.length-1;i>=0;i--){const q=v.pool[i];q.a+=dt;if(q.a>=q.life){v.pool.splice(i,1);continue}const w=q.a/q.life;
+      if(q.t==="sp"){q.vy+=H*1.6*dt;q.vx*=1-dt*1.5;q.x+=q.vx*dt;q.y+=q.vy*dt;const face=!sus&&q.x>6&&q.x<W-6&&q.y>6&&q.y<H-6,al=(1-w)*(face?.3:1);
+        line(f,[[q.x,q.y],[q.x-q.vx*.03,q.y-q.vy*.03]],q.r*2.4,`rgba(90,140,255,${.3*al})`);line(f,[[q.x,q.y],[q.x-q.vx*.03,q.y-q.vy*.03]],q.r,q.r>1.3?`rgba(255,255,255,${al})`:`rgba(150,200,255,${al})`)}
+      else{q.vx+=R(-90,90)*dt;q.vy+=R(-90,90)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const al=Math.pow(Math.sin(Math.PI*w),1.4);
+        f.fillStyle=`rgba(150,195,255,${.25*al})`;f.beginPath();f.arc(q.x,q.y,q.r*3,0,TAU);f.fill();f.fillStyle=`rgba(240,248,255,${al})`;f.beginPath();f.arc(q.x,q.y,q.r,0,TAU);f.fill()}}
+    f.restore();
+  }
+  const timed3=fn=>(s,dt,b,f)=>{const x=s.x||xinit(s),v=x.v3||zinit(s);if(v.dead)return;const t0=performance.now();
+    try{fn(s,dt,b,f,x,v)}catch(e){v.dead=1;console.error("ITFX lớp 4:",e)}   // lỗi ở lớp bổ sung không được làm chết vòng rAF của hai hiệu ứng gốc
+    const c=performance.now()-t0,lim=x.m?3.4:5.5;v.cost+=(c-v.cost)*.1;v.lite=v.cost>lim?1:v.cost<lim*.55?0:v.lite};
+  const xFire3=timed3(zFire),xStorm3=timed3(zStorm);
   const xFire2=timed(fireV2),xStorm2=timed(stormV2);
   function draw(s,dt){
     const cc=s.c.el.querySelector(".cc");if(cc&&(cc.offsetWidth!==s.W||cc.offsetHeight!==s.H||cc.offsetTop!==s.oy))fit(s);   // thẻ đổi kích thước khi nội dung hiện ra
@@ -3074,11 +3382,13 @@ const ITFX=(function(){
     (s.kind==="if"?drawFire:drawStorm)(s,dt,b,f);
     if(!lgRed())(s.kind==="if"?xFire:xStorm)(s,dt,b,f);   // lớp phụ nâng cấp (xem khối NÂNG CẤP LỚP PHỤ)
     if(!lgRed())(s.kind==="if"?xFire2:xStorm2)(s,dt,b,f);   // đợt bổ sung lớp 3 (xem khối ĐỢT BỔ SUNG LỚP 3); cùng điều kiện giảm chuyển động
+    if(!lgRed())(s.kind==="if"?xFire3:xStorm3)(s,dt,b,f);   // lớp 4: nâng cấp toàn tiến trình (xem khối LỚP 4); cùng điều kiện giảm chuyển động
   }
   [["if-fire","lgx-inferno","if"],["tf-storm","lgx-thunder","tf"]].forEach(([name,variant,kind])=>
     FX.register({name,rarities:["legendary"],variant,mount:c=>add(c,kind),enter:state,unmount:drop}));
-  return{count:()=>live.size,running:()=>!!raf};
+  return{count:()=>live.size,running:()=>!!raf,warm:[()=>init()]};
 })();
+LGP.warm([].concat(DCFX.warm,PXFX.warm,ITFX.warm));
 lgVar("if-enter","lgx-inferno",null,lgCls("fx-if-enter"));
 lgVar("tf-enter","lgx-thunder",null,lgCls("fx-tf-enter"));
 FX.skipFor("lgx-inferno",LG_SHARED).skipFor("lgx-thunder",LG_SHARED);
@@ -3087,10 +3397,75 @@ FX.register({name:"lg-foil",rarities:["legendary"],mount(c){c.el.classList.add("
   unmount(c){lgStopT(c);c.el.classList.remove("fx-lg-foil","lg-foil-go")}});
 /* ===== CẦU NỐI VỚI GACHA/GAME (giữ nguyên tên G.play / G.clear) ===== */
 function clear(s){FX.cancel(s)}
+/* ===== LIMIT BREAKER (rarity bí mật trên Legendary) =====
+   Chạy SAU khi hiệu ứng Legendary đã về is-idle (qua onDone của G.play). Không đụng module/timing Legendary.
+   Pha: charge → strike → crack → break → reveal → idle. Mọi timer/DOM/listener gỡ ở settle/abort (abort gắn vào sự kiện "cancel" của AyCFX).
+   Skip (Space/skipAll) nhảy thẳng tới trạng thái idle; Gacha Effects OFF / giảm chuyển động: không chạy chuỗi, chỉ đổi nhãn/tách đôi tĩnh. */
+const LBX=(function(){
+  const S={},R=(a,b)=>a+Math.random()*(b-a),RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,MB=()=>matchMedia("(max-width:620px)").matches;
+  const PH=[["charge",1100],["strike",500],["crack",950],["break",750],["reveal",1900]];
+  const CUT=[[52,0],[47,14],[55,29],[46,47],[56,63],[48,80],[53,100]];   // đường cắt dọc zíc-zắc (% rộng, % cao): dùng chung cho clip-path 2 nửa và vết nứt chính
+  const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
+  const badge=r=>r&&r.querySelectorAll(".rb").forEach(b=>{b.className="rb rb-limitbreaker";b.textContent=LABEL.limitbreaker});
+  const zig=(x0,y0,x1,y1,j,n)=>{let p="M"+x0+" "+y0;for(let i=1;i<n;i++){const k=i/n;p+="L"+Math.round(x0+(x1-x0)*k+R(-j,j))+" "+Math.round(y0+(y1-y0)*k+R(-j/3,j/3))}return p+"L"+x1+" "+y1};
+  let ww=false;const onR=()=>Object.keys(S).forEach(k=>{if(S[k]&&!S[k].fin)settle(S[k])});
+  const watch=()=>{if(!ww){ww=true;addEventListener("resize",onR)}};
+  const unwatch=()=>{if(ww&&!Object.keys(S).some(k=>S[k]&&!S[k].fin)){ww=false;removeEventListener("resize",onR)}};
+  function stage(st){if(st.sg)return;const cc=st.el.querySelector(".cc"),w=cc.offsetWidth,h=cc.offsetHeight;st.w=w;st.h=h;
+    st.el.style.setProperty("--lbS",Math.round(Math.max(w,h)*(MB()?1.45:1.7))+"px");
+    st.sg=mk("div","lb-stage");st.sg.style.setProperty("--bf",Math.min(62,Math.max(22,w*.24))+"px");st.el.appendChild(st.sg)}
+  function overlay(st){const r=st.el.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx=r.left+r.width/2,ty=r.top+r.height*.38;let g="";
+    for(let v=0;v<3;v++){const x0=Math.round(cx+R(-60,60));let d=zig(x0,-10,Math.round(cx+R(-8,8)),Math.round(ty),70,11);
+      for(let b=0;b<4;b++){const k=R(.2,.85),bx=Math.round(x0+(cx-x0)*k+R(-30,30)),by=Math.round(-10+(ty+10)*k);d+=zig(bx,by,Math.round(bx+R(-120,120)),Math.round(by+R(50,140)),40,5)}
+      g+='<g class="bv bv'+v+'"><path class="bw" d="'+d+'"/><path class="bc" d="'+d+'"/></g>'}
+    st.fs=mk("div","lb-fs",'<i class="dm"></i><i class="fl"></i><svg class="lb-bolt" viewBox="0 0 '+W+" "+H+'" preserveAspectRatio="none">'+g+"</svg>");
+    st.fs.dataset.p="charge";[["--cx",cx],["--cy",r.top+r.height/2],["--rx",r.width*.95],["--ry",r.height*.85]].forEach(a=>st.fs.style.setProperty(a[0],a[1]+"px"));
+    document.body.appendChild(st.fs)}
+  function cracks(st){const w=st.w,h=st.h,P=CUT.map(a=>[Math.round(a[0]*w/100),Math.round(a[1]*h/100)]);
+    let g="",paths=[["m",0,"M"+P.map(p=>p.join(" ")).join("L")]];
+    for(let i=0;i<7;i++){const p=P[1+Math.floor(Math.random()*5)],a=R(0,6.28),l=R(.18,.34)*w;paths.push(["",i*70,zig(p[0],p[1],Math.round(p[0]+Math.cos(a)*l),Math.round(p[1]+Math.sin(a)*l),9,5)])}
+    paths.forEach(p=>{g+='<path class="cg" style="--dl:'+p[1]+'ms" d="'+p[2]+'"/><path class="k '+p[0]+'" style="--dl:'+p[1]+'ms" d="'+p[2]+'"/>'});
+    const s=mk("div","",'<svg class="lb-ck" viewBox="0 0 '+w+" "+h+'">'+g+"</svg>");st.tr.appendChild(s.firstChild);
+    st.tr.querySelectorAll(".lb-ck path").forEach(p=>p.style.setProperty("--L",Math.ceil(p.getTotalLength())))}
+  function halves(st,quick){if(st.hv){return}stage(st);const cc=st.el.querySelector(".cc"),L=CUT.map(a=>a[0]+"% "+a[1]+"%");
+    const lp="polygon(0 0,"+L.join(",")+",0 100%)",rp="polygon(100% 0,100% 100%,"+L.slice().reverse().join(",")+")";
+    st.bk=mk("div","lb-back");st.sg.appendChild(st.bk);
+    st.hv=["l","r"].map((k,i)=>{const h=cc.cloneNode(true);h.removeAttribute("id");h.classList.add("lb-half","lb-"+k);h.style.clipPath=i?rp:lp;if(quick)h.style.transition="none";st.sg.appendChild(h);return h});
+    st.el.classList.add("lb-on");if(!quick)void st.sg.offsetWidth;st.el.classList.add("lb-go")}
+  function aura(st){if(st.au)return;stage(st);let p="";for(let i=0,n=MB()?5:9;i<n;i++)p+='<b style="--x:'+R(-40,40).toFixed(0)+'%;--d:'+R(0,3).toFixed(1)+"s;--t:"+R(2.6,4.4).toFixed(1)+"s;--z:"+R(3,6).toFixed(1)+'px"></b>';
+    st.au=mk("div","lb-aura",'<i class="a4"></i><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="rg"></i><i class="rg r2"></i><div class="pt">'+p+"</div>");st.el.appendChild(st.au)}
+  function enter(st,n){const el=st.el,p=PH[n][0];el.dataset.lb=p;
+    if(p==="charge"){el.classList.add("lb-lift");stage(st);let sp="";for(let i=0;i<(MB()?5:8);i++)sp+='<u style="--x:'+R(-45,45).toFixed(0)+'%;--d:'+R(0,.5).toFixed(2)+'s"></u>';
+      st.tr=mk("div","lb-tr",'<i class="ch"></i>'+sp);st.sg.appendChild(st.tr);overlay(st)}
+    else if(p==="strike"){st.fs.dataset.p="strike";el.classList.add("lb-shake");st.tr.appendChild(mk("i","sw"))}
+    else if(p==="crack"){st.fs.dataset.p="crack";cracks(st)}
+    else if(p==="break"){st.fs.dataset.p="break";halves(st)}
+    else if(p==="reveal"){st.fs.dataset.p="out";badge(st.sg);badge(el.querySelector(".cc"));aura(st);st.tr.appendChild(mk("div","lb-ban","<b>LIMIT</b><b>BREAKER</b>"));el.classList.add("lb-rev")}}
+  function settle(st){if(st.fin)return;st.fin=true;st.tm.forEach(clearTimeout);st.tm=[];
+    halves(st,true);badge(st.sg);badge(st.el.querySelector(".cc"));aura(st);
+    [st.tr,st.fs].forEach(x=>x&&x.remove());st.tr=st.fs=null;
+    st.el.classList.remove("lb-lift","lb-shake");st.el.classList.add("lb-on","lb-rev","lb-go");st.el.dataset.lb="idle";
+    delete LBM[st.s];unwatch();const d=st.done;st.done=null;if(d)d()}
+  function abort(s){const st=S[s];delete LBM[s];if(!st)return;st.fin=true;st.tm.forEach(clearTimeout);st.done=null;
+    [st.tr,st.fs,st.sg,st.au].forEach(x=>x&&x.remove());["lb-lift","lb-shake","lb-on","lb-rev","lb-go"].forEach(c=>st.el.classList.remove(c));delete st.el.dataset.lb;delete S[s];unwatch()}
+  function run(s,c,done){abort(s);const el=$("c"+s);
+    if(!FX.isEnabled()||!el||!el.querySelector(".cc")){delete LBM[s];if(el)badge(el);if(done)done();return}   // Effects OFF: hiện thẳng nhãn Limit Breaker
+    const st=S[s]={s,el,done,tm:[],fin:false};
+    if(RM()){settle(st);return}
+    watch();let i=0;const go=()=>{if(st.fin)return;enter(st,i);const d=PH[i][1];i++;st.tm.push(setTimeout(i<PH.length?go:()=>settle(st),d))};go()}
+  FX.on((ev,d)=>{
+    if(ev==="cancel")abort(d.side);
+    else if(ev==="toggle"&&!d.on)Object.keys(S).forEach(k=>{const st=S[k],e=st.el,dn=st.done;st.done=null;abort(k);badge(e);if(dn)dn()})});
+  const _sk=FX.skip;FX.skip=s=>{const st=S[s],was=!!(st&&!st.fin);_sk(s);if(was)settle(S[s])};   // Space/skipAll: bỏ qua cả chuỗi Limit Breaker nếu nó đang chạy
+  return{run,skip:s=>{const st=S[s];if(st&&!st.fin)settle(st)},active:s=>!!(S[s]&&!S[s].fin)};
+})();
+
 function play(s,c,done){
-  FX.play(s,{rarity:rarityOf(c),
+  const lbc=isLB(c)&&!c.fakeRarity;   // Limit Breaker: chạy ĐÚNG hiệu ứng Legendary, sau khi nó kết thúc mới tới chuỗi sét/vỡ thẻ
+  FX.play(s,{rarity:lbc?"legendary":rarityOf(c),
     onStart:el=>{shell(el).innerHTML='<div class="em">❔</div><div class="se">Đang triệu hồi…</div>'},
-    onReveal:()=>card(s,c),onDone:done});
+    onReveal:()=>card(s,c),onDone:lbc?()=>LBX.run(s,c,done):done});
+  if(lbc&&FX.isEnabled())LBM[s]=c.n;   // đặt SAU FX.play (play tự cancel → abort xóa mặt nạ cũ); card() đầu tiên vẫn hiện Legendary
 }
 /* ===== REVERSE MODE — chỉ số hiệu lực =====
    Không bao giờ ghi vào c.s: giá trị đảo được tính động mỗi lần đọc (100 − gốc), nên không thể bị đảo hai lần
@@ -3136,10 +3511,10 @@ function showPity(){
   el.textContent=prefix+"Pity — Trái: "+P.A+"/"+h+(P.A>=h?" (lượt sau chắc chắn Epic+)":"")+" · Phải: "+P.B+"/"+h+(P.B>=h?" (lượt sau chắc chắn Epic+)":"");
 }
 window.G=window.AyC_Gacha={
-  rarityOf,trueRarityOf,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
+  rarityOf,trueRarityOf,isLimitBreaker:isLB,statTotal,pickTier,pickChar,play,clear,showPity,config:CFG,
   setMode,cycleMode,setLegendaryOnly,isLegendaryOnly:()=>MODE==="legendary",getMode:()=>MODE,
   isReverse:()=>MODE==="reverse",revStat,statOf,
-  label:c=>LABEL[rarityOf(c)],
+  label:(c,s)=>LABEL[rarityOf(c,s)],
   getPity:()=>({...P}),
   resetGame(){if(!CFG.pity.persist)P={A:0,B:0,C:0,D:0};showPity()},
   resetPity(){P={A:0,B:0,C:0,D:0};savePity();showPity()},
@@ -4312,7 +4687,7 @@ showPity();
       st.lastDelta=`AWAKENING SUCCESS!\nRarity: <b>${r}</b> · Multiplier: <b>×${awkFmt(mult,3)}</b>\nĐã hiến tế: <b>${n}</b> thẻ → các ô tương ứng = 0 điểm`;
       // FX Legendary
       const playLeg=()=>{
-        if(window.AyCFX&&AyCFX.play){
+        if(window.AyCFX&&AyCFX.play&&!(window.G&&G.isLimitBreaker&&G.isLimitBreaker(c))){
           AyCFX.play(side,{rarity:"legendary",onReveal:()=>{if(typeof card==="function")card(side,c)},onDone:()=>{
             if(!state||!state[side])return;st.busy=false;renderSide(side);
           }});
@@ -5438,10 +5813,10 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(!t.rl)t.rl=AyC_RealLife.fresh();
     if(s!=null&&String(s)!==String(rl.q%10))return"Blessing này đã được xử lý rồi.";   // intent trễ của Blessing trước không được áp vào Blessing sau
     const R=t.rl,type=AyC_RealLife.typeOf(rl),who=(O.players[uid]||{}).name||"?";
-    const finish=(m,eff)=>{
+    const finish=(m,eff,fx)=>{
       AyC_RealLife.done(R,rl.id,eff);                // chỉ khi hoàn tất mới tính "đã xuất hiện" và rút khỏi Pool
       delete p.rl;this.rlNext(uid);
-      if(m)Object.values(t.p).forEach(q=>q.note={id:Date.now()+Math.random(),m});
+      if(m||fx)Object.values(t.p).forEach(q=>{const nt={id:Date.now()+Math.random(),m:m||""};if(fx)nt.fx=fx;q.note=nt});
       this.commit();return null};
     /* ----- KHA ----- */
     if(type==="Developer"){
@@ -5554,7 +5929,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       return finish("KHÔI · Arrogant: "+(pl.hi.length?pl.hi.map(nm).join(", ")+" cao nhất → +50% thẻ trên sân. ":"")+(pl.lo.length?pl.lo.map(nm).join(", ")+" thấp nhất → −50% thẻ trên sân.":""),true);
     }
     /* ----- KHÁNH (giữ nguyên) ----- */
-    if(act==="ok"){if(type==="Gambler"?!rl.r:this.rlTargets(uid).length)return"Hãy dùng Blessing trước.";return finish(null,type==="Gambler")}
+    if(act==="ok"){if(type==="Gambler"?!rl.r:this.rlTargets(uid).length)return"Hãy dùng Blessing trước.";return finish(null,type==="Gambler",type==="Gambler"?{k:"G",u:uid,n:who,w:!!(rl.r&&rl.r[0]===rl.r[1]&&rl.r[1]===rl.r[2])}:undefined)}
     if(act==="spin"){
       if(type!=="Gambler"||rl.r)return"Chỉ được quay một lần.";
       rl.r=AyC_RealLife.gamblerRoll();
@@ -5563,13 +5938,13 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     }
     const q=tid!==uid&&t.p[tid],c=q&&Number.isInteger(i)&&q.S[i];
     if(act!=="use"||!c||c.sacrificed||c.blackholed)return"Mục tiêu không hợp lệ.";
-    if(type==="Sleep"){q.S[i]=Object.assign({},c,{s:c.s.map(v=>Math.round(v*7/10))});return finish("KHÁNH · Sleep: "+who+" làm "+c.n+" giảm 30% chỉ số")}
+    if(type==="Sleep"){q.S[i]=Object.assign({},c,{s:c.s.map(v=>Math.round(v*7/10))});return finish("KHÁNH · Sleep: "+who+" làm "+c.n+" giảm 30% chỉ số",undefined,{k:"S",u:uid,n:who,t:(O.players[tid]||{}).name||"?",c:c.n})}
     if(type!=="Talkative")return"Hành động không hợp lệ.";
     const hand=own==null,m=hand?p.cur:p.S[own];
     if(!m||m.sacrificed||m.blackholed)return"Thẻ của bạn không hợp lệ.";
     q.S[i]=m;if(hand)p.cur=c;else p.S[own]=c;
     p.rolled=p.rolled.map(x=>x.n===m.n?lite(c):x);q.rolled=q.rolled.map(x=>x.n===c.n?lite(m):x);
-    return finish("KHÁNH · Talkative: "+who+" đổi "+m.n+" ⇄ "+c.n);
+    return finish("KHÁNH · Talkative: "+who+" đổi "+m.n+" ⇄ "+c.n,undefined,{k:"T",u:uid,n:who,t:(O.players[tid]||{}).name||"?",a:m.n,b:c.n});
   },
   rlAct(act,tid,i,own){
     if(!this.active||this.pend)return;this.lock();
@@ -5643,7 +6018,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(!d){this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};this.syncCard();this.paintAll();return}
     if(d.g<this.g)return;if(d.g!==this.g)this.newGame(d.g);
     this.mine={S:Array.from({length:5},(_,i)=>(d.S&&d.S[i])||null),cur:d.cur||null,pity:d.pity|0,upg:d.upg||null,rl:d.rl||null};
-    if(d.note&&d.note.id!==this.noteId){this.noteId=d.note.id;toast(d.note.m)}
+    if(d.note&&d.note.id!==this.noteId){this.noteId=d.note.id;if(d.note.m)toast(d.note.m);try{window.AyC_RealLife.fx(d.note.fx,d.note.id)}catch(x){}}
     this.syncCard();this.paintAll();
   },
   newGame(g){                                        // ván mới (Chơi lại): xóa sạch giao diện của ván trước
@@ -6040,6 +6415,69 @@ window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join
 #rlOv .opts b{font-size:13px;word-break:break-word}
 #rlOv .opts.many{flex-wrap:wrap;max-height:56vh;overflow:auto}
 #rlOv .opts.many button{flex:0 0 calc(33.3% - 6px);max-width:calc(33.3% - 6px)}
+/* ===== KHÁNH · Blessing VFX + Owner header (chỉ class .kx/.kh, không đụng nhân vật khác) ===== */
+.kx{position:relative;overflow:hidden;isolation:isolate;animation:kxIn .45s cubic-bezier(.2,.9,.3,1.15) both}
+.kx>*{position:relative;z-index:1}.kx>.kxc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.kx.k-Gambler{--kc:#ffd34d;border-color:#ffd34d!important;background:radial-gradient(120% 70% at 50% 0,#5a1230,#1b0a24 70%)!important;box-shadow:0 0 34px #ffd34daa!important}
+.kx.k-Sleep{--kc:#8f7bff;border-color:#8f7bff!important;background:radial-gradient(100% 80% at 50% 100%,#2a1b5e,#080a24 75%)!important;box-shadow:0 0 34px #6f5bd8aa!important}
+.kx.k-Talkative{--kc:#34d6ff;border-color:#34d6ff!important;background:radial-gradient(100% 80% at 50% 0,#0e4a66,#081628 75%)!important;box-shadow:0 0 34px #34d6ffaa!important}
+.kx.jp{animation:kxIn .45s both,kxShk .5s .15s}
+.kh{margin:-4px -4px 10px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#0008,#ffffff14);border:1px solid var(--kc);text-align:left;animation:khIn .5s .1s both}
+.kh1{display:flex;align-items:center;gap:10px}
+.kh-ic{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--kc);box-shadow:0 0 16px var(--kc);flex:none}
+.kh small{display:block;font-size:10px;letter-spacing:.16em;opacity:.75}
+.kh1 b{font-size:22px;letter-spacing:.04em;text-shadow:0 0 12px var(--kc)}
+.kh1 em{margin-left:auto;font-style:normal;font-weight:800;font-size:12px;letter-spacing:.12em;padding:4px 8px;border-radius:8px;background:var(--kc);color:#111}
+.kh2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:13px}
+.kh2 span{background:#0006;border-radius:8px;padding:5px 8px;min-width:0;word-break:break-word}
+.kh2 u{display:block;text-decoration:none;font-size:9px;letter-spacing:.14em;opacity:.7}
+.kh2 .tg{border:1px dashed #ff6b8b}.kh2 .no{opacity:.6;border:1px dashed #fff4}
+@media(max-width:340px){.kh2{grid-template-columns:1fr}}
+.kx-reel{animation:kxLt .5s steps(2) infinite}
+.kx-reel b{position:relative;overflow:hidden}
+.kx-reel b.sp{animation:kxSp .12s linear infinite;filter:blur(1.6px);color:#b33;text-shadow:0 -42px 0 #d3123f66,0 42px 0 #d3123f66}
+.kx-reel b.sw{filter:blur(.5px);animation-duration:.22s}
+.kx-reel b.lk{animation:kxLk .45s both;box-shadow:0 0 14px #ffd34d}
+.kx-reel.nj{animation:kxNj 1.2s ease-out both}
+.kx-jp{display:flex;justify-content:center;gap:1px;font-size:clamp(26px,10vw,42px);font-weight:900;margin:4px 0;color:#fff4b0;text-shadow:0 0 6px #ff9f1c,0 0 22px #ffd34d,0 3px 0 #b8560a}
+.kx-jp i{font-style:normal;display:inline-block;animation:kxJp .7s calc(var(--i)*.07s) cubic-bezier(.2,1.6,.3,1) both,kxJg 1.1s calc(.9s + var(--i)*.08s) ease-in-out infinite alternate}
+.kx-st{position:relative;display:flex;flex-direction:column;align-items:center;margin:8px 0}
+.kz{position:relative;width:min(96px,28vw)}.kz .art{width:100%}
+.kz-a{display:block;animation:kxDim 1.6s .5s ease-in both;filter:brightness(.6) saturate(.5)}
+.kz .z{position:absolute;font-style:normal;font-weight:900;color:#d8d0ff;text-shadow:0 0 8px #8f7bff;opacity:0;animation:kxZ 2.4s ease-out infinite}
+.kz .z1{right:-8px;top:0}.kz .z2{right:-22px;top:-14px;animation-delay:.8s}.kz .z3{right:-2px;top:-28px;animation-delay:1.6s}
+.kz-bar{margin-top:6px;height:8px;border-radius:6px;background:#0008;overflow:hidden;border:1px solid #8f7bff}
+.kz-bar i{display:block;width:70%;height:100%;background:linear-gradient(90deg,#8f7bff,#35e0ff);animation:kxDr 1.6s .5s ease-in both}
+.kx-tag{display:inline-block;margin:6px 0;padding:4px 12px;border-radius:999px;font-weight:800;letter-spacing:.1em;background:#0009;border:1px solid var(--kc);animation:kxTag .6s 1.4s both}
+.k-Sleep .kx-tag{color:#ff9bb0;border-color:#ff6b8b}
+.kt{--w:min(84px,22vw);--g:min(60px,15vw);flex-direction:row;justify-content:center;gap:var(--g);padding:6px 0}
+.kt::before{content:"";position:absolute;left:18%;right:18%;top:42%;height:2px;background:repeating-linear-gradient(90deg,#7cf0ff 0 8px,transparent 8px 14px);animation:kxDash .6s linear infinite}
+.kt>div{position:relative;width:var(--w)}.kt .art{width:100%}.kt small{display:block;font-size:10px;margin-top:3px;opacity:.85}
+.kt-a{transform:translateX(calc(var(--w) + var(--g)));animation:kxTa 1.5s .35s cubic-bezier(.6,0,.2,1) both}
+.kt-b{transform:translateX(calc(-1*(var(--w) + var(--g))));animation:kxTb 1.5s .35s cubic-bezier(.6,0,.2,1) both}
+.kt-ring{position:absolute;left:50%;top:45%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #7cf0ff;opacity:0;animation:kxRg 1s .95s ease-out both}
+@keyframes kxIn{from{opacity:0;transform:scale(.88) translateY(14px)}}
+@keyframes khIn{from{opacity:0;transform:translateX(-18px)}}
+@keyframes kxShk{20%{transform:translate(4px,-3px)}40%{transform:translate(-4px,3px)}60%{transform:translate(3px,2px)}80%{transform:translate(-2px,-2px)}}
+@keyframes kxLt{50%{border-color:#fff}}
+@keyframes kxSp{from{transform:translateY(-22%)}to{transform:translateY(22%)}}
+@keyframes kxLk{0%{transform:scale(1.35) translateY(-30%)}60%{transform:scale(.94)}100%{transform:none}}
+@keyframes kxNj{0%{box-shadow:0 0 0 #fff0}30%{box-shadow:0 0 26px #fff9}100%{box-shadow:0 0 10px #ffd34d66}}
+@keyframes kxJp{0%{transform:translateY(-60px) scale(3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes kxJg{to{filter:brightness(1.5);transform:translateY(-3px)}}
+@keyframes kxDim{from{filter:brightness(1) saturate(1)}}
+@keyframes kxZ{0%{opacity:0;transform:translate(0,6px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-22px) scale(1.2)}}
+@keyframes kxDr{from{width:100%}}
+@keyframes kxTag{from{opacity:0;transform:scale(2)}}
+@keyframes kxDash{to{background-position:14px 0}}
+@keyframes kxTa{0%{transform:none}40%{transform:translate(calc((var(--w) + var(--g))*.5),-34px) scale(.7);filter:blur(2px) hue-rotate(40deg);opacity:.6}}
+@keyframes kxTb{0%{transform:none}40%{transform:translate(calc((var(--w) + var(--g))*-.5),34px) scale(.7);filter:blur(2px) hue-rotate(-40deg);opacity:.6}}
+@keyframes kxRg{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+@keyframes kxOut{to{opacity:0;transform:translateY(-10px)}}
+#kfxP{position:fixed;inset:0;z-index:10000;display:flex;justify-content:center;align-items:flex-start;padding:12px;pointer-events:none;overflow:hidden}
+#kfxP .bx{margin-top:10vh;width:min(360px,100%);text-align:center;color:#fff;border:3px solid;border-radius:20px;padding:14px;background:#1b1030;animation:kxIn .45s both,kxOut .5s 3.3s both}
+#kfxP .bx.jp{animation:kxIn .45s both,kxShk .5s .15s,kxOut .5s 3.3s both}
+@media(prefers-reduced-motion:reduce){.kx,.kx *,#kfxP,#kfxP *{animation:none!important;transition:none!important}}
 </style>
 <script>
 (function(){
@@ -6180,10 +6618,96 @@ const offDis=()=>(window.G&&G.getMode&&G.getMode()==="real_life")?ST.dis.slice()
 const isOff=i=>offDis().includes(i);
 const offBonus=s=>(window.G&&G.getMode&&G.getMode()==="real_life"&&S[s])?bonuses(ST.chs.filter(e=>e.u===s),S[s],(c,i)=>ST.dis.includes(i)?0:G.statOf(c,i)):[0,0,0,0,0];   // PHONG · Cheating: điểm cộng theo ô, chỉ để compare() cộng lúc Overall (chỉ số bị The Chosen One vô hiệu hóa không được cộng)
 const other=s=>s==="A"?"B":"A", label=s=>s==="A"?"Bên Trái":"Bên Phải";
+/* ===== KHÁNH · VFX engine (1 canvas + 1 rAF, tự dọn khi canvas rời DOM / đổi màn hình). Chỉ HIỂN THỊ kết quả do logic/Host cung cấp. ===== */
+const KFX=(()=>{
+const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+const TH={Gambler:{ic:"🎰",c:"#ffd34d"},Sleep:{ic:"🌙",c:"#8f7bff"},Talkative:{ic:"💬",c:"#34d6ff"}};
+const COL={Gambler:["#ffd34d","#ff9f1c","#fff4b0"],Sleep:["#8f7bff","#c9bfff","#5a3fd0"],Talkative:["#34d6ff","#7cf0ff","#ffffff"]};
+let cfg=null,act=null,cv=null,cx=null,raf=0,ps=[],ph="",t0=0,last=0,W=0,H=0,em=0,tm=0,pt=0;
+const R=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
+const add=o=>{if(ps.length<110)ps.push(Object.assign({a:0,L:1,dl:0,x:0,y:0,vx:0,vy:0,g:0,s:3,k:"d",c:"#fff",rot:0},o))};
+function stop(){cancelAnimationFrame(raf);raf=0;clearInterval(tm);tm=0;ps=[];cv=cx=null}
+function burst(){
+  const C=COL[act.k],x=W/2,y=H*.42;
+  if(ph==="jp"){for(let i=0;i<46;i++){const a=R(0,6.28),v=R(120,380);add({k:i%3?"c":"s",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:420,L:R(1.4,2.4),s:R(4,8),c:pk(C),rot:R(0,6)})}
+    [0,.18,.36].forEach(d=>add({k:"r",x,y,dl:d,L:1.1,s:10,vx:360,c:C[0]}))}
+  else if(ph==="nj"){for(let i=0;i<14;i++){const a=R(0,6.28);add({k:"s",x,y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,L:1.2,s:R(3,5),c:pk(C)})}add({k:"r",x,y,L:1,s:8,vx:140,c:"#fff"})}
+  else if(ph==="spin"){for(let i=0;i<10;i++)add({k:"s",x:R(0,W),y:H*.5,vx:R(-30,30),vy:R(-120,-40),L:1,s:R(2,4),c:pk(C)})}
+  else if(act.k==="Talkative"&&ph==="res"){add({k:"r",x:W/2,y:H*.45,dl:.95,L:1.1,s:8,vx:320,c:C[1]});add({k:"r",x:W/2,y:H*.45,dl:1.15,L:1.1,s:8,vx:240,c:"#fff"})}
+}
+function emit(dt,T){
+  const k=act.k,C=COL[k];em+=dt;
+  if(k==="Gambler"){
+    if((ph==="in"||ph==="spin")&&em>(ph==="spin"?.05:.14)){em=0;add({k:"o",a0:R(0,6.28),w:R(1,1.8),L:3,s:6,c:C[0]});if(Math.random()<.5)add({k:"s",x:R(0,W),y:R(0,H),L:1,s:R(2,4),c:C[2]})}
+    if(ph==="jp"&&T<3&&em>.07){em=0;add({k:"c",x:R(0,W),y:-8,vy:R(120,200),g:200,L:3,s:R(4,7),c:pk(C),rot:R(0,6)})}
+  }else if(k==="Sleep"){
+    if(ph==="in"&&em>.09){em=0;add({k:"s",x:R(0,W),y:R(0,H),L:2.2,s:R(2,4),c:C[1]});if(Math.random()<.15)add({k:"m",x:R(0,W),y:R(H*.5,H),vx:R(-10,10),vy:-12,L:4,s:R(40,80),c:C[2]});if(Math.random()<.1)add({k:"r",x:W/2,y:H*.5,L:1.6,s:10,vx:150,c:C[0]})}
+    if(ph==="res"&&em>.18){em=0;const x=W/2,y=H*.42;if(Math.random()<.35)add({k:"z",x:x+R(10,34),y,vx:12,vy:-34,L:2.4,s:R(5,8),c:C[1],t:Math.random()<.5?"Z":"z"});add({k:"d",x:x+R(-30,30),y:y+R(-10,30),vy:-R(40,90),L:1.4,s:R(2,4),c:C[0]});if(Math.random()<.25)add({k:"m",x:x+R(-40,40),y:y+30,vy:-14,L:2.5,s:R(30,50),c:C[2]})}
+  }else if(ph==="in"&&em>.16){em=0;const f=Math.random()<.5;add({k:"p",L:1.2,s:4,c:pk(C),f,t:Math.random()<.3?"…":""})}
+  else if(ph==="res"&&T<1.6&&em>.08){em=0;add({k:"p",L:1,s:4,c:pk(C),f:Math.random()<.5,w:1})}
+}
+function draw(p){
+  const t=p.a/p.L,al=Math.min(1,p.a/.15)*(1-t*t);cx.globalAlpha=Math.max(0,al);cx.fillStyle=cx.strokeStyle=p.c;
+  if(p.k==="c"||p.k==="o"){cx.save();cx.translate(p.x,p.y);cx.scale(Math.abs(Math.cos(p.rot+p.a*8))+.15,1);cx.beginPath();cx.arc(0,0,p.s,0,6.3);cx.fill();cx.strokeStyle="#8a5a00";cx.lineWidth=1.5;cx.stroke();cx.restore()}
+  else if(p.k==="s"){const r=p.s*(1+Math.sin(p.a*9)*.3);cx.beginPath();cx.moveTo(p.x,p.y-r*2);cx.lineTo(p.x+r*.5,p.y);cx.lineTo(p.x,p.y+r*2);cx.lineTo(p.x-r*.5,p.y);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(p.x-r*2,p.y);cx.lineTo(p.x,p.y+r*.5);cx.lineTo(p.x+r*2,p.y);cx.lineTo(p.x,p.y-r*.5);cx.closePath();cx.fill()}
+  else if(p.k==="m"){cx.globalAlpha*=.25;cx.beginPath();cx.arc(p.x,p.y,p.s*(1+t),0,6.3);cx.fill()}
+  else if(p.k==="z"){cx.font="900 "+(p.s*3)+"px sans-serif";cx.fillText(p.t,p.x,p.y)}
+  else if(p.k==="r"){cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,p.s+p.vx*p.a,0,6.3);cx.stroke()}
+  else{cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.3);cx.fill()}
+}
+function loop(n){
+  if(!cv||!cv.isConnected){stop();return}
+  const dt=Math.min(.05,(n-last)/1e3),T=(n-t0)/1e3;last=n;
+  const h=cv.parentNode.clientHeight;if(h&&Math.abs(h-H)>2){H=h;cv.height=h*cv._d;cx.setTransform(cv._d,0,0,cv._d,0,0)}
+  emit(dt,T);cx.clearRect(0,0,W,H);
+  if(act.k==="Gambler"&&ph==="jp"&&T<2.8){cx.save();cx.translate(W/2,H*.42);cx.rotate(T*.6);cx.globalAlpha=(1-T/2.8)*.5;cx.fillStyle="#ffe27a";for(let i=0;i<12;i++){cx.rotate(.5236);cx.beginPath();cx.moveTo(0,0);cx.lineTo(W,-26);cx.lineTo(W,26);cx.fill()}cx.restore()}
+  ps=ps.filter(p=>{
+    if((p.dl-=dt)>0)return true;p.a+=dt;
+    if(p.k==="o"){const a=p.a0+p.a*p.w;p.x=W/2+Math.cos(a)*W*.43;p.y=H*.5+Math.sin(a)*H*.2;p.rot=a}
+    else if(p.k==="p"){const q=p.a/p.L,u=p.f?q:1-q,x0=W*.16,x1=W*.84,y0=H*.3,yc=H*.3-(p.w?40:60)+(p.f?0:100)*(p.w?1:0);p.x=(1-u)*(1-u)*x0+2*(1-u)*u*(W/2)+u*u*x1;p.y=(1-u)*(1-u)*y0+2*(1-u)*u*yc+u*u*y0}
+    else{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    draw(p);return p.a<p.L});
+  cx.globalAlpha=1;
+  if(!ps.length&&((ph==="jp"&&T>3.5)||ph==="nj"||(act.k==="Talkative"&&ph==="res"&&T>3))){raf=0;return}
+  raf=requestAnimationFrame(loop);
+}
+function mount(o){
+  if(!cfg){stop();return}
+  const b=o.firstChild;if(!b)return;
+  stop();act=cfg;ph=cfg.ph;b.className="bx kx k-"+act.k+(ph==="jp"?" jp":"");
+  if(RM())return;
+  const c=document.createElement("canvas"),d=Math.min(window.devicePixelRatio||1,1.5);c.className="kxc";b.insertBefore(c,b.firstChild);
+  W=b.clientWidth;H=b.clientHeight;c._d=d;c.width=W*d;c.height=H*d;cv=c;cx=c.getContext("2d");cx.setTransform(d,0,0,d,0,0);
+  t0=last=performance.now();em=0;burst();raf=requestAnimationFrame(loop);
+}
+const hd=(b,rec,tg)=>{const t=TH[b];return '<div class="kh" style="--kc:'+t.c+'" aria-label="KHÁNH · '+b.toUpperCase()+'"><div class="kh1"><i class="kh-ic">'+t.ic+'</i><div><small>BLESSING OWNER</small><b>KHÁNH</b></div><em>'+b.toUpperCase()+'</em></div><div class="kh2"><span><u>🎁 ACTIVATED FOR</u>'+esc(rec)+'</span><span class="'+(tg?"tg":"no")+'"><u>🎯 TARGET</u>'+(tg?esc(tg):"Không có mục tiêu đối thủ trực tiếp")+'</span></div></div>'};
+const reel=(a,b,c,cl)=>'<div class="reel kx-reel '+(cl||"")+'"><b class="'+(cl?"lk":"")+'">'+a+'</b><b class="'+(cl?"lk":"")+'">'+b+'</b><b class="'+(cl?"lk":"")+'">'+c+'</b></div>';
+const res=(r,win)=>reel(r[0],r[1],r[2],win?"jw":"nj")+(win?'<div class="kx-jp">'+"JACKPOT".split("").map((ch,i)=>'<i style="--i:'+i+'">'+ch+'</i>').join("")+'</div>':"");
+const art2=n=>art(C.find(x=>x.n===n)||{n,e:"❔",se:""});
+const sl=n=>'<div class="kx-st"><div class="kz"><i class="z z1">Z</i><i class="z z2">z</i><i class="z z3">Z</i><span class="kz-a">'+art2(n)+'</span><div class="kz-bar"><i></i></div></div><span class="kx-tag">−30% ALL STATS</span></div><p>😴 <b>'+esc(n)+'</b> bị giảm 30% mọi chỉ số.</p>';
+const tk=(a,b,la,lb)=>'<div class="kx-st kt"><div class="kt-a">'+art2(a)+'<small>'+esc(la)+'</small></div><i class="kt-ring"></i><div class="kt-b">'+art2(b)+'<small>'+esc(lb)+'</small></div></div><span class="kx-tag">SWAP COMPLETE</span><p>🗣️ Đã đổi <b>'+esc(a)+'</b> ⇄ <b>'+esc(b)+'</b></p>';
+function play(f,id){   // Host gửi fx trong note → MỌI client (kể cả Host) chỉ hiển thị; không ảnh hưởng gameplay
+  if(!f||!f.k)return;
+  if(id&&Math.abs(Date.now()-id)>30000)return;
+  const O=(window.AyC_Online&&AyC_Online.state&&AyC_Online.state())||{};
+  if(f.k==="G"&&f.u===O.uid)return;   // người quay đã xem trực tiếp
+  let k,h,body,p="res";
+  if(f.k==="G"){k="Gambler";h=hd(k,f.n,null);p=f.w?"jp":"nj";body=(f.w?res(["★","★","★"],1):reel("?","?","?","nj"))+"<p>"+(f.w?"JACKPOT!":"Không trúng")+"</p>"}   // không gửi số cụ thể → không lộ tổng chỉ số thẻ đối thủ
+  else if(f.k==="S"){k="Sleep";h=hd(k,f.n,f.t+" · "+f.c);body=sl(f.c)}
+  else if(f.k==="T"){k="Talkative";h=hd(k,f.n,f.t+" · "+f.b);body=tk(f.a,f.b,f.n+" → "+f.t,f.t+" → "+f.n)}
+  else return;
+  clearTimeout(pt);const old=document.getElementById("kfxP");if(old)old.remove();
+  const d=document.createElement("div");d.id="kfxP";d.innerHTML='<div class="bx">'+h+body+'</div>';document.body.appendChild(d);
+  const prev=cfg;cfg={k,ph:p};mount(d);cfg=prev;
+  pt=setTimeout(()=>{d.remove()},3900);
+}
+return{set:v=>{cfg=v},mount,stop,phase:p=>{if(act&&cv){ph=p;t0=performance.now();burst()}},tick:id=>{clearInterval(tm);tm=id},hd,reel,res,sl,tk,play};
+})();
 function screen(html,choices){
   ov.innerHTML='<div class="bx">'+head+html+'</div>';
   choices.forEach(([text,fn])=>{const b=document.createElement("button");b.textContent=text;
     b.onclick=()=>{ov.querySelectorAll("button").forEach(x=>x.disabled=true);fn()};ov.firstChild.appendChild(b)});
+  KFX.mount(ov);
 }
 const end=(msg,done)=>screen("<p>"+msg+"</p>",[["Tiếp tục",done]]);
 const RLAB={epic:"Epic",legendary:"Legendary"};
@@ -6203,17 +6727,24 @@ function chooseTarget(side,done,next){
   if(!list.length)return end("Sân đối thủ chưa có nhân vật nên Blessing mất tác dụng.",()=>done(false));
   screen("<p>Chọn nhân vật của "+label(o)+"</p>",list.map(x=>[x.c.n+" (ô "+K[x.i]+")",()=>next(x)]));
 }
-function spin(r,cb){
+function spin(r,cb){   // giữ nguyên nhịp 28 tick × 80ms, ô dừng lần lượt ở tick 14/21/28; chỉ thêm hiệu ứng
   const els=[...ov.querySelectorAll(".reel b")];let t=0;
-  const id=setInterval(()=>{t++;els.forEach((e,i)=>e.textContent=t>=14+i*7?r[i]:1+(t+i*3)%9);if(t>=28){clearInterval(id);cb()}},80);
+  els.forEach(e=>e.classList.add("sp"));KFX.phase("spin");
+  const id=setInterval(()=>{t++;els.forEach((e,i)=>{const st=14+i*7;
+    if(t>=st){if(e.classList.contains("sp")){e.classList.remove("sp","sw");e.classList.add("lk")}e.textContent=r[i]}
+    else{e.textContent=1+(t+i*3)%9;e.classList.toggle("sw",st-t<=4)}});
+    if(t>=28){clearInterval(id);cb()}},80);
+  KFX.tick(id);
 }
 function gambler(side,done){
-  screen('<div class="reel"><b>?</b><b>?</b><b>?</b></div>',[["🎰 QUAY (1 lần)",()=>{
+  KFX.set({k:"Gambler",ph:"in"});
+  screen(KFX.reel("?","?","?"),[["🎰 QUAY (1 lần)",()=>{
     const r=gamblerRoll();
     spin(r,()=>{
       const win=r[0]===r[1]&&r[1]===r[2],total=r[0]*111;
       if(win){cur[side].s=split(total);card(side,cur[side])}
-      setTimeout(()=>end(r.join(" - ")+(win?" · JACKPOT! "+cur[side].n+" có tổng "+total+" điểm":" · Không trúng"),done),500);
+      setTimeout(()=>{KFX.set({k:"Gambler",ph:win?"jp":"nj"});
+        screen(KFX.res(r,win)+"<p>"+r.join(" - ")+(win?" · JACKPOT! "+cur[side].n+" có tổng "+total+" điểm":" · Không trúng")+"</p>",[["Tiếp tục",done]])},500);
     });
   }]]);
 }
@@ -6221,16 +6752,19 @@ function sleep(side,done){
   chooseTarget(side,done,x=>{
     /* tạo bản sao mới, không sửa dữ liệu gốc */
     S[x.s][x.i]=Object.assign({},x.c,{s:x.c.s.map(v=>Math.round(v*7/10))});
-    end("😴 "+x.c.n+" bị giảm 30% mọi chỉ số.",done);
+    head=KFX.hd("Sleep",label(side),label(x.s)+" · "+x.c.n);KFX.set({k:"Sleep",ph:"res"});
+    screen(KFX.sl(x.c.n),[["Tiếp tục",done]]);
   });
 }
 function talk(side,done){
   chooseTarget(side,done,x=>{
+    head=KFX.hd("Talkative",label(side),label(x.s)+" · "+x.c.n);
     const mine=onBoard(side).concat({c:cur[side],hand:true,s:side});
     screen("<p>Chọn nhân vật của bạn để trao đổi</p>",mine.map(m=>[m.c.n+(m.hand?" (vừa rút)":" (ô "+K[m.i]+")"),()=>{
       S[x.s][x.i]=m.c;
       if(m.hand){cur[side]=x.c;card(side,x.c)}else S[side][m.i]=x.c;
-      end("🗣️ Đã đổi "+m.c.n+" ⇄ "+x.c.n,done);
+      KFX.set({k:"Talkative",ph:"res"});
+      screen(KFX.tk(m.c.n,x.c.n,label(side)+" → "+label(x.s),label(x.s)+" → "+label(side)),[["Tiếp tục",done]]);
     }]));
   });
 }
@@ -6388,7 +6922,8 @@ function afterRoll(){
     const w=ST.wait[0];
     if(!w){ov.remove();busy=false;render();return}                  // hết hàng đợi = hết chuỗi → trả điều khiển cho game
     const e=parse(w.id);
-    head="<h2>"+e.p.name+" · "+e.b.name+"</h2><small>Dành cho "+label(side)+"</small>";
+    const kh=e.p.name==="KHÁNH";KFX.set(kh?{k:e.b.name,ph:"in"}:null);
+    head=kh?KFX.hd(e.b.name,label(side),e.b.name==="Gambler"?null:"Đang chọn…"):"<h2>"+e.p.name+" · "+e.b.name+"</h2><small>Dành cho "+label(side)+"</small>";
     let closed=false;
     const fin=eff=>{if(closed)return;closed=true;ST.wait.shift();if(eff!==null)done(ST,w.id,eff);next()};   // eff===null: bị hủy → không tính
     screen("<p>"+e.b.desc+"</p>",[["Kích hoạt",()=>{
@@ -6399,19 +6934,22 @@ function afterRoll(){
 
 /* ===================== ONLINE · giao diện người chơi (Host quyết định, client chỉ gửi lựa chọn) ===================== */
 let sig="";
+const O0=()=>(window.AyC_Online&&AyC_Online.state&&AyC_Online.state())||null;
 function online(mine,note,send){
   const rl=mine.rl,key=rl?JSON.stringify([rl,note,mine.cur&&mine.cur.id]):"";
   if(!rl){if(sig){sig="";const e=document.getElementById("rlOv");if(e)e.remove()}return}
   if(key===sig||!mine.cur)return;sig=key;
   ov=document.getElementById("rlOv")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"rlOv"}));
   const b=PEOPLE[rl.p].blessings[rl.b],T=rl.targets||[];
-  head="<h2>"+PEOPLE[rl.p].name+" · "+b.name+"</h2><p>"+b.desc+"</p>";
+  const kh=PEOPLE[rl.p].name==="KHÁNH",me=((O0()||{}).players||{})[(O0()||{}).uid],meN=(me&&me.name)||"Bạn";
+  KFX.set(kh?{k:b.name,ph:"in"}:null);
+  head=kh?KFX.hd(b.name,meN,b.name==="Gambler"?null:"Đang chọn…")+"<p>"+b.desc+"</p>":"<h2>"+PEOPLE[rl.p].name+" · "+b.name+"</h2><p>"+b.desc+"</p>";
   const ok=["Tiếp tục",()=>send("ok")];
   if(b.name==="Gambler"){
-    const reel='<div class="reel"><b>?</b><b>?</b><b>?</b></div>';
+    const reel=KFX.reel("?","?","?");
     if(!rl.r)return screen(reel,[["🎰 QUAY (1 lần)",()=>send("spin")]]);
     screen(reel,[]);const h=head;
-    return spin(rl.r,()=>{if(sig!==key)return;const r=rl.r;head=h;screen("<p>"+r.join(" - ")+(r[0]===r[1]&&r[1]===r[2]?" · JACKPOT! Tổng "+r[0]*111:" · Không trúng")+"</p>",[ok])});
+    return spin(rl.r,()=>{if(sig!==key)return;const r=rl.r,win=r[0]===r[1]&&r[1]===r[2];head=h;KFX.set({k:"Gambler",ph:win?"jp":"nj"});screen(KFX.res(r,win)+"<p>"+r.join(" - ")+(win?" · JACKPOT! Tổng "+r[0]*111:" · Không trúng")+"</p>",[ok])});
   }
   if(b.name==="Developer"){
     const o=(rl.o||[]).map(x=>Object.assign({image:(C.find(c=>c.n===x.n)||{}).image},x));
@@ -6440,13 +6978,15 @@ function online(mine,note,send){
     return cheatPick(own,(x,j)=>send("use",null,j,x.i));
   }
   if(!T.length)return screen("<p>Đối thủ chưa có nhân vật trên sân.</p>",[ok]);
-  screen("<p>Chọn đối thủ</p>",T.map(q=>[q.nm,()=>screen("<p>Chọn nhân vật của đối thủ</p>",q.c.map(c=>[c.n,()=>{
+  const HH=t=>{if(kh)head=KFX.hd(b.name,meN,t)+"<p>"+b.desc+"</p>"};
+  screen("<p>Chọn đối thủ</p>",T.map(q=>[q.nm,()=>{HH(q.nm);screen("<p>Chọn nhân vật của đối thủ</p>",q.c.map(c=>[c.n,()=>{
+    HH(q.nm+" · "+c.n);
     if(b.name==="Sleep")return send("use",q.id,c.i);
     const own=mine.S.map((x,i)=>x&&!x.sacrificed&&!x.blackholed?[x.n,()=>send("use",q.id,c.i,i)]:null).filter(Boolean);
     screen("<p>Chọn nhân vật của bạn</p>",own.concat([[mine.cur.n+" (vừa rút)",()=>send("use",q.id,c.i,null)]]));
-  }]))]));
+  }]))}]));
 }
-window.AyC_RealLife={afterRoll,online,reset,offDis,isOff,offBonus,bonuses,gamblerRoll,config:CFG,people:PEOPLE,split,typeOf,fresh,norm,choose,eligible,done,parse,arrogantPlan,cardTotal,scaleCard};
+window.AyC_RealLife={afterRoll,online,reset,offDis,isOff,offBonus,bonuses,gamblerRoll,config:CFG,people:PEOPLE,split,typeOf,fresh,norm,choose,eligible,done,parse,arrogantPlan,cardTotal,scaleCard,fx:KFX.play};
 })();
 </script>
 <button type="button" id="langBtn" data-noi18n style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:2147483000;padding:6px 10px;font-size:13px"></button>
