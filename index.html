@@ -951,47 +951,58 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 @media(max-width:620px){.rr{grid-template-columns:54px repeat(var(--n),minmax(74px,1fr));font-size:12px}}
 @media(prefers-reduced-motion:reduce){.rr{transition:none}}
 /* ===== AUCTION MODE ===== */
-.auc .slots{display:grid;gap:4px;margin-top:8px}
-.auc .tb{margin:0 0 12px;padding:12px;border-radius:14px;text-align:center;font:900 clamp(16px,3.6vw,24px) Impact,"Arial Black",sans-serif;letter-spacing:.5px;background:#3a2e57;color:var(--tx)}
-.auc .tb.P1{background:var(--a);color:#fff;box-shadow:0 0 22px var(--a)}.auc .tb.P2{background:var(--b);color:#08202c;box-shadow:0 0 22px var(--b)}
-.auc .ap.A.turn{border-color:var(--a);box-shadow:0 0 22px var(--a);transform:scale(1.03)}.auc .ap.B.turn{border-color:var(--b);box-shadow:0 0 22px var(--b);transform:scale(1.03)}
-.auc .ap{transition:transform .25s,opacity .25s}.auc .ap.idle{opacity:.5}
-.auc .bp1{background:var(--a);color:#fff;box-shadow:0 4px 0 #8a2a12}.auc .bp2{background:var(--b);color:#08202c;box-shadow:0 4px 0 #136a8a}
-.auc .sl{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:#0004;border:2px dashed var(--line);font-size:13px;font-weight:700;color:var(--tx);box-shadow:none;text-align:left;min-width:0}
-.auc .sl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.auc .sl.full{border-style:solid}
-.auc .sl.can{border-color:var(--gold);background:#ffd34d22;cursor:pointer;animation:aPulse 1.6s infinite}
-.auc .rt{width:100%;border-collapse:collapse;margin:8px 0}.auc .rt td,.auc .rt th{padding:7px;border-bottom:1px solid var(--line);text-align:center}
-.auc .rt tr{animation:aIn .4s both}.auc .rt td.win{color:var(--gold);background:#ffd34d14}
-@keyframes aIn{from{opacity:0;transform:translateY(8px)}}
-.auc{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(1200px 600px at 50% -10%,#2b1d4d,var(--bg));padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(16px + env(safe-area-inset-bottom,0px))}
-.auc[hidden]{display:none}.auc .w{max-width:1000px;margin:0 auto}
-.auc .ap{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;min-width:0}
-.auc .ab{display:grid;grid-template-columns:1fr minmax(0,1.4fr) 1fr;gap:12px;align-items:start}
-.auc .ap.turn{border-color:var(--gold);box-shadow:0 0 16px #ffd34d55}
-.auc .ap h3{margin:0 0 4px}.auc .ap.A h3{color:var(--a)}.auc .ap.B h3{color:var(--b)}
-.auc .money{font:900 30px Impact,sans-serif;color:var(--gold)}.auc .mut{color:var(--mut);font-size:13px}
-.auc .lot{text-align:center}.auc .lot .art{width:min(190px,48vw);margin:6px auto}
-.auc .lot.Epic{border-color:#b14cff;box-shadow:0 0 24px #b14cff77}
-.auc .lot.Legendary{border-color:var(--gold);animation:aPulse 1.6s ease-in-out infinite}
-.auc .lot.won .art{animation:aWon 1s ease forwards}
-.auc .rb{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:900;font-size:12px;letter-spacing:1px}
-.r-Common{background:#5b5670;color:#fff}.r-Rare{background:#2f7dff;color:#fff}.r-Epic{background:linear-gradient(135deg,#d06bff,#6a1fd1);color:#fff;box-shadow:0 0 10px #b14cff}
-.r-Legendary{background:linear-gradient(90deg,#ffd34d,#ff8a3d,#ffd34d) 0 0/200% 100%;color:#1a1200;box-shadow:0 0 12px #ffd34d;animation:aShine 2s linear infinite}
-.auc .st{display:grid;grid-template-columns:78px 1fr 28px;gap:6px;align-items:center;font-size:13px;text-align:left;margin:3px 0}
-.auc .bar{height:8px;background:#0006;border-radius:9px;overflow:hidden}.auc .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--gold))}
-.auc .bidbox{margin:10px 0;padding:8px;border-radius:12px;background:#0003;font-weight:900}
-.auc .actl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-.auc input{width:96px;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:#0004;color:var(--tx)}
-.auc .b2{background:#3a2e57;color:var(--tx);box-shadow:0 4px 0 #1b1430}
-.auc .col{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.auc .chip{font-size:12px;padding:2px 7px;border-radius:8px;background:#0004;border-left:4px solid #5b5670}
-.auc .chip.Rare{border-color:#2f7dff}.auc .chip.Epic{border-color:#b14cff}.auc .chip.Legendary{border-color:var(--gold)}
-.auc .alog{max-height:180px;overflow:auto;font-size:13px;margin-top:12px}.auc .alog div{padding:3px 0;border-bottom:1px solid var(--line)}
-.atoast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;transition:.3s;z-index:9100;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:10px 18px;font-weight:900;pointer-events:none;max-width:90vw;text-align:center}
+.auc{--a:#e86a55;--b:#45b8c9;--gold:#d3ae62;--tx:#efe8d8;--mut:#9c9bb0;--line:#d3ae6233;--serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;position:fixed;inset:0;z-index:9000;overflow:auto;overflow-x:hidden;color:var(--tx);background:radial-gradient(900px 480px at 50% -8%,#33244f,transparent 70%),linear-gradient(#0d1122,#08090f);padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px))}
+.auc[hidden]{display:none}.auc *{box-sizing:border-box}.auc .w{max-width:1120px;margin:0 auto}
+.auc h1,.auc h2,.auc h3{font-family:var(--serif);letter-spacing:.02em;text-shadow:none}
+.auc h1{margin:0 0 4px;text-align:center;font-size:clamp(24px,4vw,34px);background:none;-webkit-text-fill-color:var(--gold);color:var(--gold)}
+.auc .sub{text-align:center;color:var(--mut);margin:0 0 12px}.auc .mut{color:var(--mut);font-size:13px}
+.auc .ap{position:relative;min-width:0;padding:14px;border-radius:6px;background:linear-gradient(#171c30,#10131f);border:1px solid var(--line);box-shadow:0 12px 30px #0007,inset 0 1px #fff1}
+.auc button{font:700 15px var(--serif);min-height:46px;padding:10px 18px;border-radius:4px;border:1px solid #f1d8975c;cursor:pointer;background:linear-gradient(#e6c57a,#b28a3f);color:#1b1305;box-shadow:0 3px 0 #5f481c;transition:transform .12s,filter .15s,box-shadow .12s}
+.auc button:hover{filter:brightness(1.12);transform:translateY(-1px)}.auc button:active{transform:translateY(3px);box-shadow:none}
+.auc button:disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed}.auc button:focus-visible,.auc input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.auc .b2{background:#1c2136;color:var(--tx);box-shadow:0 3px 0 #05060b}
+.auc .bp1,.auc .bp2,.auc #aStart{flex:1 1 180px;font-size:19px;min-height:54px}
+.auc .bp1{background:linear-gradient(#f0836f,#b8402f);color:#fff;box-shadow:0 3px 0 #6b2117}.auc .bp2{background:linear-gradient(#6fd3e0,#247f91);color:#041a20;box-shadow:0 3px 0 #124650}
+.auc input{width:104px;min-height:46px;padding:8px 10px;text-align:center;font:700 20px var(--serif);border-radius:4px;border:1px solid var(--gold);background:#06070d;color:var(--tx)}
+.auc .actl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.auc .hall{max-width:620px;margin:0 auto;text-align:center;border-top:3px solid var(--gold)}
+.auc .cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.auc .cfg label{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:1px solid var(--line);background:#0004;font-weight:700}.auc .cfg i{font-style:normal;font-size:28px}
+.auc .tb{margin:0 0 12px;padding:10px;text-align:center;font:700 clamp(15px,3vw,20px) var(--serif);border-block:1px solid var(--gold);background:linear-gradient(90deg,transparent,#d3ae6222,transparent)}
+.auc .tb.P1{border-color:var(--a);background:linear-gradient(90deg,transparent,#e86a5544,transparent)}.auc .tb.P2{border-color:var(--b);background:linear-gradient(90deg,transparent,#45b8c944,transparent)}
+.auc .ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.auc .ap.A{--pc:var(--a);grid-column:1;grid-row:1}.auc .ap.B{--pc:var(--b);grid-column:3;grid-row:1}.auc .lot{grid-column:2;grid-row:1}
+.auc .ap.A,.auc .ap.B{border-top:3px solid var(--pc);transition:opacity .25s,box-shadow .25s}.auc .ap h3{margin:0;color:var(--pc,var(--gold))}
+.auc .ap.turn{box-shadow:0 0 0 1px var(--pc),0 12px 30px #0007}.auc .ap.idle{opacity:.72}.auc .ap.lead{animation:aLead 1.8s ease-in-out 2}.auc .ap.out .money{color:var(--mut)}
+.auc .money{font:700 32px var(--serif);color:var(--gold)}.auc .tag{display:inline-block;padding:2px 9px;border:1px solid var(--pc);font-size:12px;border-radius:2px}
+.auc .slots{display:grid;gap:5px;margin-top:10px}
+.auc .sl{display:flex;gap:8px;align-items:center;min-width:0;min-height:52px;padding:5px 8px;border-radius:3px;border:1px dashed var(--line);background:#0005;color:var(--tx);box-shadow:none;text-align:left;font-size:12px}
+.auc .sl>div{min-width:0}.auc .sl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.auc .sl small{display:block;color:var(--mut)}.auc .sl.full{border-style:solid;border-left:3px solid var(--rc,#77758a)}
+.auc .sl .art{width:32px;flex:none;margin:0;border-radius:3px}.auc .sl .art .fb b,.auc .sl .art .fb small{display:none}
+.auc button.sl.can{border:1px solid var(--gold);background:#d3ae6226;cursor:pointer;animation:aLead 1.8s infinite;--pc:var(--gold)}
+.auc .Common{--rc:#8d8b9c}.auc .Uncommon{--rc:#55c98a}.auc .Rare{--rc:#4a8dff}.auc .Epic{--rc:#a965f0}.auc .Legendary{--rc:#f0c65a}.auc .LimitBreaker{--rc:#7df9ff}
+.auc .lot,.auc .own{text-align:center;border-color:var(--rc);background:radial-gradient(90% 55% at 50% 0,color-mix(in srgb,var(--rc) 24%,transparent),transparent),#111524}
+.auc .lot{border-width:2px;overflow:hidden}.auc .lot.Common{border-width:1px}
+.auc .lot.Legendary,.auc .lot.LimitBreaker{outline:1px solid var(--rc);outline-offset:-8px;box-shadow:0 0 34px color-mix(in srgb,var(--rc) 35%,transparent)}
+.auc .lot.LimitBreaker{border-image:linear-gradient(135deg,#7df9ff,#ff4fd8,#ffe27a,#7df9ff) 1}
+.auc .lot .art{width:min(270px,66vw);margin:10px auto;border:1px solid var(--rc);box-shadow:0 18px 34px #000a}
+.auc .lot h2{margin:2px 0;font-size:clamp(22px,3vw,28px)}
+.auc .rb{display:inline-block;padding:3px 14px;border-radius:2px;border:1px solid var(--rc);color:var(--rc);font-weight:800;font-size:12px;letter-spacing:.08em}
+.auc .seal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0}.auc .seal div{padding:5px 2px;border:1px solid var(--line);background:#0005;font-size:11px;overflow:hidden;text-overflow:ellipsis}.auc .seal b{display:block;font-size:17px;color:var(--gold)}
+.auc .bidbox{padding:8px;border-block:1px solid var(--line);background:#0005}.auc .bidbox strong{display:block;font:700 38px var(--serif);color:var(--gold)}
+.auc .lot.new{animation:aReveal .6s cubic-bezier(.2,.7,.3,1) both}.auc .bidbox.bump strong{animation:aBump .5s}
+.auc .lot.won .art{animation:aWon 1s forwards}.auc .lot.won::after{content:"SOLD";position:absolute;left:50%;top:40%;padding:4px 24px;border:5px double var(--gold);background:#0b0e1ae8;color:var(--gold);font:800 44px var(--serif);transform:translate(-50%,-50%) rotate(-12deg);animation:aStamp .4s .1s both}
+.auc .afin{text-align:center;border-top:3px solid var(--gold)}.auc .afin h2{font-size:clamp(28px,6vw,46px);color:var(--gold);margin:4px 0}
+.auc .rt{width:100%;border-collapse:collapse;margin:8px 0}.auc .rt td,.auc .rt th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}.auc .rt td{color:var(--tx)}.auc .rt td.win{color:var(--gold);background:#d3ae621a}
+.auc .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;animation:aReveal .5s .15s both}.auc .two>.ap{border-top:3px solid var(--pc)}.auc .two>.champ{border:2px solid var(--gold);box-shadow:0 0 34px #d3ae6255}
+.auc .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}.auc .own{padding:8px;border:1px solid var(--rc);font-size:12px;min-width:0;overflow-wrap:anywhere}.auc .own .art{width:100%;margin:0 0 6px}
+.auc .own ul{list-style:none;margin:6px 0 0;padding:0}.auc .own li{display:flex;justify-content:space-between;gap:4px;padding:0 4px}.auc .own li.on{background:#d3ae6233;color:var(--gold);font-weight:800}
+.auc .alog{max-height:170px;overflow:auto;font-size:13px;margin-top:14px}.auc .alog div{padding:5px 8px;border-bottom:1px solid var(--line);border-left:3px solid transparent}.auc .alog .sold{border-left-color:var(--gold);color:#f3d99c}.auc .alog .pass{border-left-color:#77758a;color:var(--mut)}.auc .alog .hi{border-left-color:#55c98a}
+.atoast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);opacity:0;transition:.3s;z-index:9100;background:#151a2b;color:#efe8d8;border:1px solid #d3ae62;border-radius:4px;padding:10px 18px;font-weight:800;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 .atoast.on{opacity:1;transform:translate(-50%,0)}.atoast.err{border-color:#ff5a5a}
-@keyframes aShine{to{background-position:200% 0}}@keyframes aPulse{0%,100%{box-shadow:0 0 18px #ffd34d66}50%{box-shadow:0 0 40px #ffd34dcc}}
-@keyframes aWon{40%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.7)}100%{transform:scale(.85);opacity:.35}}
-@media(max-width:760px){.auc .ab{grid-template-columns:1fr 1fr}.auc .lot{grid-column:1/-1;order:-1}.auc .money{font-size:24px}}
-@media(prefers-reduced-motion:reduce){.auc .lot,.r-Legendary,.auc .lot.won .art{animation:none}}
+@keyframes aLead{50%{box-shadow:0 0 22px var(--pc)}}@keyframes aReveal{from{opacity:0;transform:translateY(18px) scale(.95)}}@keyframes aBump{40%{transform:scale(1.22)}}@keyframes aStamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2)}}@keyframes aWon{to{filter:brightness(.45)}}
+@media(max-width:760px){.auc .ab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.auc .ab>.lot{grid-column:1/-1;grid-row:1}.auc .ab>.A{grid-column:1;grid-row:2}.auc .ab>.B{grid-column:2;grid-row:2}.auc .ab>.ap.placing{grid-column:1/-1;grid-row:1}.auc .ab.plc>.lot{grid-row:2}.auc .ab.plc>.A:not(.placing),.auc .ab.plc>.B:not(.placing){grid-column:1/-1;grid-row:3}.auc .ab>.ap{padding:9px}.auc .two{grid-template-columns:1fr}.auc .lot .art{width:min(230px,58vw)}}
+@media(max-width:420px){.auc .cfg{grid-template-columns:1fr}.auc .ab>.A .art,.auc .ab>.B .art{display:none}.auc .money{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.auc *,.auc *::after{animation:none!important;transition:none!important}}
 </style>
 <style id="lb-style">
 /* ===== LIMIT BREAKER (rarity bí mật) — mọi selector scope .lb-* / [data-lb] / .rb-limitbreaker; không đụng Legendary ===== */
@@ -4873,7 +4884,7 @@ const SDK_URL="https://www.gstatic.com/firebasejs/10.12.2/";
 const OPT={max:4,min:2,ttl:6*3600*1000,alpha:"ABCDEFGHJKMNPQRSTUVWXYZ23456789",len:6,tick:120,evKeep:40,hostGrace:2500};
 const V2M=["normal","legendary","bugs","upgrade","reverse","real_life"],SIDES2=["A","B","C","D"]; // cả 4 mode: bàn nhiều người (2–4), mỗi người 1 khu vực riêng; Host là nguồn thẩm quyền
 const isV2=m=>V2M.includes(m);
-const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"],["reverse","REVERSE MODE"],["real_life","REAL LIFE"]];
+const MODES=[["normal","Thường"],["legendary","ONLY LEGENDARY"],["bugs","Chaos Overload (Bugs Everywhere)"],["upgrade","Upgrade / Downgrade"],["reverse","REVERSE MODE"],["real_life","REAL LIFE"],["auction","AUCTION"]];
 const WID=[["msg","t"],["pty","t"],["arena",""],["res",""],["rows","x"],["fin","x"],["chaosLevelBar","x"],["bugLogBtn",""],["bugLogCount","t"],["bugLogList","x"],["bugLogPanel",""],["bugOverlay","x"],["upgWrap",""],["upgA","x"],["upgB","x"],["awkOverlay","x"],["overallBtn","t"]];
 const ROOTS=["upgWrap","awkOverlay"];                       // panel mà người chơi khác được phép bấm (chuyển tiếp thành intent)
 const $=id=>document.getElementById(id);
@@ -4888,8 +4899,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const E=(m,code)=>Object.assign(new Error(m),{code});
 function listen(r,type,cb){r.on(type,cb);O.L.push(()=>r.off(type,cb))}
 function teardown(){O.L.splice(0).forEach(f=>{try{f()}catch(e){}});clearTimeout(O.hostT)}
-const stopGames=()=>{Game.stop();T2.stop()};
-const gameOn=()=>Game.active||T2.active;
+const stopGames=()=>{Game.stop();T2.stop();AN.stop()};
+const gameOn=()=>Game.active||T2.active||AN.active;
 function toast(m){const c=$("olToasts");if(!c)return;const d=document.createElement("div");d.className="ol-toast";d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),3600)}
 
 /* ---------- 2. FIREBASE (tải SDK khi cần + đăng nhập ẩn danh) ---------- */
@@ -5032,6 +5043,7 @@ async function startMatch(){
   if(!l.every(p=>p.ready&&p.online!==false))return toast("Tất cả người chơi phải Ready và đang online.");
   const md=O.meta.mode||"normal";
   // Tất cả 4 mode đều dùng bàn nhiều người (2–4). Ghế A..D cố định cả trận.
+  if(md==="auction"){const bad=AN.check(l.length);if(bad)return toast(bad)}
   const seats={};l.forEach((p,i)=>seats[p.id]=SIDES2[i%SIDES2.length]);
   await ref(R()+"/meta").update({status:"playing",mode:MODES.some(x=>x[0]===md)?md:"normal",seats,round:(O.meta.round||0)+1,updated:TS()}); // mode chốt cùng lúc với START → mọi máy vào cùng mode (kể cả reverse)
 }
@@ -5042,10 +5054,10 @@ function onMeta(s){
   const m=s.val();
   if(!m||m.status==="closed"){if(O.rid&&!O.leaving){const rid=O.rid;O.leaving=true;stopGames();teardown();O.rid=null;O.meta=null;O.players={};O.list=[];O.mySlot=null;O.isHost=false;O.view="menu";O.leaving=false;try{localStorage.removeItem("ayc_online_room")}catch(e){}toast("Phòng đã đóng.");paint()}return}
   const hostWas=O.meta&&O.meta.host;O.meta=m;O.isHost=m.host===O.uid;
-  if(hostWas&&hostWas!==m.host){const p=O.players[m.host];toast("Host mới: "+(p?p.name:"?"));Game.hostChanged();T2.hostChanged()}
+  if(hostWas&&hostWas!==m.host){const p=O.players[m.host];toast("Host mới: "+(p?p.name:"?"));Game.hostChanged();T2.hostChanged();AN.hostChanged()}
   if(m.status!==prevStatus){
     const was=prevStatus;prevStatus=m.status;
-    if(m.status==="playing"){if(isV2(m.mode))T2.begin();else Game.begin()} // isV2 gồm cả bugs+upgrade
+    if(m.status==="playing"){if(m.mode==="auction")AN.begin();else if(isV2(m.mode))T2.begin();else Game.begin()} // isV2 gồm cả bugs+upgrade
     else if(m.status==="lobby"){if(was==="playing"){stopGames();setReady(!!O.isHost);O.view="lobby";ui();$("olOv").classList.add("on");toast("Về phòng chờ.")}}
   }
   paint();
@@ -5069,7 +5081,7 @@ function onPlayers(s){
   prevIds=new Set(list.map(p=>p.id));
   if(O.rid&&!O.leaving&&!O.players[O.uid]&&O.meta){removed(O.rid);return}
   clearTimeout(O.hostT);O.hostT=setTimeout(checkHost,OPT.hostGrace);
-  Game.onPlayers();T2.onPlayers();paint();
+  Game.onPlayers();T2.onPlayers();AN.onPlayers();paint();
 }
 async function checkHost(){           // Host mất kết nối/rời: người online có ghế nhỏ nhất xin chuyển quyền (transaction => chỉ 1 người thắng)
   if(!O.rid||!O.meta||O.leaving)return;const h=O.players[O.meta.host];
@@ -6373,6 +6385,7 @@ function lobbyView(box){
   btns.push('<button class="sec" data-a="leave">Leave Room</button>');
   $("olBtns").innerHTML=btns.join("");
   $("olHint").textContent=playing?"Trận đang diễn ra.":host?(O.list.length<OPT.min?"Cần ít nhất 2 người để bắt đầu.":allReady?"Tất cả đã sẵn sàng — bấm START.":"Chờ mọi người bấm Ready."):"Chờ Host bắt đầu…";
+  AN.lobby(host,playing);
 }
 async function onClick(e){
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,err=$("olErr");
@@ -6403,6 +6416,82 @@ $("olMode")||0;
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="olMode")setModeRoom(e.target.value)});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="olJoin"&&e.key==="Enter"){const b=document.querySelector('#olOv [data-a="join"]');b&&b.click()}});
 window.addEventListener("pagehide",()=>{try{stopGames()}catch(e){}});
+/* ===== ONLINE AUCTION (Host-authoritative; state: game/pub, hàng đợi bí mật: game/hostbak) ===== */
+const AN={active:false,S:null,off:[],t:0,tk:"",
+ cfg(n){const a=(O.meta&&O.meta.auc)||{},N=K.length;return{budget:a.budget==null?20:a.budget,limit:a.limit==null?Math.max(10,n*N):a.limit}},
+ check(n){const c=this.cfg(n),m=n*K.length;if(!(Number.isInteger(c.budget)&&c.budget>=1&&c.budget<=9999))return"Budget: 1–9999";if(C.length<m)return"Not enough characters";if(!(c.limit===0||Number.isInteger(c.limit)&&c.limit>=m&&c.limit<=C.length))return"Character limit: 0 or "+m+"–"+C.length},
+ lobby(host,playing){let d=$("olAuc");if(O.meta.mode!=="auction"){if(d)d.remove();return}
+  if(!d){d=document.createElement("div");d.id="olAuc";$("olHint").before(d)}
+  const c=this.cfg(O.list.length),sig=[c.budget,c.limit,host,playing].join();if(d.dataset.s===sig)return;d.dataset.s=sig;const x=host&&!playing?"":" disabled";
+  d.innerHTML='<p>🔨 ONLINE AUCTION MATCH</p><label>Starting budget ($)<input id="olBud" type="number" value="'+c.budget+'"'+x+'></label><label>Character limit (0 = no limit)<input id="olLim" type="number" value="'+c.limit+'"'+x+'></label>';
+  d.onchange=()=>{if(O.isHost)ref(R()+"/meta").update({auc:{budget:Math.floor(+$("olBud").value),limit:Math.floor(+$("olLim").value)},updated:TS()})}},
+ listen(r,type,cb){r.on(type,cb);this.off.push(()=>r.off(type,cb))},
+ begin(){if(this.active)return;this.active=true;O.view="game";$("olOv").classList.remove("on");$("auc").hidden=false;document.body.style.overflow="hidden";$("aucW").innerHTML="<p>Loading auction…</p>";
+  $("aucW").addEventListener("click",this.click);
+  this.listen(ref(R()+"/game/pub"),"value",s=>{const v=s.val();if(!v||O.isHost)return;const S=JSON.parse(v.j);if(S.r===O.meta.round){this.S=S;this.draw()}});
+  if(O.isHost)this.host()},
+ stop(){if(!this.active)return;this.active=false;this.off.splice(0).forEach(f=>f());clearTimeout(this.t);this.tk="";this.S=null;$("aucW").removeEventListener("click",this.click);$("auc").hidden=true;document.body.style.overflow=""},
+ hostChanged(){if(this.active){this.stop();this.begin()}},
+ onPlayers(){if(this.active&&this.S){if(O.isHost)this.arm();this.draw()}},
+ async host(){const rid=O.rid,b=(await ref(R()+"/game/hostbak").once("value")).val();if(!this.active||O.rid!==rid)return;
+  let S=b&&JSON.parse(b.j);if(!S||S.r!==O.meta.round){const N=K.length,pl=O.list.map(p=>p.id),c=this.cfg(pl.length),q=C.map(x=>x.n);
+   for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+   const top=n=>/epic|legendary|limitbreaker/.test(G.rarityOf(C.find(x=>x.n===n))),m=Math.min(pl.length*N,q.length);
+   if(!q.slice(0,m).some(top)){const k=q.findIndex(top);if(k>=0){const j=Math.floor(Math.random()*m);[q[j],q[k]]=[q[k],q[j]]}}
+   S={r:O.meta.round,pl,P:pl.map(u=>({n:O.players[u].name,m:c.budget,sl:Array(N).fill(null)})),q:c.limit?q.slice(0,c.limit):q,i:0,done:[],log:[]};this.S=S;this.open()}
+  this.S=S;this.commit();
+  this.listen(ref(R()+"/intents"),"child_added",s=>this.intent(s.key,s.val()))},
+ log(t){this.S.log.unshift(t);this.S.log.length=Math.min(this.S.log.length,60)},
+ seat(from){const n=this.S.pl.length;return[...Array(n).keys()].map(k=>(from+k)%n)},
+ left(p){return this.S.P[p].sl.filter(x=>!x).length},
+ open(){const S=this.S,order=this.seat(S.i%S.pl.length),open=order.filter(p=>this.left(p));
+  if(!open.length||S.i>=S.q.length)return this.finish();
+  const rich=open.filter(p=>S.P[p].m>=1);Object.assign(S,{cur:S.q[S.i],total:S.q.length,hi:0,hb:-1,in:rich,ph:"bid",turn:rich[0],ch:null,pend:null});
+  if(!rich.length)return this.award(open.slice().sort((a,b)=>this.left(b)-this.left(a))[0],0,"receives free");
+  if(rich.length===1&&open.length>1){S.ph="choice";S.ch={from:rich[0],to:open.filter(p=>p!==rich[0])}}},
+ award(p,price,how){const S=this.S;S.P[p].m-=price;S.ph="place";S.pend={p,price};this.log("🏆 "+S.P[p].n+" "+how+" "+S.cur+" ($"+price+")")},
+ next(){const S=this.S;
+  for(const p of this.seat(S.turn+1)){if(!S.in.includes(p)||p===S.hb)continue;if(S.P[p].m>S.hi){S.turn=p;return}S.in=S.in.filter(x=>x!==p);this.log(S.P[p].n+" can't bid — auto pass")}
+  if(S.hb>=0)return this.award(S.hb,S.hi,"wins");this.log("💨 "+S.cur+" unsold");S.un=(S.un||0)+1;S.i++;this.open()},
+ actor(){const S=this.S;return!S||S.ph==="done"?-1:S.ph==="bid"?S.turn:S.ph==="choice"?S.ch.from:S.pend.p},
+ apply(p,a,v,k){const S=this.S,P=S.P[p];if(p!==this.actor())return false;
+  if(S.ph==="bid"&&a==="bid"){if(!Number.isInteger(v)||v<=S.hi||v>P.m)return false;S.hi=v;S.hb=p;this.log(P.n+" bids $"+v);this.next()}
+  else if(S.ph==="bid"&&a==="pass"){S.in=S.in.filter(x=>x!==p);this.log(P.n+" passes");this.next()}
+  else if(S.ph==="choice"&&a==="keep")this.award(p,1,"keeps");
+  else if(S.ph==="choice"&&a==="give"&&S.ch.to.includes(k))this.award(k,0,"receives (gift)");
+  else if(S.ph==="place"&&a==="place"&&k>=0&&k<K.length&&!P.sl[k]){P.sl[k]={n:S.cur,price:S.pend.price};S.i++;this.open()}
+  else return false;return true},
+ intent(id,it){const S=this.S;if(!this.active||!O.isHost||!it||it.t!=="ui")return;
+  if(!S.done.includes(id)&&it.g===S.r&&it.r===S.r&&it.root==="L"+S.i&&O.players[it.uid]){this.apply(S.pl.indexOf(it.uid),it.act,Number(it.tx),it.i);S.done=[id,...S.done].slice(0,60)}
+  this.commit().then(()=>ref(R()+"/intents/"+id).remove()).catch(()=>{})},
+ commit(){const S=this.S,pub=Object.assign({},S,{q:undefined,done:undefined});this.arm();this.draw();
+  return ref(R()+"/game").update({pub:{g:S.r,ph:S.ph,pl:S.pl,j:JSON.stringify(pub)},hostbak:{j:JSON.stringify(S)}})},
+ arm(){const p=this.actor(),u=p<0?null:this.S.pl[p],away=u&&(!O.players[u]||O.players[u].online===false),key=away?[this.S.i,this.S.ph,p].join():"";
+  if(key===this.tk)return;this.tk=key;clearTimeout(this.t);if(!away)return;
+  this.t=setTimeout(()=>{this.tk="";const S=this.S;if(!this.active||!O.isHost||!S)return;this.log(S.P[p].n+" is offline — auto action");
+   this.apply(p,S.ph==="bid"?"pass":S.ph==="choice"?"keep":"place",0,S.P[p].sl.findIndex(x=>!x));this.commit()},30000)},
+ finish(){const S=this.S,card=x=>C.find(c=>c.n===x.n);S.ph="done";
+  const v=S.P.map(P=>K.map((k,i)=>P.sl[i]?+card(P.sl[i]).s[i]||0:0));
+  S.tot=v.map(a=>a.reduce((x,y)=>x+y,0));S.won=v.map((a,p)=>a.filter((x,i)=>v.every((b,q)=>q===p||x>b[i])).length);
+  let w=S.tot.map((t,p)=>p).filter(p=>S.tot[p]===Math.max(...S.tot));const best=Math.max(...w.map(p=>S.won[p]));S.win=w.filter(p=>S.won[p]===best)},
+ send(a,v,k){const S=this.S,p=S.pl.indexOf(O.uid);if(p<0||p!==this.actor())return;
+  if(O.isHost){if(this.apply(p,a,v,k))this.commit();else toast("Invalid action");return}
+  if(a==="bid"&&!(Number.isInteger(v)&&v>S.hi&&v<=S.P[p].m))return toast("Invalid bid");
+  const r=ref(R()+"/intents").push(),o={uid:O.uid,t:"ui",id:r.key,rid:O.rid,r:S.r,g:S.r,ts:TS(),act:a,root:"L"+S.i};if(a==="bid")o.tx=String(v);if(k!=null)o.i=k;r.set(o).catch(()=>toast("Action rejected"))},
+ click:e=>{const b=e.target.closest("[data-n]");if(!b)return;const a=b.dataset.n;
+  if(a==="leave"){if(confirm("Leave room?"))leaveRoom()}else if(a==="lobby"){if(confirm("End match?"))backToLobby()}
+  else AN.send(a,a==="bid"?Number($("anVal").value):0,b.dataset.i==null?null:+b.dataset.i)},
+ draw(){const S=this.S;if(!S||!this.active)return;const me=S.pl.indexOf(O.uid),who=this.actor(),done=S.ph==="done",COL=["var(--a)","var(--b)","#4ade80","#fbbf24"],nm=p=>esc(S.P[p].n);
+  const btn=(n,t,i)=>'<button data-n="'+n+'"'+(i==null?"":' data-i="'+i+'"')+">"+t+"</button>",find=n=>C.find(c=>c.n===n);
+  const board=(P,p)=>{const u=O.players[S.pl[p]];return'<div class="ap '+(p===who?"turn":"")+'" style="--pc:'+COL[p]+';border-color:'+COL[p]+'"><h3>'+(done&&S.win.includes(p)?"👑 ":"")+nm(p)+(p===me?" (You)":"")+(S.pl[p]===O.meta.host?" · Host":"")+'</h3><div class="money">$'+P.m+'</div><div class="mut">'+(!u||!u.online?"🔴 Offline":"🟢 Online")+" · "+(K.length-this.left(p))+"/"+K.length+(S.ph==="bid"&&!S.in.includes(p)?" · Passed / out":"")+(done?" · Total "+S.tot[p]+" ("+S.won[p]+" stats)":"")+'</div><div class="slots">'+K.map((k,i)=>{const x=P.sl[i];if(!x)return S.ph==="place"&&p===me&&who===me?'<button class="sl can" data-n="place" data-i="'+i+'"><div><b>Place: '+k+"</b></div></button>":'<div class="sl"><div><small>'+k+'</small><span class="mut">Empty</span></div></div>';const c=find(x.n);return'<div class="sl full">'+art(c)+"<div><small>"+k+" · $"+x.price+"</small><b>"+esc(x.n)+"</b><small>"+G.label(c)+(done?" · "+k+" "+c.s[i]+" · total "+c.s.reduce((a,b)=>a+(+b||0),0)+"<br>"+K.map((n,j)=>n+" "+c.s[j]).join(", "):"")+"</small></div></div>"}).join("")+"</div></div>"};
+  let lot="";if(!done){const c=find(S.cur),mine=who===me,P=S.P[me];
+   let act=mine?"":'<p class="mut">Waiting for '+nm(who)+"…</p>";
+   if(mine&&S.ph==="bid")act='<div class="actl"><input id="anVal" type="number" min="'+(S.hi+1)+'" max="'+P.m+'" value="'+(S.hi+1)+'">'+btn("bid","Bid")+btn("pass","Pass")+"</div>";
+   if(mine&&S.ph==="choice")act='<div class="actl">'+btn("keep","Keep ($1)")+S.ch.to.map(q=>btn("give","Give to "+nm(q),q)).join("")+"</div>";
+   if(mine&&S.ph==="place")act="<p><b>Choose an empty slot on your board.</b></p>";
+   lot='<div class="ap lot" style="max-width:420px;margin:0 auto 12px"><span class="rb">'+G.label(c).toUpperCase()+"</span>"+art(c)+"<h2>"+esc(c.n)+'</h2><div class="mut">'+esc(c.se)+' · stats hidden until the end</div><div class="bidbox">Highest bid<strong>$'+S.hi+"</strong>"+(S.hb>=0?"held by "+nm(S.hb):"No bids yet")+"</div>"+act+"</div>"}
+  $("aucW").innerHTML="<h1>"+(done?"🏁 AUCTION RESULTS":"🔨 ONLINE AUCTION")+'</h1><p class="sub">Room '+O.rid+(done?" · "+(S.win.length>1?"Draw: ":"Winner: ")+S.win.map(nm).join(", "):" · Lot "+(S.i+1)+" / "+S.total+" · "+nm(who)+"’s turn")+" · Unsold "+(S.un||0)+"</p>"+lot+'<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+S.P.map(board).join("")+'</div><div class="actl">'+(O.isHost?btn("lobby","Back to Lobby"):"")+btn("leave","Leave Room")+'</div><div class="ap alog"><b>Bid history</b>'+S.log.map(t=>"<div>"+esc(t)+"</div>").join("")+"</div>"}
+};
 window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
 })();
 </script>
@@ -7724,9 +7813,11 @@ apply();return{t,source}})();
 const el=id=>document.getElementById(id),ov=el("auc"),W=el("aucW"),sel=el("legMode");
 const sum=c=>c.s.reduce((a,b)=>a+(+b||0),0),N=K.length;
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-let RAR=null,A=null,cfg={budget:20,limit:10},tt;
-function rar(c){if(!RAR){RAR={};const r=[...C].sort((a,b)=>sum(b)-sum(a)),n=r.length;r.forEach((c,i)=>{const p=i/n;RAR[c.n]=p<.05?"Legendary":p<.17?"Epic":p<.5?"Rare":"Common"   /* 5% / 12% / 33% / 50% */})}return RAR[c.n]}
-const top=c=>/Epic|Legendary/.test(rar(c));
+let A=null,cfg={budget:20,limit:10},tt;
+/* Rarity: dùng đúng hàm chung của game (G.rarityOf: Limit Breaker > ngưỡng tổng 5 chỉ số), không xếp hạng/phần trăm */
+const RC={common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Epic",legendary:"Legendary",limitbreaker:"LimitBreaker"};
+const rar=c=>RC[G.rarityOf(c)];
+const top=c=>/Epic|Legendary|LimitBreaker/.test(rar(c));
 function toast(t,err){const x=el("aToast");x.textContent=t;x.className="atoast on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>x.className="atoast",2200)}
 const log=t=>A.log.unshift(t),cur=()=>A.lots[A.i];
 const full=p=>A.P[p].sl.every(Boolean),elig=p=>!full(p)&&A.P[p].m>=1,can=p=>!full(p)&&A.P[p].m>=A.hi+1;
@@ -7734,11 +7825,11 @@ function queue(){const a=[...C];for(let i=a.length-1;i>0;i--){const j=Math.floor
   const m=Math.min(2*N,a.length);if(!a.slice(0,m).some(top)){const k=a.findIndex(top);if(k>=0){const j=Math.floor(Math.random()*m);[a[j],a[k]]=[a[k],a[j]]}}return a}
 const left=p=>A.P[p].sl.filter(x=>!x).length,canSkip=()=>A.lots.length-A.i-1>=left(1)+left(2);
 const fewer=()=>left(1)!==left(2)?(left(1)>left(2)?1:2):A.turn;
-function setup(){A=null;const max=C.length;W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Bid on characters without seeing their stats, then place each one into a stat slot. Stats are revealed at the end.</p>
-<div class="ap" style="max-width:420px;margin:0 auto;text-align:center"><p><label>Starting budget ($)<br><input id="aBud" type="number" min="1" max="9999" step="1" value="${cfg.budget}"></label></p>
-<p><label>Character limit (${2*N}–${max}, 0 = no limit)<br><input id="aLim" type="number" min="0" max="${max}" step="1" value="${cfg.limit}"></label></p>
+function setup(){A=null;seen={};const max=C.length;W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Bid on characters without seeing their stats, then place each one into a stat slot. Stats are revealed at the end.</p>
+<div class="ap hall"><h2>Open the auction house</h2><div class="cfg"><label><i>💰</i>Starting budget ($)<input id="aBud" type="number" min="1" max="9999" step="1" value="${cfg.budget}"></label>
+<label><i>🎴</i>Character limit (${2*N}–${max}, 0 = no limit)<input id="aLim" type="number" min="0" max="${max}" step="1" value="${cfg.limit}"></label></div>
 <p class="mut">Characters keep being auctioned until both players have filled all ${N} slots, using at most the limit. If both players pass, the character disappears. If the limit runs out first, empty slots count as 0.</p>
-<div class="actl"><button id="aStart">▶ Start Auction</button><button class="b2" data-a="menu">⬅ Back to Menu</button></div></div>`}
+<div class="actl"><button id="aStart">Start Auction</button><button class="b2" data-a="menu">Back to Menu</button></div></div>`}
 function start(){const b=Math.floor(+el("aBud").value),L=Math.floor(+el("aLim").value);
   if(!(b>=1&&b<=9999))return toast("Budget must be a whole number from 1 to 9999",1);
   if(C.length<2*N)return toast("Not enough characters in the database",1);
@@ -7759,9 +7850,9 @@ function bid(){const p=A.turn,v=+el("aVal").value;
   if(!Number.isInteger(v)||v<1)return toast("Enter a whole-dollar bid",1);
   if(v<=A.hi)return toast("Bid must be higher than $"+A.hi,1);
   if(v>A.P[p].m)return toast(`P${p} only has $${A.P[p].m}`,1);
-  A.hi=v;A.hb=p;log(`P${p} bids $${v} on ${cur().n}`);A.turn=3-p;
+  A.hi=v;A.hb=p;log(`P${p} bids $${v} on ${cur().n}`);toast(`✔ Bid accepted: Player ${p}, $${v}`);A.turn=3-p;
   if(!can(A.turn)){log(`P${A.turn} can't bid ${full(A.turn)?"(board full)":"$"+(A.hi+1)} — auto pass`);return close()}draw()}
-function pass(){const p=A.turn;log(`P${p} passes`);
+function pass(){const p=A.turn;log(`P${p} passes`);toast(`Player ${p} passed`);
   if(A.hb||++A.passes>=2)return close();   // người không dẫn đầu bỏ qua → người dẫn đầu thắng; cả hai bỏ qua → unsold
   A.turn=3-p;if(!can(A.turn)){log(`P${A.turn} can't bid — auto pass`);return close()}draw()}
 function award(p,price,how){const c=cur();A.P[p].m-=price;A.pend={c,price,p};log(`🏆 P${p} ${how} ${c.n} for $${price}`);toast(`🏆 Player ${p} gets ${c.n} ($${price})!`);anim(true)}
@@ -7779,27 +7870,33 @@ function finish(){A.phase="done";let ta=0,tb=0,wa=0,wb=0;
   else{A.win=0;A.why=`Totals tied (${ta}) and stats won tied (${wa})`}
   log(A.win?`🏁 Player ${A.win} wins the match!`:"🏁 The match is a draw");draw()}
 function actor(){return A.phase==="bid"?A.turn:A.phase==="choice"?A.ch.from:A.phase==="place"?A.pend.p:0}
-function side(p){const P=A.P[p],plc=A.phase==="place"&&A.pend.p===p,who=actor(),t=who===p,idle=who&&!t;
-  return `<div class="ap ${p===1?"A":"B"} ${t?"turn":""} ${idle?"idle":""}"><h3>${t?"▶ ":""}Player ${p}${plc?" · place it!":t?" · YOUR TURN":idle?" · waiting":""}</h3><div class="money">$${P.m}</div>
-<div class="slots">${K.map((k,i)=>{const x=P.sl[i];return x?`<div class="sl full"><span>${k}</span><b>${esc(x.c.e+" "+x.c.n)}</b></div>`:plc?`<button class="sl can" data-a="slot" data-i="${i}"><span>${k}</span><b>Place here</b></button>`:`<div class="sl"><span>${k}</span><span class="mut">Empty</span></div>`}).join("")}</div></div>`}
-const logBox=()=>`<div class="ap alog"><b>Bid history</b>${A.log.map(t=>`<div>${esc(t)}</div>`).join("")}</div>`;
-function banner(){const w=actor(),t={bid:"BID OR PASS",choice:"KEEP OR GIVE AWAY",place:"PLACE YOUR CHARACTER"}[A.phase];
-  return w?`<div class="tb P${w}" role="status" aria-live="polite">${w===1?"◀ ":""}PLAYER ${w}'S TURN — ${t}${w===2?" ▶":""}</div>`:`<div class="tb">⏳ Next character…</div>`}
-function draw(){if(!A)return;const ctl=`<div class="actl"><button class="b2" data-a="restart">🔄 Restart Match</button><button class="b2" data-a="menu">⬅ Back to Menu</button></div>`;
-  if(A.phase==="done"){const cell=(x,v,w)=>`<td class="${w?"win":""}">${x?esc(x.c.e+" "+x.c.n)+`<br><b>${v}</b>`:'<span class="mut">— 0</span>'}</td>`;
-    W.innerHTML=`<h1>🏁 AUCTION RESULTS</h1><div class="ap" style="text-align:center"><h2 style="color:var(--gold);margin:4px 0">${A.win?"🏆 PLAYER "+A.win+" WINS!":"🤝 DRAW"}</h2><p class="mut">${A.why}</p>
-<div style="overflow-x:auto"><table class="rt"><tr><th>Stat</th><th style="color:var(--a)">Player 1</th><th style="color:var(--b)">Player 2</th></tr>
-${A.rows.map((r,i)=>`<tr style="animation-delay:${i*.25}s"><td>${r.k}</td>${cell(r.a,r.u,r.u>r.v)}${cell(r.b,r.v,r.v>r.u)}</tr>`).join("")}
-<tr><td><b>Overall</b></td><td class="${A.ta>A.tb?"win":""}"><b>${A.ta}</b> (${A.wa} stats)</td><td class="${A.tb>A.ta?"win":""}"><b>${A.tb}</b> (${A.wb} stats)</td></tr></table></div>
-<p class="mut">Money left: P1 $${A.P[1].m} · P2 $${A.P[2].m} · Disappeared: ${A.unsold.length}</p>${ctl}</div>${logBox()}`;return}
-  const c=cur(),r=rar(c),p=A.turn;let act;
-  if(A.phase==="choice"){const{from,to}=A.ch;act=`<p><b>Player ${to} has $0.</b> Player ${from}, choose:</p><div class="actl"><button data-a="keep">✋ Keep it ($1)</button><button class="b2" data-a="give">🎁 Give to P${to} (free)</button></div>`}
-  else if(A.phase==="bid"){const mn=A.hi+1;act=`<div class="actl"><input id="aVal" type="number" min="${mn}" max="${A.P[p].m}" step="1" value="${mn}" aria-label="Bid amount"><button data-a="bid" class="bp${p}">💰 Player ${p}: Bid</button><button class="b2" data-a="pass">Pass</button></div><p class="mut">Min bid $${mn} · P${p} has $${A.P[p].m}${full(3-p)?` · P${3-p}'s board is full`:""}</p>`}
+let seen={};
+function side(p){const P=A.P[p],plc=A.phase==="place"&&A.pend.p===p,who=actor(),t=who===p,lead=A.hb===p&&A.phase!=="place";
+  const st=full(p)?"✔ Board full":P.m<1?"Out of money":plc?"Place your character":lead?"★ Highest bidder":t?"Your turn":"Waiting";
+  return `<div class="ap ${p===1?"A":"B"} ${t?"turn":""} ${who&&!t&&!lead?"idle":""} ${lead?"lead":""} ${plc?"placing":""} ${full(p)||P.m<1?"out":""}"><h3>Player ${p}</h3><div class="money">$${P.m}</div><div class="tag">${st}</div><div class="mut">Characters ${N-left(p)}/${N}</div>
+<div class="slots">${K.map((k,i)=>{const x=P.sl[i];return x?`<div class="sl full ${rar(x.c)}">${art(x.c)}<div><small>${k} · $${x.price}</small><b>${esc(x.c.n)}</b><small>${G.label(x.c)}</small></div></div>`:plc?`<button class="sl can" data-a="slot" data-i="${i}"><div><small>${k}</small><b>Place here</b></div></button>`:`<div class="sl"><div><small>${k}</small><span class="mut">Empty</span></div></div>`}).join("")}</div></div>`}
+const kind=t=>/^🏆|^🏁/.test(t)?"sold":/pass|disappears/i.test(t)?"pass":/ bids \$/.test(t)?"hi":"";
+const logBox=()=>`<div class="ap alog"><b>Bid history</b>${A.log.map(t=>`<div class="${kind(t)}">${esc(t)}</div>`).join("")}</div>`;
+function banner(){const w=actor(),t={bid:"bid or pass",choice:"keep or give away",place:"place your character"}[A.phase];
+  return `<div class="tb ${w?"P"+w:""}" role="status" aria-live="polite">${w?`Player ${w}’s turn: ${t}`:"Closing the lot…"}</div>`}
+function own(x,i){return `<div class="own ${rar(x.c)}">${art(x.c)}<b>${esc(x.c.n)}</b><div class="rb">${G.label(x.c)}</div><div>Paid $${x.price} · total ${sum(x.c)}</div><ul>${K.map((k,j)=>`<li class="${i===j?"on":""}"><span>${k}</span><span>${+x.c.s[j]||0}</span></li>`).join("")}</ul></div>`}
+function draw(){if(!A)return;const ctl=`<div class="actl"><button class="b2" data-a="restart">Restart Match</button><button class="b2" data-a="menu">Back to Menu</button></div>`;
+  if(A.phase==="done"){const cell=(x,v,w)=>`<td class="${w?"win":""}">${x?esc(x.c.n)+`<br><b>${v}</b>`:'<span class="mut">— 0</span>'}</td>`;
+    const col=p=>`<div class="ap ${A.win===p?"champ":""}" style="--pc:var(--${p===1?"a":"b"})"><h3>${A.win===p?"👑 ":""}Player ${p}</h3><div>Total <b>${p===1?A.ta:A.tb}</b> · money left $${A.P[p].m}</div><div class="grid">${A.P[p].sl.map((x,i)=>x?own(x,i):"").join("")||'<span class="mut">No characters</span>'}</div></div>`;
+    W.innerHTML=`<h1>🏁 AUCTION RESULTS</h1><div class="ap afin"><h2>${A.win?"🏆 PLAYER "+A.win+" WINS!":"🤝 DRAW"}</h2><p class="mut">${A.why}</p>
+<table class="rt"><tr><th>Stat</th><th style="color:var(--a)">Player 1</th><th style="color:var(--b)">Player 2</th></tr>
+${A.rows.map(r=>`<tr><td>${r.k}</td>${cell(r.a,r.u,r.u>r.v)}${cell(r.b,r.v,r.v>r.u)}</tr>`).join("")}
+<tr><td><b>Overall</b></td><td class="${A.ta>A.tb?"win":""}"><b>${A.ta}</b> (${A.wa} stats)</td><td class="${A.tb>A.ta?"win":""}"><b>${A.tb}</b> (${A.wb} stats)</td></tr></table>
+<p class="mut">Disappeared: ${A.unsold.length}</p>${ctl}</div><div class="two">${col(1)}${col(2)}</div>${logBox()}`;ov.scrollTop=0;return}
+  const c=cur(),r=rar(c),p=A.turn,fresh=seen.i!==A.i,bump=!fresh&&A.hi>seen.hi;seen={i:A.i,hi:A.hi};let act;
+  if(A.phase==="choice"){const{from,to}=A.ch;act=`<p><b>Player ${to} has $0.</b> Player ${from}, choose:</p><div class="actl"><button data-a="keep">Keep it ($1)</button><button class="b2" data-a="give">Give to P${to} (free)</button></div>`}
+  else if(A.phase==="bid"){const mn=A.hi+1;act=`<div class="actl"><input id="aVal" type="number" min="${mn}" max="${A.P[p].m}" step="1" value="${mn}" aria-label="Bid amount"><button data-a="bid" class="bp${p}">Player ${p}: Bid</button><button class="b2" data-a="pass">Pass</button></div><p class="mut">Min bid $${mn} · P${p} has $${A.P[p].m}${full(3-p)?` · P${3-p}'s board is full`:""}</p>`}
   else if(A.phase==="place")act=`<p><b>Player ${A.pend.p}</b>: choose a stat slot for ${esc(A.pend.c.n)}.</p>`;
   else act=`<p class="mut">…</p>`;
-  W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Character #${A.i+1}${cfg.limit?"/"+A.lots.length:""} · P1 ${N-left(1)}/${N} · P2 ${N-left(2)}/${N}</p>${banner()}<div class="ab">${side(1)}
-<div class="ap lot ${r}" id="aLot"><span class="rb r-${r}">${r.toUpperCase()}</span>${art(c)}<h2 style="margin:2px 0">${esc(c.n)}</h2><div class="mut">${esc(c.se)} · stats hidden until the end</div>
-<div class="bidbox">Highest bid: $${A.hi} · ${A.hb?"Player "+A.hb:"no bids yet"}</div>${act}</div>${side(2)}</div>${ctl}${logBox()}`;
+  W.innerHTML=`<h1>🔨 AUCTION MODE</h1><p class="sub">Lot ${A.i+1}${cfg.limit?" of "+A.lots.length:""}</p>${banner()}<div class="ab ${A.phase==="place"?"plc":""}">${side(1)}
+<div class="ap lot ${r} ${fresh?"new":""}" id="aLot"><span class="rb${r==="LimitBreaker"?" rb-limitbreaker":""}">${G.label(c).toUpperCase()}</span>${art(c)}<h2>${esc(c.n)}</h2><div class="mut">${esc(c.se)}</div>
+<div class="seal" aria-label="Stats are hidden until the end">${K.map(k=>`<div><b>?</b>${k}</div>`).join("")}</div><div class="mut">Stats and total are revealed at the end</div>
+<div class="bidbox ${bump?"bump":""}">Highest bid<strong>$${A.hi}</strong>${A.hb?"held by Player "+A.hb:"No bids yet"}</div>${act}</div>${side(2)}</div>${ctl}${logBox()}`;
   const v=el("aVal");if(v){v.focus({preventScroll:true});v.onkeydown=e=>{if(e.key==="Enter")bid()}}}
 W.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="aStart")return start();
   const a=b.dataset.a;if(a==="menu"){A=null;ov.hidden=true;document.body.style.overflow="";return}
