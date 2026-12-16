@@ -761,7 +761,7 @@ body.fx-debug .card::after{content:attr(data-rarity) " · " attr(data-fx-state);
 /* ===== CHẾ ĐỘ ONLY LEGENDARY / BUGS EVERYWHERE: nút #legMode ===== */
 #legMode{margin:4px 0;background:linear-gradient(135deg,#6a4cff,#2b1a9e);color:#fff;box-shadow:0 4px 0 #160c5c,0 0 12px #6a4cff66;transition:background .2s,box-shadow .2s}
 #legMode.on{background:linear-gradient(90deg,#FFD76A,#c15bff,#FFD76A) 0 0/200% 100% repeat-x;animation:legFlow 3s linear infinite;color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
-#legMode.bugs{background:repeating-linear-gradient(0deg,#0000 0 2px,#00f0ff22 2px 3px,#0000 3px 5px),linear-gradient(135deg,#ff2a1f,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508,0 0 14px #ff2a1f88;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8;animation:legGlitch 2.4s steps(1,end) infinite,legScan .4s steps(4,end) infinite}
+#legMode.bugs{background:linear-gradient(135deg,#c92a2a,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508}
 @keyframes legGlitch{
   0%,100%{transform:none;clip-path:none;filter:none;text-shadow:-2px 0 #00f0ff,2px 0 #ff00c8}
   8%{transform:translate(-3px,1px) skewX(-8deg);clip-path:inset(10% 0 55% 0);filter:hue-rotate(40deg) saturate(1.6)}
@@ -858,16 +858,6 @@ html.fx-paused .card .fx,html.fx-paused .card .fx *,html.fx-paused .card .fx *::
 .slot.sac{border-style:solid;border-color:#5a3040;background:#2a1018;opacity:.75}
 .slot.sac .l small{color:#ff7b32}
 /* ===== BUGS EVERYWHERE — GLITCH OVERLAY ===== */
-.bug-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(5,3,8,.55)}
-.bug-overlay.show{opacity:1;pointer-events:auto}
-.bug-panel{position:relative;max-width:min(92vw,420px);padding:18px 20px;border-radius:14px;background:#0a0612ee;border:2px solid #ff2a1f;box-shadow:0 0 0 1px #ff7b32,0 0 28px #ff2a1f99,inset 0 0 40px #ff2a1f22;color:#f4effc;text-align:center;font:15px/1.45 "Trebuchet MS",system-ui,sans-serif;overflow:hidden}
-.bug-panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,#ff2a1f08 2px,#ff2a1f08 3px);pointer-events:none;animation:bugScan 2.2s linear infinite}
-.bug-title{font:900 13px/1 Impact,sans-serif;letter-spacing:2px;color:#ff7b32;margin:0 0 6px;text-transform:uppercase}
-.bug-name{font:900 clamp(20px,5vw,28px)/1.1 Impact,sans-serif;color:#ff2a1f;margin:0 0 8px;text-shadow:2px 0 #00e5ff,-2px 0 #ff2a1f}
-.bug-desc{color:#a89cc4;font-size:13px;margin:0 0 10px}
-.bug-detail{background:#12081ccc;border-radius:10px;padding:10px;font-size:13px;text-align:left;white-space:pre-line}
-.bug-detail b{color:#ffd34d}
-.bug-panel.glitch{animation:bugGlitch .45s steps(2,end) 3}
 @keyframes bugScan{to{background-position:0 40px}}
 @keyframes bugGlitch{0%,100%{transform:none;filter:none}20%{transform:translate(-3px,1px);filter:hue-rotate(90deg)}40%{transform:translate(3px,-1px);filter:hue-rotate(-60deg)}60%{transform:translate(-2px,0);filter:none}80%{transform:translate(2px,1px)}}
 @media(prefers-reduced-motion:reduce){.bug-panel::before,.bug-panel.glitch{animation:none!important}}
@@ -1076,17 +1066,33 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 @media(prefers-reduced-motion:reduce){.lb-aura *,.lb-half,.rb-limitbreaker,.lb-back::after,.card.lb-shake{animation:none!important;transition:none!important}.lb-fs{display:none}}
 
 </style>
+
+<style id="chaosFxCss">
+.cx-MUTATION{--c:#72e06a}.cx-RULE{--c:#f2c94c}.cx-BOARD{--c:#a991ff}.cx-SYSTEM{--c:#ff5d6c}
+.cx-lv{margin:8px 0;padding:10px 12px;background:#12151d;color:#eef2fa;border:1px solid #2b3140;border-top:3px solid var(--h);border-radius:12px;font:12px/1.5 system-ui,sans-serif;text-align:left}
+.cx-lv b{font-size:15px;color:var(--h)}.cx-bar{height:6px;background:#272c39;border-radius:9px;margin:5px 0;overflow:hidden}.cx-bar i{display:block;height:100%;background:var(--h)}
+#cxPop,#cxToast{position:fixed;z-index:120;background:#12151d;color:#eef2fa;border:1px solid var(--c);font:13px/1.45 system-ui,sans-serif;text-align:left;box-shadow:0 10px 30px #0008}
+#cxPop{right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;border-top-width:4px;border-radius:14px;animation:cxIn .28s ease-out}
+#cxPop[hidden],#cxToast[hidden]{display:none}
+#cxPop header{display:flex;gap:8px;align-items:center;padding:6px 6px 0 14px;font-weight:700}#cxPop header span{flex:1;color:var(--c)}
+#cxPop header button{all:unset;cursor:pointer;width:40px;height:40px;text-align:center;border-radius:10px;background:#252a37;font:700 22px/40px system-ui}
+#cxPop header button:focus-visible{outline:3px solid #fff}
+.cx-body{overflow:auto;padding:6px 14px 14px}.cx-body h3{margin:6px 0 2px;font:800 25px/1.15 system-ui,sans-serif;color:#fff}
+.cx-badge{display:inline-block;padding:2px 8px;margin-right:6px;border-radius:20px;border:1px solid var(--c);color:var(--c);font-size:11px;font-weight:800;letter-spacing:.04em}
+.cx-body p{margin:2px 0;color:#aeb6c8}.cx-fx{margin:10px 0;padding:8px 10px;border-radius:10px;background:#1c2130;white-space:pre-line;overflow-wrap:anywhere;color:#fff}
+.cx-body dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0}.cx-body dt{color:#8b95a7}.cx-body dd{margin:0;overflow-wrap:anywhere}
+.cx-chain{margin-top:8px;padding:8px 10px;border:1px dashed var(--c);border-radius:10px;text-align:center}.cx-chain small{display:block;color:var(--c)}
+.cx-SYSTEM .cx-warn{margin-top:6px;padding:5px 10px;border-radius:8px;background:#5c1620;color:#fff;font-weight:800;text-align:center}
+#cxToast{transform:translateX(-50%);padding:8px 16px;border-radius:30px;white-space:nowrap;max-width:calc(100vw - 16px);overflow:hidden;pointer-events:none;animation:cxIn .22s ease-out}#cxToast b{color:var(--c)}
+@keyframes cxIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.cx-group{padding:4px 0}.cx-item{border:1px solid #2b3140;border-left:4px solid var(--c);border-radius:10px;background:#12151d;color:#eef2fa;padding:8px 10px;text-align:left}.cx-child{margin:6px 0 0 20px}
+.cx-item small{display:block;color:#aeb6c8}.cx-item p{margin:4px 0;white-space:pre-line}.cx-ok{font-size:12px;color:var(--c)}.cx-view{font-size:12px;padding:3px 8px}
+@media(max-width:600px){#cxPop{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:52vh}.cx-body h3{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#cxPop,#cxToast{animation:none}}
+</style>
 </head>
 <body>
 <div class="flash" id="fl"></div>
-<div class="bug-overlay" id="bugOverlay" aria-live="assertive" hidden>
-  <div class="bug-panel" id="bugPanel">
-    <div class="bug-title">SYSTEM ERROR</div>
-    <div class="bug-name" id="bugName"></div>
-    <div class="bug-desc" id="bugDesc"></div>
-    <div class="bug-detail" id="bugDetail"></div>
-  </div>
-</div>
 <main>
 <h1>Build Your Anime Character</h1>
 <p class="sub" id="msg"></p>
@@ -1218,7 +1224,8 @@ function init(){
   if(window.AyC_Bugs){
     // Continue / Chơi lại: reset ROUND state, GIỮ SESSION Chaos Level
     const inBugs=!!(window.G&&G.getMode&&G.getMode()==="bugs")||!!(window._AYC_CHAOS_SESSION&&window._AYC_CHAOS_SESSION.active);
-    if(AyC_Bugs.clearHistory)AyC_Bugs.clearHistory({endSession:!inBugs});
+    const newMatch=AyC_Bugs.consumeNewMatch?AyC_Bugs.consumeNewMatch():false;   // "Chơi lại" = trận Chaos MỚI (reset EXP/Level); Continue = giữ
+    if(AyC_Bugs.clearHistory)AyC_Bugs.clearHistory({endSession:!inBugs||newMatch});
     if(inBugs&&AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs();
   }
   if(window.AyC_Upgrade&&AyC_Upgrade.reset)AyC_Upgrade.reset();
@@ -1252,7 +1259,7 @@ function render(){
   const ready=phase==="draw"&&!busy&&!cur;
   $("go").disabled=!ready;
   $("msg").textContent=phase!=="draw"?"So sánh tổng điểm 5 ô để tìm người thắng chung cuộc":busy?"Đang rút đồng thời 2 bên...":cur?(lock.A&&lock.B?"":"Mỗi bên chọn 1 ô trống để đặt nhân vật"+(lock.A?" (Trái đã chốt, chờ Phải)":lock.B?" (Phải đã chốt, chờ Trái)":"")):"Bấm RANDOM BOTH để rút "+"("+(S.A.filter(Boolean).length+1)+"/5)";
-  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&c.sacrificed;return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}${window.AyC_RealLife&&AyC_RealLife.isOff(i)?' <i class="kdis">🚫</i>':""}${window.AyC_RealLife&&AyC_RealLife.mark?AyC_RealLife.mark(s,c):""}<small>${sac?"0 điểm (đã hiến tế)":c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
+  $("boards").innerHTML=["A","B"].map(s=>`<div class="board ${s}"><h2>${s==="A"?"Bên Trái":"Bên Phải"} (${S[s].filter(c=>c&&!c.sacrificed).length}/5)</h2>${K.map((k,i)=>{const c=S[s][i];const can=cur&&!lock[s]&&!c&&!busy;const sac=c&&(c.sacrificed||c.blackholed);return `<button class="slot ${sac?"sac full":c?"full":can?"can":""}" data-s="${s}" data-i="${i}" ${can?"":"tabindex=-1"}><span style="font-size:24px">${c?c.e:"➕"}</span><span class="l">${k}${window.AyC_RealLife&&AyC_RealLife.isOff(i)?' <i class="kdis">🚫</i>':""}${window.AyC_RealLife&&AyC_RealLife.mark?AyC_RealLife.mark(s,c):""}<small>${sac?(c.blackholed?"0 điểm (bị loại khỏi tính điểm)":"0 điểm (đã hiến tế)"):c?c.n:can?"Đặt vào đây":"Trống"}</small></span></button>`}).join("")}</div>`).join("");
 }
 function burst(el){
   for(let i=0;i<14;i++){const p=document.createElement("span");p.className="p";p.textContent=rnd(EM);
@@ -1383,6 +1390,7 @@ function compare(){
   const inBugs=!!(window.G&&G.getMode&&G.getMode()==="bugs");
   const inRev=!!(window.G&&G.isReverse&&G.isReverse());
   const mods=inBugs&&window.AyC_Bugs&&AyC_Bugs.getScoreMods?AyC_Bugs.getScoreMods():{cloneBonus:{A:0,B:0},ruleCorruption:false};
+  const E=inBugs&&window.AyC_Bugs&&AyC_Bugs.evaluate?AyC_Bugs.evaluate(["A","B"]):null;   // Chaos: MỌI luật Bug nằm trong evaluate() (thuần, không reroll)
   const ignoreIdx=(inBugs&&mods.checksumIgnore!=null)?+mods.checksumIgnore:-1;
   const cap80=!!(inBugs&&mods.criticalCap);
   const disOff=(window.AyC_RealLife&&!inBugs)?AyC_RealLife.offDis():[];   // The Chosen One: chỉ số bị vô hiệu hóa (không đổi dữ liệu thẻ)
@@ -1391,6 +1399,7 @@ function compare(){
   const dv=(c,i,t)=>{const b=disOff.includes(i)?0:rlBon(c,i);return b?t+" +"+b+" = "+((+t)+b):t};
   function rawSlot(c,i){
     if(!c)return 0;
+    if(E)return E.val[S.A[i]===c?"A":"B"][i];
     if(inBugs&&c.scoreOverride!=null&&isFinite(+c.scoreOverride))return +c.scoreOverride;
     return (window.G&&G.statOf)?G.statOf(c,i):(Number(Array.isArray(c.s)?c.s[i]:0)||0); // Reverse Mode: 100 − gốc (tính động)
   }
@@ -1410,9 +1419,11 @@ function compare(){
   });
   for(let i=0;i<5;i++){ta+=slotScore(S.A[i],i);tb+=slotScore(S.B[i],i)}
   if(inBugs&&mods.cloneBonus){ta+=Number(mods.cloneBonus.A)||0;tb+=Number(mods.cloneBonus.B)||0}
+  if(E){ta=E.totals.A;tb=E.totals.B}
+  const shw=(sd,r)=>{const c=sd==="A"?r.x:r.y,o=sd==="A"?r.ou:r.ov,u=sd==="A"?r.u:r.v;if(E&&c){const e=E.val[sd][r.i];return dv(c,r.i,e!==o?o+" → "+e:e)}return dv(c,r.i,inRev&&c?o+" → "+u:u)};
   $("rows").innerHTML=rows.map(r=>{
     const skip=ignoreIdx===r.i?' <small style="color:#ff7b32">(checksum)</small>':disOff.includes(r.i)?' <small style="color:#ff6b9a">(vô hiệu hóa)</small>':"";
-    return `<div class="row"><div data-w="${+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span><span class="nmv"><span>${r.x?r.x.n:"—"}</span><span>(<span class="v" data-v="${dv(r.x,r.i,inRev&&r.x?r.ou+" → "+r.u:r.u)}">???</span>)${skip}</span></span></div><div class="k">${r.k}</div><div style="text-align:right" data-w="${+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}"><span class="nmv"><span>${r.y?r.y.n:"—"}</span><span>(<span class="v" data-v="${dv(r.y,r.i,inRev&&r.y?r.ov+" → "+r.v:r.v)}">???</span>)</span></span><span class="th">${art(r.y)}</span></div></div>`;
+    return `<div class="row"><div data-w="${E?+(E.slotWinner[r.i]==="A"):+(slotScore(r.x,r.i)>slotScore(r.y,r.i))}"><span class="th">${art(r.x)}</span><span class="nmv"><span>${r.x?r.x.n:"—"}</span><span>(<span class="v" data-v="${shw("A",r)}">???</span>)${skip}</span></span></div><div class="k">${r.k}</div><div style="text-align:right" data-w="${E?+(E.slotWinner[r.i]==="B"):+(slotScore(r.y,r.i)>slotScore(r.x,r.i))}"><span class="nmv"><span>${r.y?r.y.n:"—"}</span><span>(<span class="v" data-v="${shw("B",r)}">???</span>)</span></span><span class="th">${art(r.y)}</span></div></div>`;
   }).join("");
   const els=[...document.querySelectorAll(".row")];
   els.forEach((e,i)=>setTimeout(()=>{e.classList.add("on");setTimeout(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
@@ -1421,9 +1432,11 @@ function compare(){
     const u=slotScore(S.A[i],i),v=slotScore(S.B[i],i);
     if(u>v)wa++;else if(v>u)wb++;
   }
+  if(E){wa=E.wins.A;wb=E.wins.B}
   setTimeout(()=>{
     let v,why,t;
-    if(mods.ruleCorruption){
+    if(E){v={side:E.winners.length===1?E.winners[0]:"draw",reason:E.reason};why=E.why}
+    else if(mods.ruleCorruption){
       const maxA=Math.max(0,...S.A.map((c,i)=>ignoreIdx===i?0:slotScore(c,i)));
       const maxB=Math.max(0,...S.B.map((c,i)=>ignoreIdx===i?0:slotScore(c,i)));
       if(maxA!==maxB){v={side:maxA>maxB?"A":"B",reason:"rule"};why=`RULES CORRUPTED! Thắng do chỉ số cao nhất (${Math.max(maxA,maxB)} vs ${Math.min(maxA,maxB)})`}
@@ -1456,13 +1469,14 @@ function compare(){
     if(mods.ruleCorruption)extra+=`<div style="font:13px sans-serif;color:#ff2a1f;margin-top:4px">⚠ RULES CORRUPTED — so theo chỉ số cao nhất</div>`;
     if(inRev)extra+=`<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>`;
     if(mods.suddenDeath)extra+=`<div style="font:13px sans-serif;color:#34c8ff;margin-top:4px">Sudden Death Protocol đang hiệu lực</div>`;
+    if(E)E.notes.forEach(n=>{extra+=`<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">${String(n).replace(/</g,"&lt;")}</div>`});
     const f=$("fin");f.innerHTML=`${t}<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: Trái ${ta} - Phải ${tb} · Ô thắng: Trái ${wa} - Phải ${wb}</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">${why}</div>${extra}`;f.style.display="block";
     flash();burst(f);
     phase="result";busy=false;syncOverallBtn();
   },5*700+500);
 }
 $("go").onclick=rollBoth;
-$("rs").onclick=init;
+$("rs").onclick=()=>{if(window.AyC_Bugs&&AyC_Bugs.markNewMatch)AyC_Bugs.markNewMatch();init()};
 $("boards").onclick=e=>{const b=e.target.closest(".slot");if(b)place(b.dataset.s,+b.dataset.i)};
 {const ob=$("overallBtn");if(ob)ob.onclick=()=>{onOverallBtn();ob.blur()}}
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();if(busy&&window.AyCFX)AyCFX.skipAll();else rollBoth()}});
@@ -3544,912 +3558,1059 @@ showPity();
 })();
 </script>
 <script>
-/* ===== BUGS EVERYWHERE — CHAOS OVERLOAD =====
-   12 bugs · Chaos Engine · Bug Chain · Chaos Level · Final Glitch
-   Only active when G.getMode()==="bugs". Never mutates original pool. */
-(function initChaosOverload(){
-  const K=window.STAT_KEYS||["Strength","Speed","Hax (Ability)","Dura","IQ"];
-  const RAR=["common","uncommon","rare","epic","legendary"];
-  const GROUPS={
-    A:{name:"Character Corruption",weight:.25,bugs:["Identity Crisis","Stat Infection","Clone Virus","Rarity Glitch","Stat Shuffle","Polarity Flip","Fog of War"]},
-    B:{name:"Rule & Score Corruption",weight:.25,bugs:["Time Reversal","Score Swap","Black Hole","Rule Corruption","Echo Chamber","Mirror Match","Null Field","Checksum Failure","Critical Threshold","Sudden Death Protocol"]},
-    C:{name:"Extreme Chaos",weight:.25,bugs:["Critical Error","Power Theft","Multiverse Collision","Final Glitch","Double or Nothing","Overclock"]},
-    D:{name:"Board Chaos",weight:.25,bugs:["Crossfire","Silence Protocol","Slot Roulette","Network Lag","Slot Lockdown"]}
-  };
-  const DESCS={
-    "Identity Crisis":"Tên/avatar/series hiển thị bị nhiễu sang nhân vật khác — chỉ số gốc giữ nguyên.",
-    "Stat Infection":"Một chỉ số −50%, chỉ số khác +50%.",
-    "Clone Virus":"Bản sao ảo 50% chỉ số → Clone Bonus cộng vào tổng cuối trận.",
-    "Rarity Glitch":"Badge rarity hiển thị sai tạm thời — chỉ số không đổi.",
-    "Time Reversal":"Khôi phục chỉ số về trước lần Bug gần nhất trên thẻ đó.",
-    "Score Swap":"Hoán đổi tổng điểm giữa hai thẻ (Score Override).",
-    "Black Hole":"Một ô trên bàn bị hút → 0 điểm.",
-    "Rule Corruption":"Luật so sánh: chỉ số cao nhất quyết định thắng.",
-    "Critical Error":"±100 tổng điểm phân bổ ngẫu nhiên vào 5 chỉ số (0–100).",
-    "Power Theft":"Một chỉ số bị đánh cắp từ đối thủ sang bên kia.",
-    "Multiverse Collision":"Hoán đổi toàn bộ 5 chỉ số giữa hai thẻ khác series.",
-    "Final Glitch":"Tái kích hoạt Bug đã từng xuất hiện với cường độ mạnh hơn.",
-    "Stat Shuffle":"Xáo trộn thứ tự 5 chỉ số của một thẻ ngẫu nhiên.",
-    "Polarity Flip":"Đảo cực chỉ số: mỗi chỉ số = 100 − giá trị cũ (0–100).",
-    "Fog of War":"Che tên/series hiển thị của một thẻ thành ??? (chỉ số giữ nguyên).",
-    "Echo Chamber":"Cả hai bên +15 cùng một chỉ số (ô tương ứng), tối đa 100.",
-    "Mirror Match":"Score Override: một thẻ nhận điểm ô bằng điểm ô đối diện bên kia.",
-    "Null Field":"Xóa mọi Score Override và Clone Bonus hiện có.",
-    "Double or Nothing":"Một chỉ số ngẫu nhiên ×2 hoặc ÷2 (làm tròn, 0–100).",
-    "Overclock":"Một chỉ số ngẫu nhiên +30 (tối đa 100).",
-    "Crossfire":"Hoán đổi hai thẻ cùng vị trí ô giữa hai bên.",
-    "Silence Protocol":"Một thẻ bị giảm 20% cả 5 chỉ số (làm tròn).",
-    "Slot Roulette":"Hai ô ngẫu nhiên trên cùng một bàn đổi chỗ thẻ cho nhau.",
-    "Checksum Failure":"Một chỉ số ngẫu nhiên không tham gia so sánh (giá trị gốc giữ nguyên).",
-    "Critical Threshold":"Mọi chỉ số >80 chỉ được tính 80 khi so sánh (không đổi data gốc).",
-    "Sudden Death Protocol":"Khi Overall hòa, một chỉ số ngẫu nhiên quyết định thắng thua.",
-    "Network Lag":"Lần hiện thẻ tiếp theo của một bên bị trễ 2–3 giây.",
-    "Slot Lockdown":"Khóa một ô trống ngẫu nhiên trong 3 giây rồi tự mở."
+/* ===== CHAOS CORE (STAGE 1 SCAFFOLD) — dữ liệu + logic THUẦN, chưa được nối vào game =====
+   Mục đích: nguồn sự thật duy nhất cho cấu hình Chaos mới (Level/EXP/xác suất/Bug Chain/metadata 32 Bug/state JSON-safe).
+   KHÔNG chạm DOM, KHÔNG dùng setTimeout, KHÔNG đọc/ghi S/cur, KHÔNG dùng Firebase.
+   Được initChaosEngine (bên dưới) dùng làm nguồn sự thật. Chaos Mode vẫn là id "bugs".
+   Quy tắc: logic quyết định Bug/EXP/Level chạy ĐỒNG BỘ trong module này; hiệu ứng hình ảnh chỉ đọc log, không quyết định gì. */
+(function initChaosCore(){
+  "use strict";
+  if(window.AyC_ChaosCore)return;
+  const STATE_VERSION=2;   // v2: thêm state Chaos Overload (Fusion/Evolution/Reality/Overload) + Event Manager; v1 vẫn đọc được
+  const SEEN_CAP=1200;   // đủ cho cả trận 4 người: khóa sự kiện cũ không bị đẩy ra rồi chạy lại
+
+  // ----- Level & EXP (EXP tích lũy, không bị tiêu khi lên cấp, không reset khi Continue) -----
+  const LEVELS=[
+    {level:1,name:"Minor Corruption",exp:0},
+    {level:2,name:"System Instability",exp:30},
+    {level:3,name:"Critical Chaos",exp:75},
+    {level:4,name:"Reality Breakdown",exp:135},
+    {level:5,name:"Apocalypse",exp:210}
+  ];
+  const EXP_REWARD={random:5,main:10,chain:5,both:5,scoring:10};
+  // [noBug, oneMain, twoMain] theo Level (tổng = 100)
+  const MAIN_PROB={1:[40,50,10],2:[30,55,15],3:[20,55,25],4:[10,55,35],5:[5,50,45]};
+  const CHAIN_PROB={1:.10,2:.20,3:.30,4:.40,5:.50};
+  const LIMITS={maxMain:2,maxChain:2,maxTotal:4};
+  const TAGS=["MUTATION","RULE","BOARD","SYSTEM"];
+  const TAG_NAME={MUTATION:"Character Mutation",RULE:"Rule Destruction",BOARD:"Battlefield Anomaly",SYSTEM:"System Apocalypse"};
+  const CHAIN_COMPAT={
+    MUTATION:["MUTATION","SYSTEM"],
+    RULE:["RULE","SYSTEM"],
+    BOARD:["BOARD","MUTATION"],
+    SYSTEM:["MUTATION","RULE","BOARD","SYSTEM"]
   };
 
-  // ----- SESSION state (sống suốt Chaos Mode; Continue KHÔNG reset) -----
-  if(window._AYC_CHAOS_SESSION==null){
-    window._AYC_CHAOS_SESSION={level:1,active:false};
-  }
-  const SESSION=window._AYC_CHAOS_SESSION;
+  // ----- Registry 32 Bug: CHỈ metadata. exec được gắn ở Stage 2 qua registerExec(id,fn). -----
+  // legacy = tên Bug cũ trong initChaosOverload có thể tái sử dụng/thiết kế lại; plan: reuse | redesign | new
+  const R=(id,name,tag,legacy,plan)=>({id,name,tag,legacy:legacy||null,plan,exec:null});
+  const REGISTRY=[
+    R("stat_infection","Stat Infection","MUTATION","Stat Infection","redesign"),
+    R("unstable_evolution","Unstable Evolution","MUTATION",null,"new"),
+    R("identity_collapse","Identity Collapse","MUTATION","Identity Crisis","redesign"),
+    R("overload","Overload","MUTATION","Overclock","redesign"),
+    R("data_corruption","Data Corruption","MUTATION","Stat Shuffle","redesign"),
+    R("limitless_mutation","Limitless Mutation","MUTATION",null,"new"),
+    R("clone_virus","Clone Virus","MUTATION","Clone Virus","reuse"),
+    R("highest_is_everything","Highest Is Everything","RULE","Rule Corruption","redesign"),
+    R("lowest_is_everything","Lowest Is Everything","RULE",null,"new"),
+    R("reverse_judgment","Reverse Judgment","RULE",null,"new"),
+    R("one_stat_apocalypse","One Stat Apocalypse","RULE","Sudden Death Protocol","redesign"),
+    R("rarity_supremacy","Rarity Supremacy","RULE",null,"new"),
+    R("unstable_rules","Unstable Rules","RULE",null,"new"),
+    R("double_judgment","Double Judgment","RULE",null,"new"),
+    R("rarity_glitch","Rarity Glitch","RULE","Rarity Glitch","redesign"),
+    R("rule_corruption","Rule Corruption","RULE","Rule Corruption","redesign"),
+    R("time_reversal","Time Reversal","RULE","Time Reversal","redesign"),
+    R("dimensional_collapse","Dimensional Collapse","BOARD",null,"new"),
+    R("black_hole","Black Hole","BOARD","Black Hole","reuse"),
+    R("mass_infection","Mass Infection","BOARD",null,"new"),
+    R("crossfire","Crossfire","BOARD","Crossfire","reuse"),
+    R("reality_shuffle","Reality Shuffle","BOARD","Slot Roulette","redesign"),
+    R("field_erasure","Field Erasure","BOARD","Null Field","redesign"),
+    R("parallel_collision","Parallel Collision","BOARD",null,"new"),
+    R("multiverse_collision","Multiverse Collision","BOARD","Multiverse Collision","reuse"),
+    R("critical_error","Critical Error","SYSTEM","Critical Error","reuse"),
+    R("power_exchange","Power Exchange","SYSTEM","Score Swap","redesign"),
+    R("final_glitch","Final Glitch","SYSTEM","Final Glitch","redesign"),
+    R("system_override","System Override","SYSTEM",null,"new"),
+    R("total_collapse","Total Collapse","SYSTEM",null,"new"),
+    R("absolute_zero","Absolute Zero","SYSTEM",null,"new"),
+    R("power_theft","Power Theft","SYSTEM","Power Theft","reuse")
+  ];
+  const BY_ID={};REGISTRY.forEach(b=>{BY_ID[b.id]=b});
+  // Bug cũ KHÔNG có chỗ trong 32 Bug mới (bị loại ở Stage 2): chỉ trì hoãn/khóa ô/hiển thị, hoặc trùng chức năng
+  const LEGACY_REMOVED=["Fog of War","Network Lag","Slot Lockdown","Silence Protocol","Echo Chamber","Mirror Match","Polarity Flip","Double or Nothing","Checksum Failure","Critical Threshold"];
 
-  // ----- ROUND state (reset mỗi ván) -----
-  let history=[];
-  let applied=0;       // số bug THÀNH CÔNG trong ván này
-  let chainDepth=0;
-  let busy=false;
-  let drawCount=0;
-  let planned=4;       // mục tiêu bug/ván (≥4)
-  let ruleCorruption=false;
-  let cloneBonus={A:0,B:0,C:0,D:0};
-  let snapshots=new WeakMap();
-  let timers=[];
-  let pendingRoll=false;
-  let lastBugNames=[]; // tránh lặp liên tiếp trong chuỗi
-  // Giới hạn 2 Bug thành công / đợt (batch)
-  const BATCH_CAP=2;
-  let batchApplied=0;
-  // Hiệu ứng round-scoped (5 bug mới)
-  let roundMods={
-    checksumIgnore:null,   // 0..4 — chỉ số không so sánh
-    criticalCap:false,     // >80 tính =80
-    suddenDeath:false,     // hòa Overall → so 1 chỉ số random
-    suddenStat:null,       // index đã chọn khi resolve
-    networkLag:null,       // {side,ms}
-    slotLock:null          // {side,i,until}
-  };
-  function resetRoundMods(){
-    roundMods={checksumIgnore:null,criticalCap:false,suddenDeath:false,suddenStat:null,networkLag:null,slotLock:null};
+  // ----- Hàm thuần -----
+  function clampLevel(n){n=Math.floor(Number(n)||1);return n<1?1:n>5?5:n}
+  function levelFromExp(exp){
+    exp=Math.max(0,Number(exp)||0);let lv=1;
+    for(const L of LEVELS)if(exp>=L.exp)lv=L.level;
+    return lv;
   }
-  function startBatch(){batchApplied=0;chainDepth=0}
-  function batchFull(){return batchApplied>=BATCH_CAP}
-
-  // chaosLevel luôn đồng bộ từ SESSION — không gán =1 khi Continue
-  let chaosLevel=Math.max(1,Math.min(5,Number(SESSION.level)||1));
-  function syncLevelFromSession(){
-    chaosLevel=Math.max(1,Math.min(5,Number(SESSION.level)||1));
-    return chaosLevel;
+  function levelName(level){return LEVELS[clampLevel(level)-1].name}
+  function nextThreshold(level){const n=LEVELS[clampLevel(level)];return n?n.exp:null}
+  function rollMainCount(level,rng){
+    const t=MAIN_PROB[clampLevel(level)],r=(rng||Math.random)()*100;
+    return r<t[0]?0:r<t[0]+t[1]?1:2;
   }
-  function bumpSessionLevel(n){
-    const v=Math.max(chaosLevel,Math.max(1,Math.min(5,Number(n)||1)));
-    SESSION.level=v;chaosLevel=v;window._aycChaosLevel=v;
-    return v;
+  function rollChain(level,rng){return (rng||Math.random)()<CHAIN_PROB[clampLevel(level)]}
+  function chainTags(parentTag){return (CHAIN_COMPAT[parentTag]||[]).slice()}
+  /** counts={main,chain}. kind="main"|"chain". Áp dụng trần 2 main / 2 chain / 4 tổng. */
+  function canAdd(counts,kind){
+    const m=(counts&&counts.main)|0,c=(counts&&counts.chain)|0;
+    if(m+c>=LIMITS.maxTotal)return false;
+    return kind==="main"?m<LIMITS.maxMain:c<LIMITS.maxChain;
+  }
+  /** Chọn 1 Bug theo tag; loại id đã dùng trong check này (excludeIds) — không chọn Bug đã có exec=null nếu requireExec. */
+  function pickBug(tags,excludeIds,rng,requireExec){
+    const ex=excludeIds||[];
+    const pool=REGISTRY.filter(b=>tags.indexOf(b.tag)>=0&&ex.indexOf(b.id)<0&&(!requireExec||typeof b.exec==="function"));
+    return pool.length?pool[Math.floor((rng||Math.random)()*pool.length)]:null;
+  }
+  function registerExec(id,fn){
+    if(!BY_ID[id]||typeof fn!=="function")return false;
+    BY_ID[id].exec=fn;return true;
   }
 
-  function $(id){return document.getElementById(id)}
-  function total(s){return(s||[]).reduce((a,b)=>a+(+b||0),0)}
-  function clamp(v){return Math.max(0,Math.min(100,Math.round(+v||0)))}
-  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
-  function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
-  function modeOk(){return window.G&&G.getMode&&G.getMode()==="bugs"}
-
-  function pushSnap(c){
-    if(!c||!c.s)return;
-    if(!snapshots.has(c))snapshots.set(c,[]);
-    snapshots.get(c).push(c.s.slice());
+  // ----- State JSON-safe (không chứa DOM, card ref, timer) -----
+  /* State mở rộng (STEP 1 — CHAOS OVERLOAD). Mọi giá trị thuộc 1 TRẬN: Continue giữ, New Match/rời Chaos reset (qua resetSession). */
+  function freshExt(){const ep={};TAGS.forEach(t=>{ep[t]=0});
+    return{evolutionPoints:ep,evolvedBugs:[],realityStability:100,fusionHistory:[],fusionDiscovery:{},realityEventHistory:[],overloadTriggered:false,
+      processedEventIds:[],pendingEvents:[],activeEvent:null,eventHistory:[],eventSeq:0}}
+  function createState(){return Object.assign({v:STATE_VERSION,exp:0,level:1,seq:0,checks:0,seen:[],log:[]},freshExt())}
+  /** Reset phạm vi VÁN (Continue/Chơi lại): GIỮ exp + level. Chỉ xóa log ván và danh sách sự kiện đã xử lý. */
+  function resetMatch(st){abandon(st,"match_reset");st.seen=[];st.log=[];st.checks=0;return st}   // chỉ dọn sự kiện dở; Evolution/Fusion/Reality/Overload GIỮ nguyên
+  /** Kết thúc phiên Chaos (rời mode): mới reset exp/level. */
+  function resetSession(st){LEAF.clear();const f=createState();Object.keys(f).forEach(k=>{st[k]=f[k]});
+    Object.keys(MODULES).forEach(n=>{const i=MODULES[n].impl;if(i&&typeof i.reset==="function"){try{i.reset(st)}catch(e){}}});return st}
+  /** Idempotent: cùng eventKey chỉ ghi nhận 1 lần (chống bấm lặp / đồng bộ online gửi lại). */
+  function markSeen(st,key){
+    if(!key)return true;
+    if(st.seen.indexOf(key)>=0)return false;
+    st.seen.push(key);if(st.seen.length>SEEN_CAP)st.seen.splice(0,st.seen.length-SEEN_CAP);
+    return true;
   }
-  function popSnap(c){
-    const st=snapshots.get(c);if(!st||!st.length)return null;
-    return st.pop();
+  /** Cộng EXP. Level chỉ tăng (max của level hiện có và level theo EXP). Trả {gained,leveledUp,from,to}. */
+  function addExp(st,kind,eventKey){
+    const amt=EXP_REWARD[kind];
+    if(!amt)return{gained:0,leveledUp:false,from:st.level,to:st.level,dup:false};
+    if(!markSeen(st,eventKey?("exp:"+kind+":"+eventKey):null))return{gained:0,leveledUp:false,from:st.level,to:st.level,dup:true};
+    const from=clampLevel(st.level);
+    st.exp=Math.max(0,(st.exp|0)+amt);
+    st.level=Math.max(from,levelFromExp(st.exp));
+    return{gained:amt,leveledUp:st.level>from,from,to:st.level,dup:false};
+  }
+  /** Mở một lần kiểm tra Bug hợp lệ (checkId do Host/offline cấp, vd "g3:a7"). false = đã xử lý → KHÔNG chạy lại. */
+  function beginCheck(st,checkId){
+    if(!markSeen(st,"check:"+checkId))return false;
+    st.checks=(st.checks|0)+1;return true;
+  }
+  /** Ghi Bug Log. Log là dữ liệu — UI/popup chỉ ĐỌC log này, không quyết định gì. */
+  function logBug(st,e){
+    const b=BY_ID[e.bugId];
+    const rec={id:++st.seq,checkId:String(e.checkId||""),bugId:e.bugId,name:b?b.name:String(e.bugId),tag:b?b.tag:"?",
+      chain:e.parentId?1:0,parentId:e.parentId||0,parentBugId:e.parentBugId||"",childBugId:"",chainNote:"",role:e.parentId?"chain":"main",order:e.order|0,
+      ok:e.ok!==false,gain:e.gain|0,targets:String(e.targets||"").slice(0,300),players:String(e.players||"").slice(0,200),priv:!!e.priv,level:clampLevel(e.level||st.level),exp:st.exp|0,
+      detail:String(e.detail||"").slice(0,400),sides:Array.isArray(e.sides)?e.sides.slice(0,4):[]};
+    st.log.push(rec);if(st.log.length>120)st.log.splice(0,st.log.length-120);
+    return rec;
+  }
+  function serialize(st){return JSON.parse(JSON.stringify(st))}
+  function deserialize(o){
+    const st=createState();
+    if(!o||typeof o!=="object")return st;
+    st.exp=Math.max(0,Number(o.exp)||0)|0;
+    st.level=Math.max(clampLevel(o.level),levelFromExp(st.exp));
+    st.seq=Math.max(0,o.seq|0);st.checks=Math.max(0,o.checks|0);
+    st.seen=Array.isArray(o.seen)?o.seen.map(String).slice(-SEEN_CAP):[];
+    st.log=Array.isArray(o.log)?o.log.filter(x=>x&&BY_ID[x.bugId]).slice(-120):[];
+    /* phần mở rộng v2 — thiếu (state v1) ⇒ giá trị khởi tạo; mọi thứ được ép kiểu/kẹp để dữ liệu hỏng không làm vỡ trận */
+    const ep=(o.evolutionPoints&&typeof o.evolutionPoints==="object")?o.evolutionPoints:{};
+    TAGS.forEach(t=>{st.evolutionPoints[t]=Math.max(0,Number(ep[t])||0)|0});
+    st.evolvedBugs=arr(o.evolvedBugs).filter(x=>typeof x==="string").slice(0,64);
+    st.realityStability=typeof o.realityStability==="number"&&isFinite(o.realityStability)?Math.max(0,Math.min(100,o.realityStability)):100;
+    st.fusionHistory=arr(o.fusionHistory).slice(-60).map(jclone);
+    st.fusionDiscovery=(o.fusionDiscovery&&typeof o.fusionDiscovery==="object"&&!Array.isArray(o.fusionDiscovery))?jclone(o.fusionDiscovery):{};
+    st.realityEventHistory=arr(o.realityEventHistory).slice(-60).map(jclone);
+    st.overloadTriggered=o.overloadTriggered===true;
+    st.processedEventIds=arr(o.processedEventIds).map(String).slice(-EV.PROC_CAP);
+    st.pendingEvents=arr(o.pendingEvents).filter(okEv).slice(0,EV.PEND_CAP).map(jclone);
+    st.activeEvent=okEv(o.activeEvent)?jclone(o.activeEvent):null;
+    st.eventHistory=arr(o.eventHistory).filter(okEv).slice(-EV.HIST_CAP).map(jclone);
+    st.eventSeq=Math.max(0,o.eventSeq|0);
+    return st;
   }
 
-  // LƯU Ý: cur/S là binding lexical global (let), KHÔNG có trên window.
-  // window.cur / window.S luôn undefined → trước đây allLiveCards luôn rỗng
-  // → hầu hết Bug fail; chỉ Rule Corruption (không cần thẻ) và Crossfire (dùng S trực tiếp) chạy được.
-  function getCur(){try{return typeof cur!=="undefined"?cur:null}catch(e){return null}}
-  function getBoard(){try{return typeof S!=="undefined"?S:null}catch(e){return null}}
-  function allLiveCards(){
-    const out=[];
-    const c=getCur();
-    const sides=["A","B","C","D"];
-    if(c)sides.forEach(side=>{if(c[side])out.push({side,where:"cur",c:c[side]})});
-    const board=getBoard();
-    if(board){
-      sides.forEach(side=>{
-        (board[side]||[]).forEach((card,i)=>{
-          if(card&&!card.sacrificed&&!card.blackholed)out.push({side,where:"board",i,c:card});
-        });
-      });
+  const jclone=v=>JSON.parse(JSON.stringify(v==null?null:v)),arr=v=>Array.isArray(v)?v:[],okEv=e=>!!(e&&typeof e==='object'&&typeof e.id==='string'&&typeof e.kind==='string');
+
+  /* ===== CHAOS CORE v2 — EVENT MANAGER + GIAO DIỆN MODULE (STEP 1 của CHAOS OVERLOAD) =====
+     Một sự kiện gameplay = bản ghi JSON-safe {id,kind,system,payload,status,...}. Vòng đời: pending → executing → completed | failed.
+     • ID duy nhất: do caller cấp (đã xác định sẵn, vd "check:g3:a7") hoặc sinh từ bộ đếm eventSeq nằm TRONG state (cùng thứ tự ⇒ cùng ID trên mọi Host).
+     • Không chạy 2 lần: ID đã xong/đang chạy/đang chờ ⇒ enqueue/open bị từ chối; processedEventIds được Host backup cùng state.
+     • Thứ tự xác định: system theo SYSTEMS, rồi order, rồi seq. Chống vòng lặp: giới hạn độ sâu, cấm sự kiện sinh lại đúng chính nó trong dây chuyền cha→con, giới hạn số sự kiện / gốc.
+     • Phục hồi: payload được lưu ⇒ recover() dựng lại sự kiện dở sau reconnect / đổi Host.
+     • Module tương lai (Fusion/Evolution/Reality/Overload) chỉ cắm vào qua registerModule(); chưa có module nào được cài ở STEP 1. */
+  const SYSTEMS=["bug","fusion","evolution","reality","overload"];
+  const EV={MAX_DEPTH:3,MAX_PER_ROOT:12,MAX_ATTEMPTS:2,HIST_CAP:80,PROC_CAP:1200,PEND_CAP:40,STEPS:16};
+  const HANDLERS={},LEAF=new Map();                      // LEAF: sự kiện đồng bộ đang chạy (không bao giờ nằm trong snapshot)
+  const sysIdx=s=>{const i=SYSTEMS.indexOf(s);return i<0?SYSTEMS.length:i};
+  function find(st,id){
+    if(LEAF.has(id))return LEAF.get(id);
+    if(st.activeEvent&&st.activeEvent.id===id)return st.activeEvent;
+    return st.pendingEvents.find(e=>e.id===id)||st.eventHistory.find(e=>e.id===id)||null;
+  }
+  function evStatus(st,id){const e=find(st,id);if(e)return e.status;return st.processedEventIds.indexOf(id)>=0?"completed":null}
+  function create(st,spec,needHandler){
+    const kind=String(spec&&spec.kind||"");
+    if(!kind)return{ok:false,reason:"no_kind"};
+    if(needHandler&&!HANDLERS[kind])return{ok:false,reason:"no_handler"};
+    const seq=++st.eventSeq,id=String(spec.id||("cc"+seq.toString(36)+":"+kind));
+    const dup=evStatus(st,id);if(dup)return{ok:false,reason:"duplicate",status:dup};
+    const par=spec.parent?find(st,String(spec.parent)):null;
+    const depth=par?(par.depth|0)+1:0,loopKey=kind+":"+(spec.subject||"");
+    if(depth>EV.MAX_DEPTH)return{ok:false,reason:"too_deep"};
+    if(par&&arr(par.lineage).indexOf(loopKey)>=0)return{ok:false,reason:"recursive"};
+    const root=par?par.root:id,lineage=par?arr(par.lineage).concat(loopKey):[loopKey];
+    const used=[st.activeEvent].concat(st.pendingEvents,st.eventHistory,Array.from(LEAF.values())).filter(e=>e&&e.root===root).length;
+    if(used>=EV.MAX_PER_ROOT)return{ok:false,reason:"root_limit"};
+    if(needHandler&&st.pendingEvents.length>=EV.PEND_CAP)return{ok:false,reason:"queue_full"};
+    return{ok:true,rec:{id,seq,kind,system:String(spec.system||(HANDLERS[kind]&&HANDLERS[kind].system)||"bug"),order:spec.order|0,parent:par?par.id:"",root,depth,lineage,
+      temp:spec.temp!==false,replay:spec.replay==="drop"?"drop":"requeue",attempts:0,payload:jclone(spec.payload||{}),status:"pending"}};
+  }
+  function cleanup(st){
+    st.eventHistory=st.eventHistory.filter(e=>!(e.temp&&e.status==="completed"));               // dọn sự kiện tạm đã hoàn tất
+    if(st.eventHistory.length>EV.HIST_CAP)st.eventHistory.splice(0,st.eventHistory.length-EV.HIST_CAP);
+    if(st.processedEventIds.length>EV.PROC_CAP)st.processedEventIds.splice(0,st.processedEventIds.length-EV.PROC_CAP);
+  }
+  function finish(st,rec,status,note){
+    rec.status=status;if(note)rec.note=String(note).slice(0,160);
+    if(st.activeEvent&&st.activeEvent.id===rec.id)st.activeEvent=null;
+    st.pendingEvents=st.pendingEvents.filter(e=>e.id!==rec.id);
+    if(st.processedEventIds.indexOf(rec.id)<0)st.processedEventIds.push(rec.id);
+    if(!(status==="completed"&&rec.temp))st.eventHistory.push({id:rec.id,seq:rec.seq,kind:rec.kind,system:rec.system,parent:rec.parent,root:rec.root,depth:rec.depth,lineage:rec.lineage,
+      status,note:rec.note||"",attempts:rec.attempts|0,temp:rec.temp,replay:rec.replay});
+    cleanup(st);return true;
+  }
+  /** Xếp hàng 1 sự kiện (cần handler đã đăng ký cho spec.kind). → {ok,id} | {ok:false,reason} */
+  function enqueue(st,spec){const r=create(st,spec,true);if(!r.ok)return r;st.pendingEvents.push(r.rec);return{ok:true,id:r.rec.id}}
+  /** Sự kiện kế tiếp theo thứ tự xác định; null nếu đang có sự kiện executing. */
+  function next(st){if(st.activeEvent)return null;st.pendingEvents.sort((a,b)=>sysIdx(a.system)-sysIdx(b.system)||(a.order-b.order)||(a.seq-b.seq));return st.pendingEvents[0]||null}
+  function begin(st,id){
+    if(st.activeEvent)return false;
+    const rec=st.pendingEvents.find(e=>e.id===id);if(!rec)return false;
+    st.pendingEvents=st.pendingEvents.filter(e=>e!==rec);rec.status="executing";rec.attempts=(rec.attempts|0)+1;st.activeEvent=rec;return true;
+  }
+  const complete=(st,id)=>!!(st.activeEvent&&st.activeEvent.id===id&&finish(st,st.activeEvent,"completed"));
+  function fail(st,id,why){const r=(st.activeEvent&&st.activeEvent.id===id)?st.activeEvent:st.pendingEvents.find(e=>e.id===id);return !!(r&&finish(st,r,"failed",why))}
+  /** Sự kiện lá ĐỒNG BỘ (vd 1 Bug trong 1 lần kiểm tra): open() giữ chỗ ID ⇒ không chạy lại; close() chốt completed/failed. */
+  function open(st,spec){const r=create(st,spec,false);if(!r.ok)return r;r.rec.status="executing";r.rec.attempts=1;LEAF.set(r.rec.id,r.rec);return{ok:true,id:r.rec.id}}
+  function close(st,id,ok,why){const r=LEAF.get(id);if(!r)return false;LEAF.delete(id);return finish(st,r,ok?"completed":"failed",why)}
+  /** Chạy hàng đợi (CHỈ nơi có thẩm quyền — Host/offline — ctx.authority===true). Mỗi lần gọi tối đa EV.STEPS sự kiện. */
+  function process(st,ctx){
+    const out={ok:true,done:[],failed:[],pending:0};
+    if(!ctx||ctx.authority!==true){out.ok=false;out.reason="not_authoritative";return out}
+    for(let n=0;n<EV.STEPS;n++){
+      const ev=next(st);if(!ev)break;
+      const h=HANDLERS[ev.kind];
+      if(!h){fail(st,ev.id,"no_handler");out.failed.push(ev.id);continue}
+      if(!begin(st,ev.id))break;
+      try{h.fn(jclone(ev),st,ctx);complete(st,ev.id);out.done.push(ev.id)}
+      catch(e){fail(st,ev.id,(e&&e.message)||"error");out.failed.push(ev.id);out.error=(e&&e.message)||"error"}
     }
+    out.pending=st.pendingEvents.length;return out;
+  }
+  /** Hết ván/trận: mọi sự kiện chưa xong bị đóng (failed, lý do ghi lại) — không rò sang ván sau. */
+  function abandon(st,why){let n=0;LEAF.clear();
+    if(st.activeEvent){finish(st,st.activeEvent,"failed",why);n++}
+    st.pendingEvents.slice().forEach(e=>{finish(st,e,"failed",why);n++});return n}
+  /** Sau reconnect / đổi Host: sự kiện executing dở quay lại hàng đợi (từ payload); sự kiện replay:"drop" hoặc quá MAX_ATTEMPTS bị đóng. */
+  function recover(st){
+    const out={requeued:[],dropped:[]},a=st.activeEvent;LEAF.clear();
+    if(a){st.activeEvent=null;a.status="pending";st.pendingEvents.push(a)}
+    st.pendingEvents.slice().forEach(e=>{
+      const was=e===a;
+      if(e.replay==="drop"||(was&&(e.attempts|0)>=EV.MAX_ATTEMPTS)){finish(st,e,"failed",was?"lost_on_recovery":"not_replayable");out.dropped.push(e.id)}
+      else if(was)out.requeued.push(e.id);
+    });
     return out;
   }
-  function boardCards(side){
-    const board=getBoard();
-    if(!board||!board[side])return[];
-    return board[side].map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.sacrificed&&!x.c.blackholed);
+  const on=(kind,fn,system)=>{if(!kind||typeof fn!=="function")return false;HANDLERS[kind]={fn,system:system||"bug"};return true};
+  const Events={on,enqueue,next,begin,complete,fail,open,close,process,abandon,recover,cleanup,status:evStatus,limits:EV,systems:SYSTEMS.slice(),
+    hasHandler:k=>!!HANDLERS[k]};
+
+  /* ----- Giao diện module tương lai. STEP 1: 4 khe, implemented:false, KHÔNG có gameplay. Module cài sau bằng registerModule(). -----
+     impl = { version, events:{ kind:(ev,state,ctx)=>void }, reset?(state) }  — state là state Chaos dùng chung (không có DOM/Firebase/random cục bộ). */
+  const MODULES={};["fusion","evolution","reality","overload"].forEach(n=>{MODULES[n]={name:n,implemented:false,version:0,impl:null}});
+  function registerModule(name,impl){
+    const m=MODULES[name];if(!m||m.implemented||!impl||typeof impl!=="object")return false;
+    const evs=(impl.events&&typeof impl.events==="object")?impl.events:{};
+    for(const k of Object.keys(evs))if(typeof evs[k]!=="function"||HANDLERS[k])return false;
+    Object.keys(evs).forEach(k=>on(k,evs[k],name));
+    m.impl=impl;m.implemented=true;m.version=(impl.version|0)||1;return true;
   }
-  /** Sides thực sự có dữ liệu (cur hoặc board) — hỗ trợ 2–4 người chơi online */
-  function activeSides(){
-    const out=[], seen={};
-    const c=getCur(), board=getBoard();
-    ["A","B","C","D"].forEach(side=>{
-      if(seen[side])return;
-      const hasCur=!!(c&&c[side]);
-      const hasBoard=!!(board&&board[side]&&board[side].some(x=>x));
-      if(hasCur||hasBoard){seen[side]=1;out.push(side)}
+  const modules=()=>Object.keys(MODULES).map(n=>({name:n,implemented:MODULES[n].implemented,version:MODULES[n].version}));
+  /** Bản nhìn chuẩn của state trận (chaosLevel/chaosExp chính là level/exp hiện có — KHÔNG lưu trùng). */
+  function view(st){return jclone({chaosLevel:st.level,chaosExp:st.exp,evolutionPoints:st.evolutionPoints,evolvedBugs:st.evolvedBugs,realityStability:st.realityStability,
+    fusionHistory:st.fusionHistory,fusionDiscovery:st.fusionDiscovery,realityEventHistory:st.realityEventHistory,overloadTriggered:st.overloadTriggered,
+    processedEventIds:st.processedEventIds,pendingEvents:st.pendingEvents,activeEvent:st.activeEvent})}
+
+  window.AyC_ChaosCore={
+    version:STATE_VERSION,LEVELS,EXP_REWARD,MAIN_PROB,CHAIN_PROB,LIMITS,TAGS,TAG_NAME,CHAIN_COMPAT,
+    registry:REGISTRY,byId:id=>BY_ID[id]||null,legacyRemoved:LEGACY_REMOVED.slice(),
+    levelFromExp,levelName,nextThreshold,clampLevel,
+    rollMainCount,rollChain,chainTags,canAdd,pickBug,registerExec,
+    createState,resetMatch,resetSession,markSeen,addExp,beginCheck,logBug,serialize,deserialize,
+    Events,SYSTEMS,registerModule,modules,view
+  };
+})();
+</script>
+<script>
+/* ===== CHAOS FX — chỉ hiển thị. Đọc #bugLogList / #chaosLevelBar; không đụng dữ liệu trận ===== */
+(function(){
+  "use strict";
+  const C=window.AyC_ChaosCore;if(!C||window.AyC_ChaosFX)return;
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+  const HUE=["#6fc8e8","#b9d86a","#f2b84b","#f08a52","#ff5d6c"];
+  function levelHTML(c){
+    const L=C.clampLevel(c.level),x=c.exp|0,nx=C.nextThreshold(L),base=C.LEVELS[L-1].exp,m=C.MAIN_PROB[L];
+    const pct=nx==null?100:Math.max(0,Math.min(100,(x-base)/(nx-base)*100));
+    return '<div class="cx-lv" data-lv="'+L+'" style="--h:'+HUE[L-1]+'"><b>Chaos Level '+L+' · '+C.levelName(L)+'</b><div>'+x+(nx==null?' EXP · maximum level':' / '+nx+' EXP to next level')+' · '+(c.applied|0)+' bugs applied</div><div class="cx-bar"><i style="width:'+pct+'%"></i></div><div>Main Bug '+(100-m[0])+'% (one '+m[1]+'% · two '+m[2]+'%) · Chain '+Math.round(C.CHAIN_PROB[L]*100)+'%</div></div>';
+  }
+  const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seen=new Set(),queue=[];let cur=null,lv=0,timer=0,pos=0,total=0,anims=[];
+  const mk=(tag,id,html)=>{const e=document.createElement(tag);e.id=id;e.hidden=true;e.innerHTML=html;document.body.appendChild(e);return e};
+  const pop=mk("div","cxPop",'<header><span></span><button type="button" aria-label="Close">×</button></header><div class="cx-body"></div>');
+  pop.setAttribute("role","dialog");pop.setAttribute("aria-live","polite");
+  const toast=mk("div","cxToast","");toast.setAttribute("aria-hidden","true");
+  const stop=()=>{clearTimeout(timer);toast.hidden=true;anims.splice(0).forEach(a=>a.cancel())};
+  const isBug=d=>d&&!d.level;
+  const head=()=>{pop.querySelector("header span").textContent=cur.level?"Level up":cur.view?"From Bug Log":"Bug report "+cur.n+"/"+total};
+  /* Phần tử UI bị ảnh hưởng: theo tên người chơi trong log */
+  function targets(d){
+    const mini=$("olMini"),out=[],board=q=>document.querySelector("#boards .board"+q);
+    String(d.players||"").split(", ").filter(Boolean).forEach(n=>{
+      let side=n==="Trái"?"A":n==="Phải"?"B":"";
+      if(mini){const o=Array.from(mini.querySelectorAll(".om-p")).find(p=>(p.querySelector(".nm")||{}).textContent===n);if(o){out.push(o);return}side="A"}
+      if(!side)return;
+      const b=board("."+side),hit=new Set();
+      if(b&&d.cards)b.querySelectorAll("*").forEach(el=>{const t=el.children.length?"":el.textContent.trim();if(t.length>2&&d.cards.includes(t)){let x=el;while(x.parentElement!==b)x=x.parentElement;hit.add(x)}});
+      out.push($("c"+side),...(hit.size?hit:[b]));
     });
+    if(d.tag==="RULE")out.push($("rows"),$("fin"));
+    return out.filter(e=>e&&e.getClientRects().length&&e.textContent.trim());
+  }
+  /* Viền phát sáng nhẹ, chỉ trên phần tử liên quan; không đổi vị trí/màu màn hình */
+  function mark(d){
+    if(calm()||d.ok===false)return;
+    const c={MUTATION:"#72e06a",RULE:"#f2c94c",BOARD:"#a991ff",SYSTEM:"#ff5d6c"}[d.tag];
+    targets(d).forEach(el=>{if(el.animate)anims.push(el.animate([{outline:"3px solid transparent",outlineOffset:"2px"},{outline:"3px solid "+c,outlineOffset:"2px",offset:.25},{outline:"3px solid "+c,outlineOffset:"2px",offset:.7},{outline:"3px solid transparent",outlineOffset:"2px"}],{duration:1600,easing:"ease-in-out"}))});
+  }
+  function body(d){
+    if(d.level)return '<h3>Chaos Level '+d.level+'</h3><p>'+esc(C.levelName(d.level))+'</p>';
+    const hidden="Hidden until Check Overall",row=(a,b)=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>';
+    return '<span class="cx-badge">'+esc(d.tag)+'</span><span class="cx-badge">'+(d.chain?"CHAIN BUG":"MAIN BUG")+'</span>'+
+      (d.tag==="SYSTEM"?'<div class="cx-warn">⚠ CRITICAL SYSTEM EVENT</div>':'')+
+      (d.chain?'<div class="cx-chain"><small>MAIN BUG</small>'+esc(d.parent)+'<small>↓ CHAIN TRIGGERED</small><b>'+esc(d.name)+'</b></div>':'')+
+      '<h3>'+esc(d.name)+'</h3><p>'+esc(d.desc)+'</p><div class="cx-fx">'+esc(d.detail||hidden)+'</div><dl>'+
+      row("Target",d.players||"See card")+row("Affected",d.cards||(d.priv?hidden:"None"))+row("Status",d.ok?"✔ Applied":"✖ Failed, rolled back")+(d.ok&&d.gain?row("Chaos EXP","+"+d.gain):"")+'</dl>';
+  }
+  function render(){pop.className="cx-"+(cur.tag||"SYSTEM");head();pop.querySelector(".cx-body").innerHTML=body(cur)}
+  function show(d,instant){
+    stop();cur=d;pop.hidden=true;
+    const open=()=>{toast.hidden=true;render();pop.hidden=false;pop.querySelector(".cx-body").scrollTop=0;if(isBug(d)){mark(d);BFX.play(d,pop,targets(d))}};
+    if(instant||d.level||calm())return open();
+    const r=($("arena")||document.body).getBoundingClientRect();
+    toast.className="cx-"+d.tag;toast.innerHTML="<b>"+esc(d.tag)+"</b> · "+esc(d.name);
+    toast.style.top=Math.max(8,Math.min(innerHeight-60,r.top+8))+"px";toast.style.left=(r.left+r.width/2)+"px";toast.hidden=false;
+    timer=setTimeout(open,650);
+  }
+  const reset=()=>{stop();queue.length=0;cur=null;pop.hidden=true;pos=total=0};
+  const next=()=>{const d=queue.shift();if(!d)return reset();if(isBug(d)&&!d.view&&!d.n)d.n=++pos;show(d)};
+  const add=d=>{if(isBug(d))total++;queue.push(d);if(!cur)next();else if(!pop.hidden)head()};
+  pop.querySelector("button").onclick=()=>{if(cur&&isBug(cur))BFX.done(cur,targets(cur));next()};
+  const read=el=>{try{return JSON.parse(el.dataset.bug)}catch(e){return null}};
+  function watch(id,fn){const el=$(id);if(el){new MutationObserver(()=>fn(el)).observe(el,{childList:true,subtree:true});fn(el)}}
+  if(!$("chaosLevelBar")){const bar=document.createElement("div");bar.id="chaosLevelBar";bar.style.display="none";const ctl=document.querySelector(".ctl");if(ctl)ctl.after(bar)}
+  /* ===== BUG FX: chỉ hiển thị, không đọc/ghi state game ===== */
+  const BFX=(function(){
+    const COL={MUTATION:"#72e06a",RULE:"#f2c94c",BOARD:"#a991ff",SYSTEM:"#ff5d6c",UP:"#72e06a",DOWN:"#ff5d6c",N:"#dfe6ff"};
+    const KIND={move:"reality_shuffle power_exchange crossfire dimensional_collapse parallel_collision multiverse_collision time_reversal power_theft",
+      pull:"black_hole field_erasure total_collapse absolute_zero data_corruption",split:"clone_virus mass_infection stat_infection",
+      spiral:"unstable_evolution identity_collapse limitless_mutation overload"};
+    const off=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const layer=document.createElement("div");layer.setAttribute("aria-hidden","true");
+    layer.style.cssText="position:fixed;inset:0;overflow:hidden;pointer-events:none";document.body.appendChild(layer);
+    const pool=[];let at=0;
+    const max=()=>innerWidth<700?36:72;
+    function dot(tag,color,x0,y0,x1,y1,ms,delay,mx,my){
+      let e=pool[at%=max()];if(!e){e=document.createElement("i");pool[at]=e;layer.appendChild(e)}at++;
+      e.getAnimations().forEach(a=>a.cancel());
+      e.textContent=tag==="SYSTEM"?"01✕#"[at%4]:"";
+      e.style.cssText="position:absolute;left:0;top:0;opacity:0;width:8px;height:8px;font:bold 12px monospace;color:"+color+";"+
+        (tag==="SYSTEM"?"":tag==="RULE"?"border:2px solid "+color+";":tag==="BOARD"?"border:2px solid "+color+";border-radius:50%;":"background:"+color+";border-radius:60% 40%;");
+      const T=(x,y,s,r)=>"translate("+x+"px,"+y+"px) rotate("+r+"deg) scale("+s+")",r=tag==="RULE"?225:0;
+      e.animate([{transform:T(x0,y0,.4,0),opacity:0},{transform:T(mx==null?(x0+x1)/2:mx,my==null?(y0+y1)/2:my,1.2,r/2),opacity:1,offset:.4},{transform:T(x1,y1,.3,r),opacity:0}],{duration:ms,delay:delay||0,easing:"ease-out"});
+    }
+    const mid=r=>[r.left+r.width/2,r.top+r.height/2];
+    function burst(el,tag,kind,color,seed){
+      const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
+      const [cx,cy]=mid(r),n=(innerWidth<700?7:12)+seed%4,dir=seed&1?1:-1;
+      for(let i=0;i<n;i++){
+        const a=dir*(i/n*6.283)+seed%7,ex=cx+Math.cos(a)*(r.width/2+28),ey=cy+Math.sin(a)*(r.height/2+28),ix=cx+Math.cos(a)*r.width/3,iy=cy+Math.sin(a)*r.height/3;
+        if(kind==="pull")dot(tag,color,ex,ey,cx,cy,800,i*25);
+        else if(kind==="split")dot(tag,color,cx,cy,cx+(i&1?1:-1)*(r.width/2+30),iy,850,i*30);
+        else if(kind==="spiral")dot(tag,color,ix,r.bottom,cx-(ix-cx),r.top-20,1000,i*40,cx+(i&1?1:-1)*r.width*.6,cy);
+        else if(kind==="up"||kind==="down"){const x=r.left+r.width*(i+.5)/n,u=kind==="up";dot(tag,color,x,u?r.bottom:r.top,x,u?r.top-22:r.bottom+22,850,(i%4)*70)}
+        else if(tag==="SYSTEM"){const x=r.left+r.width*(i+.5)/n;dot(tag,color,x,r.top-14,x,r.top+r.height*.7,900,(i*3%n)*45)}
+        else dot(tag,color,ix,iy,ex,ey,800,i*15);
+      }
+    }
+    const glow=(el,c,ms)=>el&&el.animate([{boxShadow:"0 0 0 0 transparent"},{boxShadow:"0 0 18px 3px "+c,offset:.3},{boxShadow:"0 0 0 0 transparent"}],{duration:ms||1100});
+    function trail(a,b,tag,color){
+      const [x0,y0]=mid(a.getBoundingClientRect()),[x1,y1]=mid(b.getBoundingClientRect());
+      for(let i=0;i<10;i++){dot(tag,color,x0,y0,x1,y1,750,i*55,(x0+x1)/2,(y0+y1)/2-50);dot(tag,color,x1,y1,x0,y0,750,i*55,(x0+x1)/2,(y0+y1)/2+50)}
+    }
+    function numbers(box){   /* đếm "cũ → mới" ngay trong popup */
+      if(!box)return;const t=box.textContent,re=/(\d+)(\s*→\s*)(\d+)/g;let m,last=0;const f=document.createDocumentFragment(),list=[];
+      while((m=re.exec(t))){
+        const a=+m[1],b=+m[3],s=document.createElement("b");s.textContent=a;s.style.color=b>a?COL.UP:b<a?COL.DOWN:"";
+        f.append(t.slice(last,m.index),m[1],m[2],s,b>a?" ▲":b<a?" ▼":"");list.push([s,a,b]);last=re.lastIndex;
+      }
+      if(!list.length)return;f.append(t.slice(last));box.textContent="";box.appendChild(f);
+      let t0;const step=now=>{t0=t0||now;const p=Math.min(1,(now-t0)/900);list.forEach(([s,a,b])=>s.textContent=Math.round(a+(b-a)*p));if(p<1&&box.isConnected)requestAnimationFrame(step);else list.forEach(([s,,b])=>s.textContent=b)};
+      requestAnimationFrame(step);
+    }
+    function play(d,pop,els){
+      if(off()||d.ok===false||d.view)return;
+      const color=COL[d.tag]||COL.N,seed=Array.from(String(d.id)).reduce((s,c)=>s+c.charCodeAt(0),0);
+      layer.style.zIndex=(parseInt(getComputedStyle(pop).zIndex)||1000)-1;
+      pop.animate([{opacity:0,transform:getComputedStyle(pop).transform},{opacity:1}],{duration:260});
+      pop.animate([{translate:"0 12px"},{translate:"0 0"}],{duration:320,easing:"ease-out"});
+      burst(pop,d.tag,"",color,seed);glow(pop,color);
+      let kind=Object.keys(KIND).find(k=>KIND[k].includes(d.id))||"";
+      const m=/(\d+)\s*→\s*(\d+)/.exec(d.detail||"");
+      if(!kind&&m&&m[1]!==m[2])kind=+m[2]>+m[1]?"up":"down";
+      els.forEach(el=>{burst(el,d.tag,kind,kind==="up"||kind==="down"?COL[kind.toUpperCase()]:color,seed);glow(el,color,1400)});
+      if(kind==="move"&&els.length)trail(els.length>1?els[0]:pop,els[els.length-1],d.tag,color);
+      numbers(pop.querySelector(".cx-fx"));
+      if(d.chain){const c=pop.querySelector(".cx-chain");if(c)Array.from(c.children).forEach((x,i)=>glow(x,color,900+i*500))}
+    }
+    function done(d,els){
+      if(off()||!d||d.level||d.view||d.ok===false)return;
+      els.forEach(el=>el.animate([{outline:"2px solid "+(COL[d.tag]||COL.N),outlineOffset:"0px"},{outline:"2px solid transparent",outlineOffset:"10px"}],{duration:450}));
+    }
+    /* Chaos Level + thanh EXP */
+    const bar=document.getElementById("chaosLevelBar");let lv=0,pct=0;
+    function onBar(){
+      const box=bar.querySelector("[data-lv]"),i=bar.querySelector(".cx-bar i");
+      if(!box||!i){lv=0;return}
+      const n=+box.dataset.lv,w=parseFloat(i.style.width)||0;
+      if(lv&&!off()){
+        i.animate([{width:(n>lv?0:pct)+"%"},{width:w+"%"}],{duration:700,easing:"ease-out"});
+        if(n>lv){layer.style.zIndex=1000;burst(box,"RULE","",COL.N,n);glow(box,COL.N,1500)}
+      }
+      lv=n;pct=w;
+    }
+    if(bar)new MutationObserver(onBar).observe(bar,{childList:true});
+    /* Overall: chỉ làm nổi vùng điểm, không chạy lại Bug */
+    const rows=document.getElementById("rows");let shown=false;
+    if(rows)new MutationObserver(()=>{
+      if(!rows.textContent.trim()){shown=false;return}
+      if(shown||off()||!document.querySelector("#bugLogList .cx-RULE"))return;
+      shown=true;glow(rows,COL.RULE,1800);glow(document.getElementById("fin"),COL.RULE,2200);
+    }).observe(rows,{childList:true});
+    return{play,done};
+  })();
+  watch("bugLogList",list=>{
+    const all=Array.from(list.querySelectorAll("[data-bug]"),read).filter(Boolean);
+    if(!all.length){seen.clear();return}
+    const fresh=all.filter(d=>!seen.has(d.k));fresh.forEach(d=>seen.add(d.k));
+    /* chi tiết được Host công bố sau → cập nhật tại chỗ, không tạo thông báo mới */
+    all.forEach(d=>{const q=queue.find(x=>x.k===d.k);if(q)Object.assign(q,{detail:d.detail,cards:d.cards});if(cur&&cur.k===d.k&&cur.detail!==d.detail){Object.assign(cur,{detail:d.detail,cards:d.cards});if(!pop.hidden)render()}});
+    if(fresh.length<=4)fresh.sort((a,b)=>parseInt(a.k)-parseInt(b.k)).forEach(add);   /* >4 = đồng bộ lại lịch sử */
+  });
+  watch("chaosLevelBar",bar=>{
+    const n=+((bar.querySelector("[data-lv]")||{dataset:{}}).dataset.lv||0);
+    if(n&&lv&&n>lv)setTimeout(()=>add({k:"lv"+n,level:n,tag:"SYSTEM"}),0);   /* sau các báo cáo Bug */
+    if(!n&&lv)reset();                                                        /* rời Chaos */
+    lv=n;
+  });
+  const list=$("bugLogList");
+  if(list)list.addEventListener("click",e=>{const b=e.target.closest(".cx-view");if(!b)return;const d=read(b.parentNode);if(!d)return;if(cur&&!cur.view)queue.unshift(cur);d.view=1;show(d,true)});
+  window.AyC_ChaosFX={levelHTML};
+})();
+</script>
+<script>
+/* ===== CHAOS ENGINE (STAGE 2) — 32 Bug · Level/EXP · xác suất Main/Chain · evaluate() dùng chung cho Overall =====
+   Chaos vẫn là mode id "bugs". Module này THAY module 12 Bug cũ (initChaosOverload) nhưng GIỮ nguyên API window.AyC_Bugs
+   để toàn bộ nơi gọi (offline rollBoth/place/compare, online Host queue/hostbak) tiếp tục chạy.
+   Quy tắc cứng:
+   • Logic quyết định (xác suất, chọn Bug, chọn mục tiêu, áp hiệu ứng, EXP) chạy ĐỒNG BỘ ở đây; overlay/animation chỉ ĐỌC kết quả.
+   • Mỗi Bug = plan() (đóng băng MỌI giá trị ngẫu nhiên vào 1 object JSON) → apply(plan) (gán thuần, có rollback nếu lỗi).
+   • Không sửa dữ liệu nhân vật gốc: mọi thay đổi nằm trên BẢN SAO thẻ của ván (cloneChar) hoặc trong state ván R (JSON-safe).
+   • Overall = evaluate(): hàm THUẦN, không random, gọi lặp lại luôn cho cùng kết quả. */
+(function initChaosEngine(){
+  "use strict";
+  const Core=window.AyC_ChaosCore;
+  if(!Core||window.AyC_Bugs)return;
+  const K=window.STAT_KEYS||["Strength","Speed","Hax (Ability)","Dura","IQ"];
+  const SIDES=["A","B","C","D"];
+  const STAT_MAX=200;                                   // trần 1 chỉ số trong Chaos (chỉ số >100 do Awakening vẫn hợp lệ)
+  const RARITIES=["common","uncommon","rare","epic","legendary"];
+  const SEV=1.5;                                        // độ nặng của Final Glitch
+  const short=i=>String(K[i]||"?").split(" ")[0];
+
+  /* ---------- SESSION (sống suốt 1 trận Chaos; Continue KHÔNG reset) ---------- */
+  if(window._AYC_CHAOS_SESSION==null)window._AYC_CHAOS_SESSION={level:1,active:false};
+  const SESSION=window._AYC_CHAOS_SESSION;
+  if(!SESSION.core||typeof SESSION.core!=="object")SESSION.core=Core.createState();
+  const core=SESSION.core;                              // {exp,level,seq,checks,seen,log} — AyC_ChaosCore.createState()
+  function syncSession(){SESSION.level=core.level;window._aycChaosLevel=core.level}
+
+  /* ---------- ROUND state R (reset mỗi ván; JSON-safe để Host backup) ---------- */
+  function blankRound(n){return{n:n|0,cid:0,chk:0,applied:0,ev:[],dc:{},clones:{},pc:[],tot:[],
+    rules:{metric:null,reverse:null,glitch:null,unstable:null,corrupt:null,override:null}}}
+  let R=blankRound(1);
+  let timers=[],queue=[],presenting=false,pendingChecks=0,newMatchFlag=false;
+  let rng=Math.random;                                  // chỉ test mới thay
+
+  /* ---------- tiện ích ---------- */
+  const $=id=>document.getElementById(id);
+  const rint=(a,b)=>a+Math.floor(rng()*(b-a+1));
+  const pick=a=>a[Math.floor(rng()*a.length)];
+  function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=x[i];x[i]=x[j];x[j]=t}return x}
+  const sum=a=>(a||[]).reduce((x,y)=>x+(+y||0),0);
+  const clampStat=v=>Math.max(0,Math.min(STAT_MAX,Math.round(+v||0)));   // làm tròn nửa-lên (số không âm), sàn 0, trần STAT_MAX
+  const modeOk=()=>!!(window.G&&G.getMode&&G.getMode()==="bugs");
+  function sideName(s){try{if(typeof window._aycSideName==="function"){const n=window._aycSideName(s);if(n)return String(n)}}catch(e){}return s==="A"?"Trái":s==="B"?"Phải":String(s)}
+  function boardMap(){try{return(typeof S!=="undefined"&&S)?S:null}catch(e){return null}}
+  function curMap(){try{return(typeof cur!=="undefined"&&cur)?cur:null}catch(e){return null}}
+  function isLive(c){return !!(c&&!c.sacrificed&&!c.blackholed&&Array.isArray(c.s)&&c.s.length===5)}
+  function cidOf(c){if(c.id!=null&&c.id!=="")return"i"+c.id;if(!c._cid)c._cid="x"+(++R.cid);return c._cid}
+  function activeSides(){
+    const b=boardMap(),c=curMap(),out=[];
+    SIDES.forEach(s=>{if((c&&c[s])||(b&&b[s]&&b[s].some(x=>x)))out.push(s)});
     return out.length?out:["A","B"];
   }
-
-  function levelFromApplied(n){
-    if(n>=8)return 5;if(n>=6)return 4;if(n>=4)return 3;if(n>=2)return 2;return 1;
+  /** Mọi thẻ còn tham gia trận: thẻ đã đặt (board) + thẻ vừa rút chưa đặt (cur). Cùng 1 object chỉ liệt kê 1 lần. */
+  function cards(o){
+    o=o||{};const b=boardMap(),c=curMap(),out=[],seen=new Set(),sides=activeSides();
+    if(o.board!==false&&b)sides.forEach(s=>(b[s]||[]).forEach((card,i)=>{if(isLive(card)){seen.add(card);out.push({side:s,i,where:"board",c:card,cid:cidOf(card)})}}));
+    if(o.cur!==false&&c)sides.forEach(s=>{const x=c[s];if(isLive(x)&&!seen.has(x))out.push({side:s,i:-1,where:"cur",c:x,cid:cidOf(x)})});
+    return out;
   }
-  const LEVEL_NAME={1:"Unstable",2:"Corrupted",3:"Chaotic",4:"Critical",5:"Apocalypse"};
+  const liveBoard=side=>cards({cur:false}).filter(t=>t.side===side);
+  const cardByCid=cid=>cards({}).find(t=>t.cid===cid)||null;
+  const sidesOf=ts=>Array.from(new Set(ts.map(t=>t.side)));
+  const label=t=>t.c.n+" ("+sideName(t.side)+(t.where==="board"?" ô"+(t.i+1):"")+")";
+  function pickValid(list,fn){for(const x of shuffle(list)){const r=fn(x);if(r)return r}return null}
+  function setStat(c,i,v,chg){const b=+c.s[i]||0,n=clampStat(v);if(n===b)return false;c.s[i]=n;chg.push({cid:cidOf(c),stat:i,before:b,after:n});return true}
+  const fmtChg=chg=>chg.map(x=>short(x.stat)+" "+x.before+"→"+x.after).join(", ");
+  function voidCard(cid){R.ev.forEach(e=>{if(e.chg)e.chg=e.chg.filter(x=>x.cid!==cid)});delete R.dc[cid];R.pc=R.pc.filter(p=>p.a.cid!==cid&&p.b.cid!==cid)}
+  function rarityIdx(c){
+    let r=null;try{if(window.G&&G.trueRarityOf)r=G.trueRarityOf(c)}catch(e){}
+    if(!r){const t=sum(c.s),th=(window.GACHA_CONFIG&&GACHA_CONFIG.thresholds)||{legendary:420,epic:370,rare:330,uncommon:300};r=t>=th.legendary?"legendary":t>=th.epic?"epic":t>=th.rare?"rare":t>=th.uncommon?"uncommon":"common"}
+    const i=RARITIES.indexOf(r);return i<0?0:i;
+  }
+  /* kho nhân vật chưa rút (Identity Collapse): offline = biến global pool; online = T2.T.pool; không có → rỗng */
+  function poolKind(){
+    try{if(typeof T2!=="undefined"&&T2&&T2.active&&T2.T&&Array.isArray(T2.T.pool))return"t2"}catch(e){}
+    try{if(typeof pool!=="undefined"&&Array.isArray(pool))return"g"}catch(e){}
+    return null;
+  }
+  function poolList(){const k=poolKind();try{return k==="t2"?T2.T.pool.slice():k==="g"?pool.slice():[]}catch(e){return[]}}
+  function poolSet(list){const k=poolKind();try{if(k==="t2")T2.T.pool=list.slice();else if(k==="g")pool=list.slice()}catch(e){}}
+
+  /* ---------- BUG DEFINITIONS ----------
+     plan(e) → object JSON-safe (đã đóng băng mọi ngẫu nhiên) hoặc null (không có mục tiêu hợp lệ → Bug bị bỏ qua, KHÔNG áp một phần)
+     apply(p,ctx) → {detail,sides:[...],chg:[...],scoring?}  (gán thuần; lỗi ⇒ rollback toàn bộ)
+     sev:true = hỗ trợ độ nặng (Final Glitch lặp lại với sev=1.5) · scoring:true = thay đổi luật/cách tính điểm (+10 EXP) */
+  const DEFS={};
+  const noMetric=()=>!R.rules.metric&&!R.rules.override;
+  const enough=()=>activeSides().length>=2;
+  const allSides=()=>activeSides();
+
+  /* ===== A. MUTATION ===== */
+  DEFS.stat_infection={sev:true,scoring:false,
+    plan(e){const down=Math.min(95,Math.round(50*e.sev)),up=Math.round(100*e.sev);
+      return pickValid(cards({}),t=>{const o=[];
+        for(let i=0;i<5;i++)for(let j=0;j<5;j++){if(i===j)continue;
+          if(clampStat(t.c.s[i]*(100-down)/100)!==t.c.s[i]||clampStat(t.c.s[j]*(100+up)/100)!==t.c.s[j])o.push([i,j])}
+        if(!o.length)return null;const x=pick(o);return{cid:t.cid,down,up,i:x[0],j:x[1]}})},
+    apply(p){const t=cardByCid(p.cid);if(!t)throw new Error("target gone");const chg=[];
+      setStat(t.c,p.i,t.c.s[p.i]*(100-p.down)/100,chg);setStat(t.c,p.j,t.c.s[p.j]*(100+p.up)/100,chg);
+      return{chg,sides:[t.side],detail:label(t)+": "+short(p.i)+" −"+p.down+"%, "+short(p.j)+" +"+p.up+"% ("+fmtChg(chg)+")"}}};
+
+  DEFS.unstable_evolution={sev:true,scoring:false,
+    plan(e){const pct=Math.round(30*e.sev);
+      return pickValid(cards({}),t=>{const dirs=[0,1,2,3,4].map(()=>rng()<.5?-1:1);
+        return dirs.some((d,i)=>clampStat(t.c.s[i]*(100+d*pct)/100)!==t.c.s[i])?{cid:t.cid,pct,dirs}:null})},
+    apply(p){const t=cardByCid(p.cid);if(!t)throw new Error("target gone");const chg=[];
+      p.dirs.forEach((d,i)=>setStat(t.c,i,t.c.s[i]*(100+d*p.pct)/100,chg));
+      return{chg,sides:[t.side],detail:label(t)+": cả 5 chỉ số ±"+p.pct+"% ("+fmtChg(chg)+")"}}};
+
+  DEFS.identity_collapse={sev:true,scoring:false,
+    plan(e){const pl=poolList();if(!pl.length)return null;const inPlay=new Set(cards({}).map(x=>x.c.n));
+      const cand=pl.filter(ch=>ch&&!inPlay.has(ch.n)&&Array.isArray(ch.s)&&ch.s.length===5);if(!cand.length)return null;
+      return pickValid(cards({}),t=>{let ch;
+        if(e.sev>1){ch=shuffle(cand).slice(0,3).reduce((a,b)=>sum(a.s)<=sum(b.s)?a:b)}else ch=pick(cand);   // sev: thay bằng ứng viên YẾU nhất trong 3
+        return{cid:t.cid,side:t.side,where:t.where,i:t.i,name:ch.n}})},
+    apply(p){const t=cardByCid(p.cid);const base=poolList().find(x=>x.n===p.name);if(!t||!base)throw new Error("target gone");
+      const old=t.c,nc=Object.assign({},base,{s:base.s.slice()});delete nc.fakeRarity;
+      if(old.id!=null)nc.id=old.id;nc._cid=cidOf(old);nc._owner=old._owner||t.side;nc.replaced=true;
+      if(t.where==="board")boardMap()[t.side][t.i]=nc;else curMap()[t.side]=nc;
+      voidCard(nc._cid);poolSet(poolList().filter(x=>x.n!==p.name));
+      return{chg:[],sides:[t.side],detail:label(t)+": "+old.n+" → "+nc.n+" (chỉ số gốc của "+nc.n+"; KHÔNG kế thừa chỉnh sửa cũ, giữ ô & chủ sở hữu)"}}};
+
+  DEFS.overload={sev:true,scoring:false,
+    plan(e){const m=e.sev>1?4:3;
+      return pickValid(cards({}),t=>{const o=[];
+        for(let a=0;a<5;a++)for(let b=0;b<5;b++){if(a===b)continue;if(clampStat(t.c.s[a]*m)!==t.c.s[a]||t.c.s[b]!==0)o.push([a,b])}
+        if(!o.length)return null;const x=pick(o);return{cid:t.cid,m,a:x[0],b:x[1]}})},
+    apply(p){const t=cardByCid(p.cid);if(!t)throw new Error("target gone");const chg=[];
+      setStat(t.c,p.a,t.c.s[p.a]*p.m,chg);setStat(t.c,p.b,0,chg);
+      return{chg,sides:[t.side],detail:label(t)+": "+short(p.a)+" ×"+p.m+", "+short(p.b)+" = 0 ("+fmtChg(chg)+")"}}};
+
+  DEFS.data_corruption={sev:true,scoring:true,
+    plan(e){return pickValid(cards({cur:false}).filter(t=>!R.dc[t.cid]),t=>{
+        const v=t.c.s[t.i];if(v<=0)return null;
+        const m=Math.max(10,Math.round(100+(pick([50,75,125,150])-100)*e.sev));
+        return Math.round(v*m/100)===v?null:{cid:t.cid,side:t.side,stat:t.i,mult:m}})},
+    apply(p,ctx){R.dc[p.cid]={stat:p.stat,mult:p.mult};
+      return{chg:[],sides:[p.side],detail:"Ô "+(p.stat+1)+" ("+sideName(p.side)+"): "+short(p.stat)+" bị đổi thành "+p.mult+"% LÚC TÍNH ĐIỂM (đã định sẵn, không reroll)"}}};
+
+  DEFS.limitless_mutation={sev:true,scoring:false,
+    plan(e){const up=Math.round(100*e.sev),down=Math.min(95,Math.round(70*e.sev));
+      return pickValid(cards({}),t=>{const o=[];
+        for(let a=0;a<5;a++)for(let b=0;b<5;b++){if(a===b)continue;if(clampStat(t.c.s[a]*(100+up)/100)!==t.c.s[a]||clampStat(t.c.s[b]*(100-down)/100)!==t.c.s[b])o.push([a,b])}
+        if(!o.length)return null;const x=pick(o);return{cid:t.cid,up,down,a:x[0],b:x[1]}})},
+    apply(p){const t=cardByCid(p.cid);if(!t)throw new Error("target gone");const chg=[];
+      setStat(t.c,p.a,t.c.s[p.a]*(100+p.up)/100,chg);setStat(t.c,p.b,t.c.s[p.b]*(100-p.down)/100,chg);
+      return{chg,sides:[t.side],detail:label(t)+": "+short(p.a)+" +"+p.up+"%, "+short(p.b)+" −"+p.down+"% ("+fmtChg(chg)+")"}}};
+
+  DEFS.clone_virus={sev:false,scoring:false,
+    plan(e){const cloned=new Set(Object.values(R.clones).map(c=>c.src));
+      return pickValid(cards({cur:false}).filter(t=>!R.clones[t.side]&&!cloned.has(t.cid)),t=>{
+        const val=Math.round(Math.max(...t.c.s)*50/100);return val>0?{cid:t.cid,side:t.side,name:t.c.n,e:t.c.e,stats:t.c.s.slice(),val}:null})},
+    apply(p){R.clones[p.side]={src:p.cid,name:p.name,e:p.e,stats:p.stats,val:p.val};
+      return{chg:[],sides:[p.side],detail:"Clone của "+p.name+" ("+sideName(p.side)+"): bóng ma NGOÀI 5 ô (không chiếm ô, tối đa 1/bên), cộng +"+p.val+" vào tổng cuối (=50% chỉ số cao nhất lúc tạo)"}}};
+
+  /* ===== B. RULE ===== */
+  const ruleSides=()=>allSides();
+  DEFS.highest_is_everything={sev:false,scoring:true,
+    plan(){return(noMetric()&&enough())?{}:null},
+    apply(){R.rules.metric={kind:"highest"};return{chg:[],sides:ruleSides(),detail:"So sánh Overall bằng CHỈ SỐ Ô CAO NHẤT của mỗi bên (thay cho tổng). Hòa → tổng → số ô thắng."}}};
+  DEFS.lowest_is_everything={sev:false,scoring:true,
+    plan(){return(noMetric()&&enough())?{}:null},
+    apply(){R.rules.metric={kind:"lowest"};return{chg:[],sides:ruleSides(),detail:"So sánh Overall bằng CHỈ SỐ Ô THẤP NHẤT của mỗi bên (ai có ô thấp nhất cao hơn thắng). Hòa → tổng → số ô thắng."}}};
+  DEFS.reverse_judgment={sev:false,scoring:true,
+    plan(){return(!R.rules.reverse&&!R.rules.override&&enough())?{}:null},
+    apply(){R.rules.reverse={on:1};return{chg:[],sides:ruleSides(),detail:"ĐẢO PHÁN QUYẾT: ở mọi so sánh (từng ô + Overall) giá trị THẤP hơn thắng."}}};
+  DEFS.one_stat_apocalypse={sev:false,scoring:true,
+    plan(){return(noMetric()&&enough())?{k:rint(0,4)}:null},
+    apply(p){R.rules.metric={kind:"stat",k:p.k};return{chg:[],sides:ruleSides(),detail:"Overall chỉ xét Ô "+(p.k+1)+" ("+K[p.k]+"). Hòa → tổng → số ô thắng."}}};
+  DEFS.rarity_supremacy={sev:false,scoring:true,
+    plan(){return(noMetric()&&enough())?{}:null},
+    apply(){R.rules.metric={kind:"rarity"};return{chg:[],sides:ruleSides(),detail:"Độ hiếm được so TRƯỚC điểm: tổng bậc hiếm (Common 0 … Legendary 4) của 5 thẻ. Hòa → tổng điểm → số ô thắng → hòa."}}};
+  DEFS.unstable_rules={sev:false,scoring:true,
+    plan(){if(R.rules.unstable||!enough())return null;return{t:[0,1,2,3,4].map(()=>pick(["invert","dist","half","double"]))}},
+    apply(p){R.rules.unstable={t:p.t};return{chg:[],sides:ruleSides(),detail:"Mỗi ô có luật điểm riêng (định sẵn): "+p.t.map((x,i)=>(i+1)+":"+x).join(" · ")+" (invert=100−v, dist=|v−50|×2, half=v/2, double=v×2)"}}};
+  DEFS.double_judgment={sev:false,scoring:true,
+    plan(){if(!noMetric()||!enough())return null;const c=shuffle(["total","highest","lowest","rarity","s0","s1","s2","s3","s4"]).slice(0,2);return{crit:c}},
+    apply(p){R.rules.metric={kind:"double",crit:p.crit};return{chg:[],sides:ruleSides(),detail:"2 tiêu chí: "+p.crit.map(critName).join(" + ")+". Mỗi tiêu chí cho 1 điểm cho bên dẫn đầu (hòa chia điểm). Nhiều điểm hơn thắng; hòa → tổng → số ô thắng."}}};
+  DEFS.rarity_glitch={sev:false,scoring:true,
+    plan(){if(R.rules.glitch||!enough())return null;let o,t=0;do{o=shuffle([0,1,2,3,4]);t++}while(o.every((v,i)=>v===i)&&t<30);if(o.every((v,i)=>v===i))o=[4,3,2,1,0];return{order:o}},
+    apply(p){R.rules.glitch={order:p.order};return{chg:[],sides:ruleSides(),detail:"Thứ tự độ hiếm bị hỏng (common→legendary): "+p.order.join(",")+" — dùng cho mọi phép so độ hiếm và làm tiêu chí phá hòa cuối cùng."}}};
+  DEFS.rule_corruption={sev:false,scoring:true,
+    plan(){if(R.rules.corrupt||!enough())return null;const kind=pick(["cap","floor","margin"]);
+      const param=kind==="cap"?pick([50,60,70]):kind==="floor"?pick([30,40,50]):pick([8,15]);const s=rint(0,2);return{kind,param,slots:[s,s+1,s+2]}},
+    apply(p){R.rules.corrupt={kind:p.kind,param:p.param,slots:p.slots};
+      const w=p.kind==="cap"?"giá trị ô tối đa "+p.param:p.kind==="floor"?"giá trị ô tối thiểu "+p.param:"thắng ô phải hơn ≥"+p.param+" điểm (nếu không = không ai thắng ô)";
+      return{chg:[],sides:ruleSides(),detail:"Luật điểm bị sửa trong 3 ô liên tiếp (Ô "+(p.slots[0]+1)+"–"+(p.slots[2]+1)+"): "+w}}};
+  DEFS.time_reversal={sev:false,scoring:false,
+    plan(){for(let k=R.ev.length-1;k>=0;k--){const e=R.ev[k];if(e.reverted||e.bug==="time_reversal"||!e.chg||!e.chg.length)continue;
+        const ents=[];e.chg.forEach(x=>{const t=cardByCid(x.cid);if(t&&x.after!==x.before&&clampStat(t.c.s[x.stat]-(x.after-x.before))!==t.c.s[x.stat])ents.push({cid:x.cid,stat:x.stat,delta:x.after-x.before})});
+        if(ents.length)return{ev:e.id,bug:e.bug,ents}}return null},
+    apply(p){const chg=[],sides=[];p.ents.forEach(x=>{const t=cardByCid(x.cid);if(!t)return;setStat(t.c,x.stat,t.c.s[x.stat]-x.delta,chg);sides.push(t.side)});
+      if(!chg.length)throw new Error("nothing reverted");const ev=R.ev.find(e=>e.id===p.ev);if(ev)ev.reverted=true;
+      return{chg,sides:Array.from(new Set(sides)),detail:"Tua ngược hiệu ứng "+p.bug+" (chỉ đảo phần chênh lệch của nó, chỉ 1 lần): "+fmtChg(chg)}}};
+
+  /* ===== C. BOARD ===== */
+  DEFS.dimensional_collapse={sev:true,scoring:false,
+    plan(e){const n=e.sev>1?2:1,sd=activeSides().filter(s=>liveBoard(s).length>0);if(sd.length<2)return null;
+      const used=new Set(),pairs=[];
+      for(let k=0;k<n;k++){const o=[];
+        sd.forEach(x=>sd.forEach(y=>{if(x>=y)return;liveBoard(x).forEach(a=>liveBoard(y).forEach(b=>{if(!used.has(a.cid)&&!used.has(b.cid))o.push({x,i:a.i,y,j:b.i,ca:a.cid,cb:b.cid})}))}));
+        if(!o.length)break;const q=pick(o);used.add(q.ca);used.add(q.cb);pairs.push(q)}
+      return pairs.length?{pairs}:null},
+    apply(p){const b=boardMap(),sides=[],det=[];
+      p.pairs.forEach(q=>{const a=b[q.x][q.i],c=b[q.y][q.j];if(!isLive(a)||!isLive(c)||cidOf(a)!==q.ca||cidOf(c)!==q.cb)throw new Error("target moved");
+        a._owner=a._owner||q.x;c._owner=c._owner||q.y;b[q.x][q.i]=c;b[q.y][q.j]=a;sides.push(q.x,q.y);
+        det.push(a.n+" ("+sideName(q.x)+" ô"+(q.i+1)+") ⇄ "+c.n+" ("+sideName(q.y)+" ô"+(q.j+1)+")")});
+      return{chg:[],sides:Array.from(new Set(sides)),detail:"Hoán đổi vị trí thẻ giữa 2 bên (giữ danh tính + tag chủ sở hữu; điểm tính theo VỊ TRÍ bàn): "+det.join(" | ")}}};
+
+  DEFS.black_hole={sev:true,scoring:false,
+    plan(e){const n=e.sev>1?2:1,bd=cards({cur:false});if(!bd.length)return null;
+      const sorted=[];Array.from(new Set(bd.map(t=>t.c.s[t.i]))).sort((x,y)=>y-x).forEach(v=>shuffle(bd.filter(t=>t.c.s[t.i]===v)).forEach(t=>sorted.push(t)));
+      const top=sorted.slice(0,n);if(!top.length||top[0].c.s[top[0].i]<=0)return null;return{cids:top.map(t=>t.cid)}},
+    apply(p){const sides=[],det=[];p.cids.forEach(cid=>{const t=cardByCid(cid);if(!t||t.where!=="board")throw new Error("target gone");t.c.blackholed=true;t.c._rm="black_hole";sides.push(t.side);det.push(label(t)+" ["+t.c.s[t.i]+"]")});
+      return{chg:[],sides:Array.from(new Set(sides)),detail:"Hố đen nuốt thẻ MẠNH NHẤT bàn: "+det.join(", ")+" → bị loại khỏi tính điểm (dữ liệu gốc còn nguyên)"}}};
+
+  DEFS.mass_infection={sev:true,scoring:false,
+    plan(e){const pct=Math.round(20*e.sev),all=cards({});
+      for(const k of shuffle([0,1,2,3,4])){const hit=all.filter(t=>clampStat(t.c.s[k]*(100-pct)/100)!==t.c.s[k]);if(hit.length)return{k,pct,cids:hit.map(t=>t.cid)}}return null},
+    apply(p){const chg=[],sides=[];p.cids.forEach(cid=>{const t=cardByCid(cid);if(!t)return;if(setStat(t.c,p.k,t.c.s[p.k]*(100-p.pct)/100,chg))sides.push(t.side)});
+      if(!chg.length)throw new Error("no change");return{chg,sides:Array.from(new Set(sides)),detail:short(p.k)+" −"+p.pct+"% trên "+chg.length+" thẻ ("+fmtChg(chg.slice(0,6))+(chg.length>6?"…":"")+")"}}};
+
+  DEFS.crossfire={sev:true,scoring:false,
+    plan(e){const all=cards({}),pairs=[];for(let a=0;a<all.length;a++)for(let b=a+1;b<all.length;b++)pairs.push([all[a],all[b]]);
+      const mk=([a,b])=>{const ks=shuffle([0,1,2,3,4]).filter(k=>a.c.s[k]!==b.c.s[k]);return ks.length?{ca:a.cid,cb:b.cid,ks:ks.slice(0,e.sev>1?2:1)}:null};
+      return pickValid(pairs.filter(([a,b])=>a.side!==b.side),mk)||pickValid(pairs,mk)},
+    apply(p){const a=cardByCid(p.ca),b=cardByCid(p.cb);if(!a||!b)throw new Error("target gone");const chg=[];
+      p.ks.forEach(k=>{const x=a.c.s[k],y=b.c.s[k];setStat(a.c,k,y,chg);setStat(b.c,k,x,chg)});
+      return{chg,sides:sidesOf([a,b]),detail:"Trao đổi "+p.ks.map(short).join("+")+" giữa "+label(a)+" ⇄ "+label(b)+" ("+fmtChg(chg)+")"}}};
+
+  DEFS.reality_shuffle={sev:false,scoring:false,
+    plan(){const sd=activeSides().filter(s=>liveBoard(s).length>=2);if(!sd.length)return null;
+      return{perms:sd.map(s=>{const occ=liveBoard(s).map(t=>t.i);let o,t=0;do{o=shuffle(occ.map((_,k)=>k));t++}while(o.every((v,k)=>v===k)&&t<30);
+        if(o.every((v,k)=>v===k))o=occ.map((_,k)=>(k+1)%occ.length);return{side:s,occ,order:o}})}},
+    apply(p){const b=boardMap();p.perms.forEach(q=>{const old=q.occ.map(i=>b[q.side][i]);
+        if(old.some(c=>!isLive(c)))throw new Error("board changed");q.occ.forEach((slot,k)=>{b[q.side][slot]=old[q.order[k]]})});
+      return{chg:[],sides:p.perms.map(q=>q.side),detail:"Xáo trộn vị trí thẻ TRONG bàn mỗi bên ("+p.perms.map(q=>sideName(q.side)+": ô "+q.occ.map(i=>i+1).join("/")).join(" · ")+"); chủ sở hữu giữ nguyên"}}};
+
+  DEFS.field_erasure={sev:true,scoring:false,
+    plan(e){const bd=cards({cur:false}).filter(t=>t.c.s[t.i]>0);if(!bd.length)return null;return{cids:shuffle(bd).slice(0,e.sev>1?2:1).map(t=>t.cid)}},
+    apply(p){const sides=[],det=[];p.cids.forEach(cid=>{const t=cardByCid(cid);if(!t||t.where!=="board")throw new Error("target gone");t.c.blackholed=true;t.c._rm="erasure";sides.push(t.side);det.push(label(t))});
+      return{chg:[],sides:Array.from(new Set(sides)),detail:"Xóa khỏi tính điểm (ngẫu nhiên): "+det.join(", ")+" — dữ liệu gốc còn nguyên"}}};
+
+  DEFS.parallel_collision={sev:true,scoring:true,
+    plan(e){const used=new Set();R.pc.forEach(q=>{used.add(q.a.cid);used.add(q.b.cid)});
+      const bd=cards({cur:false}).filter(t=>!used.has(t.cid)),pairs=[];
+      for(let a=0;a<bd.length;a++)for(let b=a+1;b<bd.length;b++)if(bd[a].side!==bd[b].side&&(bd[a].c.s[bd[a].i]>0||bd[b].c.s[bd[b].i]>0))pairs.push([bd[a],bd[b]]);
+      if(!pairs.length)return null;const [a,b]=pick(pairs);return{a:{cid:a.cid,side:a.side},b:{cid:b.cid,side:b.side},k:e.sev>1?75:50}},
+    apply(p,ctx){R.pc.push({id:ctx.eid,a:p.a,b:p.b,k:p.k});const A=cardByCid(p.a.cid),B=cardByCid(p.b.cid);
+      return{chg:[],sides:[p.a.side,p.b.side],detail:(A?A.c.n:"?")+" ⊕ "+(B?B.c.n:"?")+": cả 2 ô cùng tính m = max(a,b) + ⌊min(a,b)×"+p.k+"%⌋ (tính lúc Overall từ giá trị cuối)"}}};
+
+  DEFS.multiverse_collision={sev:false,scoring:false,
+    plan(){const all=cards({}),pairs=[];for(let a=0;a<all.length;a++)for(let b=a+1;b<all.length;b++){const x=all[a],y=all[b];
+        if((x.c.se||"")!==(y.c.se||"")&&x.c.s.some((v,i)=>v!==y.c.s[i]))pairs.push([x,y])}
+      return pairs.length?(([a,b])=>({ca:a.cid,cb:b.cid}))(pick(pairs)):null},
+    apply(p){const a=cardByCid(p.ca),b=cardByCid(p.cb);if(!a||!b)throw new Error("target gone");const chg=[],sa=a.c.s.slice(),sb=b.c.s.slice();
+      for(let i=0;i<5;i++){setStat(a.c,i,sb[i],chg);setStat(b.c,i,sa[i],chg)}
+      return{chg,sides:sidesOf([a,b]),detail:"Va chạm đa vũ trụ: HOÁN ĐỔI cả 5 chỉ số "+label(a)+" ("+a.c.se+") ⇄ "+label(b)+" ("+b.c.se+"); danh tính giữ nguyên"}}};
+
+  /* ===== D. SYSTEM ===== */
+  const boardSides=()=>activeSides().filter(s=>liveBoard(s).length>0);
+  DEFS.critical_error={sev:true,scoring:true,
+    plan(e){const sd=boardSides();if(!sd.length)return null;return{side:pick(sd),delta:(rng()<.5?-1:1)*Math.round(pick([20,30,40,50])*e.sev)}},
+    apply(p,ctx){R.tot.push({id:ctx.eid,k:"crit",side:p.side,delta:p.delta});return{chg:[],sides:[p.side],detail:sideName(p.side)+": điểm cuối "+(p.delta>0?"+":"")+p.delta+" (định sẵn trước khi tính điểm)"}}};
+  DEFS.power_exchange={sev:false,scoring:true,
+    plan(){const sd=boardSides();if(sd.length<2)return null;const s=shuffle(sd);return{a:s[0],b:s[1]}},
+    apply(p,ctx){R.tot.push({id:ctx.eid,k:"swap",a:p.a,b:p.b});return{chg:[],sides:[p.a,p.b],detail:"Hoán đổi TỔNG ĐIỂM cuối giữa "+sideName(p.a)+" ⇄ "+sideName(p.b)+" (các hiệu ứng điểm kích hoạt SAU đó áp lên tổng đã hoán đổi)"}}};
+  DEFS.final_glitch={sev:false,scoring:false,
+    plan(e){const ids=Array.from(new Set(R.ev.filter(x=>x.bug!=="final_glitch"&&(e.used||[]).indexOf(x.bug)<0&&DEFS[x.bug]&&DEFS[x.bug].sev).map(x=>x.bug)));
+      for(const id of shuffle(ids)){let sub=null;try{sub=DEFS[id].plan({sev:SEV,eid:e.eid+"~fg"})}catch(x){sub=null}if(sub)return{bug:id,sub}}return null},
+    apply(p,ctx){const d=DEFS[p.bug],r=d.apply(p.sub,{eid:ctx.eid,sev:SEV});if(!r)throw new Error("repeat failed");
+      return{chg:r.chg||[],sides:r.sides||[],scoring:r.scoring!=null?r.scoring:d.scoring,detail:"LẶP LẠI "+p.bug+" ×"+SEV+": "+r.detail}}};
+  DEFS.system_override={sev:false,scoring:true,
+    plan(){if(R.rules.override||!enough())return null;return{kind:pick(["wins_first","lowest_total","closest_mean"])}},
+    apply(p){R.rules.override={kind:p.kind};const w={wins_first:"ai thắng NHIỀU Ô nhất thắng (hòa → tổng điểm cao hơn)",lowest_total:"tổng điểm THẤP nhất thắng (hòa → nhiều ô thắng hơn)",closest_mean:"tổng điểm GẦN TRUNG BÌNH nhất thắng (hòa → nhiều ô thắng hơn)"}[p.kind];
+      return{chg:[],sides:ruleSides(),detail:"GHI ĐÈ luật thắng: "+w+". Vô hiệu các luật Rule trước đó trong phán quyết cuối."}}};
+  DEFS.total_collapse={sev:true,scoring:false,
+    plan(e){const pct=Math.round(30*e.sev),bd=cards({cur:false}).filter(t=>t.c.s.some(v=>clampStat(v*(100-pct)/100)!==v));if(!bd.length)return null;return{pct,cids:bd.map(t=>t.cid)}},
+    apply(p){const chg=[],sides=[];p.cids.forEach(cid=>{const t=cardByCid(cid);if(!t)return;for(let i=0;i<5;i++)setStat(t.c,i,t.c.s[i]*(100-p.pct)/100,chg);sides.push(t.side)});
+      if(!chg.length)throw new Error("no change");const nCl=Object.keys(R.clones).length;R.clones={};
+      return{chg,sides:Array.from(new Set(sides)),detail:"SỤP ĐỔ: mọi chỉ số của mọi thẻ trên bàn −"+p.pct+"%"+(nCl?" và "+nCl+" Clone bị phá hủy":"")}}};
+  DEFS.absolute_zero={sev:true,scoring:false,
+    plan(e){const all=cards({}),n=e.sev>1?2:1,ks=shuffle([0,1,2,3,4]).filter(k=>all.some(t=>t.c.s[k]>0)).slice(0,n);return ks.length?{ks,cids:all.map(t=>t.cid)}:null},
+    apply(p){const chg=[],sides=[];p.cids.forEach(cid=>{const t=cardByCid(cid);if(!t)return;p.ks.forEach(k=>{if(setStat(t.c,k,0,chg))sides.push(t.side)})});
+      if(!chg.length)throw new Error("no change");return{chg,sides:Array.from(new Set(sides)),detail:"ĐỘ KHÔNG TUYỆT ĐỐI: "+p.ks.map(short).join("+")+" = 0 trên "+chg.length+" mục thẻ"}}};
+  DEFS.power_theft={sev:true,scoring:true,
+    plan(e){const sd=boardSides();if(sd.length<2)return null;const s=shuffle(sd);return{from:s[0],to:s[1],amt:Math.round(pick([25,35,45])*e.sev)}},
+    apply(p,ctx){R.tot.push({id:ctx.eid,k:"theft",from:p.from,to:p.to,amt:p.amt});return{chg:[],sides:[p.from,p.to],detail:sideName(p.to)+" cướp tối đa "+p.amt+" điểm cuối của "+sideName(p.from)+" (vĩnh viễn trong ván; không vượt quá điểm nạn nhân đang có)"}}};
+
+  /* metadata mô tả (overlay) */
+  const DESCS={"Stat Infection":"One stat −50%, another +100%.","Unstable Evolution":"All 5 stats ±30% (fixed in advance).","Identity Collapse":"A card is replaced by another character.","Overload":"One stat ×3, another set to 0.","Data Corruption":"Hidden stat change applied at scoring time.","Limitless Mutation":"One stat +100%, another −70%.","Clone Virus":"A ghost clone adds bonus score.",
+    "Highest Is Everything":"Highest stat replaces the total.","Lowest Is Everything":"Lowest stat decides.","Reverse Judgment":"Lower value wins.","One Stat Apocalypse":"One stat decides Overall.","Rarity Supremacy":"Rarity before score.","Unstable Rules":"Every slot gets its own scoring rule.","Double Judgment":"Two criteria decide the winner.","Rarity Glitch":"Rarity order is corrupted.","Rule Corruption":"A scoring rule is modified for 3 slots.","Time Reversal":"The latest stat change is undone.",
+    "Dimensional Collapse":"Cards swap places between players.","Black Hole":"The strongest card is removed from scoring.","Mass Infection":"One stat −20% on every card.","Crossfire":"Two cards exchange a stat.","Reality Shuffle":"Cards shuffle inside each board.","Field Erasure":"A random card is removed from scoring.","Parallel Collision":"Two cards merge into one scoring result.","Multiverse Collision":"Two cards swap all stats.",
+    "Critical Error":"A player's final score ±N.","Power Exchange":"Final totals are exchanged.","Final Glitch":"A past Bug repeats, stronger.","System Override":"The winner rule is replaced.","Total Collapse":"All stats on the board −30%.","Absolute Zero":"One stat becomes 0 everywhere.","Power Theft":"Score is stolen between players."};
+  function critName(c){return c==="total"?"Tổng":c==="highest"?"Cao nhất":c==="lowest"?"Thấp nhất":c==="rarity"?"Độ hiếm":"Ô"+(+c.slice(1)+1)}
+
+  /* gắn exec vào registry của Core (Core.pickBug(...,requireExec=true) chỉ chọn Bug đã có exec) */
+  Core.registry.forEach(b=>{if(DEFS[b.id])Core.registerExec(b.id,function(e){return DEFS[b.id].plan(e)})});
+
+  /* ---------- evaluate(): Overall thuần ---------- */
+  function xform(k,v){return k==="invert"?Math.max(0,100-v):k==="dist"?Math.abs(v-50)*2:k==="half"?Math.round(v/2):k==="double"?v*2:v}
+  function evaluate(sidesIn){
+    const b=boardMap()||{};
+    const sides=(Array.isArray(sidesIn)&&sidesIn.length?sidesIn:SIDES.slice(0,2)).filter(s=>SIDES.indexOf(s)>=0);
+    const val={},raw={},notes=[];
+    const live=(s,i)=>{const c=b[s]&&b[s][i];return isLive(c)?c:null};
+    sides.forEach(s=>{val[s]=[];raw[s]=[];for(let i=0;i<5;i++){const c=live(s,i),r=c?(+c.s[i]||0):0;raw[s][i]=r;val[s][i]=r}});
+    /* (1) Data Corruption (theo thẻ) → (2) Unstable Rules (theo ô) → (3) Rule Corruption cap/floor (3 ô) → (4) Parallel Collision */
+    sides.forEach(s=>{for(let i=0;i<5;i++){const c=live(s,i);if(!c)continue;const d=R.dc[cidOf(c)];if(d&&d.stat===i)val[s][i]=Math.max(0,Math.round(val[s][i]*d.mult/100))}});
+    const U=R.rules.unstable;if(U)sides.forEach(s=>{for(let i=0;i<5;i++)if(live(s,i))val[s][i]=xform(U.t[i],val[s][i])});
+    const RC=R.rules.corrupt;if(RC&&(RC.kind==="cap"||RC.kind==="floor"))sides.forEach(s=>RC.slots.forEach(i=>{if(live(s,i))val[s][i]=RC.kind==="cap"?Math.min(val[s][i],RC.param):Math.max(val[s][i],RC.param)}));
+    const findPos=cid=>{for(const s of sides)for(let i=0;i<5;i++){const c=live(s,i);if(c&&cidOf(c)===cid)return{s,i}}return null};
+    R.pc.forEach(q=>{const A=findPos(q.a.cid),B=findPos(q.b.cid);if(!A||!B)return;const x=val[A.s][A.i],y=val[B.s][B.i],m=Math.max(x,y)+Math.floor(Math.min(x,y)*q.k/100);val[A.s][A.i]=m;val[B.s][B.i]=m});
+    /* (5) tổng = Σ 5 ô + Clone */
+    const tot={};sides.forEach(s=>{tot[s]=sum(val[s])+(R.clones[s]?R.clones[s].val:0)});
+    /* (6) hiệu ứng cấp tổng theo THỨ TỰ KÍCH HOẠT; sàn 0 sau mỗi bước */
+    R.tot.forEach(ev=>{
+      if(ev.k==="crit"){if(tot[ev.side]!=null)tot[ev.side]=Math.max(0,tot[ev.side]+ev.delta)}
+      else if(ev.k==="theft"){if(tot[ev.from]!=null&&tot[ev.to]!=null){const m=Math.min(ev.amt,Math.max(0,tot[ev.from]));tot[ev.from]-=m;tot[ev.to]+=m}}
+      else if(ev.k==="swap"){if(tot[ev.a]!=null&&tot[ev.b]!=null){const t=tot[ev.a];tot[ev.a]=tot[ev.b];tot[ev.b]=t}}});
+    /* (7) thắng từng ô */
+    const ovr=R.rules.override,rev=!!R.rules.reverse&&!ovr,slotWinner=[],wins={};sides.forEach(s=>wins[s]=0);
+    for(let i=0;i<5;i++){
+      const margin=(RC&&RC.kind==="margin"&&RC.slots.indexOf(i)>=0)?RC.param:0;
+      const vs=sides.map(s=>({s,v:val[s][i]})).sort((x,y)=>rev?x.v-y.v:y.v-x.v);
+      let w=null;if(vs.length>=2&&vs[0].v!==vs[1].v&&Math.abs(vs[0].v-vs[1].v)>=margin)w=vs[0].s;
+      slotWinner[i]=w;if(w)wins[w]++}
+    /* (8) phán quyết = so sánh từ điển các khóa; reverse đảo dấu TOÀN BỘ khóa */
+    const M=R.rules.metric,GL=R.rules.glitch,rk=i=>GL?GL.order[i]:i;
+    const rarSum=s=>{let t=0;for(let i=0;i<5;i++){const c=live(s,i);if(c)t+=rk(rarityIdx(c))}return t};
+    const critVal=(c,s)=>c==="total"?tot[s]:c==="highest"?Math.max(...val[s]):c==="lowest"?Math.min(...val[s]):c==="rarity"?rarSum(s):val[s][+c.slice(1)];
+    let names,keyOf;
+    if(ovr){
+      if(ovr.kind==="wins_first"){names=["wins","total"];keyOf=s=>[wins[s],tot[s]]}
+      else if(ovr.kind==="lowest_total"){names=["lowtotal","wins"];keyOf=s=>[-tot[s],wins[s]]}
+      else{const sm=sum(sides.map(s=>tot[s])),n=sides.length;names=["mean","wins"];keyOf=s=>[-Math.abs(tot[s]*n-sm),wins[s]]}
+    }else{
+      const pre=[];
+      if(M){if(M.kind==="highest")pre.push(["highest",s=>critVal("highest",s)]);
+        else if(M.kind==="lowest")pre.push(["lowest",s=>critVal("lowest",s)]);
+        else if(M.kind==="stat")pre.push(["stat"+M.k,s=>val[s][M.k]]);
+        else if(M.kind==="rarity")pre.push(["rarity",rarSum]);
+        else if(M.kind==="double"){const best=M.crit.map(c=>Math.max(...sides.map(s=>critVal(c,s))));pre.push(["points",s=>M.crit.reduce((a,c,k)=>a+(critVal(c,s)===best[k]?1:0),0)])}}
+      const post=[["total",s=>tot[s]],["wins",s=>wins[s]]];if(GL&&!(M&&M.kind==="rarity"))post.push(["glitch",rarSum]);
+      const all=pre.concat(post);names=all.map(x=>x[0]);keyOf=s=>all.map(x=>rev?-x[1](s):x[1](s))}
+    const ks=sides.map(s=>({s,k:keyOf(s)}));
+    const cmp=(a,c)=>{for(let i=0;i<a.length;i++)if(a[i]!==c[i])return a[i]>c[i]?1:-1;return 0};
+    let best=ks[0];ks.forEach(x=>{if(cmp(x.k,best.k)>0)best=x});
+    const top=ks.filter(x=>cmp(x.k,best.k)===0),others=ks.filter(x=>top.indexOf(x)<0);
+    let reason="draw",second=null;
+    if(top.length===1){second=others.reduce((a,x)=>!a||cmp(x.k,a.k)>0?x:a,null);let idx=0;if(second)while(idx<best.k.length-1&&best.k[idx]===second.k[idx])idx++;reason=names[idx]}
+    const ruleless=!ovr&&!M&&!rev&&!GL;
+    const L={total:"tổng điểm",wins:"số ô thắng",highest:"chỉ số cao nhất",lowest:"chỉ số thấp nhất",rarity:"độ hiếm",points:"điểm 2 tiêu chí",glitch:"độ hiếm (Rarity Glitch)",lowtotal:"tổng điểm THẤP nhất",mean:"tổng gần trung bình nhất"};
+    let why;const T=top.map(x=>x.s),bt=tot[best.s];
+    if(ruleless){
+      if(reason==="total")why="Thắng do tổng điểm cao hơn ("+bt+" so với "+(second?tot[second.s]:0)+")";
+      else if(reason==="wins")why="Tổng điểm bằng nhau ("+bt+"), thắng do thắng nhiều chỉ số hơn ("+wins[best.s]+" so với "+(second?wins[second.s]:0)+")";
+      else why="Tổng điểm bằng nhau ("+bt+") và số chỉ số thắng cũng bằng nhau ("+wins[best.s]+")";
+    }else if(reason==="draw")why="Mọi tiêu chí đều bằng nhau → hòa";
+    else why=(rev?"REVERSE: ":"")+"Thắng do "+(reason.indexOf("stat")===0?"chỉ số "+K[+reason.slice(4)]:L[reason]||reason)+(second?" ("+Math.abs(best.k[names.indexOf(reason)])+" so với "+Math.abs(second.k[names.indexOf(reason)])+")":"");
+    /* ghi chú luật đang hiệu lực (hiển thị ở màn Overall) */
+    if(ovr)notes.push("⚠ System Override: "+({wins_first:"nhiều ô thắng nhất thắng",lowest_total:"tổng THẤP nhất thắng",closest_mean:"gần trung bình nhất thắng"}[ovr.kind]));
+    if(M)notes.push("⚠ "+(M.kind==="highest"?"Highest Is Everything":M.kind==="lowest"?"Lowest Is Everything":M.kind==="stat"?"One Stat Apocalypse ("+K[M.k]+")":M.kind==="rarity"?"Rarity Supremacy":"Double Judgment ("+M.crit.map(critName).join("+")+")")+(ovr?" (bị Override vô hiệu)":""));
+    if(R.rules.reverse)notes.push("⇄ Reverse Judgment"+(ovr?" (bị Override vô hiệu)":""));
+    if(GL)notes.push("🌀 Rarity Glitch: thứ tự "+GL.order.join(","));
+    if(U)notes.push("🎲 Unstable Rules: "+U.t.map((x,i)=>(i+1)+":"+x).join(" "));
+    if(RC)notes.push("🛠 Rule Corruption: "+RC.kind+" "+RC.param+" (ô "+(RC.slots[0]+1)+"–"+(RC.slots[2]+1)+")");
+    Object.keys(R.dc).length&&notes.push("🧬 Data Corruption trên "+Object.keys(R.dc).length+" thẻ");
+    R.pc.length&&notes.push("⚛ Parallel Collision ×"+R.pc.length);
+    sides.forEach(s=>{if(R.clones[s])notes.push("👥 Clone "+R.clones[s].name+" ("+sideName(s)+"): +"+R.clones[s].val)});
+    R.tot.forEach(e=>notes.push(e.k==="crit"?"💥 Critical Error "+sideName(e.side)+" "+(e.delta>0?"+":"")+e.delta:e.k==="swap"?"🔁 Power Exchange "+sideName(e.a)+"⇄"+sideName(e.b):"🦹 Power Theft "+sideName(e.from)+"→"+sideName(e.to)+" "+e.amt));
+    sides.forEach(s=>{for(let i=0;i<5;i++){const c=b[s]&&b[s][i];if(c&&c.blackholed&&!c.sacrificed)notes.push("🕳 "+c.n+" ("+sideName(s)+" ô"+(i+1)+") bị loại khỏi tính điểm")}});
+    return{sides,val,raw,totals:tot,wins,slotWinner,winners:T,reason,why,notes};
+  }
+
+  /* ---------- thực thi 1 Bug (an toàn, nguyên tử) ---------- */
+  function takeSnap(){
+    const b=boardMap(),c=curMap(),cs=cards({});                          // cards() gán cid cho mọi thẻ TRƯỚC khi serialize R (rollback không làm trùng cid)
+    return{R:JSON.stringify(R),board:b?SIDES.map(s=>b[s]?b[s].slice():null):null,cur:c?SIDES.map(s=>c[s]||null):null,
+      cards:cs.map(t=>({c:t.c,s:t.c.s.slice(),bh:t.c.blackholed,rm:t.c._rm,ow:t.c._owner})),pool:poolList()};
+  }
+  function restoreSnap(sn){
+    R=JSON.parse(sn.R);const b=boardMap(),c=curMap();
+    if(b&&sn.board)SIDES.forEach((s,k)=>{if(sn.board[k]&&b[s])sn.board[k].forEach((x,i)=>{b[s][i]=x})});
+    if(c&&sn.cur)SIDES.forEach((s,k)=>{if(s in c)c[s]=sn.cur[k]});
+    sn.cards.forEach(x=>{x.c.s=x.s.slice();if(x.bh)x.c.blackholed=x.bh;else delete x.c.blackholed;if(x.rm)x.c._rm=x.rm;else delete x.c._rm;if(x.ow)x.c._owner=x.ow;else delete x.c._owner});
+    poolSet(sn.pool);
+  }
+  /* Mục tiêu đọc từ plan đã đóng băng (chụp TRƯỚC apply, vì Bug có thể loại/thay thẻ) */
+  function targetsOf(plan){
+    const byCid={};cards({}).forEach(t=>{byCid[t.cid]=label(t)});
+    const out=new Set();let priv=false;
+    (function walk(v,k){
+      if(typeof v==="string"){
+        if(byCid[v]){out.add(byCid[v]);priv=true}
+        else if(SIDES.indexOf(v)>=0&&["side","from","to","a","b","x","y","s"].indexOf(k)>=0)out.add(sideName(v));
+      }else if(v&&typeof v==="object")Object.keys(v).forEach(n=>walk(v[n],Array.isArray(v)?k:n));
+    })(plan,"");
+    return{text:Array.from(out).join(", ")||"Mọi người chơi đang tham gia",priv};
+  }
+  const checkOf=eid=>String(eid).replace(/:[mc]\d+$/,"");
+  function runBug(id,eid,role,parent,sev,info0){
+    const x0=info0||{};
+    const d=DEFS[id];if(!d)return null;
+    if(core.seen.indexOf("bug:"+eid)>=0)return null;                  // chống chạy trùng cùng một sự kiện
+    const snap=takeSnap();let plan=null,info=null;
+    try{plan=d.plan({sev:sev||1,eid,used:x0.used||[]})}catch(e){plan=null}
+    if(!plan){return null}
+    const evo=Core.Events.open(core,{id:"bug:"+eid+"#"+id,kind:"bug",system:"bug",subject:id,parent:"check:"+checkOf(eid),replay:"drop",payload:{bugId:id,eid:eid,role:role||"main"}});
+    if(!evo.ok)return null;                                           // Event Manager: cùng sự kiện không chạy 2 lần / chặn vòng lặp
+    const tg=targetsOf(plan),order=core.log.filter(x=>x.checkId===checkOf(eid)).length+1;
+    const meta={checkId:checkOf(eid),bugId:id,parentId:parent||0,parentBugId:x0.parentBugId||"",order,level:x0.level,targets:tg.text};
+    try{info=d.apply(plan,{eid,sev:sev||1});if(!info)throw new Error("empty result")}
+    catch(e){restoreSnap(snap);Core.Events.close(core,evo.id,false,e&&e.message);if(typeof console!=="undefined")console.debug("[Chaos] "+id+" rolled back:",e&&e.message);
+      Core.logBug(core,Object.assign(meta,{ok:false,gain:0,priv:tg.priv,detail:"Thất bại, đã hoàn tác: "+((e&&e.message)||"lỗi")}));return null}
+    Core.markSeen(core,"bug:"+eid);Core.Events.close(core,evo.id,true);
+    const b=Core.byId(id),sides=Array.from(new Set(info.sides||[]));
+    R.applied++;
+    R.ev.push({id:eid,bug:id,tag:b.tag,role,parent:parent||0,chg:(info.chg||[]).slice(0,120),sides});
+    if(R.ev.length>40)R.ev.splice(0,R.ev.length-40);
+    /* EXP (mỗi mục khóa theo eventKey ⇒ không thể nhận 2 lần) */
+    let gain=0;const add=(k)=>{gain+=Core.addExp(core,k,eid).gained};
+    add(role==="chain"?"chain":"main");
+    if(sides.length>=2)add("both");
+    if(info.scoring!=null?info.scoring:d.scoring)add("scoring");
+    const rec=Core.logBug(core,Object.assign(meta,{detail:info.detail,sides,players:sides.map(sideName).join(", "),gain,priv:tg.priv||!!(info.chg&&info.chg.length)}));
+    return{rec,id,name:b.name,tag:b.tag,detail:info.detail,role,gain,sides,repeated:id==="final_glitch"?plan.bug:null};
+  }
+  function chooseAndRun(tags,used,role,eid,parent,sev,info0){
+    const ex=used.slice();
+    for(;;){const b=Core.pickBug(tags,ex,rng,true);if(!b)return null;ex.push(b.id);
+      const r=runBug(b.id,eid,role,parent,sev,Object.assign({used},info0));
+      if(r){used.push(b.id);if(r.repeated)used.push(r.repeated);return r}}
+  }
+
+  /* ---------- 1 lần KIỂM TRA = 1 Random action hợp lệ ---------- */
+  function runCheck(checkId){
+    const L=Core.clampLevel(core.level);                                  // Level ĐÓNG BĂNG trước mọi EXP của lần kiểm tra này
+    const nMain=Core.rollMainCount(L,rng);                                // 0/1/2 theo bảng xác suất của Level đó
+    const chainRolls=[];for(let k=0;k<nMain;k++)chainRolls.push(Core.rollChain(L,rng));   // cũng đóng băng trước
+    const counts={main:0,chain:0},used=[],res=[];
+    Core.addExp(core,"random",checkId);                                   // +5 cho Random action (khóa theo checkId)
+    for(let k=0;k<nMain;k++){
+      if(!Core.canAdd(counts,"main"))break;
+      const r=chooseAndRun(Core.TAGS,used,"main",checkId+":m"+k,0,1,{level:L});
+      if(!r)continue;
+      counts.main++;res.push(r);
+      if(chainRolls[k]&&Core.canAdd(counts,"chain")){
+        const c=chooseAndRun(Core.chainTags(r.tag),used,"chain",checkId+":c"+k,r.rec.id,1,{level:L,parentBugId:r.id});
+        if(c){counts.chain++;res.push(c);r.rec.childBugId=c.id}
+        else r.rec.chainNote="Trúng tỉ lệ Chain nhưng không có Bug con hợp lệ (bỏ qua)";
+      }
+    }
+    syncSession();
+    uiRefresh();updateChaosUI();renderBugLog();
+    return{checkId,level:L,nMain,chainRolls,results:res,counts,levelUp:core.level>L};
+  }
+  function uiRefresh(){
+    try{
+      const online=(typeof T2!=="undefined"&&T2&&T2.active);
+      const c=curMap();
+      if(!online&&c&&typeof card==="function")SIDES.forEach(s=>{if(c[s]&&(s==="A"||s==="B"))try{card(s,c[s])}catch(e){}});
+      if(typeof render==="function")render();
+    }catch(e){}
+  }
+
+  /* ---------- hiển thị: popup/hiệu ứng nằm ở module CHAOS FX, chỉ ĐỌC log ---------- */
   function updateChaosUI(){
-    const el=$("chaosLevelBar");
-    if(!el)return;
-    const show=modeOk();
-    el.style.display=show?"block":"none";
-    if(!show)return;
-    el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">
-      <span style="font:900 12px Impact,sans-serif;color:#ff2a1f;letter-spacing:1px">CHAOS LV.${chaosLevel} — ${LEVEL_NAME[chaosLevel]}</span>
-      <span style="font:12px monospace;color:#a89cc4">${applied} bugs</span>
-    </div>
-    <div style="height:8px;background:#1a0a12;border-radius:99px;overflow:hidden;border:1px solid #5a2030">
-      <div style="height:100%;width:${Math.min(100,applied/8*100)}%;background:linear-gradient(90deg,#ff2a1f,#c15bff,#34c8ff);transition:width .4s"></div>
-    </div>`;
+    const el=$("chaosLevelBar");if(!el)return;
+    const show=modeOk();el.style.display=show?"block":"none";
+    const h=show&&window.AyC_ChaosFX?AyC_ChaosFX.levelHTML({level:core.level,exp:core.exp,applied:R.applied}):"";
+    if(el._h!==h){el._h=h;el.innerHTML=h}
   }
-
   function renderBugLog(){
-    const btn=$("bugLogBtn"),panel=$("bugLogPanel"),list=$("bugLogList"),cnt=$("bugLogCount");
-    const show=modeOk();
+    const btn=$("bugLogBtn"),panel=$("bugLogPanel"),list=$("bugLogList"),cnt=$("bugLogCount"),show=modeOk();
     if(btn)btn.style.display=show?"":"none";
     if(panel&&!show){panel.style.display="none";panel.open=false}
     if(panel&&show)panel.style.display="";
-    if(cnt)cnt.textContent=history.length?`(${history.length})`:"";
-    if(!list)return;
-    if(!history.length){list.innerHTML='<div class="mm">Chưa có Bug trong trận này.</div>';return}
-    list.innerHTML=history.map((h,idx)=>`
-      <div style="border-bottom:1px solid var(--line);padding:8px 0;${idx===0?"background:#ff2a1f11;border-radius:8px;padding:8px":""}">
-        <div style="font:900 13px Impact,sans-serif;color:#ff7b32">#${history.length-idx} ${h.name}</div>
-        <div style="font-size:12px;color:#a89cc4">${h.group} · Chaos LV.${h.level}${h.chain?` · Chain ${h.chain}`:""}</div>
-        <div style="font-size:13px;margin-top:4px;white-space:pre-line">${h.detail||""}</div>
-      </div>`).join("");
+    if(online())return;                                   // Online: danh sách vẽ từ pub của Host (paintMsg)
+    if(cnt)cnt.textContent=core.log.length?"("+core.log.length+")":"";
+    if(list)list.innerHTML=logHTML(core.log);
+  }
+  function online(){try{return !!(typeof T2!=="undefined"&&T2&&T2.active)}catch(e){return false}}
+  /* Một bộ vẽ chung cho Offline và Online */
+  function logHTML(entries){
+    const log=(entries||[]).slice().reverse();
+    if(!log.length)return '<div class="mm">Chưa có Bug trong trận này.</div>';
+    const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const nm=id=>{const b=Core.byId(id);return b?b.name:id};
+    const tag=h=>Core.TAG_NAME[h.tag]||h.tag;
+    const item=h=>{const d={k:[h.id,h.bugId,h.exp].join("|"),id:h.bugId,name:h.name,tag:h.tag,cat:tag(h),chain:!!h.chain,parent:h.parentBugId?nm(h.parentBugId):"",ok:h.ok!==false,players:h.players||"",cards:h.targets||"",detail:h.detail||"",desc:DESCS[h.name]||"",priv:!!h.priv,gain:h.gain|0,order:h.order|0};
+      return '<div class="cx-item cx-'+esc(h.tag)+(h.chain?' cx-child':'')+'" data-bug="'+esc(JSON.stringify(d))+'"><b>#'+(h.id|0)+' '+esc(h.name)+'</b> <span class="cx-ok">'+(h.ok===false?'✖ Failed':'✔ Applied')+'</span>'+
+      '<small>'+(h.chain?'Chain Bug from '+esc(d.parent)+' #'+(h.parentId|0):'Main Bug')+' · '+esc(tag(h))+' ['+esc(h.tag)+'] · step '+(h.order|0)+' · LV.'+(h.level|0)+' · +'+(h.gain|0)+' EXP</small>'+
+      (h.players?'<small>Players: '+esc(h.players)+'</small>':'')+(h.targets?'<small>Target: '+esc(h.targets)+'</small>':'')+
+      '<p>'+esc(h.detail||"Details are revealed after Check Overall")+'</p><button type="button" class="cx-view">View report</button></div>'};
+    const ids=new Set(log.map(h=>h.id));
+    return log.filter(h=>!h.parentId||!ids.has(h.parentId)).map(h=>'<div class="cx-group">'+item(h)+log.filter(c=>c.parentId===h.id).reverse().map(item).join("")+'</div>').join("");
   }
 
-  function showOverlay(title,name,detail,cb,ms){
-    const ov=$("bugOverlay"),nm=$("bugName"),desc=$("bugDesc"),det=$("bugDetail"),ti=$("bugTitle");
-    let done=false;
-    const finish=()=>{if(done)return;done=true;if(cb)cb()};
-    if(!ov){finish();return}
-    if(ti)ti.textContent=title||"SYSTEM ERROR";
-    if(nm)nm.textContent=name||"";
-    if(desc)desc.textContent=DESCS[name]||"";
-    if(det)det.innerHTML=detail||"";
-    ov.hidden=false;ov.classList.add("show");
-    const hold=Math.max(200,ms==null?1800:ms);
-    const t=setTimeout(()=>{
-      try{ov.classList.remove("show")}catch(e){}
-      const t2=setTimeout(()=>{try{ov.hidden=true}catch(e){}finish()},150);
-      timers.push(t2);
-    },hold);
-    timers.push(t);
-    timers.push(setTimeout(finish,hold+800));
+  /* ---------- vòng đời ván / trận ---------- */
+  function resetRound(){
+    Core.Events.abandon(core,"round_reset");                              // sự kiện dở của ván cũ không rò sang ván mới
+    timers.forEach(clearTimeout);timers=[];queue=[];presenting=false;pendingChecks=0;
+    R=blankRound((R&&R.n||0)+1);   // Continue keeps Bug log + applied IDs; only resetSession clears them
+    const ov=$("bugOverlay");if(ov){try{ov.classList.remove("show");ov.hidden=true}catch(e){}}
   }
-  function showUnknownThen(name,detail,cb){
-    showOverlay("UNKNOWN ERROR DETECTED","???","Đang giải mã lỗi hệ thống…",()=>{
-      showOverlay("BUG ACTIVATED",name,detail,cb,1600);
-    },700);
-  }
-
-  // ----- 12 BUG IMPLEMENTATIONS -----
-  const BUG_FN={};
-  BUG_FN["Identity Crisis"]=function(){
-    const live=allLiveCards();if(live.length<1)return null;
-    const t=pick(live);const c=t.c;
-    const pool=(typeof C!=="undefined"?C:[]).filter(x=>x&&x.n!==c.n);
-    if(!pool.length)return null;
-    const other=pick(pool);
-    if(!c._idBackup)c._idBackup={n:c.n,e:c.e,se:c.se,image:c.image};
-    c.n=other.n;c.e=other.e;c.se=other.se;c.image=other.image;
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Identity Crisis",detail:`${t.side}: hiển thị giả dạng <b>${other.n}</b> (chỉ số gốc giữ nguyên).`,targets:[t]};
-  };
-  BUG_FN["Stat Infection"]=function(opts){
-    const pct=(opts&&opts.boost)?0.75:0.5;
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;
-    pushSnap(c);
-    let i=rnd(0,4),j=rnd(0,4);while(j===i)j=rnd(0,4);
-    const before=c.s.slice();
-    c.s[i]=clamp(c.s[i]*(1-pct));
-    c.s[j]=clamp(c.s[j]*(1+pct));
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Stat Infection",detail:`${t.side} <b>${c.n}</b>: ${K[i].split(" ")[0]} ${Math.round(pct*100)}% ↓ · ${K[j].split(" ")[0]} ${Math.round(pct*100)}% ↑`,targets:[t]};
-  };
-  BUG_FN["Clone Virus"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;
-    const half=c.s.map(v=>Math.round((+v||0)*0.5));
-    const bonus=total(half);
-    cloneBonus[t.side]=(cloneBonus[t.side]||0)+bonus;
-    if(typeof render==="function")render();
-    return{name:"Clone Virus",detail:`Bóng ma của <b>${c.n}</b> (${t.side}) · Clone Bonus <b>+${bonus}</b> cho tổng cuối trận.`,targets:[t]};
-  };
-  BUG_FN["Rarity Glitch"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;
-    const fake=pick(RAR.filter(r=>r!==(window.G&&G.trueRarityOf?G.trueRarityOf(c):"common")));
-    c.fakeRarity=fake;
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Rarity Glitch",detail:`${t.side} <b>${c.n}</b>: badge hiển thị <b>${fake}</b> (chỉ số không đổi).`,targets:[t]};
-  };
-  BUG_FN["Time Reversal"]=function(){
-    const live=allLiveCards().filter(t=>snapshots.has(t.c)&&snapshots.get(t.c).length);
-    if(!live.length)return null;
-    const t=pick(live);const prev=popSnap(t.c);
-    if(!prev)return null;
-    t.c.s=prev.slice();
-    if(typeof card==="function"&&t.where==="cur")card(t.side,t.c);
-    if(typeof render==="function")render();
-    return{name:"Time Reversal",detail:`${t.side} <b>${t.c.n}</b>: chỉ số đã tua ngược về trước Bug gần nhất.`,targets:[t]};
-  };
-  BUG_FN["Score Swap"]=function(){
-    // Hoán đổi điểm ô giữa hai thẻ board của hai side khác nhau (hỗ trợ 2–4 người)
-    const bySide={};
-    allLiveCards().filter(t=>t.where==="board").forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
-    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
-    if(sides.length<2)return null;
-    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
-    const ta=pick(bySide[s1]),tb=pick(bySide[s2]);
-    const sc=t=>t.c.scoreOverride!=null?+t.c.scoreOverride:(Number(t.c.s&&t.c.s[t.i])||0);
-    const totA=sc(ta),totB=sc(tb);
-    ta.c.scoreOverride=totB;tb.c.scoreOverride=totA;
-    if(typeof render==="function")render();
-    return{name:"Score Swap",detail:`Hoán đổi điểm ô: <b>${ta.c.n}</b> (${ta.side} ô ${ta.i+1}: ${totA}) ↔ <b>${tb.c.n}</b> (${tb.side} ô ${tb.i+1}: ${totB}). Chỉ số thành phần giữ nguyên — Score Override.`,targets:[ta,tb]};
-  };
-  BUG_FN["Black Hole"]=function(opts){
-    const n=(opts&&opts.boost)?2:1;
-    const hits=[];
-    const sides=activeSides().slice().sort(()=>Math.random()-0.5);
-    for(const side of sides){
-      if(hits.length>=n)break;
-      const cards=boardCards(side);
-      if(!cards.length)continue;
-      const ch=pick(cards);
-      S[side][ch.i]={n:"[Black Hole]",e:"🕳️",se:"Consumed",s:[0,0,0,0,0],blackholed:true,sacrificed:true};
-      hits.push({side,i:ch.i,name:ch.c.n});
-    }
-    if(!hits.length)return null;
-    if(typeof render==="function")render();
-    return{name:"Black Hole",detail:hits.map(h=>`Ô ${h.i+1} (${h.side}) — <b>${h.name}</b> bị hút → 0 điểm`).join("\n"),targets:hits};
-  };
-  BUG_FN["Rule Corruption"]=function(){
-    if(ruleCorruption)return null; // already on
-    ruleCorruption=true;
-    return{name:"Rule Corruption",detail:`<b>RULES CORRUPTED!</b>\nThắng thua quyết định bởi chỉ số cao nhất mỗi bên. Hòa → so tổng. Hòa tiếp → hòa.`,targets:[]};
-  };
-  BUG_FN["Critical Error"]=function(opts){
-    const amt=(opts&&opts.boost)?150:100;
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;
-    pushSnap(c);
-    const sign=Math.random()<0.5?-1:1;
-    let need=amt*sign;
-    const s=c.s.slice();
-    let guard=0;
-    while(need!==0&&guard++<600){
-      const i=rnd(0,4);
-      if(need>0){
-        const room=100-s[i];if(room<=0)continue;
-        const add=Math.min(room,need,rnd(1,15));s[i]+=add;need-=add;
-      }else{
-        const room=s[i];if(room<=0)continue;
-        const sub=Math.min(room,-need,rnd(1,15));s[i]-=sub;need+=sub;
-      }
-    }
-    c.s=s.map(clamp);
-    const delta=total(c.s)-total(snapshots.get(c)?snapshots.get(c)[snapshots.get(c).length-1]:s);
-    // delta from before push already in snap top
-    const before=snapshots.get(c);const bsum=before&&before.length?total(before[before.length-1]):0;
-    const d=total(c.s)-bsum;
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Critical Error",detail:`${t.side} <b>${c.n}</b>: tổng điểm ${d>=0?"+":""}${d} (mục tiêu ${sign>0?"+":"-"}${amt}).`,targets:[t]};
-  };
-  BUG_FN["Power Theft"]=function(opts){
-    const nStats=(opts&&opts.boost)?2:1;
-    const bySide={};
-    allLiveCards().forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
-    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
-    if(sides.length<2)return null;
-    const sVictim=pick(sides),sThief=pick(sides.filter(s=>s!==sVictim));
-    const tb=pick(bySide[sVictim]),ta=pick(bySide[sThief]);
-    pushSnap(ta.c);pushSnap(tb.c);
-    const used=new Set();
-    const lines=[];
-    for(let k=0;k<nStats;k++){
-      let i=rnd(0,4);let tries=0;while(used.has(i)&&tries++<8)i=rnd(0,4);
-      used.add(i);
-      const steal=tb.c.s[i];
-      const room=100-ta.c.s[i];
-      const amt=Math.min(steal,room);
-      tb.c.s[i]=clamp(tb.c.s[i]-amt);
-      ta.c.s[i]=clamp(ta.c.s[i]+amt);
-      lines.push(`${K[i].split(" ")[0]}: ${tb.c.n} (${sVictim}) −${amt} → ${ta.c.n} (${sThief}) +${amt}`);
-    }
-    if(typeof card==="function"){if(ta.where==="cur")card(ta.side,ta.c);if(tb.where==="cur")card(tb.side,tb.c)}
-    if(typeof render==="function")render();
-    return{name:"Power Theft",detail:lines.join("\n"),targets:[ta,tb]};
-  };
-  BUG_FN["Multiverse Collision"]=function(){
-    const live=allLiveCards();
-    // find two different series
-    for(let tries=0;tries<24;tries++){
-      const t1=pick(live),t2=pick(live);
-      if(t1.c===t2.c)continue;
-      if((t1.c.se||"")===(t2.c.se||""))continue;
-      pushSnap(t1.c);pushSnap(t2.c);
-      const tmp=t1.c.s.slice();t1.c.s=t2.c.s.slice();t2.c.s=tmp;
-      if(typeof card==="function"){
-        if(t1.where==="cur")card(t1.side,t1.c);
-        if(t2.where==="cur")card(t2.side,t2.c);
-      }
-      if(typeof render==="function")render();
-      return{name:"Multiverse Collision",detail:`Hoán đổi 5 chỉ số: <b>${t1.c.n}</b> (${t1.c.se}) ↔ <b>${t2.c.n}</b> (${t2.c.se}). Danh tính giữ nguyên.`,targets:[t1,t2]};
-    }
-    return null;
-  };
-  BUG_FN["Final Glitch"]=function(){
-    if(chaosLevel<5&&applied<6)return null; // only late / high chaos
-    const past=history.filter(h=>h.name&&h.name!=="Final Glitch");
-    if(!past.length)return null;
-    const target=pick(past).name;
-    const fn=BUG_FN[target];if(!fn)return null;
-    const r=fn({boost:true});
-    if(!r)return null;
-    return{name:"Final Glitch",detail:`Tái kích hoạt <b>${target}</b> với cường độ mạnh hơn!\n`+(r.detail||""),targets:r.targets||[],inner:target};
-  };
-  /* ===== 10 NEW BUGS ===== */
-  BUG_FN["Stat Shuffle"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;pushSnap(c);
-    const s=c.s.slice();
-    for(let i=s.length-1;i>0;i--){const j=rnd(0,i);const tmp=s[i];s[i]=s[j];s[j]=tmp}
-    c.s=s;
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Stat Shuffle",detail:`${t.side} <b>${c.n}</b>: 5 chỉ số đã bị xáo trộn.`,targets:[t]};
-  };
-  BUG_FN["Polarity Flip"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;pushSnap(c);
-    c.s=c.s.map(v=>clamp(100-(Number(v)||0)));
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Polarity Flip",detail:`${t.side} <b>${c.n}</b>: mỗi chỉ số = 100 − giá trị cũ.`,targets:[t]};
-  };
-  BUG_FN["Fog of War"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;
-    if(!c._idBackup)c._idBackup={n:c.n,e:c.e,se:c.se,image:c.image};
-    c.n="???";c.e="🌫️";c.se="Unknown";c.image="";
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Fog of War",detail:`${t.side}: danh tính thẻ bị sương mù che — chỉ số vẫn giữ nguyên.`,targets:[t]};
-  };
-  BUG_FN["Echo Chamber"]=function(){
-    const i=rnd(0,4);
-    const targets=[];
-    const sides=activeSides();
-    sides.forEach(side=>{
-      const live=allLiveCards().filter(t=>t.side===side);
-      if(!live.length)return;
-      const t=pick(live);pushSnap(t.c);
-      t.c.s[i]=clamp((Number(t.c.s[i])||0)+15);
-      targets.push(t);
-      if(typeof card==="function"&&t.where==="cur")card(t.side,t.c);
-    });
-    if(targets.length<2)return null;
-    if(typeof render==="function")render();
-    return{name:"Echo Chamber",detail:`Các bên ${sides.join("/")}: <b>${K[i].split(" ")[0]}</b> +15 (tối đa 100).`,targets};
-  };
-  BUG_FN["Mirror Match"]=function(){
-    const bySide={};
-    allLiveCards().filter(t=>t.where==="board").forEach(t=>{(bySide[t.side]=bySide[t.side]||[]).push(t)});
-    const sides=Object.keys(bySide).filter(s=>bySide[s].length);
-    if(sides.length<2)return null;
-    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
-    const ta=pick(bySide[s1]),tb=pick(bySide[s2]);
-    const ia=ta.i,ib=tb.i;
-    const scoreA=Number(ta.c.s&&ta.c.s[ia])||0;
-    const scoreB=Number(tb.c.s&&tb.c.s[ib])||0;
-    ta.c.scoreOverride=scoreB;tb.c.scoreOverride=scoreA;
-    if(typeof render==="function")render();
-    return{name:"Mirror Match",detail:`${ta.side} ô ${ia+1} (<b>${ta.c.n}</b>) ↔ ${tb.side} ô ${ib+1} (<b>${tb.c.n}</b>): điểm ô bị phản chiếu.`,targets:[ta,tb]};
-  };
-  BUG_FN["Null Field"]=function(){
-    let cleared=0;
-    allLiveCards().forEach(t=>{
-      if(t.c.scoreOverride!=null){delete t.c.scoreOverride;cleared++}
-    });
-    const hadBonus=(cloneBonus.A||0)+(cloneBonus.B||0)+(cloneBonus.C||0)+(cloneBonus.D||0);
-    cloneBonus={A:0,B:0,C:0,D:0};
-    if(!cleared&&!hadBonus)return null;
-    if(typeof render==="function")render();
-    return{name:"Null Field",detail:`Đã xóa ${cleared} Score Override và reset Clone Bonus.`,targets:[]};
-  };
-  BUG_FN["Double or Nothing"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;pushSnap(c);
-    const i=rnd(0,4);const before=Number(c.s[i])||0;
-    const up=Math.random()<0.5;
-    c.s[i]=clamp(up?before*2:Math.round(before/2));
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Double or Nothing",detail:`${t.side} <b>${c.n}</b> ${K[i].split(" ")[0]}: ${before} → ${c.s[i]} (${up?"×2":"÷2"}).`,targets:[t]};
-  };
-  BUG_FN["Overclock"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;pushSnap(c);
-    const i=rnd(0,4);const before=Number(c.s[i])||0;
-    c.s[i]=clamp(before+30);
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Overclock",detail:`${t.side} <b>${c.n}</b> ${K[i].split(" ")[0]}: ${before} → ${c.s[i]} (+30).`,targets:[t]};
-  };
-  BUG_FN["Crossfire"]=function(){
-    // Hoán đổi thẻ cùng index giữa hai side đang có board
-    const sides=activeSides().filter(s=>S[s]);
-    if(sides.length<2)return null;
-    const s1=pick(sides),s2=pick(sides.filter(s=>s!==s1));
-    const idxs=[];
-    for(let i=0;i<5;i++){
-      const a=S[s1][i],b=S[s2][i];
-      if(a&&!a.sacrificed&&!a.blackholed&&b&&!b.sacrificed&&!b.blackholed)idxs.push(i);
-    }
-    if(!idxs.length)return null;
-    const i=pick(idxs);
-    const tmp=S[s1][i];S[s1][i]=S[s2][i];S[s2][i]=tmp;
-    if(typeof render==="function")render();
-    return{name:"Crossfire",detail:`Ô ${i+1}: <b>${S[s2][i].n}</b> (${s1}) ↔ <b>${S[s1][i].n}</b> (${s2}) đổi bên.`,targets:[]};
-  };
-  BUG_FN["Silence Protocol"]=function(){
-    const live=allLiveCards();if(!live.length)return null;
-    const t=pick(live);const c=t.c;pushSnap(c);
-    c.s=c.s.map(v=>clamp(Math.round((Number(v)||0)*0.8)));
-    if(typeof card==="function"&&t.where==="cur")card(t.side,c);
-    if(typeof render==="function")render();
-    return{name:"Silence Protocol",detail:`${t.side} <b>${c.n}</b>: toàn bộ chỉ số −20%.`,targets:[t]};
-  };
-  BUG_FN["Slot Roulette"]=function(){
-    const sides=activeSides().filter(s=>boardCards(s).length>=2);
-    if(!sides.length)return null;
-    const side=pick(sides);
-    const cards=boardCards(side);
-    if(cards.length<2)return null;
-    const i1=cards[0].i,i2=cards[cards.length-1].i;
-    if(i1===i2)return null;
-    const tmp=S[side][i1];S[side][i1]=S[side][i2];S[side][i2]=tmp;
-    if(typeof render==="function")render();
-    return{name:"Slot Roulette",detail:`Bên ${side}: hoán đổi vị trí ô ${i1+1} ↔ ô ${i2+1}.`,targets:[]};
-  };
-  /* ===== 5 BUG MỚI ===== */
-  BUG_FN["Checksum Failure"]=function(){
-    if(roundMods.checksumIgnore!=null)return null;
-    const i=rnd(0,4);
-    roundMods.checksumIgnore=i;
-    return{name:"Checksum Failure",detail:`Chỉ số <b>${K[i]}</b> không tham gia so sánh thắng/thua (giá trị gốc giữ nguyên).`,targets:[]};
-  };
-  BUG_FN["Critical Threshold"]=function(){
-    if(roundMods.criticalCap)return null;
-    roundMods.criticalCap=true;
-    return{name:"Critical Threshold",detail:`Mọi chỉ số <b>&gt;80</b> chỉ được tính <b>80</b> khi so sánh. Data gốc không đổi.`,targets:[]};
-  };
-  BUG_FN["Sudden Death Protocol"]=function(){
-    if(roundMods.suddenDeath)return null;
-    roundMods.suddenDeath=true;
-    return{name:"Sudden Death Protocol",detail:`Nếu Overall hòa → một chỉ số ngẫu nhiên quyết định thắng thua.`,targets:[]};
-  };
-  BUG_FN["Network Lag"]=function(){
-    if(roundMods.networkLag)return null;
-    const sides=activeSides();
-    const side=pick(sides);
-    const ms=2000+rnd(0,1000); // 2–3s
-    roundMods.networkLag={side,ms};
-    return{name:"Network Lag",detail:`Bên <b>${side}</b>: lần hiện thẻ tiếp theo trễ ${(ms/1000).toFixed(1)}s.`,targets:[]};
-  };
-  BUG_FN["Slot Lockdown"]=function(){
-    const board=getBoard();if(!board)return null;
-    const empties=[];
-    activeSides().forEach(side=>{
-      if(!board[side])return;
-      for(let i=0;i<5;i++){
-        if(!board[side][i])empties.push({side,i});
-      }
-    });
-    if(!empties.length)return null;
-    // Không khóa nếu bên đó chỉ còn đúng 1 ô trống (tránh kẹt bàn)
-    const safe=empties.filter(e=>{
-      const emptyCount=(board[e.side]||[]).filter(c=>!c).length;
-      return emptyCount>1;
-    });
-    const pool=safe.length?safe:empties;
-    const pickE=pick(pool);
-    const until=Date.now()+3000;
-    roundMods.slotLock={side:pickE.side,i:pickE.i,until};
-    timers.push(setTimeout(()=>{
-      if(roundMods.slotLock&&roundMods.slotLock.side===pickE.side&&roundMods.slotLock.i===pickE.i){
-        roundMods.slotLock=null;
-        if(typeof render==="function")render();
-      }
-    },3000));
-    if(typeof render==="function")render();
-    return{name:"Slot Lockdown",detail:`Ô <b>${pickE.i+1}</b> bên <b>${pickE.side}</b> bị khóa 3 giây.`,targets:[]};
-  };
-
-  function allBugNames(){
-    return [].concat(GROUPS.A.bugs,GROUPS.B.bugs,GROUPS.C.bugs,GROUPS.D.bugs);
-  }
-  function pickGroup(){
-    let wA=GROUPS.A.weight,wB=GROUPS.B.weight,wC=GROUPS.C.weight,wD=GROUPS.D.weight;
-    if(chaosLevel>=4){wC+=0.12;wD+=0.05;wA-=0.09;wB-=0.08}
-    else if(chaosLevel>=3){wC+=0.06;wD+=0.03;wA-=0.05;wB-=0.04}
-    const sum=wA+wB+wC+wD,t=Math.random()*sum;
-    if(t<wA)return"A";if(t<wA+wB)return"B";if(t<wA+wB+wC)return"C";return"D";
-  }
-  function pickBugName(exclude){
-    exclude=exclude||new Set();
-    if(ruleCorruption)exclude.add("Rule Corruption");
-    // Pool phẳng + shuffle: mỗi Bug trong danh sách có cơ hội ngang nhau
-    // (tránh Rule Corruption / Crossfire chiếm hết vì luôn/hay succeed)
-    const pool=allBugNames().filter(n=>{
-      if(exclude.has(n))return false;
-      if(n==="Rule Corruption"&&ruleCorruption)return false;
-      if(n==="Final Glitch"&&chaosLevel<5&&applied<6)return false;
-      return !!BUG_FN[n];
-    });
-    if(!pool.length)return null;
-    // Fisher–Yates shuffle, trả phần tử đầu
-    for(let i=pool.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      const tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
-    }
-    return pool[0];
-  }
-
-  function record(result,chain){
-    // CHỈ đếm khi bug THỰC SỰ áp dụng hiệu ứng
-    applied++;
-    batchApplied++;
-    lastBugNames.push(result.name);
-    if(lastBugNames.length>6)lastBugNames.shift();
-    const prev=chaosLevel;
-    const fromRound=levelFromApplied(applied);
-    bumpSessionLevel(Math.max(fromRound,chaosLevel));
-    SESSION.active=true;
-    history.unshift({
-      name:result.name,
-      group:Object.values(GROUPS).find(g=>g.bugs.includes(result.name))?.name||"?",
-      detail:result.detail,
-      level:chaosLevel,
-      chain:chain||0,
-      t:Date.now()
-    });
-    updateChaosUI();
-    renderBugLog();
-    if(chaosLevel>prev){
-      if($("msg"))$("msg").textContent=`CHAOS LEVEL UP! → LV.${chaosLevel} ${LEVEL_NAME[chaosLevel]}`;
-    }
-  }
-
-  function tryOneBug(exclude,chain){
-    if(!modeOk())return null;
-    exclude=exclude||new Set();
-    // tránh lặp 2 bug vừa chạy
-    lastBugNames.slice(-2).forEach(n=>exclude.add(n));
-    if(ruleCorruption)exclude.add("Rule Corruption");
-    // Duyệt TOÀN BỘ pool đã shuffle — không dừng sớm ở 2 bug “dễ succeed”
-    const order=allBugNames().filter(n=>{
-      if(exclude.has(n))return false;
-      if(n==="Final Glitch"&&chaosLevel<5&&applied<6)return false;
-      return typeof BUG_FN[n]==="function";
-    });
-    for(let i=order.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      const tmp=order[i];order[i]=order[j];order[j]=tmp;
-    }
-    const failures=[];
-    for(const name of order){
-      exclude.add(name);
-      const fn=BUG_FN[name];
-      let result=null;
-      try{result=fn()}catch(e){failures.push(name+": "+(e&&e.message));result=null}
-      if(result){
-        record(result,chain);
-        return result;
-      }
-      failures.push(name+": conditions not met");
-    }
-    // Debug: giúp biết Bug nào fail vì điều kiện
-    if(failures.length&&typeof console!=="undefined"){
-      console.debug("[Chaos] no bug applied this attempt",failures.slice(0,8));
-    }
-    return null;
-  }
-
-  function runChain(done){
-    // Tối đa BATCH_CAP (2) bug thành công trong một đợt
-    if(!modeOk()||batchFull()){busy=false;if(done)done();return}
-    const result=tryOneBug(new Set(),chainDepth);
-    if(!result){busy=false;if(done)done();return}
-    showUnknownThen(result.name,result.detail,()=>{
-      // Chỉ chain thêm NẾU batch chưa đủ 2
-      if(!batchFull()&&chainDepth<1&&Math.random()<0.45+(chaosLevel>=3?0.1:0)){
-        chainDepth++;
-        timers.push(setTimeout(()=>runChain(done),280));
-      }else{
-        chainDepth=0;busy=false;if(done)done();
-      }
-    });
-  }
-
-  /**
-   * Chạy MỘT đợt: tối đa 2 bug thành công rồi dừng hẳn.
-   * needRound = mục tiêu applied tối thiểu của cả round (không vượt batch).
-   * Không cho hai batch chạy đồng thời: nếu đang busy thì gọi done ngay (không start).
-   * busy chỉ được hạ khi batch thực sự hoàn tất (xong animation/timer trong step).
-   */
-  function runBatch(done,fast){
-    if(!modeOk()){if(done)done();return}
-    if(busy){if(done)done();return} // không chạy chồng batch
-    startBatch();
-    busy=true;
-    let safety=0;
-    let finished=false;
-    const finish=()=>{
-      if(finished)return;
-      finished=true;
-      busy=false;
-      if(done)done();
-    };
-    function step(){
-      if(!modeOk()||batchFull()||safety++>8){finish();return}
-      const r=tryOneBug(new Set(),0);
-      if(!r){finish();return}
-      const after=()=>{
-        if(batchFull()||!modeOk()){finish();return}
-        timers.push(setTimeout(step,fast?40:100));
-      };
-      if(fast)showOverlay("BUG",r.name,r.detail,after,350);
-      else showUnknownThen(r.name,r.detail,after);
-    }
-    step();
-  }
-
-  function planMatch(){
-    syncLevelFromSession();
-    SESSION.active=true;
-    planned=Math.max(4,4+Math.floor((chaosLevel-1)/2)); // ≥4
-    applied=0;history=[];ruleCorruption=false;cloneBonus={A:0,B:0,C:0,D:0};
-    drawCount=0;chainDepth=0;busy=false;pendingRoll=false;lastBugNames=[];
-    startBatch();resetRoundMods();
-    snapshots=new WeakMap();
-    timers.forEach(clearTimeout);timers=[];
+  function planMatch(){SESSION.active=true;resetRound();syncSession();updateChaosUI();renderBugLog()}
+  function clearHistory(opts){
+    resetRound();
+    if(opts&&opts.endSession){Core.resetSession(core);SESSION.active=false;syncSession()}   // MỚI reset EXP + Level
+    else{SESSION.active=true;syncSession()}                                                  // Continue: GIỮ EXP + Level
     updateChaosUI();renderBugLog();
   }
-
   function matchEnded(){
+    try{if(typeof T2!=="undefined"&&T2&&T2.active&&T2.T&&T2.T.ph==="result")return true}catch(e){}
     return typeof phase==="string"&&(phase==="ready_check"||phase==="result"||phase==="cmp");
   }
-
-  function tryAfterRoll(curRef){
-    // Mỗi lần random = ĐÚNG 1 đợt, tối đa 2 Bug thành công
-    if(!modeOk()||!curRef)return;
-    if(matchEnded())return;
-    drawCount++;
-    if(busy){pendingRoll=true;return}
-    timers.push(setTimeout(()=>{
-      if(!modeOk()||matchEnded())return;
-      if(busy){pendingRoll=true;return}
-      // Đợt 1 (draw 1–2): hướng tới 2 bug tổng; Đợt 2 (draw ≥3): hướng tới 4
-      // Nhưng mỗi lần random vẫn chỉ 1 batch ≤2
-      runBatch(()=>{
-        if(pendingRoll&&!matchEnded()&&modeOk()){
-          pendingRoll=false;
-          // KHÔNG tự chạy batch thứ 2 ngay — chờ random tiếp
-        }
-      },false);
-    },250));
+  function tryAfterRoll(curRef,checkId){
+    if(!modeOk()||!curRef||matchEnded())return;
+    const id=checkId?String(checkId):"o"+R.n+":"+(++R.chk);
+    if(!Core.beginCheck(core,id))return;                                  // cùng 1 Random action chỉ được kiểm tra 1 lần
+    if(!Core.Events.enqueue(core,{id:"check:"+id,kind:"check",system:"bug",replay:"drop",payload:{checkId:id}}).ok)return;   // Event Manager: ID sự kiện = "check:"+checkId
+    pendingChecks++;
+    const run=()=>{pendingChecks=Math.max(0,pendingChecks-1);if(!modeOk()||matchEnded()){Core.Events.fail(core,"check:"+id,"mode_or_match_ended");return}
+      const r=Core.Events.process(core,{authority:true});if(r.failed.length)console.warn("[Chaos] check failed",r.error||r.failed)};
+    if(online())run();                  // Online: chạy ngay để Bug nằm cùng bản hostbak với lượt quay (đổi Host không mất check)
+    else timers.push(setTimeout(run,250));
   }
-
-  /**
-   * Chờ module Bug thực sự rảnh (busy===false).
-   * KHÔNG tự đặt busy=false khi hết giờ — chỉ resolve khi batch hoàn tất thật,
-   * hoặc reject nếu vượt maxMs (trạng thái chưa chắc chắn).
-   */
+  const isBusy=()=>pendingChecks>0||presenting||queue.length>0;
   function waitForIdle(maxMs){
     maxMs=maxMs||2500;
-    return new Promise((resolve,reject)=>{
-      const start=Date.now();
-      (function poll(){
-        if(!modeOk()){resolve();return}
-        if(!busy){resolve();return}
-        if(Date.now()-start>maxMs){
-          reject(new Error("waitForIdle timeout: bug batch still running"));
-          return;
-        }
-        timers.push(setTimeout(poll,80));
-      })();
-    });
+    return new Promise((resolve,reject)=>{const t0=Date.now();(function poll(){
+      if(!modeOk()||!isBusy()){resolve();return}
+      if(Date.now()-t0>maxMs){reject(new Error("waitForIdle timeout: bug check still running"));return}
+      timers.push(setTimeout(poll,80))})()});
   }
+  /* Bản cũ ép đủ 4 Bug trước Overall. Luật mới: KHÔNG có kiểm tra ngoài Random action ⇒ chỉ chờ idle. */
+  function ensureMinBugsBeforeCompare(){return modeOk()?waitForIdle(1500):Promise.resolve()}
 
-  /** Trước Overall: nếu <4 → chạy thêm 1 đợt (tối đa 2) rồi dừng; lặp tối đa 2 đợt.
-   *  Chỉ chạy khi module đã idle thật; timeout → reject (không ép busy=false). */
-  function ensureMinBugsBeforeCompare(){
-    if(!modeOk())return Promise.resolve();
-    return waitForIdle(1500).then(()=>new Promise((resolve,reject)=>{
-      let rounds=0;
-      function fill(){
-        if(applied>=4||!modeOk()||rounds++>=3){resolve();return}
-        if(busy){ // batch khác xen vào — chờ thật, không giả định
-          waitForIdle(2000).then(fill).catch(reject);
-          return;
-        }
-        runBatch(()=>{
-          if(applied>=4||!modeOk())resolve();
-          else timers.push(setTimeout(fill,200));
-        },true);
-      }
-      fill();
-    }));
-  }
-
-  function clearHistory(opts){
-    const endSession=!!(opts&&opts.endSession);
-    history=[];applied=0;drawCount=0;chainDepth=0;pendingRoll=false;lastBugNames=[];
-    ruleCorruption=false;cloneBonus={A:0,B:0,C:0,D:0};
-    startBatch();resetRoundMods();
-    timers.forEach(clearTimeout);timers=[];
-    busy=false;
-    if(endSession){
-      SESSION.level=1;SESSION.active=false;chaosLevel=1;window._aycChaosLevel=1;
-    }else{
-      syncLevelFromSession();
-      SESSION.active=true;
-    }
-    const ov=$("bugOverlay");if(ov){ov.classList.remove("show");ov.hidden=true}
-    updateChaosUI();renderBugLog();
-  }
-
-  function getScoreMods(){
-    return{
-      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0,C:cloneBonus.C||0,D:cloneBonus.D||0},
-      ruleCorruption:!!ruleCorruption,
-      checksumIgnore:roundMods.checksumIgnore,
-      criticalCap:!!roundMods.criticalCap,
-      suddenDeath:!!roundMods.suddenDeath,
-      networkLag:roundMods.networkLag,
-      slotLock:roundMods.slotLock
-    };
-  }
-  function consumeNetworkLag(side){
-    if(roundMods.networkLag&&roundMods.networkLag.side===side){
-      const ms=roundMods.networkLag.ms||2000;
-      roundMods.networkLag=null;
-      return ms;
-    }
-    return 0;
-  }
-  function isSlotLocked(side,i){
-    const L=roundMods.slotLock;
-    if(!L||L.side!==side||L.i!==i)return false;
-    if(Date.now()>=L.until){roundMods.slotLock=null;return false}
-    return true;
-  }
-
-  /** Snapshot ROUND + SESSION (JSON-safe) để Host backup / migration. Không gồm timers hay card refs. */
+  /* ---------- state JSON-safe cho Host backup / migration ---------- */
   function exportState(){
-    return{
-      history:history.slice(),
-      applied:applied|0,
-      planned:planned|0,
-      drawCount:drawCount|0,
-      chainDepth:0,
-      batchApplied:batchApplied|0,
-      lastBugNames:(lastBugNames||[]).slice(),
-      ruleCorruption:!!ruleCorruption,
-      cloneBonus:{A:cloneBonus.A||0,B:cloneBonus.B||0,C:cloneBonus.C||0,D:cloneBonus.D||0},
-      roundMods:{
-        checksumIgnore:roundMods.checksumIgnore==null?null:(+roundMods.checksumIgnore),
-        criticalCap:!!roundMods.criticalCap,
-        suddenDeath:!!roundMods.suddenDeath,
-        suddenStat:roundMods.suddenStat==null?null:(+roundMods.suddenStat),
-        networkLag:null, // timer-based; không migrate giữa host
-        slotLock:null
-      },
-      chaosLevel:Math.max(1,Math.min(5,Number(chaosLevel)||1)),
-      sessionLevel:Math.max(1,Math.min(5,Number(SESSION.level)||1)),
-      sessionActive:!!SESSION.active,
-      busy:false // luôn idle sau migrate
-    };
+    return{v:2,R:JSON.parse(JSON.stringify(R)),core:Core.serialize(core),sessionActive:!!SESSION.active,
+      applied:R.applied|0,chaosLevel:core.level,sessionLevel:core.level,busy:false};
   }
-  /**
-   * Khôi phục ROUND state từ snapshot Host.
-   * - Khôi phục applied / history / roundMods / chaos level
-   * - KHÔNG kích hoạt lại Bug, KHÔNG chạy planMatchBugs
-   * - Force busy=false, clear timers (trận an toàn, không batch dở)
-   */
   function importState(st){
     if(!st||typeof st!=="object")throw new Error("bug state invalid");
-    // Dừng mọi timer / overlay đang chạy trên client mới
-    timers.forEach(clearTimeout);timers=[];
-    busy=false;pendingRoll=false;chainDepth=0;
-    const ov=$("bugOverlay");if(ov){ov.classList.remove("show");ov.hidden=true}
-    history=Array.isArray(st.history)?st.history.map(h=>({
-      name:String(h.name||h.n||"?"),
-      detail:String(h.detail||h.d||"").slice(0,200),
-      n:String(h.name||h.n||"?"),
-      d:String(h.detail||h.d||"").slice(0,200)
-    })).slice(-40):[];
-    applied=Math.max(0,st.applied|0);
-    planned=Math.max(4,st.planned|0);
-    drawCount=Math.max(0,st.drawCount|0);
-    batchApplied=Math.max(0,Math.min(BATCH_CAP,st.batchApplied|0));
-    lastBugNames=Array.isArray(st.lastBugNames)?st.lastBugNames.map(String).slice(-8):[];
-    ruleCorruption=!!st.ruleCorruption;
-    const cb=st.cloneBonus||{};
-    cloneBonus={A:+cb.A||0,B:+cb.B||0,C:+cb.C||0,D:+cb.D||0};
-    const rm=st.roundMods||{};
-    roundMods={
-      checksumIgnore:(rm.checksumIgnore==null||rm.checksumIgnore==="")?null:Math.max(0,Math.min(4,+rm.checksumIgnore)),
-      criticalCap:!!rm.criticalCap,
-      suddenDeath:!!rm.suddenDeath,
-      suddenStat:(rm.suddenStat==null||rm.suddenStat==="")?null:Math.max(0,Math.min(4,+rm.suddenStat)),
-      networkLag:null,
-      slotLock:null
-    };
-    // SESSION + chaos level từ bak (không reset về 1)
-    const lv=Math.max(1,Math.min(5,Number(st.chaosLevel!=null?st.chaosLevel:st.sessionLevel)||1));
-    const sl=Math.max(1,Math.min(5,Number(st.sessionLevel!=null?st.sessionLevel:lv)||1));
-    SESSION.level=Math.max(lv,sl);
-    SESSION.active=st.sessionActive!==false;
-    chaosLevel=SESSION.level;
-    window._aycChaosLevel=SESSION.level;
-    snapshots=new WeakMap();
-    updateChaosUI();renderBugLog();
-    return{applied,level:chaosLevel,historyLen:history.length};
+    timers.forEach(clearTimeout);timers=[];queue=[];presenting=false;pendingChecks=0;
+    const ov=$("bugOverlay");if(ov){try{ov.classList.remove("show");ov.hidden=true}catch(e){}}
+    if(st.v===2&&st.R&&st.core){
+      const dc=Core.deserialize(st.core);Object.keys(core).forEach(k=>{delete core[k]});Object.assign(core,dc);
+      const b=blankRound(st.R.n|0),r=st.R;
+      R=Object.assign(b,{cid:r.cid|0,chk:r.chk|0,applied:r.applied|0,ev:Array.isArray(r.ev)?r.ev.slice(-40):[],dc:(r.dc&&typeof r.dc==="object")?r.dc:{},
+        clones:(r.clones&&typeof r.clones==="object")?r.clones:{},pc:Array.isArray(r.pc)?r.pc:[],tot:Array.isArray(r.tot)?r.tot:[],
+        rules:Object.assign(b.rules,r.rules||{})});
+    }else{                                                                // snapshot kiểu cũ: dựng tối thiểu từ Level
+      const lv=Core.clampLevel(st.chaosLevel!=null?st.chaosLevel:st.sessionLevel);
+      Object.keys(core).forEach(k=>{delete core[k]});Object.assign(core,Core.createState());core.exp=Core.LEVELS[lv-1].exp;core.level=lv;
+      R=blankRound(R.n+1);R.applied=Math.max(0,st.applied|0);
+    }
+    const recovered=Core.Events.recover(core);                            // reconnect / đổi Host: dựng lại sự kiện dở từ payload
+    SESSION.active=st.sessionActive!==false;syncSession();updateChaosUI();renderBugLog();
+    return{applied:R.applied,level:core.level,exp:core.exp,historyLen:core.log.length,recovered};
   }
+  const neutralMods=()=>({cloneBonus:{A:0,B:0,C:0,D:0},ruleCorruption:false,checksumIgnore:null,criticalCap:false,suddenDeath:false,networkLag:null,slotLock:null});
 
+  Core.Events.on("check",ev=>{if(!modeOk()||matchEnded())throw new Error("cancelled");runCheck(ev.payload.checkId)},"bug");
   window.AyC_Bugs={
-    tryAfterRoll,
-    planMatchBugs:planMatch,
-    ensureMinBugsBeforeCompare,
-    waitForIdle,
-    clearHistory,
-    exportState,
-    importState,
-    renderLog:renderBugLog,
-    getHistory:()=>history.slice(),
-    getScoreMods,
-    getChaos:()=>({level:chaosLevel,applied,planned,session:SESSION.level,batchApplied}),
-    names:Object.keys(BUG_FN),
-    isBusy:()=>!!busy,
-    consumeNetworkLag,
-    isSlotLocked
+    chaosCore:{state:()=>core,view:()=>Core.view(core),events:Core.Events,process:()=>Core.Events.process(core,{authority:true}),registerModule:Core.registerModule,modules:Core.modules},
+    tryAfterRoll,planMatchBugs:planMatch,ensureMinBugsBeforeCompare,waitForIdle,clearHistory,exportState,importState,
+    renderLog:renderBugLog,logHTML,evaluate,
+    getLog:()=>core.log.map(h=>Object.assign({},h,{sides:(h.sides||[]).slice()})),
+    getHistory:()=>core.log.map(h=>({name:h.name,detail:h.detail,tag:h.tag,chain:h.chain,level:h.level,exp:h.exp})),
+    getScoreMods:neutralMods,                                             // tổng điểm giờ lấy từ evaluate(); giữ để code cũ không vỡ
+    getChaos:()=>({level:core.level,name:Core.levelName(core.level),exp:core.exp,next:Core.nextThreshold(core.level),applied:R.applied,planned:0,session:core.level,batchApplied:0,checks:core.checks}),
+    names:Core.registry.map(b=>b.name),
+    isBusy,consumeNetworkLag:()=>0,isSlotLocked:()=>false,
+    markNewMatch:()=>{newMatchFlag=true},consumeNewMatch:()=>{const v=newMatchFlag;newMatchFlag=false;return v},
+    _test:{DEFS,getRound:()=>R,getCore:()=>core,setRng:f=>{rng=f||Math.random},runBug,runCheck,takeSnap,restoreSnap,cards,cidOf,flush:()=>{queue=[];presenting=false}}
   };
 
   {const b=$("bugLogBtn");if(b)b.onclick=()=>{const p=$("bugLogPanel");if(p){p.open=!p.open;if(p.open)renderBugLog()}}}
@@ -4457,30 +4618,17 @@ showPity();
   if(typeof _origSetMode==="function"){
     G.setMode=function(m){
       const r=_origSetMode.call(G,m);
-      if(m==="bugs"){
-        // Vào / ở lại Chaos: kích hoạt session, GIỮ level đã có
-        SESSION.active=true;
-        syncLevelFromSession();
-        planMatch(); // chỉ reset ROUND
-      }else{
-        // Rời Chaos → kết thúc session, reset level
-        clearHistory({endSession:true});
-      }
-      updateChaosUI();renderBugLog();
-      return r;
+      if(m==="bugs"){SESSION.active=true;planMatch()}                    // vào / ở lại Chaos: reset ROUND, GIỮ EXP+Level
+      else clearHistory({endSession:true});                               // rời Chaos = kết thúc trận → reset EXP + Level
+      updateChaosUI();renderBugLog();return r;
     };
   }
-  // inject chaos bar if missing
   if(!$("chaosLevelBar")){
-    const bar=document.createElement("div");
-    bar.id="chaosLevelBar";
-    bar.style.display="none";
-    const ctl=document.querySelector(".ctl");
-    if(ctl&&ctl.parentNode)ctl.parentNode.insertBefore(bar,ctl.nextSibling);
+    const bar=document.createElement("div");bar.id="chaosLevelBar";bar.style.display="none";
+    const ctl=document.querySelector(".ctl");if(ctl&&ctl.parentNode)ctl.parentNode.insertBefore(bar,ctl.nextSibling);
   }
-  renderBugLog();updateChaosUI();
+  syncSession();renderBugLog();updateChaosUI();
 })();
-
 </script>
 <script>
 /* ===== UPGRADE OR DOWNGRADE MODE — independent module =====
@@ -5274,6 +5422,7 @@ function applyW(id,j){
 const liteC=l=>{const c=C.find(x=>x.n===l.n);return{n:l.n,e:l.e,se:l.se,image:c?c.image:undefined}};   // chỉ để vẽ ảnh/tên: KHÔNG có mảng chỉ số s
 const lite=c=>c?{n:c.n,e:c.e,se:c.se}:null;
 const arr=x=>Array.isArray(x)?x:(x&&typeof x==="object"?Object.values(x):[]);
+/* Chaos Engine nằm ngoài closure này: cần đọc T2 (kho nhân vật Host, trạng thái ván) */
 const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null,null,null,null,null],cur:null,pity:0,upg:null},
   g:0,pend:false,pendT:0,fx:false,played:null,resG:0,noteId:0,ver:0,pubT:0,saved:null,rT:[],installed:false,gone:[],bugBusy:false,bugQ:[],bugRunning:false,
   iMap:new Map(),iQ:[],iAwait:new Set(),iRem:new Set(),iUnsure:new Set(),iLegacy:false,iDraining:false,rmT:0,wrT:0,wFail:0,hTok:0,
@@ -5287,7 +5436,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     this.g=0;this.played=null;this.resG=0;this.pend=false;this.fx=false;this.pub=null;this.res=null;this.T=null;this.gone=[];this.bugBusy=false;this.bugQ=[];this.bugRunning=false;this._intentsReset();
     this.mine={S:Array(5).fill(null),cur:null,pity:0,upg:null};
     this.uiOn();
-    if(window.AyC_Bugs&&G.getMode()==="bugs"){try{AyC_Bugs.clearHistory({endSession:false});if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs()}catch(e){}}
+    if(window.AyC_Bugs&&G.getMode()==="bugs"){try{AyC_Bugs.clearHistory({endSession:true});if(AyC_Bugs.planMatchBugs)AyC_Bugs.planMatchBugs()}catch(e){}}   // vào phòng = trận Chaos MỚI: reset EXP/Level
     if(this.isHost)this.startHost(true);else this.startGuest();
     this.paintAll();paint();
   },
@@ -5319,7 +5468,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   uiOff(){
     document.body.classList.remove("ol2");const s=this.saved;
     if(s){$("go").onclick=s.go;$("rs").onclick=s.rs;$("boards").onclick=s.bd;const lm=$("legMode");if(lm)lm.onclick=s.lm;$("go").textContent=s.gt;delete $("go").dataset.rl;$("rs").textContent="Chơi lại"}
-    this.saved=null;window.AYC_SIDE_LABEL=null;const m=$("olMini");if(m)m.remove();
+    this.saved=null;window.AYC_SIDE_LABEL=null;window._aycSideName=null;const m=$("olMini");if(m)m.remove();
     const ub=$("olUpgBar");if(ub)ub.remove();
     AyC_RealLife.online({},0);
     const ov=$("upgWrap");if(ov){ov.classList.remove("on");ov.style.display="none"}
@@ -5470,7 +5619,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(G.getMode()==="real_life")this.rlDraw(uid);
     this.commit();
     // Bugs: Host kích hoạt bug sau khi quay (nguồn thẩm quyền duy nhất)
-    if(G.getMode()==="bugs")this.hostAfterRollBugs(uid);
+    if(G.getMode()==="bugs")this.hostAfterRollBugs(uid,t.g+":"+uid+":"+p.rolled.length);
     return null;
   },
   hostPlace(uid,i){
@@ -5551,6 +5700,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     const board={A:[null,null,null,null,null],B:[null,null,null,null,null],C:[null,null,null,null,null],D:[null,null,null,null,null]};
     const curMap={A:null,B:null,C:null,D:null};
     Object.keys(t.p).forEach(id=>{const p=t.p[id],side=SIDES2[p.k]||"A";board[side]=p.S.slice();curMap[side]=p.cur});
+    {const nm={};Object.keys(t.p).forEach(id=>{const pp=O.players[id];nm[SIDES2[t.p[id].k]||"A"]=pp?pp.name:"?"});window._aycSideName=s=>nm[s]}   // tên người chơi cho Bug Log
     try{S=board;cur=curMap}catch(e){}
   },
   hostPullBugBoard(){
@@ -5560,18 +5710,18 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       if(typeof cur!=="undefined")p.cur=cur[side]||null;
     });
   },
-  hostAfterRollBugs(uid){
+  hostAfterRollBugs(uid,chk){
     // Hàng đợi: không bỏ lượt bug khi nhiều người quay gần như cùng lúc
     if(!window.AyC_Bugs)return;
     this.bugQ=this.bugQ||[];
-    this.bugQ.push(uid);
+    this.bugQ.push({uid,id:chk});
     this._drainBugQ();
   },
   _drainBugQ(){
     if(this.bugRunning||!this.bugQ||!this.bugQ.length)return;
     if(!this.active||!this.isHost||!this.T||!window.AyC_Bugs){this.bugQ=[];return}
     this.bugRunning=true;this.bugBusy=true;
-    const uid=this.bugQ.shift();
+    const qi=this.bugQ.shift(),uid=(qi&&typeof qi==="object")?qi.uid:qi,chk=(qi&&typeof qi==="object")?qi.id:null;
     const release=()=>{
       this.bugRunning=false;this.bugBusy=false;
       if(this.bugQ&&this.bugQ.length)setTimeout(()=>this._drainBugQ(),40);
@@ -5596,11 +5746,11 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     };
     try{
       this.hostSyncBugBoard();
-      if(AyC_Bugs.tryAfterRoll)AyC_Bugs.tryAfterRoll(cur);
+      if(AyC_Bugs.tryAfterRoll)AyC_Bugs.tryAfterRoll(cur,chk);
       pollIdle(0);
     }catch(e){
       // Lỗi khởi chạy: trả uid về đầu queue, không mất lượt; dừng an toàn
-      try{if(uid!=null)this.bugQ.unshift(uid)}catch(x){}
+      try{if(qi!=null)this.bugQ.unshift(qi)}catch(x){}
       this.bugRunning=false;this.bugBusy=false;
       try{toast("Lỗi khởi chạy Bug — hàng đợi tạm dừng.")}catch(x){}
     }
@@ -5642,7 +5792,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   _captureBugPub(){
     const t=this.T;if(!t)return;
     let hist=[],chaos={level:1,applied:0};
-    try{if(window.AyC_Bugs){hist=(AyC_Bugs.getHistory()||[]).slice(-20).map(h=>({n:h.name||h.n||"?",d:String(h.detail||h.d||"").slice(0,120)}));chaos=AyC_Bugs.getChaos?AyC_Bugs.getChaos():chaos}}catch(e){}
+    try{if(window.AyC_Bugs){hist=(AyC_Bugs.getLog()||[]).slice(-40).map(h=>{delete h.checkId;delete h.sides;return h});chaos=AyC_Bugs.getChaos?AyC_Bugs.getChaos():chaos}}catch(e){}
     t.bugLog=hist;t.chaos=chaos;
   },
 
@@ -5669,12 +5819,16 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       if(mods.checksumIgnore!=null&&+mods.checksumIgnore===i)v=0;
       return v;
     };
+    let E=null;try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.evaluate){this.hostSyncBugBoard();E=AyC_Bugs.evaluate(ids.map(id=>SIDES2[t.p[id].k]||"A"))}}catch(e){E=null}   // Chaos: Overall = evaluate() (thuần)
     const pl=ids.map(id=>{const p=t.p[id],pp=O.players[id],side=SIDES2[p.k]||"A";
       const bon=(G.getMode()==="real_life"&&t.rl)?AyC_RealLife.bonuses((t.rl.chs||[]).filter(e=>e.u===id),p.S,(c,i)=>{if(dis.includes(i))return 0;const v=Number(Array.isArray(c.s)?c.s[i]:0)||0;return rev?G.revStat(v):v}):[0,0,0,0,0];   // PHONG · Cheating: cộng lúc Overall, thẻ gốc không đổi
-      const cards=p.S.map((c,i)=>{const b=(c&&!c.sacrificed&&!c.blackholed&&!dis.includes(i))?(bon[i]||0):0;return Object.assign({n:c?c.n:"?",e:c?c.e:"?",se:c?c.se:"",v:slotVal(c,i)+b},(rev||dis.includes(i)||b)&&c&&!c.sacrificed?{o:Number(Array.isArray(c.s)?c.s[i]:0)||0}:{})});
+      const cards=p.S.map((c,i)=>{const b=(c&&!c.sacrificed&&!c.blackholed&&!dis.includes(i))?(bon[i]||0):0;return Object.assign({n:c?c.n:"?",e:c?c.e:"?",se:c?c.se:"",v:E?E.val[side][i]:slotVal(c,i)+b},(rev||dis.includes(i)||b||(E&&E.val[side][i]!==E.raw[side][i]))&&c&&!c.sacrificed?{o:E?E.raw[side][i]:(Number(Array.isArray(c.s)?c.s[i]:0)||0)}:{})});
       let total=cards.reduce((a,c)=>a+c.v,0);
+      if(E)total=E.totals[side];
       if(mods.cloneBonus&&mods.cloneBonus[side])total+=Number(mods.cloneBonus[side])||0;
-      return{id,nm:pp?pp.name:"?",cards,total,wins:0}});
+      return{id,nm:pp?pp.name:"?",cards,total,wins:E?E.wins[side]:0}});
+    if(E){const sideId={};ids.forEach(id=>{sideId[SIDES2[t.p[id].k]||"A"]=id});
+      t.res={g:t.g,pl,win:E.winners.map(x=>sideId[x]).filter(Boolean),reason:E.reason,why:E.why,notes:E.notes.slice(0,12),sw:E.slotWinner.map(x=>x?sideId[x]:"")};return}
     if(mods.ruleCorruption){
       // Luật bug: chỉ số cao nhất trên mỗi thẻ quyết định — đơn giản hoá: so max slot value
       pl.forEach(x=>{x._mx=Math.max(...x.cards.map(c=>c.v))});
@@ -5978,7 +6132,9 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
   reject(uid,m){const p=this.T&&this.T.p[uid];if(!p)return;p.note={id:Date.now()+Math.random(),m};this.commit()},
   reset(){
     if(!this.active)return;if(!this.isHost){toast("Chỉ Host mới được chơi lại / sang ván mới.");return}
-    if(!this.T)return;this.freshT();this.commit();
+    if(!this.T)return;
+    if(G.getMode()==="bugs"&&this.T.ph!=="result"&&window.AyC_Bugs&&AyC_Bugs.clearHistory){try{AyC_Bugs.clearHistory({endSession:true})}catch(e){}}   // bỏ ván dở = trận MỚI (reset EXP/Level); sau Result = Continue (giữ)
+    this.freshT();this.commit();
   },
   /* ----- Ghi dữ liệu theo người xem ----- */
   buildPub(){
@@ -5986,7 +6142,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     Object.keys(t.p).forEach(id=>{const p=t.p[id],pp=O.players[id];pl[id]={nm:pp?pp.name:"?",o:p.k,k:p.S.filter(Boolean).length,c:p.cur?1:0,r:p.rolled.map(x=>({n:x.n,e:x.e,se:x.se})),upg:p.upg?{done:!!p.upg.done,failed:!!p.upg.failed}:null}});
     const out={g:t.g,ph:t.ph,mode:G.getMode(),v:this.ver,pl};
     if(G.getMode()==="real_life"&&t.rl&&t.rl.dis.length)out.dis=t.rl.dis.slice();   // chỉ số bị vô hiệu hóa: mọi thiết bị hiển thị giống nhau
-    if(G.getMode()==="bugs"){out.bugLog=t.bugLog||[];out.chaos=t.chaos||{level:1,applied:0}}
+    if(G.getMode()==="bugs"){out.bugLog=(t.bugLog||[]).map(x=>t.ph!=="result"&&x.priv?Object.assign({},x,{detail:"",targets:""}):x);   /* không lộ thẻ/chỉ số người khác trước khi kết thúc */out.chaos=t.chaos||{level:1,applied:0}}
     return out;
   },
   buildPriv(id){
@@ -6202,15 +6358,15 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(m.textContent!==t)m.textContent=t;
     const md=G.getMode(),pre=md==="legendary"?"👑 ONLY LEGENDARY · ":md==="bugs"?"💥 CHAOS · ":md==="upgrade"?"⚡ UPGRADE · ":md==="reverse"?"⇄ REVERSE · ":md==="real_life"?"🧑 REAL LIFE · ":"",h=G.config.pity.hardAt;
     let py=p?pre+"Pity của bạn: "+me.pity+"/"+h+(me.pity>=h?" (lượt sau chắc chắn Epic+)":""):"";
-    if(md==="bugs"&&p&&p.chaos)py=pre+"Chaos LV."+(p.chaos.level||1)+" · Bugs: "+(p.chaos.applied||0)+" · Pity: "+me.pity+"/"+h;
+    if(md==="bugs"&&p&&p.chaos)py=pre+"Chaos LV."+(p.chaos.level||1)+" · EXP "+(p.chaos.exp||0)+" · Bugs: "+(p.chaos.applied||0)+" · Pity: "+me.pity+"/"+h;
     if(y&&y.textContent!==py)y.textContent=py;
     // Bug log panel sync from pub
     if(md==="bugs"&&p&&Array.isArray(p.bugLog)){
       try{
         const list=$("bugLogList"),cnt=$("bugLogCount");
-        if(list){const h2=p.bugLog.map(x=>'<div class="bl-item"><b>'+esc(x.n)+'</b> <span>'+esc(x.d)+'</span></div>').join("")||'<div class="mm">Chưa có bug.</div>';if(list._h!==h2){list._h=h2;list.innerHTML=h2}}
+        if(list){const h2=AyC_Bugs.logHTML(p.bugLog);if(list._h!==h2){list._h=h2;list.innerHTML=h2}}
         if(cnt)cnt.textContent=String(p.bugLog.length);
-        const bar=$("chaosLevelBar");if(bar&&p.chaos){bar.style.display="";bar.innerHTML='<span style="font:900 12px Impact,sans-serif;color:#ff2a1f">CHAOS LV.'+(p.chaos.level||1)+'</span>'}
+        const bar=$("chaosLevelBar");if(bar&&p.chaos){bar.style.display="block";const h=AyC_ChaosFX.levelHTML(p.chaos);if(bar._h!==h){bar._h=h;bar.innerHTML=h}}
       }catch(e){}
     }
     // Upgrade panel — cùng khung/nút/banner với Offline (#upgWrap); chỉ hiển thị thẻ CỦA MÌNH
@@ -6307,14 +6463,14 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     $("rows").innerHTML=head+K.map((k,i)=>{
       const off=arr(r.dis).includes(i),mx=Math.max(...pl.map(x=>x.cards[i].v)),uniq=!off&&pl.filter(x=>x.cards[i].v===mx).length===1;
       return'<div class="rr" style="--n:'+N+'"><div class="k">'+k+(off?" 🚫":"")+'</div>'+pl.map(x=>{const c=x.cards[i];
-        return'<div data-w="'+(uniq&&c.v===mx?1:0)+'"><span class="th">'+art(liteC(c))+'</span><span class="nmv"><span class="cn">'+esc(c.n)+'</span><span>(<span class="v" data-v="'+(off&&c.o!=null?(+c.o)+" 🚫":r.rev&&c.o!=null?(+c.o)+" → "+c.v:(c.o!=null&&c.v>c.o)?(+c.o)+" +"+(c.v-c.o)+" = "+c.v:c.v)+'">???</span>)</span></span></div>'}).join("")+'</div>'}).join("");
+        return'<div data-w="'+(arr(r.sw).length?(arr(r.sw)[i]===x.id?1:0):(uniq&&c.v===mx?1:0))+'"><span class="th">'+art(liteC(c))+'</span><span class="nmv"><span class="cn">'+esc(c.n)+'</span><span>(<span class="v" data-v="'+(off&&c.o!=null?(+c.o)+" 🚫":r.rev&&c.o!=null?(+c.o)+" → "+c.v:(c.o!=null&&c.v>c.o)?(+c.o)+" +"+(c.v-c.o)+" = "+c.v:c.v)+'">???</span>)</span></span></div>'}).join("")+'</div>'}).join("");
     const T=(f,t)=>this.rT.push(setTimeout(f,t));
     [...document.querySelectorAll("#rows .rr:not(.rh)")].forEach((e,i)=>T(()=>{e.classList.add("on");T(()=>e.querySelectorAll("[data-w]").forEach(d=>{const v=d.querySelector(".v");v.textContent=v.dataset.v;if(d.dataset.w==="1")d.classList.add("w")}),400)},i*700+200));
     T(()=>{
       const names=win.map(nmOf).join(" & ");
       const t=r.reason==="draw"?(win.length===N?"🤝 HÒA HOÀN TOÀN!":"🤝 HÒA: "+esc(names)):"🏆 "+esc(names)+" THẮNG!";
       const f=$("fin");
-      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(r.rev?'<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(arr(r.dis).length?'<div style="font:13px sans-serif;color:#ff6b9a;margin-top:4px">🚫 The Chosen One — '+arr(r.dis).map(i=>esc(K[i])).join(", ")+' không được tính</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
+      f.innerHTML=t+'<div style="font:14px sans-serif;color:var(--mut);margin-top:6px">Overall: '+pl.map(x=>esc(x.nm)+" "+x.total).join(" · ")+' · Ô thắng: '+pl.map(x=>esc(x.nm)+" "+x.wins).join(" · ")+'</div><div style="font:14px sans-serif;color:var(--mut);margin-top:4px">'+esc(r.why||"")+'</div>'+(arr(r.notes).length?'<div style="font:13px sans-serif;color:#ff7b32;margin-top:4px">'+arr(r.notes).map(esc).join(" · ")+'</div>':'')+(r.rev?'<div style="font:13px sans-serif;color:#00e5c7;margin-top:4px">⇄ REVERSE MODE — mọi chỉ số được tính theo 100 − gốc</div>':'')+(arr(r.dis).length?'<div style="font:13px sans-serif;color:#ff6b9a;margin-top:4px">🚫 The Chosen One — '+arr(r.dis).map(i=>esc(K[i])).join(", ")+' không được tính</div>':'')+(this.isHost?'<div style="font:13px sans-serif;color:var(--mut);margin-top:6px">Host bấm “Chơi lại” để sang ván mới.</div>':"");
       f.style.display="block";flash();burst(f);
     },5*700+500);
   }
@@ -6493,6 +6649,7 @@ const AN={active:false,S:null,off:[],t:0,tk:"",
   $("aucW").innerHTML="<h1>"+(done?"🏁 AUCTION RESULTS":"🔨 ONLINE AUCTION")+'</h1><p class="sub">Room '+O.rid+(done?" · "+(S.win.length>1?"Draw: ":"Winner: ")+S.win.map(nm).join(", "):" · Lot "+(S.i+1)+" / "+S.total+" · "+nm(who)+"’s turn")+" · Unsold "+(S.un||0)+"</p>"+lot+'<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+S.P.map(board).join("")+'</div><div class="actl">'+(O.isHost?btn("lobby","Back to Lobby"):"")+btn("leave","Leave Room")+'</div><div class="ap alog"><b>Bid history</b>'+S.log.map(t=>"<div>"+esc(t)+"</div>").join("")+"</div>"}
 };
 window.AyC_Online={state:()=>O,game:()=>Game,table:()=>T2,create:createRoom,join:joinRoom,leave:leaveRoom,ready:setReady,start:startMatch,setMode:setModeRoom,close:closeRoom,back:backToLobby,sideOf,config:{configured}};
+window.T2=T2;
 })();
 </script>
 <style>
