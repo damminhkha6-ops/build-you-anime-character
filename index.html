@@ -1067,6 +1067,17 @@ body.ol2 #olUpgBar{width:100%;max-width:520px;margin:10px auto 14px;box-sizing:b
 
 </style>
 
+<style id="chaosFusionCss">
+.fz{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;pointer-events:none;width:min(320px,88vw);padding:40px 12px 14px;text-align:center;background:#171226;color:#fff;border:2px solid var(--c);border-radius:14px;box-shadow:0 0 28px var(--c)}
+.fz b{display:block;font-size:20px;color:var(--c);animation:fzIn .4s .7s both}
+.fz span{position:absolute;top:10px;font-size:12px;border:1px solid var(--c);border-radius:99px;padding:2px 8px;animation:fzA .8s forwards}
+.fz-a{left:4px}.fz-b{right:4px;animation-name:fzB!important}
+.fz i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:0;animation:fzP .9s .7s}
+@keyframes fzA{to{transform:translateX(70px);opacity:0}}@keyframes fzB{to{transform:translateX(-70px);opacity:0}}
+@keyframes fzIn{from{opacity:0;transform:scale(.6)}}
+@keyframes fzP{from{opacity:1;transform:rotate(var(--r))}to{opacity:0;transform:rotate(var(--r)) translateX(150px)}}
+@media(prefers-reduced-motion:reduce){.fz *{animation:none!important}.fz i,.fz span{display:none}}
+</style>
 <style id="chaosFxCss">
 .cx-MUTATION{--c:#72e06a}.cx-RULE{--c:#f2c94c}.cx-BOARD{--c:#a991ff}.cx-SYSTEM{--c:#ff5d6c}
 .cx-lv{margin:8px 0;padding:10px 12px;background:#12151d;color:#eef2fa;border:1px solid #2b3140;border-top:3px solid var(--h);border-radius:12px;font:12px/1.5 system-ui,sans-serif;text-align:left}
@@ -1143,41 +1154,41 @@ var CHARACTER_DATA_EXTRA=[
 "Sanji|🦵|One Piece|70,80,50,70,65;Nami|🌩️|One Piece|25,40,60,35,80;Usopp|🎯|One Piece|25,40,40,30,70;Whitebeard|🌊|One Piece|73,70,80,70,70;Kaido|🐲|One Piece|75,60,80,75,60;Nico Robin|🌸|One Piece|40,50,75,40,85",
 "Kakashi|📖|Naruto|68,73,85,65,80;Minato|💛|Naruto|67,85,87,65,85;Jiraiya|🐸|Naruto|55,54,80,40,75;Rock Lee|🥋|Naruto|59,60,10,60,55;Obito|🌀|Naruto|55,50,85,73,80;Pain|🕳️|Naruto|60,60,84,65,85;Hashirama|🌳|Naruto|72,80,85,75,85;Gaara|🏜️|Naruto|55,53,78,60,80",
 "Byakuya|🌸|Bleach|83,85,80,80,85;Kenpachi|🪓|Bleach|85,85,55,85,60;Yamamoto|🌋|Bleach|82,80,85,78,92;Renji|🐍|Bleach|72,68,70,65,65;Uryu|🏹|Bleach|50,65,80,50,85",
-"Yuji Itadori|🐯|Jujutsu Kaisen|57,63,60,60,45;Megumi|🐺|Jujutsu Kaisen|55,58,82,40,77;Nanami|🕶️|Jujutsu Kaisen|55,55,62,57,75;Mahito|🧬|Jujutsu Kaisen|55,53,88,60,60",
-"Zenitsu|🌟|Demon Slayer|52,80,55,50,50;Inosuke|🐗|Demon Slayer|54,60,40,50,35;Muzan|🩸|Demon Slayer|65,60,92,75,70;Rengoku|🔥|Demon Slayer|50,55,65,50,70;Akaza|🥊|Demon Slayer|55,58,78,70,70;Nezuko|🎋|Demon Slayer|55,58,70,70,45",
-"Deku|💚|My Hero Academia|65,55,70,40,70;Bakugo|💥|My Hero Academia|65,57,70,45,75;Todoroki|❄️|My Hero Academia|60,56,80,44,80;Shigaraki|🖐️|My Hero Academia|65,60,84,53,75",
+"Yuji Itadori|🐯|Jujutsu Kaisen|57,63,60,60,45;Megumi|🐺|Jujutsu Kaisen|55,58,82,40,77;Nanami|🕶️|Jujutsu Kaisen|55,55,62,57,75;Mahito|🧬|Jujutsu Kaisen|55,53,85,60,60",
+"Zenitsu|🌟|Demon Slayer|52,80,55,50,50;Inosuke|🐗|Demon Slayer|54,60,40,50,35;Muzan|🩸|Demon Slayer|65,60,78,75,70;Rengoku|🔥|Demon Slayer|50,55,60,50,70;Akaza|🥊|Demon Slayer|55,58,70,70,70;Nezuko|🎋|Demon Slayer|55,58,68,70,45",
+"Deku|💚|My Hero Academia|65,55,70,40,70;Bakugo|💥|My Hero Academia|65,57,70,45,75;Todoroki|❄️|My Hero Academia|60,56,72,44,80;Shigaraki|🖐️|My Hero Academia|65,60,74,53,75",
 "Mikasa|🧣|Attack on Titan|60,60,10,50,70;Armin|🧠|Attack on Titan|20,25,70,25,80;Reiner|🛡️|Attack on Titan|60,50,70,65,55",
-"Edward Elric|⚙️|Fullmetal Alchemist|55,55,85,40,90;Roy Mustang|🧤|Fullmetal Alchemist|50,55,88,50,85;Alphonse|🪖|Fullmetal Alchemist|50,60,80,45,80",
-"Hisoka|🃏|Hunter x Hunter|60,60,85,50,90;Kurapika|⛓️|Hunter x Hunter|60,60,88,60,92;Meruem|🐜|Hunter x Hunter|70,70,92,73,90;Netero|🙏|Hunter x Hunter|70,72,80,68,90",
-"Natsu|🔥|Fairy Tail|70,64,78,72,50;Erza|🛡️|Fairy Tail|70,70,75,72,75;Gray|🧊|Fairy Tail|62,66,75,65,70;Zeref|🌑|Fairy Tail|73,70,98,100,98",
-"Saber|🗡️|Fate|75,76,75,70,70;Gilgamesh|🏺|Fate|80,76,100,80,85;Archer|🎯|Fate|70,78,85,70,88;Heracles|💪|Fate|78,75,70,80,40",
-"Kirito|🖤|Sword Art Online|53,53,40,49,75;Asuna|⚡|Sword Art Online|51,55,35,47,75",
-"Subaru|⏪|Re:Zero|20,25,80,35,70;Emilia|❄️|Re:Zero|45,55,90,45,70",
-"Kazuma|🎲|Konosuba|25,35,60,30,80;Megumin|💣|Konosuba|20,25,92,25,60",
+"Edward Elric|⚙️|Fullmetal Alchemist|55,55,70,40,90;Roy Mustang|🧤|Fullmetal Alchemist|50,55,73,50,85;Alphonse|🪖|Fullmetal Alchemist|50,60,70,45,80",
+"Hisoka|🃏|Hunter x Hunter|60,60,75,50,90;Kurapika|⛓️|Hunter x Hunter|60,60,75,60,92;Meruem|🐜|Hunter x Hunter|75,75,80,78,90;Netero|🙏|Hunter x Hunter|70,72,73,68,92",
+"Natsu|🔥|Fairy Tail|70,64,72,72,50;Erza|🛡️|Fairy Tail|70,70,70,72,75;Gray|🧊|Fairy Tail|62,66,70,65,70;Zeref|🌑|Fairy Tail|73,70,98,100,98",
+"Saber|🗡️|Fate|75,76,75,70,70;Gilgamesh|🏺|Fate|80,76,92,80,85;Archer|🎯|Fate|70,78,85,70,88;Heracles|💪|Fate|78,75,70,80,40",
+"Kirito|🖤|Sword Art Online|53,53,40,49,75;Asuna|🤍|Sword Art Online|51,55,35,47,75",
+"Subaru|⏪|Re:Zero|20,25,75,35,70;Emilia|❄️|Re:Zero|45,55,80,45,70",
+"Kazuma|🎲|Konosuba|25,35,60,30,80;Megumin|💣|Konosuba|20,25,82,25,60",
 "Mob|🧒|Mob Psycho 100|75,70,98,75,60;Reigen|🧂|Mob Psycho 100|10,20,5,20,92",
 "Guts|🗡️|Berserk|60,65,40,65,60;Griffith|🦅|Berserk|62,65,82,60,90",
 "Denji|🪚|Chainsaw Man|63,63,60,50,30;Makima|🎀|Chainsaw Man|60,65,90,40,95;Power|🩸|Chainsaw Man|60,55,70,55,25",
 "Loid|🕶️|Spy x Family|40,50,10,40,95;Yor|🌹|Spy x Family|45,50,10,50,55",
-"Senku|🧪|Dr. Stone|12,15,25,12,100;Kaneki|👁️|Tokyo Ghoul|60,60,70,60,75;Spike|🚀|Cowboy Bebop|45,50,5,45,75;DIO|🕐|JoJo|69,58,98,55,90",
-"Genos|🤖|One Punch Man|75,60,75,55,75;Garou|👺|One Punch Man|100,100,100,100,70;Tatsumaki|🌪️|One Punch Man|40,60,95,50,80;Mumen Rider|🚲|One Punch Man|10,15,5,15,40",
-"Yami|🌑|Black Clover|75,70,70,60,70;Yuno|🌿|Black Clover|70,75,85,55,80;Esdeath|❄️|Akame ga Kill|60,58,85,50,75;Gintoki|🍓|Gintama|60,65,10,60,80",
+"Senku|🧪|Dr. Stone|12,15,25,12,100;Kaneki|👁️|Tokyo Ghoul|60,60,70,60,75;Spike|🚀|Cowboy Bebop|45,50,5,45,75;DIO|🕐|JoJo|69,58,92,55,90",
+"Genos|🤖|One Punch Man|75,60,75,55,75;Garou|👺|One Punch Man|100,100,100,100,70;Tatsumaki|🌪️|One Punch Man|40,60,85,50,80;Mumen Rider|🚲|One Punch Man|10,15,5,15,40",
+"Yami|🌑|Black Clover|75,70,70,60,70;Yuno|🌿|Black Clover|70,75,80,55,80;Esdeath|❄️|Akame ga Kill|60,58,80,50,75;Gintoki|🍓|Gintama|60,65,10,60,80",
 "Yusuke Urameshi|👊|Yu Yu Hakusho|45,45,75,50,60;Hiei|🔥|Yu Yu Hakusho|45,52,75,50,70;Eva-01|🟣|Evangelion|55,40,62,52,40",
-"Hinata Shoyo|🏐|Haikyuu|20,25,5,20,55;Kuroko|🏀|Kuroko no Basket|20,35,10,20,75;Okabe|📞|Steins Gate|10,12,20,10,88;Homura|⏳|Madoka Magica|15,40,85,20,80",
+"Hinata Shoyo|🏐|Haikyuu|20,25,5,20,55;Kuroko|🏀|Kuroko no Basket|20,35,10,20,75;Okabe|📞|Steins Gate|10,12,20,10,88;Homura|⏳|Madoka Magica|15,40,80,20,80",
 /* 30 nhân vật bổ sung (Tensura, Demon King Academy, Jiren, Yuta, Hakari, Frieren, Fern, Shinra) */
-"Benimaru|🔥|Slime|90,88,90,88,80;Hakurou|🥋|Slime|85,90,50,75,85;Shion|👹|Slime|92,90,90,90,50;Souei|🥷|Slime|85,90,85,75,88;Shuna|🌸|Slime|80,65,70,60,80;Guy Crimson|🩸|Slime|93,92,98,93,95;Rudra|🌌|Slime|93,90,100,90,100;Chronoa|⏳|Slime|88,88,100,80,80;Velzard|❄️|Slime|93,92,95,100,80;Velgrynd|🌋|Slime|92,95,95,100,75;Veldora|🐉|Slime|90,90,100,100,50;Veldanava|⭐|Slime|100,100,100,100,100;Ivarage|🌀|Slime|100,100,100,100,60;Feldway|👁️|Slime|90,90,100,90,100;Diablo|🎩|Slime|93,95,100,100,98;Testarossa|🌹|Slime|91,90,100,100,98;Carrera|🦇|Slime|93,91,100,100,85;Ultima|🔆|Slime|90,93,100,100,85;Geld|🐗|Slime|83,80,85,90,70;Milim|💥|Slime|97,95,100,100,76;Dino|😴|Slime|90,90,90,85,80;Cornu|✨|Slime|88,88,89,85,80;Tatsuya Kondou|🎖️|Slime|89,89,90,85,90",
+"Benimaru|🔥|Slime|90,88,90,88,80;Hakurou|🥋|Slime|85,90,50,75,85;Shion|👹|Slime|92,90,90,90,50;Souei|🥷|Slime|85,90,85,75,88;Shuna|🌸|Slime|80,65,70,60,80;Guy Crimson|🩸|Slime|93,92,98,100,95;Rudra|🌌|Slime|93,90,100,90,100;Chronoa|⏳|Slime|88,88,100,80,80;Velzard|❄️|Slime|93,92,95,100,80;Velgrynd|🌋|Slime|92,95,95,100,75;Veldora|🐉|Slime|90,90,100,100,50;Veldanava|⭐|Slime|100,100,100,100,100;Ivarage|🌀|Slime|100,100,100,100,60;Feldway|👁️|Slime|90,90,100,90,100;Diablo|🎩|Slime|93,95,100,100,98;Testarossa|🌹|Slime|91,90,100,100,98;Carrera|🦇|Slime|93,91,100,100,85;Ultima|🔆|Slime|90,93,100,100,85;Geld|🐗|Slime|83,80,85,90,70;Milim|💥|Slime|97,95,100,100,76;Dino|😴|Slime|90,90,90,85,80;Cornu|✨|Slime|88,88,89,85,80;Tatsuya Kondou|🎖️|Slime|89,89,90,85,90;Luvelge|🌀|Slime|100,100,100,100,100",
 "Anos|😈|Demon King Academy|100,100,100,100,90",
 "Jiren|🥊|Dragon Ball|92,90,70,90,70",
 "Yuta|💍|Jujutsu Kaisen|68,65,85,83,90;Hakari|🎰|Jujutsu Kaisen|65,66,85,85,85",
-"Frieren|🧝|Frieren|30,40,88,40,90;Fern|🔮|Frieren|25,35,80,35,85",
+"Frieren|🧝|Frieren|30,40,84,40,90;Fern|🔮|Frieren|25,35,80,35,85",
 "Shinra|🦶|Fire Force|100,100,100,100,80",
   /* 41 nhân vật đã có trong anime-avatars.json nhưng chưa nạp vào index.html */
-"Emiya Shirou|⚔️|Fate|60,62,88,58,82;Cu Chulainn|🔱|Fate|72,78,82,68,75;Medusa|🐍|Fate|70,76,84,66,78;Karna|☀️|Fate|82,80,94,80,82",
-"Joseph Joestar|🧶|JoJo|55,58,72,55,96;Giorno Giovanna|🐞|JoJo|65,65,100,65,88;Johnny Joestar|🐎|JoJo|60,62,98,55,85;Funny Valentine|🇺🇸|JoJo|62,62,96,70,90",
+"Emiya Shirou|⚔️|Fate|60,62,88,58,82;Cu Chulainn|🔱|Fate|72,78,82,68,75;Medusa|🐍|Fate|70,76,84,66,78;Karna|☀️|Fate|82,80,84,80,82",
+"Joseph Joestar|🧶|JoJo|55,58,72,55,96;Giorno Giovanna|🐞|JoJo|65,65,90,65,88;Johnny Joestar|🐎|JoJo|60,62,88,55,85;Funny Valentine|🇺🇸|JoJo|62,62,86,70,90",
 "Arthur Boyle|🗡️|Fire Force|85,84,82,82,55;Benimaru Shinmon|🏮|Fire Force|92,90,90,88,80;Sho Kusakabe|❄️|Fire Force|75,98,92,70,80;Dragon|🐉|Fire Force|94,88,88,95,70",
 "Madoka Kaname|🏹|Madoka Magica|100,100,100,100,90;Sayaka Miki|⚔️|Madoka Magica|55,60,72,62,65;Mami Tomoe|🔫|Madoka Magica|55,58,78,52,82;Kyoko Sakura|🔱|Madoka Magica|60,62,75,60,72",
-"Shido Itsuka|💋|Date A Live|65,68,94,68,78;Tohka Yatogami|👑|Date A Live|88,85,88,85,60;Kurumi Tokisaki|🕰️|Date A Live|73,75,98,78,92;Origami Tobiichi|👼|Date A Live|82,86,88,80,88;Mio Takamiya|🌸|Date A Live|96,95,100,96,92",
+"Shido Itsuka|💋|Date A Live|65,68,90,68,78;Tohka Yatogami|👑|Date A Live|88,85,88,85,60;Kurumi Tokisaki|🕰️|Date A Live|78,78,98,78,94;Origami Tobiichi|👼|Date A Live|82,86,88,80,88;Mio Takamiya|🌸|Date A Live|96,95,100,96,92",
 "Issei Hyoudou|🐲|Highschool DxD|70,68,72,68,65;Rias Gremory|🦇|Highschool DxD|65,70,68,72,85;Vali Lucifer|⚪|Highschool DxD|70,70,72,68,80;Sirzechs Lucifer|🔥|Highschool DxD|72,70,75,70,90;Ophis|🐍|Highschool DxD|76,75,78,76,75",
-"Toriko|🍴|Toriko|88,86,80,88,65;Zebra|🔊|Toriko|84,84,82,88,65;Coco|☠️|Toriko|82,84,80,82,92;Sunny|💇|Toriko|84,84,82,84,75;Midora|👅|Toriko|83,82,86,87,82",
+"Toriko|🍴|Toriko|88,86,80,88,65;Zebra|🔊|Toriko|84,84,82,88,65;Coco|☠️|Toriko|82,84,80,82,92;Sunny|💇|Toriko|84,84,82,84,75;Midora|👅|Toriko|83,82,86,82,82",
 "Sailor Moon|🌙|Sailor Moon|95,95,100,95,75;Sailor Mercury|💧|Sailor Moon|78,80,88,78,98;Sailor Mars|🔥|Sailor Moon|82,82,90,80,85;Sailor Venus|💛|Sailor Moon|82,82,88,80,80;Sailor Saturn|🪐|Sailor Moon|92,90,100,88,82",
 /* 5 nhân vật Umineko có sẵn trong JSON + 3 nhân vật Umineko mới + Anti-Spiral + Hajun (đủ 200 nhân vật) */
 "Battler Ushiromiya|♟️|Umineko|96,96,100,98,96;Beatrice|🦋|Umineko|95,95,100,96,96;Bernkastel|🐈‍⬛|Umineko|98,98,100,98,98;Lambdadelta|🍬|Umineko|98,98,100,98,95;Featherine|🪶|Umineko|100,100,100,100,100;Ange Ushiromiya|🦅|Umineko|94,94,100,95,94;Erika Furudo|🔍|Umineko|85,88,96,86,98;Dlanor A. Knox|⚖️|Umineko|92,94,98,92,92",
@@ -1191,7 +1202,7 @@ var CHARACTER_DATA_EXTRA=[
 </script>
 <script>
 const K=window.STAT_KEYS=["Strength","Speed","Hax (Ability)","Dura","IQ"];
-const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,100,100,100,50;Naruto|🍥|Naruto|70,75,90,75,65;Luffy|🏴‍☠️|One Piece|70,75,80,75,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,65,90,75,90;Sukuna|👹|Jujutsu Kaisen|75,65,88,75,85;Ichigo|🗡️|Bleach|88,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,92,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,98,15,100;Rimuru|🟦|Slime|100,100,100,100,100;Ainz|💀|Overlord|90,70,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|100,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
+const C="Goku|🐉|Dragon Ball|93,94,85,90,60;Saitama|👊|One Punch Man|100,100,100,100,50;Naruto|🍥|Naruto|70,75,90,75,65;Luffy|🏴‍☠️|One Piece|70,75,80,75,40;Light Yagami|📓|Death Note|20,25,85,20,100;L|🍰|Death Note|15,20,30,20,98;Levi|⚔️|Attack on Titan|45,55,10,40,80;Gojo|👁️|Jujutsu Kaisen|70,65,90,75,90;Sukuna|👹|Jujutsu Kaisen|75,65,88,75,85;Ichigo|🗡️|Bleach|88,88,86,82,60;Eren|🦶|Attack on Titan|64,50,80,69,70;Giyu|🌊|Demon Slayer|50,53,60,50,70;Tanjiro|🔥|Demon Slayer|55,58,60,55,65;Zoro|🗡️|One Piece|70,75,55,75,50;Sasuke|⚡|Naruto|72,70,82,75,80;Itachi|🌑|Naruto|70,75,95,70,95;Madara|🔴|Naruto|78,78,98,78,90;Vegeta|👑|Dragon Ball|90,92,80,88,70;Alucard|🧛|Hellsing|75,75,92,100,75;Meliodas|😈|Seven Deadly Sins|78,77,88,79,70;Escanor|☀️|Seven Deadly Sins|80,75,90,80,60;Killua|🌩️|Hunter x Hunter|55,70,60,60,88;Gon|🌱|Hunter x Hunter|70,65,50,60,45;Lelouch|♟️|Code Geass|10,15,15,15,100;Rimuru|🟦|Slime|100,100,100,100,100;Ainz|💀|Overlord|90,70,100,90,98;All Might|💪|My Hero Academia|70,65,50,70,65;Asta|🌟|Black Clover|80,78,70,80,40;Jotaro|⭐|JoJo|65,65,88,60,85;Kenshin|🏮|Rurouni Kenshin|55,60,40,50,75;Toji|🏹|Jujutsu Kaisen|70,74,5,50,78;Aizen|🦋|Bleach|100,85,100,100,100".split(";").map(s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}});
 const mk=s=>{const[n,e,se,st]=s.split("|");return{n,e,se,image:"./assets/anime-images/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".jpg",s:st.split(",").map(Number)}};
 (typeof CHARACTER_DATA_EXTRA!=="undefined"?CHARACTER_DATA_EXTRA:[]).flatMap(g=>g.split(";")).forEach(s=>{const c=mk(s);if(c.s.length===5&&!C.some(x=>x.n===c.n))C.push(c)});
 const $=id=>document.getElementById(id);
@@ -3667,7 +3678,7 @@ showPity();
   // ----- State JSON-safe (không chứa DOM, card ref, timer) -----
   /* State mở rộng (STEP 1 — CHAOS OVERLOAD). Mọi giá trị thuộc 1 TRẬN: Continue giữ, New Match/rời Chaos reset (qua resetSession). */
   function freshExt(){const ep={};TAGS.forEach(t=>{ep[t]=0});
-    return{evolutionPoints:ep,evolvedBugs:[],realityStability:100,fusionHistory:[],fusionDiscovery:{},realityEventHistory:[],overloadTriggered:false,
+    return{evolutionPoints:ep,evolvedBugs:[],realityStability:100,fusionHistory:[],fusionDiscovery:{},realityEventHistory:[],overloadTriggered:false,chaosLog:[],
       processedEventIds:[],pendingEvents:[],activeEvent:null,eventHistory:[],eventSeq:0}}
   function createState(){return Object.assign({v:STATE_VERSION,exp:0,level:1,seq:0,checks:0,seen:[],log:[]},freshExt())}
   /** Reset phạm vi VÁN (Continue/Chơi lại): GIỮ exp + level. Chỉ xóa log ván và danh sách sự kiện đã xử lý. */
@@ -3719,12 +3730,13 @@ showPity();
     /* phần mở rộng v2 — thiếu (state v1) ⇒ giá trị khởi tạo; mọi thứ được ép kiểu/kẹp để dữ liệu hỏng không làm vỡ trận */
     const ep=(o.evolutionPoints&&typeof o.evolutionPoints==="object")?o.evolutionPoints:{};
     TAGS.forEach(t=>{st.evolutionPoints[t]=Math.max(0,Number(ep[t])||0)|0});
-    st.evolvedBugs=arr(o.evolvedBugs).filter(x=>typeof x==="string").slice(0,64);
+    st.evolvedBugs=arr(o.evolvedBugs).filter(x=>x&&BY_ID[x.id]&&(x.stage===1||x.stage===2)).slice(0,64).map(x=>({id:x.id,tag:BY_ID[x.id].tag,stage:x.stage,changes:arr(x.changes).slice(0,2).map(jclone)}));
     st.realityStability=typeof o.realityStability==="number"&&isFinite(o.realityStability)?Math.max(0,Math.min(100,o.realityStability)):100;
     st.fusionHistory=arr(o.fusionHistory).slice(-60).map(jclone);
     st.fusionDiscovery=(o.fusionDiscovery&&typeof o.fusionDiscovery==="object"&&!Array.isArray(o.fusionDiscovery))?jclone(o.fusionDiscovery):{};
     st.realityEventHistory=arr(o.realityEventHistory).slice(-60).map(jclone);
     st.overloadTriggered=o.overloadTriggered===true;
+    st.chaosLog=arr(o.chaosLog).slice(-80).map(jclone);
     st.processedEventIds=arr(o.processedEventIds).map(String).slice(-EV.PROC_CAP);
     st.pendingEvents=arr(o.pendingEvents).filter(okEv).slice(0,EV.PEND_CAP).map(jclone);
     st.activeEvent=okEv(o.activeEvent)?jclone(o.activeEvent):null;
@@ -3864,10 +3876,16 @@ showPity();
   const $=id=>document.getElementById(id);
   const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
   const HUE=["#6fc8e8","#b9d86a","#f2b84b","#f08a52","#ff5d6c"];
+  function realityHTML(c){
+    if(c.rs==null)return "";const v=c.rs|0,log=c.rlog||[],st=v<=0?"COLLAPSE":v<40?"CRITICAL":v<70?"DISTORTION":"STABLE",col=v<40?"#ff5d6c":v<70?"#f2b84b":"#6fc8e8";
+    const w=v<=20?"⚠ Reality is about to break":v<=40?"⚠ Reality is failing":v<=70?"⚠ Reality is distorting":"";
+    return '<div class="rs" data-n="'+log.length+'" data-t="'+(v<=20?3:v<=40?2:v<=70?1:0)+'" style="margin-top:6px;border-left:4px solid '+col+';padding:4px 8px">Reality Stability <b>'+v+'/100 · '+st+'</b><div style="height:6px;background:#8884"><div style="height:6px;width:'+v+'%;background:'+col+'"></div></div>'+
+      (w?'<small>'+w+'</small>':'')+log.slice(-2).map(h=>'<div><small>🌌 R'+(h.round|0)+' '+esc(h.name)+': '+esc(h.detail)+'</small></div>').join("")+'</div>';
+  }
   function levelHTML(c){
     const L=C.clampLevel(c.level),x=c.exp|0,nx=C.nextThreshold(L),base=C.LEVELS[L-1].exp,m=C.MAIN_PROB[L];
     const pct=nx==null?100:Math.max(0,Math.min(100,(x-base)/(nx-base)*100));
-    return '<div class="cx-lv" data-lv="'+L+'" style="--h:'+HUE[L-1]+'"><b>Chaos Level '+L+' · '+C.levelName(L)+'</b><div>'+x+(nx==null?' EXP · maximum level':' / '+nx+' EXP to next level')+' · '+(c.applied|0)+' bugs applied</div><div class="cx-bar"><i style="width:'+pct+'%"></i></div><div>Main Bug '+(100-m[0])+'% (one '+m[1]+'% · two '+m[2]+'%) · Chain '+Math.round(C.CHAIN_PROB[L]*100)+'%</div></div>';
+    return realityHTML(c)+'<div class="cx-lv" data-lv="'+L+'" style="--h:'+HUE[L-1]+'"><b>Chaos Level '+L+' · '+C.levelName(L)+'</b><div>'+x+(nx==null?' EXP · maximum level':' / '+nx+' EXP to next level')+' · '+(c.applied|0)+' bugs applied</div><div class="cx-bar"><i style="width:'+pct+'%"></i></div><div>Main Bug '+(100-m[0])+'% (one '+m[1]+'% · two '+m[2]+'%) · Chain '+Math.round(C.CHAIN_PROB[L]*100)+'%</div></div>';
   }
   const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const seen=new Set(),queue=[];let cur=null,lv=0,timer=0,pos=0,total=0,anims=[];
@@ -4021,6 +4039,16 @@ showPity();
     /* chi tiết được Host công bố sau → cập nhật tại chỗ, không tạo thông báo mới */
     all.forEach(d=>{const q=queue.find(x=>x.k===d.k);if(q)Object.assign(q,{detail:d.detail,cards:d.cards});if(cur&&cur.k===d.k&&cur.detail!==d.detail){Object.assign(cur,{detail:d.detail,cards:d.cards});if(!pop.hidden)render()}});
     if(fresh.length<=4)fresh.sort((a,b)=>parseInt(a.k)-parseInt(b.k)).forEach(add);   /* >4 = đồng bộ lại lịch sử */
+  });
+  let rsT=0,rsN=null;
+  watch("chaosLevelBar",bar=>{
+    const el=bar.querySelector(".rs");if(!el){rsT=0;rsN=null;return}
+    const t=+el.dataset.t,n=+el.dataset.n;
+    if(rsN!=null&&n>rsN){const a=document.createElement("div");a.setAttribute("role","alert");a.textContent="🌌 REALITY COLLAPSE";
+      a.style.cssText="position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:1200;padding:12px 20px;background:#180d24;color:#fff;border:2px solid #ff5d6c;border-radius:10px;font-weight:700;pointer-events:none";
+      document.body.appendChild(a);setTimeout(()=>a.remove(),3000)}
+    else if(t>rsT&&!calm())el.animate([{boxShadow:"0 0 0 0 #ff5d6c"},{boxShadow:"0 0 14px 3px #ff5d6c"},{boxShadow:"0 0 0 0 #ff5d6c"}],{duration:900});
+    rsT=t;rsN=n;
   });
   watch("chaosLevelBar",bar=>{
     const n=+((bar.querySelector("[data-lv]")||{dataset:{}}).dataset.lv||0);
@@ -4282,7 +4310,7 @@ showPity();
       for(let a=0;a<bd.length;a++)for(let b=a+1;b<bd.length;b++)if(bd[a].side!==bd[b].side&&(bd[a].c.s[bd[a].i]>0||bd[b].c.s[bd[b].i]>0))pairs.push([bd[a],bd[b]]);
       if(!pairs.length)return null;const [a,b]=pick(pairs);return{a:{cid:a.cid,side:a.side},b:{cid:b.cid,side:b.side},k:e.sev>1?75:50}},
     apply(p,ctx){R.pc.push({id:ctx.eid,a:p.a,b:p.b,k:p.k});const A=cardByCid(p.a.cid),B=cardByCid(p.b.cid);
-      return{chg:[],sides:[p.a.side,p.b.side],detail:(A?A.c.n:"?")+" ⊕ "+(B?B.c.n:"?")+": cả 2 ô cùng tính m = max(a,b) + ⌊min(a,b)×"+p.k+"%⌋ (tính lúc Overall từ giá trị cuối)"}}};
+      return{chg:[],sides:[p.a.side,p.b.side],detail:(A?A.c.n:"?")+" ⊕ "+(B?B.c.n:"?")+": ở mỗi chỉ số, cả 2 ô lấy giá trị cao hơn rồi cộng "+p.k+"% giá trị thấp hơn (phần cộng làm tròn xuống). Ví dụ 80 và 40 → "+(80+Math.floor(40*p.k/100))+". Tính lúc Overall."}}};
 
   DEFS.multiverse_collision={sev:false,scoring:false,
     plan(){const all=cards({}),pairs=[];for(let a=0;a<all.length;a++)for(let b=a+1;b<all.length;b++){const x=all[a],y=all[b];
@@ -4323,10 +4351,7 @@ showPity();
     apply(p,ctx){R.tot.push({id:ctx.eid,k:"theft",from:p.from,to:p.to,amt:p.amt});return{chg:[],sides:[p.from,p.to],detail:sideName(p.to)+" cướp tối đa "+p.amt+" điểm cuối của "+sideName(p.from)+" (vĩnh viễn trong ván; không vượt quá điểm nạn nhân đang có)"}}};
 
   /* metadata mô tả (overlay) */
-  const DESCS={"Stat Infection":"One stat −50%, another +100%.","Unstable Evolution":"All 5 stats ±30% (fixed in advance).","Identity Collapse":"A card is replaced by another character.","Overload":"One stat ×3, another set to 0.","Data Corruption":"Hidden stat change applied at scoring time.","Limitless Mutation":"One stat +100%, another −70%.","Clone Virus":"A ghost clone adds bonus score.",
-    "Highest Is Everything":"Highest stat replaces the total.","Lowest Is Everything":"Lowest stat decides.","Reverse Judgment":"Lower value wins.","One Stat Apocalypse":"One stat decides Overall.","Rarity Supremacy":"Rarity before score.","Unstable Rules":"Every slot gets its own scoring rule.","Double Judgment":"Two criteria decide the winner.","Rarity Glitch":"Rarity order is corrupted.","Rule Corruption":"A scoring rule is modified for 3 slots.","Time Reversal":"The latest stat change is undone.",
-    "Dimensional Collapse":"Cards swap places between players.","Black Hole":"The strongest card is removed from scoring.","Mass Infection":"One stat −20% on every card.","Crossfire":"Two cards exchange a stat.","Reality Shuffle":"Cards shuffle inside each board.","Field Erasure":"A random card is removed from scoring.","Parallel Collision":"Two cards merge into one scoring result.","Multiverse Collision":"Two cards swap all stats.",
-    "Critical Error":"A player's final score ±N.","Power Exchange":"Final totals are exchanged.","Final Glitch":"A past Bug repeats, stronger.","System Override":"The winner rule is replaced.","Total Collapse":"All stats on the board −30%.","Absolute Zero":"One stat becomes 0 everywhere.","Power Theft":"Score is stolen between players."};
+  const DESCS={"Stat Infection": "Changes one card now, for the rest of the round. One stat loses half, another doubles (max 200). Example: 80→40 and 60→120.", "Unstable Evolution": "Changes one card now, for the rest of the round. Each of its 5 stats separately goes up or down 30%. Example: 100→130 or 70.", "Identity Collapse": "One card becomes a random undrawn character with that character's own stats. Same slot and owner; earlier changes are lost.", "Overload": "Changes one card now, for the rest of the round. One stat triples (max 200), another becomes 0. Example: 50→150.", "Data Corruption": "Hits one placed card. At Overall, the stat its slot counts becomes 50%, 75%, 125% or 150%. Example: 80 at 150% = 120. No effect if the card changes slot number.", "Limitless Mutation": "Changes one card now, for the rest of the round. One stat doubles (max 200), another loses 70%. Example: 80→160 and 100→30.", "Clone Virus": "One player gets a ghost copy of a placed card. It uses no slot and adds half that card's highest stat to the final total. Example: highest 90 adds 45.", "Highest Is Everything": "Affects all players at Overall, this round. Compare each player's highest counted slot, not the total. Example: 95 beats 90. Tie: total, then slots won.", "Lowest Is Everything": "Affects all players at Overall, this round. Compare each player's lowest slot; the bigger one wins. Example: 40 beats 30. Tie: total, then slots won.", "Reverse Judgment": "Affects all players at Overall, this round. Lower values win every slot and the final verdict. Example: 60 beats 90.", "One Stat Apocalypse": "Affects all players at Overall, this round. Only one randomly chosen slot decides the winner. Example: slot 2, 80 beats 70. Tie: total, then slots won.", "Rarity Supremacy": "Affects all players at Overall, this round. Add card rarity points (Common 0 to Legendary 4). Higher sum wins before score. Example: 12 beats 10.", "Unstable Rules": "Affects all players at Overall, this round. Each slot gets one rule: 100 minus value (80→20), twice the distance from 50 (80→60), half (80→40) or double (80→160).", "Double Judgment": "Affects all players at Overall, this round. Two random criteria each give 1 point to the leader (both if tied). Example: 2 points beat 0. Tie: total, then slots won.", "Rarity Glitch": "Affects all players at Overall, this round. Rarity point values are shuffled, so a Common may outrank a Legendary. Used for rarity rules and the last tie-break.", "Rule Corruption": "Affects all players at Overall, this round. 3 neighbouring slots get one rule: a maximum (50–70), a minimum (30–50), or a required lead (8 or 15) to win the slot. Example: max 60 turns 90 into 60.", "Time Reversal": "Undoes the latest Bug stat change, once. Example: a change from 80 to 40 gives back 40 points.", "Dimensional Collapse": "Acts now, lasts this round. A placed card of one player swaps places with an opponent's. Each scores for the board it is now on.", "Black Hole": "Acts now, lasts this round. The placed card with the highest counted stat no longer scores. Example: 98 is removed rather than 90.", "Mass Infection": "Acts now, lasts this round. The same stat loses 20% on every card in play. Example: 100→80.", "Crossfire": "Acts now, lasts this round. Two cards, preferably opponents, swap the same stat. Example: 90 and 40 become 40 and 90.", "Reality Shuffle": "Acts now, lasts this round. Each player's placed cards change slots on their own board, which changes which stat each card counts.", "Field Erasure": "Acts now, lasts this round. One random placed card no longer scores; it counts as 0.", "Parallel Collision": "Pairs two opposing placed cards. At Overall both slots take the higher value plus half the lower, rounded down. Example: 80 and 40 both become 100. The stronger version adds three quarters: 110.", "Multiverse Collision": "Acts now, lasts this round. Two cards from different series swap all 5 stats. Names stay.", "Critical Error": "At Overall, one player's total goes up or down by 20, 30, 40 or 50 (never below 0). Example: 350−30 = 320.", "Power Exchange": "At Overall, two players trade totals. Example: 380 and 310 become 310 and 380.", "Final Glitch": "Repeats an earlier Bug of this round at 1.5× strength, on a newly chosen target. Lasts as long as that Bug.", "System Override": "Affects all players at Overall, this round. A new win rule replaces other verdict rules: most slots won, lowest total, or total closest to the average. Example: 3 slots beat 2.", "Total Collapse": "Acts now, lasts this round. Every stat of every placed card loses 30%, and all clones vanish. Example: 100→70.", "Absolute Zero": "Acts now, lasts this round. One stat becomes 0 on every card in play (two in the stronger version). Example: 85→0.", "Power Theft": "At Overall, one player takes up to 25, 35 or 45 points from another. Example: 400 and 350 with 35 become 365 and 385."};
   function critName(c){return c==="total"?"Tổng":c==="highest"?"Cao nhất":c==="lowest"?"Thấp nhất":c==="rarity"?"Độ hiếm":"Ô"+(+c.slice(1)+1)}
 
   /* gắn exec vào registry của Core (Core.pickBug(...,requireExec=true) chỉ chọn Bug đã có exec) */
@@ -4337,17 +4362,23 @@ showPity();
   function evaluate(sidesIn){
     const b=boardMap()||{};
     const sides=(Array.isArray(sidesIn)&&sidesIn.length?sidesIn:SIDES.slice(0,2)).filter(s=>SIDES.indexOf(s)>=0);
-    const val={},raw={},notes=[];
+    const val={},raw={},notes=[],X=R.rules.anomaly;
     const live=(s,i)=>{const c=b[s]&&b[s][i];return isLive(c)?c:null};
-    sides.forEach(s=>{val[s]=[];raw[s]=[];for(let i=0;i<5;i++){const c=live(s,i),r=c?(+c.s[i]||0):0;raw[s][i]=r;val[s][i]=r}});
+    sides.forEach(s=>{val[s]=[];raw[s]=[];for(let i=0;i<5;i++){const c=live(s,i),V=active("stat_inversion"),k=V?(i===V.a?V.b:i===V.b?V.a:i):i,r=c?((X&&X.id==="everything_changed"&&X.cids.indexOf(cidOf(c))>=0)?Math.round(sum(c.s)/5):(+c.s[k]||0)):0;raw[s][i]=r;val[s][i]=r}});
     /* (1) Data Corruption (theo thẻ) → (2) Unstable Rules (theo ô) → (3) Rule Corruption cap/floor (3 ô) → (4) Parallel Collision */
     sides.forEach(s=>{for(let i=0;i<5;i++){const c=live(s,i);if(!c)continue;const d=R.dc[cidOf(c)];if(d&&d.stat===i)val[s][i]=Math.max(0,Math.round(val[s][i]*d.mult/100))}});
     const U=R.rules.unstable;if(U)sides.forEach(s=>{for(let i=0;i<5;i++)if(live(s,i))val[s][i]=xform(U.t[i],val[s][i])});
     const RC=R.rules.corrupt;if(RC&&(RC.kind==="cap"||RC.kind==="floor"))sides.forEach(s=>RC.slots.forEach(i=>{if(live(s,i))val[s][i]=RC.kind==="cap"?Math.min(val[s][i],RC.param):Math.max(val[s][i],RC.param)}));
     const findPos=cid=>{for(const s of sides)for(let i=0;i<5;i++){const c=live(s,i);if(c&&cidOf(c)===cid)return{s,i}}return null};
     R.pc.forEach(q=>{const A=findPos(q.a.cid),B=findPos(q.b.cid);if(!A||!B)return;const x=val[A.s][A.i],y=val[B.s][B.i],m=Math.max(x,y)+Math.floor(Math.min(x,y)*q.k/100);val[A.s][A.i]=m;val[B.s][B.i]=m});
+    const DE=active("dimensional_erasure"),FR=active("false_reality"),PW=active("parallel_world"),TF=active("time_fracture");
+    let echo=null;if(PW){const q=findPos(PW.cid);if(q)echo={s:q.s,v:Math.floor(val[q.s][q.i]*.5)}}
+    if(DE)sides.forEach(s=>{val[s][DE.k]=0});
+    if(FR)sides.forEach(s=>{let m=-1;for(let i=0;i<5;i++)if(live(s,i)&&!(DE&&DE.k===i)&&(m<0||val[s][i]<val[s][m]))m=i;if(m>=0)val[s][m]+=FR.n});
     /* (5) tổng = Σ 5 ô + Clone */
-    const tot={};sides.forEach(s=>{tot[s]=sum(val[s])+(R.clones[s]?R.clones[s].val:0)});
+    const tot={};sides.forEach(s=>{tot[s]=sum(val[s])+(R.clones[s]?R.clones[s].val:0)+(echo&&echo.s===s?echo.v:0)});
+    const LS=R.rules.lowslot;if(LS&&tot[LS.side]!=null){const v=val[LS.side].filter((x,i)=>live(LS.side,i));
+      if(v.length>1){tot[LS.side]+=LS.mul*Math.min(...v);notes.push("★ Critical Error: lowest slot of "+sideName(LS.side)+(LS.mul>0?" counts twice":" is dropped"))}}
     /* (6) hiệu ứng cấp tổng theo THỨ TỰ KÍCH HOẠT; sàn 0 sau mỗi bước */
     R.tot.forEach(ev=>{
       if(ev.k==="crit"){if(tot[ev.side]!=null)tot[ev.side]=Math.max(0,tot[ev.side]+ev.delta)}
@@ -4356,9 +4387,10 @@ showPity();
     /* (7) thắng từng ô */
     const ovr=R.rules.override,rev=!!R.rules.reverse&&!ovr,slotWinner=[],wins={};sides.forEach(s=>wins[s]=0);
     for(let i=0;i<5;i++){
-      const margin=(RC&&RC.kind==="margin"&&RC.slots.indexOf(i)>=0)?RC.param:0;
+      const margin=(RC&&RC.kind==="margin"&&RC.slots.indexOf(i)>=0)?RC.param:RC&&RC.out&&RC.slots.indexOf(i)<0?RC.out:0;
       const vs=sides.map(s=>({s,v:val[s][i]})).sort((x,y)=>rev?x.v-y.v:y.v-x.v);
       let w=null;if(vs.length>=2&&vs[0].v!==vs[1].v&&Math.abs(vs[0].v-vs[1].v)>=margin)w=vs[0].s;
+      if(TF&&TF.k===i){const t=sides.map(s=>({s,v:live(s,i)?sum(live(s,i).s):0})).sort((x,y)=>y.v-x.v);w=t.length>1&&t[0].v!==t[1].v?t[0].s:null}
       slotWinner[i]=w;if(w)wins[w]++}
     /* (8) phán quyết = so sánh từ điển các khóa; reverse đảo dấu TOÀN BỘ khóa */
     const M=R.rules.metric,GL=R.rules.glitch,rk=i=>GL?GL.order[i]:i;
@@ -4375,17 +4407,25 @@ showPity();
         else if(M.kind==="lowest")pre.push(["lowest",s=>critVal("lowest",s)]);
         else if(M.kind==="stat")pre.push(["stat"+M.k,s=>val[s][M.k]]);
         else if(M.kind==="rarity")pre.push(["rarity",rarSum]);
+        else if(M.kind==="paradox")pre.push(["paradox",s=>{const v=val[s].filter((x,i)=>live(s,i));return v.length?M.w[0]*Math.max(...v)+M.w[1]*Math.min(...v):0}]);
         else if(M.kind==="double"){const best=M.crit.map(c=>Math.max(...sides.map(s=>critVal(c,s))));pre.push(["points",s=>M.crit.reduce((a,c,k)=>a+(critVal(c,s)===best[k]?1:0),0)])}}
       const post=[["total",s=>tot[s]],["wins",s=>wins[s]]];if(GL&&!(M&&M.kind==="rarity"))post.push(["glitch",rarSum]);
       const all=pre.concat(post);names=all.map(x=>x[0]);keyOf=s=>all.map(x=>rev?-x[1](s):x[1](s))}
+    const LZ=!ovr&&active("lawless_zone"),FP=!ovr&&active("final_paradox");
+    if(LZ){names=["wins","total"];keyOf=s=>[wins[s],tot[s]]}
+    if(FP){const base=keyOf;names=["paradox3"].concat(names);keyOf=s=>[wins[s]>=3?1:0].concat(base(s))}
+    if(X&&X.id==="world_broken"){const bal=s=>{const v=val[s].filter((x,i)=>live(s,i));return tot[s]-(v.length?Math.max(...v)-Math.min(...v):0)};
+      names=["balance","total","wins"];keyOf=s=>[bal(s),tot[s],wins[s]];sides.forEach(s=>notes.push("Balance "+sideName(s)+": "+bal(s)))}
+    if(X&&X.id==="final_glitch"){const base=keyOf;names=["core"].concat(names);keyOf=s=>[slotWinner[X.k]===s&&wins[s]>=2?1:0].concat(base(s))}
+    if(X){const h=core.realityEventHistory.find(e=>e.overload);if(h)notes.unshift("⚠ "+h.name+": "+h.detail)}
     const ks=sides.map(s=>({s,k:keyOf(s)}));
     const cmp=(a,c)=>{for(let i=0;i<a.length;i++)if(a[i]!==c[i])return a[i]>c[i]?1:-1;return 0};
     let best=ks[0];ks.forEach(x=>{if(cmp(x.k,best.k)>0)best=x});
     const top=ks.filter(x=>cmp(x.k,best.k)===0),others=ks.filter(x=>top.indexOf(x)<0);
     let reason="draw",second=null;
     if(top.length===1){second=others.reduce((a,x)=>!a||cmp(x.k,a.k)>0?x:a,null);let idx=0;if(second)while(idx<best.k.length-1&&best.k[idx]===second.k[idx])idx++;reason=names[idx]}
-    const ruleless=!ovr&&!M&&!rev&&!GL;
-    const L={total:"tổng điểm",wins:"số ô thắng",highest:"chỉ số cao nhất",lowest:"chỉ số thấp nhất",rarity:"độ hiếm",points:"điểm 2 tiêu chí",glitch:"độ hiếm (Rarity Glitch)",lowtotal:"tổng điểm THẤP nhất",mean:"tổng gần trung bình nhất"};
+    const ruleless=!X&&!ovr&&!M&&!rev&&!GL&&!LZ&&!FP;
+    const L={balance:"Balance Score",core:"The Final Glitch",paradox3:"Final Paradox (3+ ô thắng)",total:"tổng điểm",wins:"số ô thắng",highest:"chỉ số cao nhất",lowest:"chỉ số thấp nhất",rarity:"độ hiếm",points:"điểm 2 tiêu chí",glitch:"độ hiếm (Rarity Glitch)",lowtotal:"tổng điểm THẤP nhất",mean:"tổng gần trung bình nhất"};
     let why;const T=top.map(x=>x.s),bt=tot[best.s];
     if(ruleless){
       if(reason==="total")why="Thắng do tổng điểm cao hơn ("+bt+" so với "+(second?tot[second.s]:0)+")";
@@ -4394,11 +4434,13 @@ showPity();
     }else if(reason==="draw")why="Mọi tiêu chí đều bằng nhau → hòa";
     else why=(rev?"REVERSE: ":"")+"Thắng do "+(reason.indexOf("stat")===0?"chỉ số "+K[+reason.slice(4)]:L[reason]||reason)+(second?" ("+Math.abs(best.k[names.indexOf(reason)])+" so với "+Math.abs(second.k[names.indexOf(reason)])+")":"");
     /* ghi chú luật đang hiệu lực (hiển thị ở màn Overall) */
+    (R.rules.reality||[]).forEach(e=>{const d=REALITY.find(x=>x.id===e.id);notes.unshift("🌌 "+d.name+": "+eventDetail(e.id,e))});
     if(ovr)notes.push("⚠ System Override: "+({wins_first:"nhiều ô thắng nhất thắng",lowest_total:"tổng THẤP nhất thắng",closest_mean:"gần trung bình nhất thắng"}[ovr.kind]));
-    if(M)notes.push("⚠ "+(M.kind==="highest"?"Highest Is Everything":M.kind==="lowest"?"Lowest Is Everything":M.kind==="stat"?"One Stat Apocalypse ("+K[M.k]+")":M.kind==="rarity"?"Rarity Supremacy":"Double Judgment ("+M.crit.map(critName).join("+")+")")+(ovr?" (bị Override vô hiệu)":""));
+    if(M)notes.push("⚠ "+(M.kind==="paradox"?"Absolute Paradox":M.kind==="highest"?"Highest Is Everything":M.kind==="lowest"?"Lowest Is Everything":M.kind==="stat"?"One Stat Apocalypse ("+K[M.k]+")":M.kind==="rarity"?"Rarity Supremacy":"Double Judgment ("+M.crit.map(critName).join("+")+")")+(ovr?" (bị Override vô hiệu)":""));
     if(R.rules.reverse)notes.push("⇄ Reverse Judgment"+(ovr?" (bị Override vô hiệu)":""));
     if(GL)notes.push("🌀 Rarity Glitch: thứ tự "+GL.order.join(","));
     if(U)notes.push("🎲 Unstable Rules: "+U.t.map((x,i)=>(i+1)+":"+x).join(" "));
+    if(RC&&RC.out)notes.push("★ Rule Corruption: other slots need a "+RC.out+"-point lead");
     if(RC)notes.push("🛠 Rule Corruption: "+RC.kind+" "+RC.param+" (ô "+(RC.slots[0]+1)+"–"+(RC.slots[2]+1)+")");
     Object.keys(R.dc).length&&notes.push("🧬 Data Corruption trên "+Object.keys(R.dc).length+" thẻ");
     R.pc.length&&notes.push("⚛ Parallel Collision ×"+R.pc.length);
@@ -4439,7 +4481,7 @@ showPity();
     const d=DEFS[id];if(!d)return null;
     if(core.seen.indexOf("bug:"+eid)>=0)return null;                  // chống chạy trùng cùng một sự kiện
     const snap=takeSnap();let plan=null,info=null;
-    try{plan=d.plan({sev:sev||1,eid,used:x0.used||[]})}catch(e){plan=null}
+    try{plan=d.plan({sev:sev||1,eid,used:x0.used||[],stage:stageOf(id)})}catch(e){plan=null}
     if(!plan){return null}
     const evo=Core.Events.open(core,{id:"bug:"+eid+"#"+id,kind:"bug",system:"bug",subject:id,parent:"check:"+checkOf(eid),replay:"drop",payload:{bugId:id,eid:eid,role:role||"main"}});
     if(!evo.ok)return null;                                           // Event Manager: cùng sự kiện không chạy 2 lần / chặn vòng lặp
@@ -4459,6 +4501,8 @@ showPity();
     if(sides.length>=2)add("both");
     if(info.scoring!=null?info.scoring:d.scoring)add("scoring");
     const rec=Core.logBug(core,Object.assign(meta,{detail:info.detail,sides,players:sides.map(sideName).join(", "),gain,priv:tg.priv||!!(info.chg&&info.chg.length)}));
+    drain(role==="chain"?"chain":"main",eid);
+    award(eid,[b.tag],1);if(stageOf(id))rec.name+=" ★"+stageOf(id);
     return{rec,id,name:b.name,tag:b.tag,detail:info.detail,role,gain,sides,repeated:id==="final_glitch"?plan.bug:null};
   }
   function chooseAndRun(tags,used,role,eid,parent,sev,info0){
@@ -4468,6 +4512,138 @@ showPity();
       if(r){used.push(b.id);if(r.repeated)used.push(r.repeated);return r}}
   }
 
+  /* ===== CHAOS EVOLUTION (STEP 3) ===== */
+  const COST=[5,8];
+  const entry=id=>core.evolvedBugs.find(e=>e.id===id);
+  const stageOf=id=>(entry(id)||{}).stage|0;
+  const drained=(c,k,pct)=>clampStat(c.s[k]*(100-pct)/100)!==c.s[k];
+  const EVO={ /* id → notes + wrap(base) for plan/apply. Bugs not listed never evolve. */
+    stat_infection:{notes:["also drains a third stat","the drain also spreads to one other card"],wrap:b=>({
+      plan(e){const p=b.plan(e);if(!p||!e.stage)return p;const t=cardByCid(p.cid),ks=[0,1,2,3,4].filter(k=>k!==p.i&&k!==p.j&&drained(t.c,k,p.down));
+        if(ks.length)p.k=pick(ks);if(e.stage>1){const o=cards({}).filter(x=>x.cid!==p.cid&&drained(x.c,p.i,p.down));if(o.length)p.spread=pick(o).cid}return p},
+      apply(p,ctx){const r=b.apply(p,ctx),more=[];
+        [[p.cid,p.k],[p.spread,p.i]].forEach(([cid,k])=>{if(cid==null||k==null)return;const t=cardByCid(cid);if(!t)throw new Error("target gone");
+          if(setStat(t.c,k,t.c.s[k]*(100-p.down)/100,more))r.sides.push(t.side)});
+        r.chg.push(...more);if(more.length)r.detail+=" · Evolved: "+fmtChg(more);return r}})},
+    black_hole:{notes:["swallows 2 cards","swallows up to 3 cards"],wrap:b=>({
+      plan(e){if(!e.stage)return b.plan(e);const left={},cids=[],bd=shuffle(cards({cur:false})).sort((x,y)=>y.c.s[y.i]-x.c.s[x.i]);
+        bd.forEach(t=>{left[t.side]=(left[t.side]||0)+1});
+        for(const t of bd){if(cids.length>=1+Math.min(2,e.stage))break;if(left[t.side]>1&&t.c.s[t.i]>0){cids.push(t.cid);left[t.side]--}}
+        return cids.length?{cids}:null},
+      apply:b.apply})},
+    rule_corruption:{notes:["the other 2 slots need a 5-point lead","also makes most slots won the win rule"],wrap:b=>({
+      plan(e){const p=b.plan(e);if(p&&e.stage){p.out=5;if(e.stage>1&&!R.rules.override)p.alt="wins_first"}return p},
+      apply(p,ctx){const r=b.apply(p,ctx);if(p.out){R.rules.corrupt.out=p.out;r.detail+=" · Evolved: other slots need a "+p.out+"-point lead"}
+        if(p.alt){R.rules.override={kind:p.alt};r.detail+=" · most slots won now wins"}return r}})},
+    critical_error:{notes:["a second side takes half the change","the target's lowest slot counts twice (bonus) or not at all (penalty)"],wrap:b=>({
+      plan(e){const p=b.plan(e);if(!p||!e.stage)return p;const o=boardSides().filter(x=>x!==p.side);if(o.length)p.other=pick(o);if(e.stage>1)p.low=p.delta>0?1:-1;return p},
+      apply(p,ctx){const r=b.apply(p,ctx);if(p.other){const d=Math.round(p.delta/2);R.tot.push({id:ctx.eid,k:"crit",side:p.other,delta:d});r.sides.push(p.other);r.detail+=" · Evolved: "+sideName(p.other)+" "+(d>0?"+":"")+d}
+        if(p.low){R.rules.lowslot={side:p.side,mul:p.low};r.detail+=" · lowest slot "+(p.low>0?"counts twice":"is dropped")}return r}})}
+  };
+  Object.keys(EVO).forEach(id=>Object.assign(DEFS[id],EVO[id].wrap(Object.assign({},DEFS[id]))));
+  function award(eid,tags,n){if(Core.markSeen(core,"evo:"+eid))new Set(tags).forEach(t=>{core.evolutionPoints[t]+=n})}
+  /* target per category: a Bug at Stage 1 finishes first, else an appeared Bug (successful ones first, registry order) */
+  function candidate(tag){
+    const ids=Core.registry.filter(b=>b.tag===tag&&EVO[b.id]&&stageOf(b.id)<2).map(b=>b.id);
+    const fused=id=>core.fusionHistory.some(h=>h.parents.includes(id)),won=id=>core.log.some(x=>x.bugId===id&&x.ok);
+    return ids.find(id=>stageOf(id)===1)||ids.find(won)||ids.find(id=>fused(id)||core.log.some(x=>x.bugId===id))||null;
+  }
+  /* runs once after a check, at most one step per category, so it cannot cascade */
+  function evolve(checkId){
+    Core.TAGS.forEach(tag=>{const id=candidate(tag);if(!id)return;const from=stageOf(id),cost=COST[from];
+      if(core.evolutionPoints[tag]<cost)return;
+      const ev=Core.Events.open(core,{id:"evolve:"+id+":"+(from+1),kind:"evolution",system:"evolution",subject:id,temp:false,replay:"drop",payload:{checkId}});
+      if(!ev.ok)return;
+      core.evolutionPoints[tag]-=cost;let e=entry(id);if(!e)core.evolvedBugs.push(e={id,tag,stage:0,changes:[]});
+      e.stage=from+1;e.changes.push({from,to:e.stage,eventId:ev.id,checkId});drain("evolution",ev.id);note("Evolution",Core.byId(id).name+" ★"+e.stage,Core.byId(id).name,EVO[id].notes[e.stage-1]);Core.Events.close(core,ev.id,true)});
+  }
+  function evoData(){const next={};Core.TAGS.forEach(t=>{next[t]=candidate(t)||""});
+    return{pts:Object.assign({},core.evolutionPoints),bugs:core.evolvedBugs.map(e=>({id:e.id,tag:e.tag,stage:e.stage})),next}}
+  function evoHTML(d){
+    d=d||evoData();const pts=d.pts||{},bugs=d.bugs||[],next=d.next||{},st=id=>(bugs.find(e=>e.id===id)||{}).stage|0;
+    return '<b>Bug Evolution</b>'+Core.TAGS.map(t=>{const id=next[t],all=Core.registry.filter(b=>b.tag===t&&EVO[b.id]),max=all.every(b=>st(b.id)>1);
+      return '<div>'+t+': '+(pts[t]|0)+(max?' pts · max':' / '+COST[id?st(id):0]+' pts'+(id?'':' · waiting for '+all.map(b=>b.name).join(", ")))+
+        bugs.filter(e=>e.tag===t&&EVO[e.id]).map(e=>' · <em title="'+EVO[e.id].notes[e.stage-1]+'">'+Core.byId(e.id).name+' ★'+(e.stage|0)+'</em>').join("")+'</div>'}).join("");
+  }
+  function paintEvo(show,html){const el=$("chaosLevelBar");if(!el)return;
+    let ep=$("chaosEvo");if(!ep){ep=document.createElement("div");ep.id="chaosEvo";ep.style.cssText="font-size:12px;line-height:1.6;margin:4px auto;text-align:center";el.after(ep)}
+    ep.style.display=show?"block":"none";if(ep._h!==html){ep._h=html;ep.innerHTML=html}
+  }
+
+  /* ===== CHAOS FUSION (STEP 2) ===== t = tier 0 Unstable · 1 Perfect · 2 Anomaly */
+  const TIERS=["Unstable","Perfect","Anomaly"],F_CHANCE=[.03,.06,.10,.15,.20];
+  const total=t=>sum(t.c.s);
+  const F=(id,name,parents,tag,scoring,targets,restrict,effect,plan,apply)=>({id,name,parents,tiers:TIERS,category:tag,scoring,targets,restrict,effect,plan,apply,
+    exp:["main","both","scoring"],fx:{color:{MUTATION:"#4ade80",RULE:"#f59e0b",BOARD:"#38bdf8",SYSTEM:"#f43f5e"}[tag]},history:["tier","parents","targets","eid"]});
+  const FUSIONS=[
+    F("corrupted_singularity","Corrupted Singularity",["stat_infection","black_hole"],"MUTATION",false,"2+ live cards","needs unequal values",
+      "In 1/2/3 stats, the highest card gives 25% to the lowest card (total preserved)",
+      t=>{const all=cards({}),moves=[];for(const k of shuffle([0,1,2,3,4])){if(moves.length>t)break;if(all.length<2)break;
+          const x=shuffle(all).sort((a,b)=>b.c.s[k]-a.c.s[k]),d=x[0],r=x[x.length-1],n=Math.min(Math.floor(d.c.s[k]*.25),STAT_MAX-r.c.s[k]);
+          if(d.c.s[k]>r.c.s[k]&&n>0)moves.push({k,n,d:d.cid,r:r.cid})}return moves.length?{moves}:null},
+      p=>{const chg=[],sides=[];p.moves.forEach(m=>{const d=cardByCid(m.d),r=cardByCid(m.r);if(!d||!r)throw new Error("target gone");
+          setStat(d.c,m.k,d.c.s[m.k]-m.n,chg);setStat(r.c,m.k,r.c.s[m.k]+m.n,chg);sides.push(d.side,r.side)});return{chg,sides,detail:fmtChg(chg)}}),
+    F("reality_exchange","Reality Exchange",["power_exchange","reality_shuffle"],"BOARD",true,"2 sides with 2+ board cards","owners never change",
+      "Each side's strongest and weakest cards swap slots; the two strongest cards trade 1/3/5 stats (largest gaps first)",
+      t=>{const sd=shuffle(activeSides().filter(s=>liveBoard(s).length>=2)).slice(0,2);if(sd.length<2)return null;
+          const q=sd.map(s=>{const l=liveBoard(s).sort((a,b)=>total(b)-total(a)||a.i-b.i);return{side:s,hi:l[0],lo:l[l.length-1]}}),a=q[0].hi,b=q[1].hi;
+          const ks=[0,1,2,3,4].sort((x,y)=>Math.abs(a.c.s[y]-b.c.s[y])-Math.abs(a.c.s[x]-b.c.s[x])||x-y).slice(0,[1,3,5][t]);
+          return{a:a.cid,b:b.cid,ks,pos:q.map(x=>({side:x.side,i:x.hi.i,j:x.lo.i}))}},
+      p=>{const a=cardByCid(p.a),b=cardByCid(p.b),m=boardMap(),chg=[];if(!a||!b)throw new Error("target gone");
+          p.ks.forEach(k=>{const x=a.c.s[k],y=b.c.s[k];setStat(a.c,k,y,chg);setStat(b.c,k,x,chg)});
+          p.pos.forEach(q=>{const l=m[q.side],x=l[q.i];l[q.i]=l[q.j];l[q.j]=x});
+          return{chg,sides:p.pos.map(q=>q.side),detail:"Slots swapped on both sides. "+fmtChg(chg)}}),
+    F("absolute_paradox","Absolute Paradox",["highest_is_everything","lowest_is_everything"],"RULE",true,"all sides","no other metric/override",
+      "Judged by highest + lowest slot value (weights 1:1, 1:2, 2:3); ties go to total, then slots won, then draw",
+      t=>noMetric()&&enough()?{w:[[1,1],[1,2],[2,3]][t]}:null,
+      p=>{R.rules.metric={kind:"paradox",w:p.w};return{sides:allSides(),detail:"Score = "+p.w[0]+"×highest + "+p.w[1]+"×lowest (empty slots ignored; ties: total, slots won, draw)"}}),
+    F("infinite_replication","Infinite Replication",["clone_virus","mass_infection"],"MUTATION",true,"1 board card","side has no clone; a source is never re-cloned",
+      "Temporary copy adds 60/80/100% of the card's highest stat to the side total, this round only",
+      t=>{const used=new Set(Object.values(R.clones).map(c=>c.src));return pickValid(cards({cur:false}).filter(x=>!R.clones[x.side]&&!used.has(x.cid)),x=>{
+          const val=Math.round(Math.max(...x.c.s)*[.6,.8,1][t]);return val>0?{side:x.side,c:{src:x.cid,name:x.c.n,e:x.c.e,stats:x.c.s.slice(),val}}:null})},
+      p=>{R.clones[p.side]=p.c;return{sides:[p.side],detail:p.c.name+" copy: +"+p.c.val+" to "+sideName(p.side)+" total (not a card)"}}),
+    F("system_apocalypse","System Apocalypse",["critical_error","rule_corruption"],"SYSTEM",true,"all sides","no active override",
+      "Win rule replaced this round: most slots / closest to average / lowest total",
+      t=>!R.rules.override&&enough()?{kind:["wins_first","closest_mean","lowest_total"][t]}:null,
+      p=>{R.rules.override={kind:p.kind};return{sides:allSides(),detail:"Win rule is now "+p.kind.replace("_"," ")+" until the round ends"}})
+  ];
+  const fusionOf=(a,b)=>FUSIONS.find(f=>a!==b&&f.parents.includes(a)&&f.parents.includes(b))||null;
+  /* Evolution hook: stages are 0 until STEP 3; change weights here, registry stays as is */
+  const tierWeights=st=>{const p=22+5*st.filter(x=>x===1).length,a=3+5*st.filter(x=>x===2).length;return[100-p-a,p,a]};
+  function rollTier(parents){const w=tierWeights(parents.map(id=>(core.evolvedBugs.find(e=>e&&e.id===id)||{}).stage|0));let r=rng()*100,i=0;while(i<2&&r>=w[i])r-=w[i++];return i}
+  function runFusion(f,tier,eid,level){
+    if(core.seen.indexOf("bug:"+eid)>=0)return null;
+    const snap=takeSnap();let plan=null,info,tg;
+    try{plan=f.plan(tier)}catch(e){}
+    if(!plan)return null;
+    const ev=Core.Events.open(core,{id:"bug:"+eid+"#"+f.id,kind:"bug",system:"fusion",subject:f.id,parent:"check:"+checkOf(eid),replay:"drop",payload:{fusionId:f.id,tier}});
+    if(!ev.ok)return null;
+    try{tg=targetsOf(plan);info=f.apply(plan)}catch(e){restoreSnap(snap);note("Fusion",f.name,"",e.message,false);Core.Events.close(core,ev.id,false,e.message);return null}
+    Core.markSeen(core,"bug:"+eid);Core.Events.close(core,ev.id,true);
+    const sides=Array.from(new Set(info.sides)),chg=info.chg||[];R.applied++;
+    R.ev.push({id:eid,bug:f.id,tag:f.category,role:"main",parent:0,chg,sides});
+    let gain=0;["main"].concat(sides.length>1?"both":[],f.scoring?"scoring":[]).forEach(k=>{gain+=Core.addExp(core,k,eid).gained});
+    const name="⚛ "+f.name+" ["+TIERS[tier]+"]";
+    const rec=Core.logBug(core,{checkId:checkOf(eid),bugId:f.id,order:1,level,gain,sides,players:sides.map(sideName).join(", "),targets:tg.text,priv:tg.priv||!!chg.length,detail:info.detail});
+    rec.name=name;rec.tag=f.category;
+    const h={eventId:ev.id,fusionId:f.id,tier:TIERS[tier],parents:f.parents.slice(),targets:tg.text,checkId:checkOf(eid)};
+    core.fusionHistory.push(h);note("Fusion",f.name+" ["+TIERS[tier]+"]",tg.text,f.effect);
+    const d=core.fusionDiscovery[f.id]||(core.fusionDiscovery[f.id]={firstEventId:ev.id,count:0,tiers:{},parents:f.parents.slice()});
+    d.count++;d.tiers[h.tier]=(d.tiers[h.tier]||0)+1;
+    drain("fusion",eid);
+    award(eid,f.parents.map(id=>Core.byId(id).tag),2);
+    try{revealFusion(f,h.tier)}catch(e){}
+    return{rec,id:f.id,name,tag:f.category,detail:info.detail,role:"main",gain,sides,fusion:h};
+  }
+  function revealFusion(f,tier){
+    const d=document.createElement("div"),n=id=>Core.byId(id).name;d.className="fz";d.setAttribute("role","status");d.style.setProperty("--c",f.fx.color);
+    d.innerHTML='<span class="fz-a">'+n(f.parents[0])+'</span><span class="fz-b">'+n(f.parents[1])+'</span><b>'+f.name+'</b><small>'+tier+' Fusion</small>'+
+      Array.from({length:10},(_,i)=>'<i style="--r:'+i*36+'deg"></i>').join("");
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3200);
+  }
+  /* 2 Main already drawn → fuse, or run them one by one as before */
+  function drawMains(){const a=Core.pickBug(Core.TAGS,[],rng,true),b=Core.pickBug(Core.TAGS,[a.id],rng,true);return[a.id,b.id]}
+
   /* ---------- 1 lần KIỂM TRA = 1 Random action hợp lệ ---------- */
   function runCheck(checkId){
     const L=Core.clampLevel(core.level);                                  // Level ĐÓNG BĂNG trước mọi EXP của lần kiểm tra này
@@ -4475,9 +4651,15 @@ showPity();
     const chainRolls=[];for(let k=0;k<nMain;k++)chainRolls.push(Core.rollChain(L,rng));   // cũng đóng băng trước
     const counts={main:0,chain:0},used=[],res=[];
     Core.addExp(core,"random",checkId);                                   // +5 cho Random action (khóa theo checkId)
-    for(let k=0;k<nMain;k++){
+    const drawn=nMain===2?drawMains():[];let fused=null;
+    const f=drawn.length?fusionOf(drawn[0],drawn[1]):null;
+    if(f&&rng()<F_CHANCE[L-1])fused=runFusion(f,rollTier(f.parents),checkId+":m0",L);
+    for(let k=0;k<(fused?1:nMain);k++){
       if(!Core.canAdd(counts,"main"))break;
-      const r=chooseAndRun(Core.TAGS,used,"main",checkId+":m"+k,0,1,{level:L});
+      let r=fused;
+      if(!r&&drawn[k]&&used.indexOf(drawn[k])<0){r=runBug(drawn[k],checkId+":m"+k,"main",0,1,{level:L,used});if(r){used.push(r.id);if(r.repeated)used.push(r.repeated)}}
+      if(fused)used.push(...f.parents);
+      else if(!r)r=chooseAndRun(Core.TAGS,used,"main",checkId+":m"+k,0,1,{level:L});
       if(!r)continue;
       counts.main++;res.push(r);
       if(chainRolls[k]&&Core.canAdd(counts,"chain")){
@@ -4486,6 +4668,8 @@ showPity();
         else r.rec.chainNote="Trúng tỉ lệ Chain nhưng không có Bug con hợp lệ (bỏ qua)";
       }
     }
+    evolve(checkId);
+    collapse();                                                           // phase: after the whole check; scoring effects apply at Overall
     syncSession();
     uiRefresh();updateChaosUI();renderBugLog();
     return{checkId,level:L,nMain,chainRolls,results:res,counts,levelUp:core.level>L};
@@ -4502,9 +4686,12 @@ showPity();
   /* ---------- hiển thị: popup/hiệu ứng nằm ở module CHAOS FX, chỉ ĐỌC log ---------- */
   function updateChaosUI(){
     const el=$("chaosLevelBar");if(!el)return;
-    const show=modeOk();el.style.display=show?"block":"none";
-    const h=show&&window.AyC_ChaosFX?AyC_ChaosFX.levelHTML({level:core.level,exp:core.exp,applied:R.applied}):"";
+    const show=modeOk();
+    if(show&&online()&&!T2.isHost)return;            // Guest: drawn from Host pub only
+    el.style.display=show?"block":"none";
+    const h=show&&window.AyC_ChaosFX?AyC_ChaosFX.levelHTML({level:core.level,exp:core.exp,applied:R.applied,rs:core.realityStability,rlog:core.realityEventHistory}):"";
     if(el._h!==h){el._h=h;el.innerHTML=h}
+    paintEvo(show,show?evoHTML():"");
   }
   function renderBugLog(){
     const btn=$("bugLogBtn"),panel=$("bugLogPanel"),list=$("bugLogList"),cnt=$("bugLogCount"),show=modeOk();
@@ -4513,7 +4700,7 @@ showPity();
     if(panel&&show)panel.style.display="";
     if(online())return;                                   // Online: danh sách vẽ từ pub của Host (paintMsg)
     if(cnt)cnt.textContent=core.log.length?"("+core.log.length+")":"";
-    if(list)list.innerHTML=logHTML(core.log);
+    if(list)list.innerHTML=eventsHTML(core.chaosLog)+logHTML(core.log);
   }
   function online(){try{return !!(typeof T2!=="undefined"&&T2&&T2.active)}catch(e){return false}}
   /* Một bộ vẽ chung cho Offline và Online */
@@ -4521,13 +4708,13 @@ showPity();
     const log=(entries||[]).slice().reverse();
     if(!log.length)return '<div class="mm">Chưa có Bug trong trận này.</div>';
     const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-    const nm=id=>{const b=Core.byId(id);return b?b.name:id};
+    const nm=id=>{const b=Core.byId(id)||FUSIONS.find(x=>x.id===id);return b?b.name:id};
     const tag=h=>Core.TAG_NAME[h.tag]||h.tag;
     const item=h=>{const d={k:[h.id,h.bugId,h.exp].join("|"),id:h.bugId,name:h.name,tag:h.tag,cat:tag(h),chain:!!h.chain,parent:h.parentBugId?nm(h.parentBugId):"",ok:h.ok!==false,players:h.players||"",cards:h.targets||"",detail:h.detail||"",desc:DESCS[h.name]||"",priv:!!h.priv,gain:h.gain|0,order:h.order|0};
       return '<div class="cx-item cx-'+esc(h.tag)+(h.chain?' cx-child':'')+'" data-bug="'+esc(JSON.stringify(d))+'"><b>#'+(h.id|0)+' '+esc(h.name)+'</b> <span class="cx-ok">'+(h.ok===false?'✖ Failed':'✔ Applied')+'</span>'+
       '<small>'+(h.chain?'Chain Bug from '+esc(d.parent)+' #'+(h.parentId|0):'Main Bug')+' · '+esc(tag(h))+' ['+esc(h.tag)+'] · step '+(h.order|0)+' · LV.'+(h.level|0)+' · +'+(h.gain|0)+' EXP</small>'+
       (h.players?'<small>Players: '+esc(h.players)+'</small>':'')+(h.targets?'<small>Target: '+esc(h.targets)+'</small>':'')+
-      '<p>'+esc(h.detail||"Details are revealed after Check Overall")+'</p><button type="button" class="cx-view">View report</button></div>'};
+      '<p class="cx-desc">'+esc(d.desc)+'</p><p>'+esc(h.detail||"Details are revealed after Check Overall")+'</p><button type="button" class="cx-view">View report</button></div>'};
     const ids=new Set(log.map(h=>h.id));
     return log.filter(h=>!h.parentId||!ids.has(h.parentId)).map(h=>'<div class="cx-group">'+item(h)+log.filter(c=>c.parentId===h.id).reverse().map(item).join("")+'</div>').join("");
   }
@@ -4542,7 +4729,7 @@ showPity();
   function planMatch(){SESSION.active=true;resetRound();syncSession();updateChaosUI();renderBugLog()}
   function clearHistory(opts){
     resetRound();
-    if(opts&&opts.endSession){Core.resetSession(core);SESSION.active=false;syncSession()}   // MỚI reset EXP + Level
+    if(opts&&opts.endSession){Core.resetSession(core);ovSeen=null;SESSION.active=false;syncSession()}   // MỚI reset EXP + Level
     else{SESSION.active=true;syncSession()}                                                  // Continue: GIỮ EXP + Level
     updateChaosUI();renderBugLog();
   }
@@ -4551,7 +4738,7 @@ showPity();
     return typeof phase==="string"&&(phase==="ready_check"||phase==="result"||phase==="cmp");
   }
   function tryAfterRoll(curRef,checkId){
-    if(!modeOk()||!curRef||matchEnded())return;
+    if(ovLock||!modeOk()||!curRef||matchEnded())return;
     const id=checkId?String(checkId):"o"+R.n+":"+(++R.chk);
     if(!Core.beginCheck(core,id))return;                                  // cùng 1 Random action chỉ được kiểm tra 1 lần
     if(!Core.Events.enqueue(core,{id:"check:"+id,kind:"check",system:"bug",replay:"drop",payload:{checkId:id}}).ok)return;   // Event Manager: ID sự kiện = "check:"+checkId
@@ -4561,12 +4748,12 @@ showPity();
     if(online())run();                  // Online: chạy ngay để Bug nằm cùng bản hostbak với lượt quay (đổi Host không mất check)
     else timers.push(setTimeout(run,250));
   }
-  const isBusy=()=>pendingChecks>0||presenting||queue.length>0;
+  const isBusy=()=>Date.now()<ovUntil||pendingChecks>0||presenting||queue.length>0;
   function waitForIdle(maxMs){
     maxMs=maxMs||2500;
     return new Promise((resolve,reject)=>{const t0=Date.now();(function poll(){
       if(!modeOk()||!isBusy()){resolve();return}
-      if(Date.now()-t0>maxMs){reject(new Error("waitForIdle timeout: bug check still running"));return}
+      if(Date.now()-t0>Math.max(maxMs,6000)){reject(new Error("waitForIdle timeout: bug check still running"));return}
       timers.push(setTimeout(poll,80))})()});
   }
   /* Bản cũ ép đủ 4 Bug trước Overall. Luật mới: KHÔNG có kiểm tra ngoài Random action ⇒ chỉ chờ idle. */
@@ -4599,14 +4786,115 @@ showPity();
   const neutralMods=()=>({cloneBonus:{A:0,B:0,C:0,D:0},ruleCorruption:false,checksumIgnore:null,criticalCap:false,suddenDeath:false,networkLag:null,slotLock:null});
 
   Core.Events.on("check",ev=>{if(!modeOk()||matchEnded())throw new Error("cancelled");runCheck(ev.payload.checkId)},"bug");
+  /* ===== REALITY COLLAPSE (STEP 4) — effects are round-scoped overlays in R.rules.reality; blankRound() is the cleanup ===== */
+  const RS_LOSS={main:4,chain:6,fusion:12,evolution:8,reality:5},RS_MAX=2;
+  const rsState=v=>v<=0?"COLLAPSE":v<40?"CRITICAL":v<70?"DISTORTION":"STABLE";
+  function drain(kind,key){if(Core.markSeen(core,"rs:"+key))core.realityStability=Math.max(0,Math.min(100,core.realityStability-RS_LOSS[kind]))}
+  const collapses=()=>core.realityEventHistory.filter(h=>h.trigger==="collapse").length;
+  const withCards=()=>activeSides().filter(s=>liveBoard(s).length);
+  const active=id=>(R.rules.reality||[]).find(e=>e.id===id);
+  const freeRule=()=>!R.rules.override&&!R.rules.metric;
+  /* plan() returns frozen JSON inputs, or null when not eligible. Ties: see each description. */
+  const EV4=(id,name,weight,group,desc,plan)=>({id,name,weight,group,desc,plan,duration:"current round's Overall",cleanup:"round reset"});
+  const REALITY=[
+    EV4("dimensional_shift","Dimensional Shift",3,"pos","Two cards of one player swap slots. Normal tie rules.",()=>{const sd=withCards().filter(s=>liveBoard(s).length>1);if(!sd.length)return null;
+      const side=pick(sd),[a,b]=shuffle(liveBoard(side));return{side,i:a.i,j:b.i}}),
+    EV4("time_fracture","Time Fracture",2,"cmp","One slot is won by the higher 5-stat card total. Equal totals: no slot winner.",()=>withCards().length>1?{k:rint(0,4)}:null),
+    EV4("stat_inversion","Stat Inversion",2,"slot","Two stat categories trade roles when scoring. Card stats are unchanged.",()=>{if(!withCards().length)return null;const[a,b]=shuffle([0,1,2,3,4]);return{a,b}}),
+    EV4("false_reality","False Reality",2,"bonus","Announced now: at Overall each player's lowest filled slot gets +20 (equal lows: first slot only).",()=>withCards().length?{n:20}:null),
+    EV4("parallel_world","Parallel World",2,"echo","An echo of one card adds 50% of its slot value to its owner's total. It wins no slots.",()=>{const c=cards({cur:false});if(!c.length)return null;const t=pick(c);return{cid:t.cid,side:t.side,name:t.c.n}}),
+    EV4("lawless_zone","Lawless Zone",2,"win","Most slots won decides, then total, then draw. A Bug win-rule override takes priority.",()=>freeRule()&&withCards().length>1?{}:null),
+    EV4("dimensional_erasure","Dimensional Erasure",2,"slot","One slot scores 0 for everyone. Cards are kept.",()=>withCards().length?{k:rint(0,4)}:null),
+    EV4("final_paradox","Final Paradox",1,"win","Winning 3+ slots wins outright (only one player can). Otherwise normal rules. A Bug win-rule override takes priority.",()=>freeRule()&&withCards().length>1?{}:null)
+  ];
+  function eventDetail(id,p){return id==="dimensional_shift"?sideName(p.side)+": slot "+(p.i+1)+" ⇄ slot "+(p.j+1):id==="stat_inversion"?short(p.a)+" ⇄ "+short(p.b):
+    p.k!=null?"Slot: "+short(p.k):p.name?p.name+" ("+sideName(p.side)+")":""}
+
+  /* ===== CHAOS OVERLOAD (STEP 5) =====
+     Order per check: Fusion/Bugs → Evolution → Reality phase (Overload OR normal Collapse). Nothing here feeds back into EXP, Evolution or Stability drain. */
+  const OV_CHANCE=.10;let ovLock=false,ovUntil=0,ovSeen=null,ovTimer=0;
+  function note(type,name,targets,change,ok){core.chaosLog.push({type,name,targets:targets||"—",change:change||"",ok:ok!==false,round:R.n});if(core.chaosLog.length>80)core.chaosLog.shift()}
+  function eventsHTML(list){const e=t=>String(t).replace(/[&<>"]/g,m=>"&#"+m.charCodeAt(0)+";");
+    return (list||[]).slice().reverse().map(x=>'<div class="cx-item"><b>'+e(x.type+": "+x.name)+'</b> <span>'+(x.ok?"✔ Completed":"✖ Failed")+'</span><small>Round '+(x.round|0)+' · Targets: '+e(x.targets)+'</small><p>'+e(x.change)+'</p></div>').join("")}
+  const eligible=()=>core.level>=5&&core.fusionHistory.length>0&&core.evolvedBugs.some(e=>e.stage>=2)&&core.realityStability<=0&&!core.overloadTriggered;
+  const sidesText=l=>l.map(sideName).join(", ");
+  const ANOMALIES=[
+    {id:"world_broken",name:"THE WORLD IS BROKEN",plan:()=>withCards().length>1?{}:null,targets:()=>sidesText(withCards()),
+      text:()=>"Until this round ends, the highest BALANCE SCORE wins: total − (highest slot − lowest filled slot). Ties: total, then slots won, then draw. Other win rules are suspended."},
+    {id:"everything_changed",name:"EVERYTHING HAS CHANGED",plan:()=>{const cids=[];withCards().forEach(sd=>{const l=cards({cur:false}).filter(x=>x.side===sd).sort((a,b)=>total(b)-total(a));
+        new Set([l[0],l[l.length-1]]).forEach(x=>{if(x)cids.push(x.cid)})});return cids.length?{cids}:null},
+      targets:p=>p.cids.map(c=>{const t=cardByCid(c);return t?t.c.n+" ("+sideName(t.side)+")":""}).filter(Boolean).join(", "),
+      text:()=>"Each player's strongest and weakest board cards are transformed: for this round's Overall their slot scores the rounded average of the card's 5 stats. Card data is unchanged."},
+    {id:"final_glitch",name:"THE FINAL GLITCH",plan:()=>withCards().length>1?{k:rint(0,4)}:null,targets:()=>sidesText(withCards()),
+      text:p=>"Glitch Core = "+short(p.k)+". A player who wins that slot AND at least 2 slots in total wins outright. Otherwise the current rules and tie-breaks apply."}
+  ];
+  function announce(rlog){
+    const h=(rlog||[]).find(x=>x.overload),key=h?h.key:"";
+    if(ovSeen===null){ovSeen=key;return}          // first sync after (re)connect: record only, never replay
+    if(key===ovSeen)return;ovSeen=key;if(key)showOverload(h);
+  }
+  function showOverload(h){
+    ovUntil=Date.now()+5000;clearTimeout(ovTimer);
+    const old=$("ovScreen");if(old)old.remove();
+    const d=document.createElement("div");d.id="ovScreen";d.setAttribute("role","alertdialog");d.tabIndex=-1;
+    d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(12,0,24,.95);color:#fff";
+    d.innerHTML='<b style="font-size:28px;color:#ff5d6c">CHAOS OVERLOAD</b><b style="font-size:20px"></b><p style="max-width:520px;line-height:1.6"></p>';
+    d.children[1].textContent=h.name;d.children[2].textContent=h.detail;
+    d.onkeydown=e=>{e.preventDefault();e.stopPropagation()};
+    document.body.appendChild(d);d.focus();ovTimer=setTimeout(()=>d.remove(),5000);
+  }
+  function overload(){
+    if(!eligible())return null;
+    if(rng()>=OV_CHANCE){note("Chaos Overload","10% roll missed","","Normal Reality Collapse runs instead.",false);return null}
+    const ev=Core.Events.open(core,{id:"overload:"+core.eventSeq,kind:"overload",system:"overload",subject:"overload",temp:false,replay:"drop"});
+    if(!ev.ok)return null;
+    ovLock=true;const snap=takeSnap();
+    try{
+      core.pendingEvents.map(e=>e.id).forEach(id=>Core.Events.fail(core,id,"cancelled_by_overload"));
+      const pool=ANOMALIES.map(a=>({a,p:a.plan()})).filter(x=>x.p);
+      if(!pool.length)throw new Error("no valid anomaly");
+      const {a,p}=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];
+      const why="Fusions: "+core.fusionHistory.map(h=>h.fusionId+" ["+h.tier+"]").join(", ")+" · Stage 2: "+core.evolvedBugs.filter(e=>e.stage>=2).map(e=>Core.byId(e.id).name).join(", ");
+      const tg=a.targets(p),text=a.text(p),key="ov"+Date.now()+"-"+ev.id;
+      R.rules.anomaly=Object.assign({id:a.id},p);
+      core.overloadTriggered=true;core.realityStability=50;
+      core.realityEventHistory.push({id:a.id,trigger:"collapse",overload:true,key,round:R.n,name:a.name,detail:text});
+      Core.Events.close(core,ev.id,true);
+      note("Chaos Overload","Triggered",tg,why);note("Anomaly Event",a.name,tg,text);
+      ovSeen=key;showOverload({name:a.name,detail:text});
+      return a.id;
+    }catch(e){restoreSnap(snap);Core.Events.close(core,ev.id,false,e.message);note("Chaos Overload","Aborted","",e.message,false);return null}
+    finally{ovLock=false}
+  }
+  function collapse(){
+    if(core.realityStability>0||collapses()>=RS_MAX)return null;
+    const n=collapses()+1,ev=Core.Events.open(core,{id:"reality:"+n+":"+core.eventSeq,kind:"reality",system:"reality",subject:"collapse",temp:false,replay:"drop"});
+    if(!ev.ok)return null;
+    if(eligible()){const o=overload();if(o){Core.Events.close(core,ev.id,true);return o}}
+    const used=new Set(core.realityEventHistory.map(h=>h.id)),groups=new Set((R.rules.reality||[]).map(e=>e.group));
+    let pool=REALITY.filter(e=>!used.has(e.id)&&!groups.has(e.group)).map(e=>({e,p:e.plan()})).filter(x=>x.p),hit=null;
+    if(pool.length){let r=rng()*pool.reduce((a,x)=>a+x.e.weight,0);hit=pool.find(x=>(r-=x.e.weight)<0)||pool[pool.length-1]}
+    const id=hit?hit.e.id:"safe_fallback",p=hit?hit.p:{};
+    if(hit){(R.rules.reality=R.rules.reality||[]).push(Object.assign({id,group:hit.e.group},p));
+      if(id==="dimensional_shift"){const l=boardMap()[p.side],t=l[p.i];l[p.i]=l[p.j];l[p.j]=t}}
+    Core.Events.close(core,ev.id,true);
+    core.realityEventHistory.push({id,trigger:"collapse",round:R.n,name:hit?hit.e.name:"Safe Fallback",detail:hit?(eventDetail(id,p)+" — "+hit.e.desc):"No eligible event; nothing changed."});
+    note("Reality Collapse",hit?hit.e.name:"Safe Fallback",p.side?sideName(p.side):"All players",hit?eventDetail(id,p)+" — "+hit.e.desc:"Nothing changed.");
+    drain("reality",ev.id);core.realityStability=50;
+    return id;
+  }
   window.AyC_Bugs={
+    eventsHTML,announce,overload:{eligible,run:overload,registry:ANOMALIES},
+    reality:{registry:REALITY,collapse,drain,state:rsState},
+    evo:{registry:EVO,award,evolve,stageOf,weights:tierWeights,run:runBug,html:evoHTML},
+    fusion:{registry:FUSIONS,of:fusionOf,run:runFusion,check:runCheck,tier:rollTier,setRng:f=>{rng=f}},
     chaosCore:{state:()=>core,view:()=>Core.view(core),events:Core.Events,process:()=>Core.Events.process(core,{authority:true}),registerModule:Core.registerModule,modules:Core.modules},
     tryAfterRoll,planMatchBugs:planMatch,ensureMinBugsBeforeCompare,waitForIdle,clearHistory,exportState,importState,
-    renderLog:renderBugLog,logHTML,evaluate,
+    renderLog:renderBugLog,logHTML,evaluate,paintEvo:d=>paintEvo(true,evoHTML(d)),
     getLog:()=>core.log.map(h=>Object.assign({},h,{sides:(h.sides||[]).slice()})),
     getHistory:()=>core.log.map(h=>({name:h.name,detail:h.detail,tag:h.tag,chain:h.chain,level:h.level,exp:h.exp})),
     getScoreMods:neutralMods,                                             // tổng điểm giờ lấy từ evaluate(); giữ để code cũ không vỡ
-    getChaos:()=>({level:core.level,name:Core.levelName(core.level),exp:core.exp,next:Core.nextThreshold(core.level),applied:R.applied,planned:0,session:core.level,batchApplied:0,checks:core.checks}),
+    getChaos:()=>({rs:core.realityStability,rlog:core.realityEventHistory.slice(-3),ev:core.chaosLog.slice(-20),level:core.level,name:Core.levelName(core.level),exp:core.exp,next:Core.nextThreshold(core.level),applied:R.applied,planned:0,evo:evoData(),session:core.level,batchApplied:0,checks:core.checks}),
     names:Core.registry.map(b=>b.name),
     isBusy,consumeNetworkLag:()=>0,isSlotLocked:()=>false,
     markNewMatch:()=>{newMatchFlag=true},consumeNewMatch:()=>{const v=newMatchFlag;newMatchFlag=false;return v},
@@ -5495,6 +5783,10 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       }catch(e){b=null}
     }
     if(tok!==this.hTok||!this.active||!this.isHost)return;
+    // New round in the same room: keep Level/EXP/Evolution/Fusion (freshT only resets round state)
+    if(!b&&bakMeta&&bakMeta.r<(O.meta.round||0)&&G.getMode()==="bugs"&&window.AyC_Bugs){
+      try{const st=JSON.parse(bakMeta.j).bugState;if(st&&st.v===2)AyC_Bugs.importState(st)}catch(e){console.warn("chaos carry-over",e)}
+    }
     if(b){
       try{
         this.restoreFrom(b);
@@ -5507,7 +5799,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
         if(tok!==this.hTok||!this.active||!this.isHost)return;this.freshT();
       }
     }else{
-      if(fromBak)toast("Bản sao lưu Host không hợp lệ / khác round / version cũ — bắt đầu ván mới an toàn.");
+      if(fromBak&&bakMeta&&bakMeta.r===(O.meta.round||0))toast("Bản sao lưu Host không hợp lệ / khác round / version cũ — bắt đầu ván mới an toàn.");
       try{await ref(R()+"/game").update({pub:null,priv:null,result:null,hostbak:null,state:null,widgets:null,events:null})}catch(e){}
       if(tok!==this.hTok||!this.active||!this.isHost)return;this.freshT();
     }
@@ -5529,7 +5821,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     this.syncPlayers()},
   restoreFrom(b){
     if(!b||typeof b.g!=="number"||!b.p||typeof b.p!=="object")throw new Error("hostbak invalid structure");
-    const t={g:b.g|0,ph:b.ph==="result"?"result":"draw",seq:b.seq|0,pool:(b.pool||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean),p:b.p||{},res:b.res||null,bugLog:b.bugLog||[],chaos:b.chaos||{level:1,applied:0},_comparing:false,done:(b.done&&typeof b.done==="object"&&!Array.isArray(b.done))?b.done:{},rl:AyC_RealLife.norm(b.rl)};
+    const t={g:b.g|0,ph:b.ph==="result"?"result":"draw",seq:b.seq|0,pool:(b.pool||[]).map(n=>C.find(c=>c.n===n)).filter(Boolean),p:b.p||{},res:b.res||null,bugLog:b.bugLog||[],chaos:b.chaos||{level:1,applied:0},_comparing:false,done:(b.done&&typeof b.done==="object"&&!Array.isArray(b.done))?b.done:{},rl:AyC_RealLife.norm(b.rl),chq:Array.isArray(b.chq)?b.chq.filter(x=>typeof x==="string").slice(0,16):[]};
     this.iLegacy=(b.done===undefined);                // bản sao lưu cũ không có sổ ack
     Object.values(t.p).forEach(p=>{p.S=Array.from({length:5},(_,i)=>(p.S&&p.S[i])||null);p.rolled=p.rolled||[];p.cur=p.cur||null;p.upg=p.upg||null});
     if(!t.rl.hist.length){const rsv=new Set();Object.values(t.p).forEach(q=>{if(q&&q.rl&&Array.isArray(q.rl.o))q.rl.o.forEach(x=>rsv.add(x.n))});t.rl.hist=C.filter(c=>!t.pool.includes(c)&&!rsv.has(c.n)).map(c=>c.n)}   // hostbak cũ chưa có lịch sử: dựng lại = thẻ không còn trong kho (trừ thẻ xem trước đang giữ chỗ)
@@ -5605,8 +5897,26 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     }
     this.commit();return null;
   },
+  chaosBlock(){const t=this.T;if(!t)return"";
+    if(this.rlWaiting().length)return"Chờ mọi người đặt thẻ: "+this.rlWaiting().join(", ");
+    if(this.bugRunning||(t.chq||[]).length)return"Đang xử lý Bug…";return""},
+  hostRollChaos(uid){
+    const t=this.T;if(!t||t.ph!=="draw"||t._comparing)return"Chưa thể quay lúc này.";
+    if(!this.isHost||uid!==O.uid)return"Chaos: chỉ Host được Random.";
+    if(!this.bugRunning&&(t.chq||[]).length){this.bugQ=t.chq.map(id=>({uid,id}));this._drainBugQ()}
+    const w=this.chaosBlock();if(w)return w;
+    const ids=Object.keys(t.p).sort((a,b)=>t.p[a].k-t.p[b].k);
+    if(ids.length<2)return"Cần ít nhất 2 người chơi.";
+    if(ids.some(id=>t.p[id].S.filter(Boolean).length>=5))return"Mọi người đã đủ 5 thẻ.";
+    if(t.pool.length<ids.length)return"Hết nhân vật để rút.";
+    const pool=t.pool.slice(),got=[];
+    for(const id of ids){const ch=G.pickChar(t.pool,G.pickTier(SIDES2[t.p[id].k]||"A"));if(!ch){t.pool=pool;return"Hết nhân vật để rút."}t.pool=t.pool.filter(x=>x!==ch);got.push(ch)}
+    ids.forEach((id,n)=>{const p=t.p[id],c=cloneChar(got[n]);c.id=++t.seq;p.cur=c;p.rolled.push(lite(c));p.upg=null});
+    this.commit();return null;
+  },
   hostRoll(uid){
     if(G.getMode()==="real_life")return this.hostRollRL(uid);
+    if(G.getMode()==="bugs")return this.hostRollChaos(uid);
     const t=this.T;if(!t||t.ph!=="draw")return"Chưa thể quay lúc này.";const p=t.p[uid];if(!p)return"Bạn không ở trong trận.";
     if(p.cur)return"Hãy đặt thẻ vừa rút vào một ô trống.";if(p.S.filter(Boolean).length>=5)return"Bạn đã đủ 5 thẻ.";
     const side=SIDES2[p.k]||"A",tier=G.pickTier(side),ch=G.pickChar(t.pool,tier);
@@ -5618,8 +5928,6 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     else p.upg=null;
     if(G.getMode()==="real_life")this.rlDraw(uid);
     this.commit();
-    // Bugs: Host kích hoạt bug sau khi quay (nguồn thẩm quyền duy nhất)
-    if(G.getMode()==="bugs")this.hostAfterRollBugs(uid,t.g+":"+uid+":"+p.rolled.length);
     return null;
   },
   hostPlace(uid,i){
@@ -5630,6 +5938,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(G.getMode()==="upgrade"&&p.upg&&!p.upg.done)return"Hãy UPGRADE / KEEP thẻ trước khi đặt vào ô.";
     if(p.S[i]&&p.S[i].blackholed)return"Ô này đã bị Black Hole.";
     p.S[i]=p.cur;p.cur=null;p.upg=null;
+    if(G.getMode()==="bugs"&&Object.values(t.p).every(q=>!q.cur))Object.keys(t.p).forEach(id=>this.hostAfterRollBugs(id,t.g+":"+id+":"+t.p[id].rolled.length));
     if(Object.keys(t.p).length>=2&&Object.values(t.p).every(q=>q.S.every(Boolean))){
       if(G.getMode()==="bugs")this.hostBeforeCompareBugs(()=>{this.hostCompare();this.commit()});
       else{this.hostCompare();this.commit()}
@@ -5715,6 +6024,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(!window.AyC_Bugs)return;
     this.bugQ=this.bugQ||[];
     this.bugQ.push({uid,id:chk});
+    if(this.T){this.T.chq=this.T.chq||[];if(!this.T.chq.includes(chk))this.T.chq.push(chk)}
     this._drainBugQ();
   },
   _drainBugQ(){
@@ -5727,7 +6037,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       if(this.bugQ&&this.bugQ.length)setTimeout(()=>this._drainBugQ(),40);
     };
     const finishOk=()=>{
-      try{this.hostPullBugBoard();this._captureBugPub();this.commit()}catch(e){}
+      try{if(this.T.chq)this.T.chq=this.T.chq.filter(x=>x!==chk);this.hostPullBugBoard();this._captureBugPub();this.commit()}catch(e){}
       release();
     };
     // Chờ idle thật. Timeout KHÔNG release / KHÔNG start batch kế — giữ bugRunning, poll lại.
@@ -5746,7 +6056,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     };
     try{
       this.hostSyncBugBoard();
-      if(AyC_Bugs.tryAfterRoll)AyC_Bugs.tryAfterRoll(cur,chk);
+      if(AyC_Bugs.tryAfterRoll)AyC_Bugs.tryAfterRoll(cur||true,chk);
       pollIdle(0);
     }catch(e){
       // Lỗi khởi chạy: trả uid về đầu queue, không mất lượt; dừng an toàn
@@ -6166,7 +6476,7 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     u.result=t.res||null;
     let bugState=null;
     try{if(G.getMode()==="bugs"&&window.AyC_Bugs&&AyC_Bugs.exportState)bugState=AyC_Bugs.exportState()}catch(e){bugState=null}
-    u.hostbak={j:JSON.stringify({g:t.g,ph:t.ph,seq:t.seq,pool:t.pool.map(c=>c.n),p:t.p,res:t.res||null,ver:this.ver,pity:G.getPity(),bugLog:t.bugLog||[],chaos:t.chaos||null,bugState:bugState,done:t.done||{},rl:t.rl||null},repl),v:this.ver,r:O.meta.round||0};
+    u.hostbak={j:JSON.stringify({g:t.g,ph:t.ph,seq:t.seq,pool:t.pool.map(c=>c.n),p:t.p,res:t.res||null,ver:this.ver,pity:G.getPity(),bugLog:t.bugLog||[],chaos:t.chaos||null,bugState:bugState,done:t.done||{},rl:t.rl||null,chq:Array.isArray(t.chq)?t.chq.slice(0,16):[]},repl),v:this.ver,r:O.meta.round||0};
     // pub + priv + result + hostbak(+T.done) đi trong 1 update NGUYÊN TỬ; chỉ khi server xác nhận mới xóa các intent đã ack trong bản ghi này
     const ackKeys=Array.from(this.iAwait),rid=O.rid;
     ref(R()+"/game").update(u).then(()=>{this.wFail=0;this._confirmIntents(ackKeys,rid)}).catch(e=>{console.warn("write",e);this._writeFailed()});
@@ -6226,6 +6536,10 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
       if(m.cur){toast("Hãy đặt thẻ vừa rút vào một ô trống.");return}
       const w=this.rlWaitPub(p);if(w.length){toast("Chưa thể Random — chờ "+w.join(", ")+" chọn ô xong.");return}
       if(Object.values(p.pl||{}).some(q=>(q.k|0)>=5))return;
+      this.lock();const r=this.hostRoll(O.uid);if(r)this.note(r);return;
+    }
+    if(G.getMode()==="bugs"){
+      if(!this.isHost){toast("Chaos: chỉ Host được Random.");return}
       this.lock();const r=this.hostRoll(O.uid);if(r)this.note(r);return;
     }
     if(m.cur){toast("Hãy đặt thẻ vừa rút vào một ô trống.");return}
@@ -6364,9 +6678,9 @@ const T2={active:false,isHost:false,GL:[],T:null,pub:null,res:null,mine:{S:[null
     if(md==="bugs"&&p&&Array.isArray(p.bugLog)){
       try{
         const list=$("bugLogList"),cnt=$("bugLogCount");
-        if(list){const h2=AyC_Bugs.logHTML(p.bugLog);if(list._h!==h2){list._h=h2;list.innerHTML=h2}}
+        if(list){const h2=AyC_Bugs.eventsHTML(p.chaos&&p.chaos.ev)+AyC_Bugs.logHTML(p.bugLog);if(list._h!==h2){list._h=h2;list.innerHTML=h2}}
         if(cnt)cnt.textContent=String(p.bugLog.length);
-        const bar=$("chaosLevelBar");if(bar&&p.chaos){bar.style.display="block";const h=AyC_ChaosFX.levelHTML(p.chaos);if(bar._h!==h){bar._h=h;bar.innerHTML=h}}
+        const bar=$("chaosLevelBar");if(p.chaos)AyC_Bugs.announce(p.chaos.rlog);if(p.chaos&&p.chaos.evo)AyC_Bugs.paintEvo(p.chaos.evo);if(bar&&p.chaos){bar.style.display="block";const h=AyC_ChaosFX.levelHTML(p.chaos);if(bar._h!==h){bar._h=h;bar.innerHTML=h}}
       }catch(e){}
     }
     // Upgrade panel — cùng khung/nút/banner với Offline (#upgWrap); chỉ hiển thị thẻ CỦA MÌNH
@@ -8070,5 +8384,173 @@ if(sel){const free=sel.onclick,orig=sel.onchange;sel.onchange=function(){
   ov.hidden=false;document.body.style.overflow="hidden";setup()}}
 })();
 </script>
+<style id="s6css">
+#chaosEvo{display:none!important}
+.MUTATION{--c:#22c55e}.RULE{--c:#eab308}.BOARD{--c:#a855f7}.SYSTEM{--c:#ef4444}
+.cx-item.cx-MUTATION,.cx-item.cx-RULE,.cx-item.cx-BOARD,.cx-item.cx-SYSTEM{border-left:4px solid var(--c)}
+.cx-MUTATION{--c:#22c55e}.cx-RULE{--c:#eab308}.cx-BOARD{--c:#a855f7}.cx-SYSTEM{--c:#ef4444}
+#s6d{max-width:760px;margin:8px auto;background:#14101f;color:#eee;border:1px solid #4a3b6b;border-radius:10px;font-size:12px;line-height:1.5;text-align:left}
+#s6d summary{padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}
+#s6d .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0 12px 12px}
+#s6d h4{margin:0 0 3px;font-size:13px}#s6d meter{width:100%;height:10px}
+#s6d .r{border-left:3px solid var(--c,#776);padding-left:6px;margin:2px 0}
+#s6q{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:9999;width:min(340px,90vw)}
+.s6c{position:relative;background:#171226;color:#fff;border:2px solid var(--c,#ef4444);border-radius:12px;padding:12px;text-align:center;box-shadow:0 0 18px -4px var(--c,#ef4444);overflow:hidden}
+.s6c b{display:block;font-size:18px;color:var(--c)}.s6c p{margin:6px 0 0;font-size:13px;line-height:1.5;max-height:30vh;overflow:auto}
+.s6c button{margin-top:8px;padding:4px 16px;cursor:pointer}
+.s6p{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:8px}
+.s6p span{border:1px solid var(--c);border-radius:99px;padding:2px 8px;animation:s6in .4s both}
+.s6m{position:relative;height:36px}.s6m i{position:absolute;top:14px;width:7px;height:7px;border-radius:50%;background:var(--c);opacity:0;animation:s6go .8s .4s ease-in calc(1) both}
+.s6m i:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--c)}
+.s6late{animation:s6in .4s 1.2s both}.s6later{animation:s6in .4s 1.7s both}
+.Unstable{border-style:dashed}.Perfect{border:5px double var(--c)}.Anomaly{box-shadow:0 0 0 3px #171226,0 0 0 5px var(--c),0 0 30px var(--c)}
+.s6morph{display:inline-block;animation:s6turn .9s .5s both}.st2{border:5px double var(--c);border-radius:4px 22px}
+.s6done{height:3px;background:var(--c,#ef4444);transform-origin:left;animation:s6bar linear both;margin-top:8px}
+.s6hit{position:relative;outline:2px solid var(--c)!important;box-shadow:0 0 14px var(--c)!important}
+.s6hit:after{content:"";position:absolute;inset:-4px;border:2px dashed var(--c);border-radius:8px;pointer-events:none;animation:s6warp 1.1s 2}
+#ovScreen .s6chain{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px}
+#ovScreen .s6chain span{border:1px solid var(--c);border-radius:99px;padding:3px 10px;font-size:12px;animation:s6in .4s both}
+#ovScreen>b:nth-of-type(2){padding:14px 22px;border:2px solid #ef4444;border-radius:50%/40%;box-shadow:0 0 30px #a855f7,inset 0 0 20px #ef4444;animation:s6in .7s 1.5s both}
+#ovScreen>p{animation:s6in .5s 2s both}#ovScreen{overflow:auto;justify-content:safe center!important}
+@keyframes s6in{from{opacity:0;transform:translateY(8px) scale(.9)}}
+@keyframes s6go{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(var(--x))}}
+@keyframes s6turn{50%{transform:rotateY(90deg)}}
+@keyframes s6bar{from{transform:scaleX(0)}}
+@keyframes s6warp{50%{transform:skew(4deg,-2deg) scale(1.04);border-radius:40% 8px}}
+@media(prefers-reduced-motion:reduce){.s6c *,.s6hit:after,#ovScreen *{animation:none!important}.s6m{display:none}}
+.fz{display:none!important}
+</style>
+<script>
+/* STEP 6: display-only layer. Reads Chaos state/log; never writes gameplay state. */
+(()=>{
+const B=window.AyC_Bugs,FX=window.AyC_ChaosFX,C=window.AyC_ChaosCore,bar=document.getElementById("chaosLevelBar");
+if(!B||!FX||!bar)return;
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,m=>"&#"+m.charCodeAt(0)+";");
+const bug=n=>C.registry.find(b=>b.name===n),TAGS=["MUTATION","RULE","BOARD","SYSTEM"];
+const d=document.createElement("details");d.id="s6d";d.open=innerWidth>700;d.innerHTML='<summary></summary><div class="g"></div>';bar.after(d);
+const q=document.createElement("div");q.id="s6q";q.setAttribute("aria-live","polite");document.body.appendChild(q);
+let seen=null,src="",queue=[],timer=0,rsPrev=null,sawPub=false,last="";
+const online=()=>{try{return !!T2.active}catch(e){return false}};
+function sync(p){
+  let s=null;try{s=B.chaosCore.state()}catch(e){}
+  if(p.ev)sawPub=true;else if(online()&&sawPub&&!(s&&s.checks))return;
+  if(!online())sawPub=false;
+  const full=!!s&&(!p.ev||(p.checks===s.checks&&p.exp===s.exp));
+  const log=(full?s.chaosLog:p.ev)||[],rlog=(full?s.realityEventHistory:p.rlog)||[],rs=full?s.realityStability:p.rs;
+  d.hidden=bar.style.display==="none";
+  dash(full?s:null,p,log,rlog,rs);
+  const now={},fresh=[];
+  log.forEach(x=>{const k=[x.type,x.name,x.round,x.targets,x.change].join("|");now[k]=(now[k]||0)+1;if(seen&&now[k]>(seen[k]||0)&&x.ok)fresh.push(x)});
+  const k=full?"local":"pub";if(k!==src){fresh.length=0;src=k;rsPrev=null}
+  seen=now;
+  fresh.filter(x=>/^(Fusion|Evolution|Reality Collapse)$/.test(x.type)).forEach(x=>queue.push(x));
+  if(rsPrev!==null&&rs<rsPrev&&[70,40].some(t=>rsPrev>=t&&rs<t))queue.push({type:"Warning",name:rs<40?"Reality is critical":"Reality is distorting",targets:"",change:"Stability "+rs+" / 100"});
+  rsPrev=rs;if(queue.length>6)queue.splice(0,queue.length-6);
+  next();
+}
+function dash(s,p,log,rlog,rs){
+  const lv=s?s.level:p.level,exp=s?s.exp:p.exp;let nxt=p.next;try{if(s)nxt=B.getChaos().next}catch(e){}
+  const ov=s?s.overloadTriggered:rlog.some(x=>x.overload);
+  const sec=(t,h)=>'<section><h4>'+t+'</h4>'+h+'</section>';
+  const rows=l=>l.join("")||"None yet";
+  let evo="Full progress is shown on the Host’s screen.",cur=evo,dis=rows(log.filter(x=>x.type==="Fusion"&&x.ok).map(x=>'<div class="r">'+esc(x.name)+'</div>'));
+  if(s){
+    const box=document.createElement("div");box.innerHTML=B.evo.html();
+    evo=[...box.querySelectorAll("div")].map((e,i)=>'<div class="r '+TAGS.find(t=>e.textContent.startsWith(t))+'">'+esc(e.textContent.split(" · ★")[0])+'</div>').join("");
+    cur=rows(s.evolvedBugs.map(e=>'<div class="r '+e.tag+'">'+esc(C.byId(e.id).name)+" · Stage "+e.stage+'</div>'));
+    dis=rows(Object.entries(s.fusionDiscovery).map(([id,v])=>{const f=B.fusion.registry.find(f=>f.id===id);return'<div class="r '+f.category+'">'+esc(f.name)+" ×"+v.count+" ("+esc(Object.keys(v.tiers).join(", "))+')</div>'}));
+    dis+='<div>'+Object.keys(s.fusionDiscovery).length+" / "+B.fusion.registry.length+" discovered</div>";
+  }
+  const need=s?[["Level 5",s.level>=5],["A Fusion",s.fusionHistory.length>0],["A Stage 2 Bug",s.evolvedBugs.some(e=>e.stage>=2)],["Stability 0",rs<=0]].map(n=>(n[1]?"✔ ":"○ ")+n[0]).join("<br>"):"";
+  const h=sec("Chaos Level "+lv,'<meter max="'+(nxt||exp||1)+'" value="'+exp+'"></meter>'+exp+(nxt?" / "+nxt:"")+" EXP")+
+    sec("Reality Stability",'<meter min="0" max="100" low="40" high="70" optimum="100" value="'+rs+'"></meter>'+rs+" / 100 · "+B.reality.state(rs))+
+    sec("Evolution progress",evo)+sec("Evolved Bugs",cur)+sec("Fusion Discovery",dis)+
+    sec("Reality Events",rows(rlog.slice().reverse().map(x=>'<div class="r SYSTEM">Round '+(x.round|0)+": "+esc(x.name)+'</div>')))+
+    sec("Chaos Overload",ov?"Triggered this match":"Not triggered<br>"+need);
+  if(h===last)return;last=h;
+  d.firstChild.textContent="Chaos Engine · Level "+lv+" · Stability "+rs;d.lastChild.innerHTML=h;
+}
+function hit(x,cls){
+  if(!x.targets||x.targets==="—")return;
+  setTimeout(()=>{const t=String(x.targets);let els=[...document.querySelectorAll(".slot")].filter(e=>{const n=e.querySelector(".nm,b,span");return n&&n.textContent.trim().length>2&&t.includes(n.textContent.trim())});
+    if(!els.length)els=[...document.querySelectorAll(".board")].filter(b=>/All players/.test(t)||[...b.classList].some(c=>c.length===1&&new RegExp("(Player|Side) "+c+"\\b").test(t)));
+    els.forEach(e=>{e.classList.add("s6hit",cls);setTimeout(()=>e.classList.remove("s6hit",cls),2400)})},150);
+}
+function next(){
+  if(timer||!queue.length||d.hidden||document.getElementById("ovScreen"))return;
+  const x=queue.shift(),el=document.createElement("div");let cls="SYSTEM",h="",life=4500;
+  if(x.type==="Fusion"){
+    const m=x.name.match(/^(.*) \[(.*)\]$/)||[0,x.name,""],f=B.fusion.registry.find(f=>f.name===m[1]);if(f)cls=f.category;
+    const ps=f?f.parents.map(id=>C.byId(id)):[];
+    h='<div class="s6p">'+ps.map(b=>'<span class="'+b.tag+'">'+esc(b.name)+'</span>').join("")+'</div><div class="s6m">'+Array.from({length:8},(_,i)=>'<i style="left:'+(i%2?92:6)+'%;--x:'+(i%2?-140:140)+'px;margin-top:'+((i>>1)*7-11)+'px;animation-delay:'+(.4+i*.05)+'s"></i>').join("")+'</div><div class="s6late">'+esc(m[2])+' Fusion<b>'+esc(m[1])+'</b></div><p class="s6later">'+esc(x.change)+'</p>';
+    el.className=m[2];life=5000;
+  }else if(x.type==="Evolution"){
+    const b=bug(x.targets),stage=(x.name.match(/★(\d)/)||[])[1];if(b)cls=b.tag;
+    h='<div>'+esc(x.targets)+'</div><b class="s6morph">⬢ '+esc(x.targets)+'</b><div class="s6late">Evolution Stage '+stage+'</div><p class="s6later">'+esc(x.change)+'</p>';
+    if(stage==="2")el.className="st2";
+  }else h=(x.type==="Warning"?"Stability warning":"Reality Event")+'<b>'+esc(x.name)+'</b>'+(x.targets&&x.targets!=="—"?'<div>'+esc(x.targets)+'</div>':"")+'<p class="s6late">'+esc(x.change)+'</p>';
+  el.className+=" s6c "+cls;el.innerHTML=h+'<div class="s6done" style="animation-duration:'+life+'ms"></div><button type="button">Close</button>';
+  const done=()=>{clearTimeout(timer);timer=0;el.remove();next()};
+  el.querySelector("button").onclick=done;q.appendChild(el);timer=setTimeout(done,life);
+  if(x.type!=="Warning")hit(x,cls);
+}
+new MutationObserver(ms=>ms.forEach(m=>{
+  m.addedNodes.forEach(o=>{if(o.id!=="ovScreen")return;
+    clearTimeout(timer);timer=0;q.textContent="";
+    let s=null;try{s=B.chaosCore.state()}catch(e){}
+    const c=document.createElement("div");c.className="s6chain";
+    ((s&&s.chaosLog)||[]).filter(x=>/^(Fusion|Evolution)$/.test(x.type)&&x.ok).slice(-6).forEach((x,i)=>{const e=document.createElement("span"),f=B.fusion.registry.find(f=>x.name.startsWith(f.name)),b=bug(x.targets);
+      e.className=(f?f.category:b?b.tag:"SYSTEM");e.style.animationDelay=(.2+i*.2)+"s";e.textContent=x.type+": "+x.name;c.appendChild(e)});
+    o.children[1].before(c);
+    const bt=document.createElement("button");bt.type="button";bt.textContent="Close";bt.style.cssText="padding:6px 20px;cursor:pointer";bt.onclick=()=>o.remove();
+    const ln=document.createElement("div");ln.className="s6done";ln.style.cssText="width:200px;flex:none;animation-duration:5s";
+    o.append(ln,bt);o.addEventListener("keydown",e=>{if(e.key==="Escape")o.remove()});
+  });
+  m.removedNodes.forEach(o=>{if(o.id==="ovScreen")next()});
+})).observe(document.body,{childList:true});
+new MutationObserver(()=>{d.hidden=bar.style.display==="none";if(d.hidden){queue=[];clearTimeout(timer);timer=0;q.textContent=""}}).observe(bar,{attributes:true,attributeFilter:["style"]});
+const orig=FX.levelHTML;
+FX.levelHTML=p=>{setTimeout(()=>sync(p),0);return orig(p)};
+d.hidden=bar.style.display==="none";
+})();
+</script>
+<style id="chaos-polish">
+.cx-item{--c:#8892a6;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,#12131c),#12131c 60%);color:#e9ebf5;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.45}
+.cx-item b{color:var(--c)}.cx-item small{display:block;opacity:.75}.cx-item p{margin:6px 0}
+.cx-MUTATION{--c:#3ddc84}.cx-RULE{--c:#f5c542}.cx-BOARD{--c:#a879ff}.cx-SYSTEM{--c:#ff5266}
+.cx-child{margin-left:16px}.cx-view{background:transparent;border:1px solid var(--c);color:var(--c);border-radius:8px;padding:5px 10px}
+@keyframes bugGlitch{from,to{transform:none;filter:none}}
+@keyframes eoShake{from,to{translate:none}}
+</style>
+<script>setInterval(()=>{const b=document.getElementById("go");if(!b)return;let w="";
+try{if(T2.active&&G.getMode()==="bugs")w=!T2.isHost?"Chỉ Host được Random":T2.chaosBlock()}catch(e){}
+if(w){b.disabled=true;b.dataset.cw="1";b.title=w;if(n.textContent!==w)n.textContent=w;b.after(n)}else{if(b.dataset.cw){b.disabled=false;delete b.dataset.cw;b.title=""}n.remove()}},300);
+const n=Object.assign(document.createElement("small"),{style:"display:block;opacity:.8"});</script>
+<style id="chaos-ui-v2">
+#chaosLevelBar .cx-lv,#chaosLevelBar .rs,#cxPop,#cxToast,#s6d,.s6c,.fz,#bugLogPanel{font-family:system-ui,sans-serif;color:#eef;background:radial-gradient(120% 90% at 0 0,#2a1748,transparent 60%),#0f0d1a!important;border-radius:4px 18px!important}
+#chaosLevelBar{max-width:760px;margin:8px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+#chaosLevelBar>*{margin:0!important;border:1px solid #4a3b6b;padding:12px!important}
+.cx-lv b{display:block;text-transform:uppercase;letter-spacing:.08em}
+.cx-bar{height:10px!important;transform:skewX(-20deg)}
+#bugLogPanel{max-width:760px;margin:8px auto!important;border:1px solid #4a3b6b;padding:10px 12px;text-align:left}
+#bugLogList{max-height:360px!important}
+.cx-item b{font-size:15px;text-transform:uppercase}.cx-desc{font-size:12px;opacity:.8}
+.cx-badge{border-radius:2px 8px!important;background:color-mix(in srgb,var(--c) 16%,transparent)}
+#cxPop{box-shadow:0 0 0 1px var(--c),0 12px 36px #000b!important}
+.cx-body h3{text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--c);padding-bottom:6px}
+.cx-body p{color:#d6d8ea!important}.cx-fx{border-left:3px solid var(--c)}
+#s6d{border:1px solid #4a3b6b}#s6d h4{color:#c9a8ff;text-transform:uppercase}
+.fz{border-style:double!important;border-width:5px!important}
+#s6q .st2{border:3px double var(--c)}
+#ovScreen{inset:auto!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:80dvh;border:2px solid #ff5266;border-radius:4px 28px;box-shadow:0 0 36px #a855f7;background:repeating-linear-gradient(45deg,#ff526612 0 8px,transparent 8px 20px),#120820!important}
+.s6hit:after{display:flex;justify-content:flex-end;align-items:flex-start;font:900 20px system-ui;color:var(--c);animation:cxAura 1.2s 2!important}
+.s6hit.MUTATION:after{content:"✚";background:radial-gradient(circle at 50% 100%,#3ddc8477,transparent 70%)}
+.s6hit.RULE:after{content:"⚖";border-style:double;border-width:5px}
+.s6hit.BOARD:after{content:"◈";border-radius:45%;box-shadow:inset 0 0 22px #a855f7}
+.s6hit.SYSTEM:after{content:"⚠ ERR";font-size:11px;background:repeating-linear-gradient(0deg,#ef444433 0 2px,transparent 2px 7px)}
+@keyframes cxAura{from{opacity:.2;clip-path:inset(100% -8px -8px)}50%,to{opacity:1;clip-path:inset(-8px)}}
+@keyframes s6warp{from,to{transform:none}}
+@media(prefers-reduced-motion:reduce){.s6hit:after{animation:none!important}}
+</style>
 </body>
 </html>
