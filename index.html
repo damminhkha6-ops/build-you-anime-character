@@ -22072,7 +22072,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
             ".validate": "newData.isString() && newData.val().length <= 200 && (newData.val() === data.val() || !data.exists() || (root.child('gaPvp/'+$c+'/status').val() === 'lobby' && newData.parent().child('ready').val() === false))"
           },
           "ready": {
-            ".validate": "newData.isBoolean() && (newData.val() === data.val() || (root.child('gaPvp/'+$c+'/status').val() === 'lobby' && (newData.val() === false || newData.parent().child('team').val().matches(/^[^,]+,[^,]+,[^,]+,[^,]+$/))))"
+            ".validate": "newData.isBoolean() && (newData.val() === data.val() || (!data.exists() && newData.val() === false) || (root.child('gaPvp/'+$c+'/status').val() === 'lobby' && (newData.val() === false || newData.parent().child('team').val().matches(/^[^,]+,[^,]+,[^,]+,[^,]+$/))))"
           },
           "online": {
             ".validate": "newData.isBoolean()"
@@ -22143,10 +22143,16 @@ Add this block inside "rules" in Firebase, beside "rooms":
   function mine(name) { return { uid: uid, name: name, team: picks.join(","), ready: false, online: true }; }
   function name() { var i = box.querySelector("input"); var v = (i && i.value.replace(/[<>&"'`]/g, "").trim().slice(0, 16)) || "Player"; try { W.localStorage.setItem("ayc_online_name", v); } catch (e) {} return v; }
   function create() {
-    var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = "", nm = name(); for (var i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
-    busy = true;
-    db.ref("gaPvp/" + c).transaction(function (cur) { return cur ? undefined : { host: uid, status: "lobby", updated: TS(), players: { p0: mine(nm) } }; }, undefined, false)
-      .then(function (r) { busy = false; if (r.committed) watch(c); else create(); }).catch(fail);
+    if (busy) return;
+    var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", nm = name(), left = 5;
+    busy = true; note = ""; draw();
+    (function attempt() {
+      var c = ""; for (var i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+      function retry(e) { if (--left > 0) attempt(); else fail(e || "could not reserve a room code"); }
+      db.ref("gaPvp/" + c).transaction(function (cur) { return cur ? undefined : { host: uid, status: "lobby", updated: TS(), players: { p0: mine(nm) } }; }, undefined, false)
+        .then(function (r) { if (!r.committed) return retry(); busy = false; watch(c); }, function (e) { if (/permission_denied/i.test(e && (e.code || e.message))) retry(e); else fail(e); })
+        .catch(fail);
+    })();
   }
   function join(c) {
     var nm = name(); c = c.toUpperCase().trim(); if (!/^[A-HJ-NP-Z2-9]{6}$/.test(c)) return fail("invalid room code");
