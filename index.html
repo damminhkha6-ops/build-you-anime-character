@@ -18256,6 +18256,8 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
 /* Jing Yuan: layered thunder scenes (one SVG node each) */
 #gaBattle .kf-shock{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 10px #9b4dff99}
 #gaBattle .kf-shock canvas{width:100%;height:100%;display:block}
+#gaBattle .av-aura{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+#gaBattle .av-aura canvas{width:100%;height:100%;display:block}
 #gaBattle .fxe.fx-jh{width:100%;height:100%;animation:none;pointer-events:none}
 #gaBattle .fx-jh svg{width:100%;height:100%;display:block;overflow:hidden}
 #gaBattle .fx-jh .jh-dash{stroke-dasharray:1 1}
@@ -19558,9 +19560,12 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   function kfTick(now) {
     KF.list = KF.list.filter(function (s) {
       if (!s.cv.isConnected) return false;
-      var t = (now - s.t0) / s.k;
+      var t = Math.max(0, (now - s.t0) / s.k);
       if (t > s.dur) return false;
-      if (now - s.last >= s.gap) { s.last = now; s.draw(t); }
+      if (now - s.last >= s.gap) {
+        s.last = now;
+        try { s.draw(t); } catch (e) { warn(e); if (s.fail) { try { s.fail(); } catch (x) { warn(x); } } return false; }
+      }
       return true;
     });
     KF.raf = KF.list.length ? root.requestAnimationFrame(kfTick) : 0;
@@ -19797,6 +19802,272 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   Profiles.register("genshin.furina", { label: "Furina", colors: { main: "#4fa8ff", sub: "#a8e6ff", core: "#eefaff", dark: "#03142b" } });
   Profiles.register("wuwa.changli", { label: "Changli", colors: { main: "#ff7a45", sub: "#ffc04d", core: "#fff0e0", dark: "#260a02" } });
 
+  /* ===== Aventurine VFX: procedural casino canvas (presentation only; shares the kfRun rAF loop) ===== */
+  var AV = { G: "#f0c24b", H: "#fff3c4", D: "#8a5a0c", E: "#35e0a1", T: "#48d8ff", P: "#9b5cff", B: "#3f7bff" };
+  var AVGEM = [AV.E, AV.T, AV.P, AV.B];
+  function avPen(g) {
+    function path(p, fill, stroke, w) { g.beginPath(); p.forEach(function (q, i) { g[i ? "lineTo" : "moveTo"](q[0], q[1]); }); if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w || 1; g.stroke(); } }
+    function circ(x, y, r, fill, stroke, w, sy) { if (r <= 0) return; g.beginPath(); g.ellipse(x, y, r, r * (sy || 1), 0, 0, 6.283); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w || 1; g.stroke(); } }
+    function al(v) { g.globalAlpha = kfClamp(v); }
+    function glow(x, y, r, c, a) { if (a <= 0 || r <= 0) return; var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); al(a); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    function poly(x, y, r, n, rot, sy) { var p = [], i; for (i = 0; i <= n; i++) { var a = rot + i * 6.283 / n; p.push([x + Math.cos(a) * r, y + Math.sin(a) * r * (sy || 1)]); } return p; }
+    /* poker chip flipping on its own axis: thickness, edge stripes, inlay */
+    function chip(x, y, r, spin, a, c) {
+      if (a <= 0) return; al(a); var k = Math.cos(spin), w = Math.max(0.12, Math.abs(k));
+      g.save(); g.translate(x, y); g.rotate(Math.sin(spin * 0.37) * 0.35); g.scale(w, 1);
+      circ(r * 0.22, 0, r, AV.D); circ(0, 0, r, k > 0 ? (c || AV.G) : "#168a66", AV.H, 1);
+      for (var i = 0; i < 6; i++) { g.beginPath(); g.arc(0, 0, r * 0.83, i * 1.047, i * 1.047 + 0.42); g.strokeStyle = "#fff"; g.lineWidth = r * 0.26; g.stroke(); }
+      circ(0, 0, r * 0.52, "#10241f", AV.H, 1); path(poly(0, 0, r * 0.36, 4, spin * 0.5), AV.G); g.restore();
+    }
+    /* true 3D die: rotated cube, back faces culled, pips follow each face */
+    var FACES = [[[0,0,1],[1,0,0],[0,1,0],1], [[0,0,-1],[-1,0,0],[0,1,0],6], [[1,0,0],[0,0,-1],[0,1,0],3], [[-1,0,0],[0,0,1],[0,1,0],4], [[0,1,0],[1,0,0],[0,0,-1],5], [[0,-1,0],[1,0,0],[0,0,1],2]];
+    var PIPS = { 1: [[0,0]], 2: [[-1,-1],[1,1]], 3: [[-1,-1],[0,0],[1,1]], 4: [[-1,-1],[1,-1],[-1,1],[1,1]], 5: [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6: [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
+    function die(x, y, s, rx, ry, a) {
+      if (a <= 0 || s <= 0) return; var cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
+      function R(v) { var y1 = v[1] * cx - v[2] * sx, z1 = v[1] * sx + v[2] * cx; return [v[0] * cy + z1 * sy, y1, z1 * cy - v[0] * sy]; }
+      glow(x, y, s * 2.4, "rgba(255,200,70,.75)", a * 0.6); al(a);
+      FACES.forEach(function (f) {
+        var n = R(f[0]); if (n[2] <= 0.02) return; var u = R(f[1]), v = R(f[2]);
+        function pt(i, j) { return [x + (n[0] + u[0] * i + v[0] * j) * s, y + (n[1] + u[1] * i + v[1] * j) * s]; }
+        path([pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1)], "hsl(43,88%," + Math.round(34 + n[2] * 34) + "%)", AV.H, 1.2);
+        PIPS[f[3]].forEach(function (q) { var o = [], i; for (i = 0; i < 8; i++) o.push(pt(q[0] * 0.52 + Math.cos(i * 0.785) * 0.17, q[1] * 0.52 + Math.sin(i * 0.785) * 0.17)); path(o, "#0d3b2c"); });
+      });
+    }
+    function gem(x, y, r, rot, c, a, lit) {
+      if (a <= 0 || r <= 0) return; var k = 0.55 + 0.45 * Math.abs(Math.cos(rot)), top = [x, y - r * 1.35], bot = [x, y + r * 1.35], m = [x + Math.sin(rot) * r * 0.45, y], L = [x - r * k, y], Rt = [x + r * k, y];
+      glow(x, y, r * 2.6, c, a * (lit == null ? 0.45 : lit)); al(a);
+      [[top, L, m, 0.95], [top, m, Rt, 0.65], [L, bot, m, 0.55], [m, bot, Rt, 0.8]].forEach(function (f) { al(a * f[3]); path([f[0], f[1], f[2]], c, AV.H, 0.8); });
+      al(a * (0.5 + 0.5 * Math.sin(rot * 3))); path([top, [x - r * k * 0.5, y - r * 0.4], m], "#fff");
+    }
+    /* peacock fan: eye feathers */
+    function peacock(x, y, R, open, a, t) {
+      if (a <= 0 || open <= 0) return;
+      for (var i = 0; i < 11; i++) {
+        var an = -1.5708 + (i - 5) * 0.3 * open + Math.sin(t / 300 + i) * 0.02, L = R * open * (1 - Math.abs(i - 5) * 0.035), ex = x + Math.cos(an) * L, ey = y + Math.sin(an) * L;
+        al(a * 0.8); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(an - 0.16) * L * 0.6, y + Math.sin(an - 0.16) * L * 0.6, ex, ey); g.quadraticCurveTo(x + Math.cos(an + 0.16) * L * 0.6, y + Math.sin(an + 0.16) * L * 0.6, x, y); g.fillStyle = "rgba(24,150,110,.42)"; g.fill(); g.strokeStyle = AV.G; g.lineWidth = 1.2; g.stroke();
+        al(a * 0.9); path([[x, y], [ex, ey]], null, AV.H, 1);
+        for (var j = 3; j < 8; j++) { var bx = x + (ex - x) * j / 10, by = y + (ey - y) * j / 10; path([[bx + Math.cos(an - 0.8) * L * 0.09, by + Math.sin(an - 0.8) * L * 0.09], [bx, by], [bx + Math.cos(an + 0.8) * L * 0.09, by + Math.sin(an + 0.8) * L * 0.09]], null, AV.E, 1); }
+        g.save(); g.translate(x + (ex - x) * 0.84, y + (ey - y) * 0.84); g.rotate(an);
+        [[0.085, AV.G], [0.064, AV.E], [0.045, AV.B], [0.022, AV.P]].forEach(function (q) { g.beginPath(); g.ellipse(0, 0, R * q[0], R * q[0] * 0.62, 0, 0, 6.283); g.fillStyle = q[1]; g.fill(); }); g.restore();
+      }
+    }
+    /* roulette: every ring turns independently */
+    function wheel(x, y, R, rot, a, sy) {
+      if (a <= 0 || R <= 0) return; g.save(); g.translate(x, y); g.scale(1, sy || 1); al(a);
+      for (var i = 0; i < 24; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, rot + i * 0.2618, rot + (i + 1) * 0.2618); g.closePath(); g.fillStyle = i % 2 ? "#0e5c43" : "#2b1248"; g.fill(); g.strokeStyle = AV.G; g.lineWidth = 1; g.stroke(); }
+      circ(0, 0, R * 1.14, null, AV.G, R * 0.07); circ(0, 0, R * 1.2, null, AV.H, 1); circ(0, 0, R * 0.68, "#150b24", AV.G, 3);
+      for (i = 0; i < 36; i++) circ(Math.cos(i * 0.1745 - rot * 0.6) * R * 1.14, Math.sin(i * 0.1745 - rot * 0.6) * R * 1.14, R * 0.018, AV.H);
+      [[0.58, 6, -1.7], [0.45, 4, 2.3], [0.3, 8, -3]].forEach(function (q) { path(poly(0, 0, R * q[0], q[1], rot * q[2]), null, AV.G, 1.5); path(poly(0, 0, R * q[0], q[1], rot * q[2] + 3.1416 / q[1]), null, AV.E, 0.8); });
+      circ(Math.cos(-rot * 1.9) * R * 0.86, Math.sin(-rot * 1.9) * R * 0.86, R * 0.045, "#fff"); g.restore(); gem(x, y, R * 0.13, rot, AV.E, a);
+    }
+    function bez(p, u) { var v = 1 - u; return [v * v * p[0] + 2 * v * u * p[2] + u * u * p[4], v * v * p[1] + 2 * v * u * p[3] + u * u * p[5]]; }
+    function trail(p, u, w, a) {
+      if (u <= 0 || a <= 0) return; var i, q = [], v;
+      for (i = 0; i <= 14; i++) q.push(bez(p, kfClamp(u - 0.45 + i * 0.45 / 14)));
+      for (i = 1; i < q.length; i++) { v = i / 14; al(a * v * 0.45); path([q[i - 1], q[i]], null, AV.E, w * 2.4 * v); al(a * v); path([q[i - 1], q[i]], null, AV.G, w * v); if (i % 2) { al(a * v); path(poly(q[i][0] + Math.sin(i * 7 + u * 20) * w * 2, q[i][1] + Math.cos(i * 5 + u * 17) * w * 2, w * 0.7 * v, 4, u * 9), AV.H); } }
+    }
+    function shock(x, y, R, u) { if (u <= 0 || u >= 1) return; var r = R * (1 - Math.pow(1 - u, 3)); al(1 - u); path(poly(x, y, r, 10, u * 1.5, 0.6), null, AV.G, 5 * (1 - u) + 0.5); path(poly(x, y, r * 0.75, 6, -u * 2, 0.6), null, AV.E, 2.5); circ(x, y, r * 1.15, null, AV.H, 1, 0.6); }
+    function shards(x, y, n, d, u, seed) {
+      if (u <= 0 || u >= 1) return;
+      for (var i = 0; i < n; i++) {
+        var an = kfHash(seed + i) * 6.283, v = d * (0.35 + kfHash(seed + i * 3)), e = 1 - (1 - u) * (1 - u), px = x + Math.cos(an) * v * e, py = y + Math.sin(an) * v * e + u * u * d * 0.5, z = 3 + kfHash(seed + i * 5) * 6;
+        al(1 - u); path(poly(px, py, z, 3, u * 9 + i, 0.4 + 0.6 * Math.abs(Math.sin(u * 7 + i))), i % 3 ? AV.G : AVGEM[i % 4], AV.H, 0.7);
+      }
+    }
+    /* chips burst out, fall and bounce on a floor line */
+    function scatter(x, y, n, d, u, seed) {
+      if (u <= 0 || u >= 1) return;
+      for (var i = 0; i < n; i++) { var vx = (kfHash(seed + i) - 0.5) * d * 2.4, hop = Math.abs(Math.sin(u * 3.1416 * (2 + i % 2) + 0.4)) * d * (0.4 + kfHash(seed + i * 2)) * (1 - u); chip(x + vx * u, y + d * 0.55 * Math.min(1, u * 2.5) - hop, 8, u * 16 + i, (1 - u) * 3); }
+    }
+    return { path: path, circ: circ, al: al, glow: glow, poly: poly, chip: chip, die: die, gem: gem, peacock: peacock, wheel: wheel, bez: bez, trail: trail, shock: shock, shards: shards, scatter: scatter };
+  }
+
+  /* DOM-only stand-in when the canvas cannot be used (class fx-kf stays visible under reduced motion). */
+  function avFallback(E, mode, a, ts) {
+    var box = "transform:translate(-50%,-50%);box-sizing:border-box;border:3px solid #f0c24b;border-radius:14px;box-shadow:inset 0 0 18px #35e0a1,0 0 18px #f0c24b;";
+    ts.forEach(function (s) { E.s.spawn("fx-kf av-fb", s.cx, s.cy, { dur: 1600, style: box + "width:" + Math.round(s.w * 0.94) + "px;height:" + Math.round(s.h * 0.94) + "px" }); });
+    if (mode !== "basic") E.s.spawn("fx-kf av-fb", a.cx, a.cy, { dur: mode === "ult" ? 3000 : 1600, text: mode === "ult" ? "\u25C6 JACKPOT \u25C6" : "\u25C6", style: box + "padding:6px 14px;background:#1a0d2e;color:#ffe9a6;font:700 20px sans-serif;white-space:nowrap" });
+  }
+
+  function avSeq(E, mode, a, ts, times, calm) {
+    var R = root.document && root.document.documentElement; if ((R && R.classList.contains("fx-off")) || !ts.length) return false;
+    try { if (avCanvas(E, mode, a, ts, times, calm == null ? mediaReduced() : calm)) return true; } catch (e) { warn(e); }
+    avFallback(E, mode, a, ts); return false;
+  }
+
+  function avCanvas(E, mode, a, ts, times, calm) {
+    var dur = { basic: 1400, skill: 2100, ult: 4300, fu: mode === "fu" ? times[times.length - 1] + 1000 : 0 }[mode], W = E.W, H = E.H, lite = !E.L.rich, small = W < 620 || lite;
+    if (!(W > 0 && H > 0)) return false;
+    var node = E.s.spawn("fx-kf", 0, 0, { dur: dur, html: "<canvas></canvas>" }), cv = node && node.el.querySelector("canvas"), g = cv && cv.getContext && cv.getContext("2d");
+    function drop() { if (node && node.el.parentNode) node.el.style.display = "none"; }
+    if (!g) { drop(); return false; }
+    var dpr = lite ? 1 : Math.min(1.5, root.devicePixelRatio || 1), C = avPen(g), r = Math.max(40, a.w * 0.55), T = ts[0];
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "display:block;width:" + W + "px;height:" + H + "px";
+    function seg(t, f, l) { return kfClamp((t - f) / l); }
+    function hold(t, f, to, x) { x = x || 140; return Math.min(seg(t, f, x), 1 - seg(t, to - x, x)); }
+    function veil(a2) { C.al(a2); g.fillStyle = "#0a0616"; g.fillRect(0, 0, W, H); }
+    function boom(x, y, size, u, seed) {
+      if (u <= 0 || u >= 1) return; C.glow(x, y, size * (0.6 + u), "rgba(255,214,90,.95)", (1 - u) * (E.L.flash ? 1 : 0.5)); C.glow(x, y, size * 1.5 * u, "rgba(40,230,160,.7)", 1 - u);
+      C.shock(x, y, size * 1.8, u); C.shards(x, y, small ? 12 : 20, size * 1.5, u, seed);
+    }
+    function draw(t) {
+      var i, u;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
+      if (mode === "basic") { /* Straight Bet: release 420, impact 720 */
+        var hx = a.cx + (T.cx > a.cx ? 1 : -1) * r * 0.35, hy = a.cy - r * 0.45;
+        C.glow(hx, hy, r, "rgba(255,200,60,.8)", hold(t, 100, 460));
+        for (i = 0; i < 5; i++) { var an = i * 1.256 + t / 260, d = r * (1 - seg(t, 200, 220) * 0.8); C.chip(a.cx + Math.cos(an) * d, a.cy + Math.sin(an) * d * 0.55, 8, t / 70 + i, hold(t, i * 35, 430, 90)); }
+        if (t < 420) { C.chip(hx, hy + Math.sin(t / 40) * 4, 13 * seg(t, 60, 120), t / 38, 1); for (i = 0; i < 3; i++) C.path([[hx - 14 + i * 9, hy + 24], [hx - 6 + i * 8, hy + 8]], null, AV.H, 2); }
+        var p = [hx, hy, (hx + T.cx) / 2, Math.min(hy, T.cy) - r * 1.4, T.cx, T.cy]; u = seg(t, 420, 300);
+        C.trail(p, u, 6, 1 - seg(t, 720, 130)); if (t >= 420 && t < 720) { var q = C.bez(p, u); C.chip(q[0], q[1], 14, t / 30, 1); }
+        boom(T.cx, T.cy, r * 0.8, seg(t, 720, 600), 3); C.scatter(T.cx, T.cy, 3, r, seg(t, 720, 650), 8);
+      } else if (mode === "skill") { /* Cornerstone Deluxe: stone beside him, streams land 900-1100 */
+        var side = a.cx + a.w * 0.5 + r > W ? -1 : 1, gx = a.cx + side * a.w * 0.5, gy = Math.max(r * 0.9, a.cy), life = hold(t, 0, 1550, 260), form = seg(t, 0, 380), gr = r * 0.28 * form;
+        veil(0.3 * hold(t, 0, 1800, 260));
+        for (i = 0; i < 8; i++) { var q0 = i * 0.785 + t / 200, d0 = r * 1.4 * (1 - form); if (form < 1) C.shards(gx + Math.cos(q0) * d0, gy + Math.sin(q0) * d0, 2, r * 0.4, 0.2 + form * 0.7, i); }
+        var un = seg(t, 260, 420);
+        for (i = 0; i < 3; i++) { /* engraved rings, alternate directions */
+          var R1 = r * (0.36 + i * 0.14) * un, rot = t / (420 + i * 160) * (i % 2 ? -1 : 1);
+          C.al(life * un); C.circ(gx, gy, R1, null, i % 2 ? AV.E : AV.G, 1.6);
+          for (var n = 0; n < 16; n++) { var q = rot + n * 0.3927, l = n % 4 ? 4 : 8; C.path([[gx + Math.cos(q) * (R1 - l), gy + Math.sin(q) * (R1 - l)], [gx + Math.cos(q) * R1, gy + Math.sin(q) * R1]], null, AV.H, 1); }
+          C.path(C.poly(gx, gy, R1 * 0.9, 3 + i, rot), null, AV.G, 0.8);
+        }
+        C.gem(gx, gy, gr, t / 190, AV.E, life, 0.35 + 0.65 * seg(t, 200, 500));
+        var sw = (t / 520 % 1) * 2 - 1; C.al(life * form * (1 - Math.abs(sw))); C.path([[gx + sw * gr, gy - gr * (1.3 - Math.abs(sw))], [gx + sw * gr * 0.5, gy + gr * (1.2 - Math.abs(sw))]], null, "#fff", 3);
+        ts.forEach(function (s, j) {
+          var at = 560 + j * 70, m = seg(t, at, 400), p2 = [gx, gy, (gx + s.cx) / 2, Math.min(gy, s.cy) - s.h * (0.5 + 0.2 * (j % 2)), s.cx, s.cy];
+          C.trail(p2, m, 6, 1 - seg(t, at + 400, 180));
+          if (m > 0 && m < 1) for (i = 0; i < 3; i++) { var fq = C.bez(p2, kfClamp(m - i * 0.12)); C.gem(fq[0], fq[1], 6 - i, t / 70 + i + j, AVGEM[i], 1); }
+          var z = seg(t, at + 360, 300), on = hold(t, at + 360, 1900, 180), rx = s.w * 0.49, ry = s.h * 0.49;
+          if (on <= 0) return;
+          { C.peacock(s.cx, s.cy + ry * 0.55, Math.min(s.h * 0.85, s.w), seg(t, at + 500, 300), hold(t, at + 500, 1880, 220) * 0.8, t); }
+          for (var L = 0; L < 3; L++) {
+            var k = (0.65 + 0.35 * z) * (1 - L * 0.11), hx = rx * k, hy = ry * k, P = [[s.cx, s.cy - hy], [s.cx + hx, s.cy - hy * 0.6], [s.cx + hx, s.cy + hy * 0.6], [s.cx, s.cy + hy], [s.cx - hx, s.cy + hy * 0.6], [s.cx - hx, s.cy - hy * 0.6], [s.cx, s.cy - hy]];
+            C.al(on * (1 - L * 0.22)); C.path(P, L ? null : "rgba(53,224,161,.14)", [AV.G, AV.T, AV.H][L], 2.6 - L * 0.7);
+            if (!L) for (i = 0; i < 6; i++) { C.al(on * 0.35); C.path([[s.cx, s.cy], P[i]], null, AV.T, 0.8); }
+            var f = (t / 700 + L / 3 + j * 0.2) % 1 * 6, e = f | 0, v = f - e, hxp = P[e][0] + (P[e + 1][0] - P[e][0]) * v, hyp = P[e][1] + (P[e + 1][1] - P[e][1]) * v; C.glow(hxp, hyp, 11, "#fff3c4", on); C.al(on); C.circ(hxp, hyp, 2, "#fff");
+          }
+          if (s.up) { C.shock(s.cx, s.cy, rx * 1.2, seg(t, at + 380, 450)); C.shards(s.cx, s.cy, 8, rx, seg(t, at + 380, 550), j * 9); }
+        });
+      } else if (mode === "ult") { /* Roulette Shark: jackpot 1950, dice hit 2600 */
+        var cx = W / 2, cy = H * 0.42, WR = Math.min(W * 0.27, H * 0.27, 150), end = 1 - seg(t, 3700, 550);
+        veil(0.82 * seg(t, 0, 450) * end);
+        for (i = -2; i <= 2; i++) { C.al(0.11 * seg(t, 150, 500) * end); C.path([[cx + i * W * 0.2 - 12, 0], [cx + i * W * 0.2 + 12, 0], [cx + i * W * 0.08 + Math.sin(t / 500 + i) * 40 + 70, H], [cx + i * W * 0.08 + Math.sin(t / 500 + i) * 40 - 70, H]], AV.G); }
+        var spin = t / 900 + Math.pow(seg(t, 900, 1000), 2) * 9 + seg(t, 1950, 900) * (2 - seg(t, 1950, 900)) * 5, grow = seg(t, 250, 600);
+        C.peacock(cx, cy, WR * 2.1, seg(t, 1950, 300), hold(t, 1950, 3100, 250), t);
+        C.wheel(cx, cy, WR * grow * (1 + 0.12 * Math.sin(seg(t, 1950, 260) * 3.1416)), spin, grow * hold(t, 250, 3000, 300));
+        for (i = 0; i < (small ? 8 : 14); i++) { var o = i * 0.449 + t / 800; C.chip(a.cx + Math.cos(o) * r * (1.1 + i % 3 * 0.3), a.cy + Math.sin(o) * r * 0.7, 7, t / 110 + i, hold(t, 120 + i * 25, 2000, 200)); }
+        var n = small ? 5 : 7;
+        for (i = 0; i < n; i++) {
+          var an2 = i * 6.283 / n + t / 700 + Math.pow(seg(t, 1000, 950), 2) * 3, ox = cx + Math.cos(an2) * WR * 1.55, oy = cy + Math.sin(an2) * WR * 0.95, go = 2150 + i * 65;
+          var p3 = [ox, oy, (ox + T.cx) / 2 + (i % 2 ? 1 : -1) * WR * 1.8, (oy + T.cy) / 2 - WR, T.cx + (kfHash(i) - 0.5) * T.w * 0.6, T.cy + (kfHash(i + 3) - 0.5) * T.h * 0.5];
+          u = seg(t, go, 450); var q3 = u ? C.bez(p3, u * u) : [ox, oy];
+          if (t > 850 && t < 1950) { C.al(0.5 * seg(t, 1100, 500)); g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo(cx, cy - WR * 0.4, cx + Math.cos(an2 + 0.9) * WR * 1.55, cy + Math.sin(an2 + 0.9) * WR * 0.95); g.strokeStyle = AV.G; g.lineWidth = 1.5; g.stroke(); C.gem(cx + Math.cos(-an2 * 1.4) * WR * 1.9, cy + Math.sin(-an2 * 1.4) * WR * 1.2, 7, t / 120 + i, AVGEM[i % 4], seg(t, 900, 300)); }
+          C.trail(p3, u * u, 7, 1 - seg(t, go + 450, 150));
+          if (u > 0 && u < 1) { var qc = C.bez(p3, Math.max(0, u * u - 0.2)); C.chip(qc[0] + 10, qc[1] - 8, 8, t / 40 + i, 1); }
+          if (u < 1) C.die(q3[0], q3[1], (small ? 11 : 15) * seg(t, 850 + i * 55, 250), t / 260 + i + u * 9, t / 330 + i * 2 + u * 7, 1);
+          else boom(q3[0], q3[1], r * 0.45, seg(t, go + 450, 350), 20 + i);
+        }
+        if (E.L.flash) C.glow(cx, cy, Math.max(W, H) * 0.7, "rgba(255,215,90,.9)", 0.6 * seg(t, 1930, 80) * (1 - seg(t, 2010, 350)));
+        boom(T.cx, T.cy, r * 2, seg(t, 2600, 900), 41); C.shock(T.cx, T.cy, W * 0.6, seg(t, 2700, 800)); C.shock(T.cx, T.cy, W * 0.85, seg(t, 2900, 800)); C.scatter(T.cx, T.cy, small ? 9 : 16, r * 2, seg(t, 2620, 1450), 60);
+        var J = hold(t, 2750, 3900, 220), jy = Math.max(r, T.cy - r * 1.3);
+        if (J) { C.al(J); C.path(C.poly(T.cx, jy, r * 0.95, 8, t / 600), "#1a0d2e", AV.G, 4); for (i = -1; i <= 1; i++) C.gem(T.cx + i * r * 0.45, jy, r * 0.16, t / 200 + i, [AV.T, AV.E, AV.P][i + 1], J); }
+        for (i = 0; i < 10; i++) C.gem(T.cx + Math.cos(i * 0.628 + t / 600) * r * 2 * seg(t, 2700, 900), T.cy + Math.sin(i * 0.628 + t / 600) * r * 1.3 * seg(t, 2700, 900), 6, t / 100 + i, AVGEM[i % 4], hold(t, 2750, 4200, 400));
+      } else { /* Blind Bet follow-up: one die per logged hit, times[i] = its impact */
+        var bx = a.cx, by = Math.max(r, a.cy - r * 0.4), last = times[times.length - 1];
+        C.wheel(bx, by, r * 1.15 * seg(t, 0, 350), t / 140, 0.85 * hold(t, 0, last + 500, 250));
+        for (i = 0; i < ts.length; i++) {
+          var tg = ts[i], hit = times[i], go2 = hit - 300, sx = bx + Math.cos(i * 1.256 - 1.57) * r * 1.5, sy = by + Math.sin(i * 1.256 - 1.57) * r * 1.1, lvl = 1 + i * 0.13;
+          var ex = tg.cx + (kfHash(i + 2) - 0.5) * tg.w * 0.4, ey = tg.cy + (kfHash(i + 6) - 0.5) * tg.h * 0.3;
+          var p4 = [sx, sy, (sx + ex) / 2 + (i % 2 ? 110 : -110), Math.min(sy, ey) - 60 - i * 14, ex, ey];
+          u = seg(t, go2, 300); C.trail(p4, u, 5 * lvl, 1 - seg(t, hit, 180)); var q4 = u ? C.bez(p4, u) : [sx, sy];
+          if (t < hit) C.die(q4[0], q4[1], 12 * seg(t, 60 + i * 50, 200), t / 90 + i, t / 120 + i * 2, 1);
+          else { /* ricochet: hop off the card, then dissolve into gold */
+            var v = seg(t, hit, 520); if (v < 1) C.die(ex + (i % 2 ? 1 : -1) * v * r * 1.3, ey - Math.abs(Math.sin(v * 6.283)) * r * (1 - v), 12 * (1 - v), t / 80 + i, t / 100, 1 - v);
+            boom(ex, ey, r * 0.55 * lvl, seg(t, hit, 450), 70 + i * 5);
+            if (i && ts[i - 1].cx !== tg.cx) { var pv = ts[i - 1], ln = [pv.cx, pv.cy, (pv.cx + tg.cx) / 2, Math.min(pv.cy, tg.cy) - 80, tg.cx, tg.cy]; C.trail(ln, seg(t, hit - 120, 260) * 1.3, 4, 1 - seg(t, hit + 180, 220)); }
+          }
+        }
+        var F = ts[ts.length - 1];
+        boom(F.cx, F.cy, r * 1.6, seg(t, last, 800), 90); C.scatter(F.cx, F.cy, small ? 6 : 10, r * 1.4, seg(t, last, 900), 95); C.peacock(F.cx, F.cy, r * 1.5, seg(t, last, 250), hold(t, last, last + 850, 200), t);
+        C.shards(bx, by, 24, r * 2, seg(t, last + 250, 600), 99);
+      }
+      g.globalAlpha = 1;
+    }
+    try {
+      if (calm) {   /* reduced motion: still key frames that cross-fade; nothing travels, spins or flashes */
+        var stills = { basic: [[0, 800]], skill: [[0, 500], [700, 1350]], ult: [[0, 1700], [1500, 2450], [2700, 3200]], fu: [[0, times && times[times.length - 1] + 150]] }[mode];
+        cv.style.transition = "opacity .25s";
+        stills.forEach(function (f, i) {
+          if (!i) { draw(f[1]); return; }
+          E.later(f[0] - 250, function () { cv.style.opacity = "0"; });
+          E.later(f[0], function () { try { draw(f[1]); cv.style.opacity = "1"; } catch (e) { warn(e); drop(); avFallback(E, mode, a, ts); } });
+        });
+        return true;
+      }
+      draw(0);
+    } catch (e) { drop(); throw e; }
+    kfRun({ cv: cv, k: 1, dur: dur, draw: draw, gap: small ? 30 : 0, fail: function () { drop(); avFallback(E, mode, a, ts); } });
+    return true;
+  }
+
+  /* Cornerstone Deluxe cast: living allies from the resolved targets (plus any logged marker), checked against battle state. */
+  function avCast(E, g, A) {
+    var seen = {}, list = [];
+    g.targetIds.concat(g.effects.filter(function (x) { return x.effectId === "av_wager" && !x.blocked; }).map(function (x) { return x.targetId; })).forEach(function (id) {
+      var u = E.unit(id); if (seen[id] || (u && u.defeated)) return; seen[id] = 1;
+      var rc = E.rect(id), was = E.before(id), up = was == null || !u || u.shield > was;
+      list.push({ id: id, cx: rc.cx, cy: rc.cy, w: rc.w, h: rc.h, up: up, shield: u && u.shield });
+    });
+    if (!list.length) list.push({ cx: A.cx, cy: A.cy, w: A.w, h: A.h, up: false });
+    avSeq(E, "skill", A, list);
+    list.forEach(function (s, j) {
+      if (s.id && s.shield != null) E.later(960 + j * 70, function () { E.display(s.id, { shield: s.shield }); });
+    });
+  }
+
+  /* Persistent card layer: Fortified Wager shield (value driven) + Blind Bet dice. st = { v, max, bet, need, destroy } */
+  function avAura(card, cv, st, calm) {
+    var g = cv.getContext && cv.getContext("2d"); if (!g) return null;
+    var C = avPen(g), now = 0, born = null, hitAt = -1e9, breakAt = null;
+    function draw(t) {
+      now = t; if (born === null) born = 0;
+      var w = card.clientWidth || 120, h = card.clientHeight || 180, x = w / 2, y = h / 2, i, T = calm ? 800 : t;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = "round";
+      var p = kfClamp(st.v / (st.max || 1)), on = calm ? 1 : kfClamp(t / 420), rip = calm ? 1 : kfClamp((t - hitAt) / 480);
+      if (st.v > 0) {
+        var k = 0.45 + p * 0.55, shield = function (m) { var rx = (w / 2 - m) * (0.7 + 0.3 * on), ry = (h / 2 - m) * (0.7 + 0.3 * on); return [[x, y - ry], [x + rx, y - ry * 0.62], [x + rx, y + ry * 0.62], [x, y + ry], [x - rx, y + ry * 0.62], [x - rx, y - ry * 0.62], [x, y - ry]]; };
+        var P = shield(4), sweep = (T / 2200 % 1) * (w + h) * 1.4 - h * 0.4;
+        C.al(0.1 * k * on); C.path(P, "#35e0a1");
+        g.save(); g.beginPath(); P.forEach(function (q, j) { g[j ? "lineTo" : "moveTo"](q[0], q[1]); }); g.clip();
+        C.al(0.22 * k); C.path([[sweep, 0], [sweep + 18, 0], [sweep - h * 0.5 + 18, h], [sweep - h * 0.5, h]], "#c8fff0"); g.restore();
+        C.al(k * on); C.path(P, null, AV.G, 1 + p * 2.4); C.al(k * 0.6 * on); C.path(shield(9), null, AV.T, 1);
+        for (i = 0; i < 2 + Math.round(p * 3); i++) { var f = (T / 2600 + i / (2 + Math.round(p * 3))) * 6 % 6, s = f | 0, q = f - s, a0 = P[s], a1 = P[s + 1]; C.al(on); C.circ(a0[0] + (a1[0] - a0[0]) * q, a0[1] + (a1[1] - a0[1]) * q, 2.4, AV.H); C.glow(a0[0] + (a1[0] - a0[0]) * q, a0[1] + (a1[1] - a0[1]) * q, 9, "#f0c24b", k); }
+        C.al(0.45 * k * on); C.path(C.poly(x, y, w * 0.3, 6, T / 1800), null, AV.G, 1); C.path(C.poly(x, y, w * 0.2, 4, -T / 1400), null, AV.E, 1);
+        C.gem(x, 10, 6, T / 600, AV.E, k * on);
+        /* cracks deepen as the value falls */
+        for (i = 0; i < (p < 0.2 ? 5 : p < 0.45 ? 3 : p < 0.7 ? 1 : 0); i++) { var sx = i % 2 ? w - 5 : 5, sy = h * (0.2 + i * 0.15), d = i % 2 ? -1 : 1; C.al(0.85); C.path([[sx, sy], [sx + d * w * 0.14, sy + 9], [sx + d * w * 0.19, sy - 4], [sx + d * w * 0.34, sy + 13]], null, "#fff", 1.2); }
+        if (rip < 1) { C.al(1 - rip); C.path(shield(4 + rip * 14), "rgba(255,240,180,.22)", "#fff", 3); C.shock(x, y, w * 0.7, rip); C.shards(x, y, 9, w * 0.5, rip, 5); }
+      }
+      if (breakAt !== null) { var b = kfClamp((t - breakAt) / 700); C.shards(x, y, 34, w * 0.75, b, 17); C.shock(x, y, w * 0.8, b); if (b >= 1) { breakAt = null; if (!st.bet && !st.v) cv.parentNode && cv.parentNode.remove(); } }
+      if (st.bet > 0) {
+        var full = st.bet >= st.need, n = Math.min(5, Math.ceil(st.bet / 2));
+        if (full) { C.wheel(x, h * 0.42, w * 0.34, T / 500, 0.38, 0.55); C.al(0.9); C.path(C.poly(x, h * 0.42, w * 0.47, 5, -T / 700, 0.6), null, AV.H, 1.5); }
+        for (i = 0; i < n; i++) { var an = i * 6.283 / n + T / (1400 - st.bet * 90); C.die(x + Math.cos(an) * w * 0.38, h * 0.42 + Math.sin(an) * h * 0.2, 5 + st.bet * 0.3, T / 400 + i, T / 520 + i, 0.95); C.chip(x + Math.cos(an + 0.6) * w * 0.42, h * 0.42 + Math.sin(an + 0.6) * h * 0.24, 4.5, T / 200 + i, 0.4 + st.bet / 14); }
+      }
+      g.globalAlpha = 1;
+    }
+    draw(0);
+    var loop = { cv: cv, k: 1, dur: Infinity, draw: draw, gap: 50 };
+    if (!calm) kfRun(loop);
+    return { calm: calm, update: function (v, max, bet) {
+      if (v > st.v && !st.v) born = now; else if (v < st.v) { if (v > 0) hitAt = now; else if (st.destroy && !calm) breakAt = now; }
+      st.v = v; st.max = max; st.bet = bet; if (calm) draw(0);
+      return v > 0 || bet > 0 || breakAt !== null;
+    }, st: st };
+  }
+
   /* ================= Stage: pooled overlay layer ================= */
   function createStage(layer, o) {
     o = o || {}; var clk = o.clock || realClock, pool = [], active = [], numbers = {}, MAX = o.max || 140, destroyed = false;
@@ -19870,6 +20141,8 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         E.cardPulse = function (id, cls, ms, color) { E.cardOn(id, cls, color); E.later(ms, function () { E.cardOff(id, cls); }); };
         E.cardVec = function (id, a, b) { var el = H.cardEl(id); if (el) { run.touched[id] = 1; el.style.setProperty("--fx-dx", Math.round(a) + "px"); el.style.setProperty("--fx-dy", Math.round(b) + "px"); el.style.setProperty("--fx-bx", Math.round(-a * 0.25) + "px"); el.style.setProperty("--fx-by", Math.round(-b * 0.25) + "px"); } };
         E.charOf = function (id) { return H.charOf ? H.charOf(id) : null; };
+        E.unit = function (id) { return H.unit ? H.unit(id) : null; };
+        E.before = function (id) { return H.before ? H.before(id) : null; };
         E.artRect = function (id) { var el = H.cardEl(id), art = el && el.querySelector ? el.querySelector(".ga-art") : null; return art ? S.measure(art) : E.rect(id); };
         E.display = function (id, patch) { try { H.display(id, patch); } catch (e) { warn(e); } };
         E.rect = function (id) { return E.pos[id] || ZERO; };
@@ -19880,7 +20153,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         });
         Object.keys(ids).forEach(function (i) { E.pos[i] = S.measure(H.cardEl(i)); });
         var end = 0; scene.groups.forEach(function (g) { end = compileGroup(E, g, end) + (L.scale ? Math.round(110 * L.scale) : 0); });
-        var budget = 6500 * (L.scale || 1);
+        var budget = 6500 * (E.av ? 1 : L.scale || 1);   /* Aventurine scenes keep real-time length so hits stay in sync with the canvas */
         if (end > budget && L.scale > 0) {                                                                       /* never let a very long chain run past the budget */
           var f = budget / end; E.cues.forEach(function (c) { c.t = Math.round(c.t * f); }); end = Math.round(end * f);
         }
@@ -19906,6 +20179,8 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     var P = Profiles.get(g.actorChar && g.actorChar.characterId);
     var jh = P.impact === "jinhsi" && g.kind === "action" && !!ACTION_CATS[cat];
     var kf = P.impact === "kafka" && g.kind === "action" && !!ACTION_CATS[cat];
+    var av = P.impact === "aventurine" && g.kind === "action" && !!ACTION_CATS[cat] && E.L.scale > 0, avFu = 0, avAt = 0;
+    if (av) E.av = true;
     function cue(dt, fn, isNum) { var t = Math.round(T0 + dt); cues.push({ t: t, fn: fn, num: !!isNum }); if (t > maxT) maxT = t; return t; }
     function vis(fn) { return function () { if (E.vis) fn(); }; }
     function recipe(kind, name) { return Fx[kind][name] || Fx[kind].generic; }
@@ -19913,12 +20188,14 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     function targetsOf(hits) { var seen = {}, out = []; hits.forEach(function (h) { if (!seen[h.targetId]) { seen[h.targetId] = 1; out.push(h.targetId); } }); return out; }
     function hitCue(t, h, o) {
       var R = E.rect(h.targetId), TP = profOf(h.targetId);
+      var avHit = E.L.scale > 0 && (h.label === "follow-up" ? profOf(h.sourceId).impact === "aventurine" : av);
       cue(t, vis(function () {
         var KP = h.label === "follow-up" || h.label === "detonation" ? profOf(h.sourceId) : null;
-        if (h.label === "follow-up") { var S = E.rect(h.sourceId); if (KP.impact !== "kafka") bolt(E, S.cx, S.cy, R.cx, R.cy, KP.colors.core, KP.colors.main, 4, 260, 20); recipe("impact", KP.impact)(E, KP, R, { cat: "basic" }); banner(E, R.cx, R.y, KP.impact === "aventurine" ? "Follow-up · Blind Bet" : "Follow-up · Shock", KP.colors.main, 800); }
+        if (h.label === "follow-up" && avHit) { /* drawn by avSeq */ }
+        else if (h.label === "follow-up") { var S = E.rect(h.sourceId); if (KP.impact !== "kafka") bolt(E, S.cx, S.cy, R.cx, R.cy, KP.colors.core, KP.colors.main, 4, 260, 20); recipe("impact", KP.impact)(E, KP, R, { cat: "basic" }); banner(E, R.cx, R.y, KP.impact === "aventurine" ? "Follow-up · Blind Bet" : "Follow-up · Shock", KP.colors.main, 800); }
         else if (h.label === "detonation") { if (!h.immune && (h.damage > 0 || h.shieldAbsorbed > 0)) { if (KP.impact !== "kafka" && P.impact !== "kafka") recipe("impact", KP.impact)(E, KP, R, { cat: "skill" }); banner(E, R.cx, R.y, "Detonate", "#b26bff", 700); } }
         else if (h.dot) { ring(E, R.cx, R.cy, "#ff7ab0", 64, 360); burst(E, R.cx, R.cy, 4, { colors: ["#ff7ab0", "#fff"], dist: 30, shape: "dia", size: 4 }); }
-        else if (!jh) recipe("impact", P.impact)(E, P, R, o);
+        else if (!jh && !avHit) recipe("impact", P.impact)(E, P, R, o);
         if (L.shake && !h.dot) E.cardPulse(h.targetId, "fx-hit", 280, P.colors.main);
       }));
       cue(t, function () {
@@ -19942,6 +20219,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       var jm = big ? "ult" : enh ? "enh" : cat === "skill" ? "skill" : "basic";
       if (kf) { prep = { basic: 220, skill: 620, ult: 2000 }[cat] * sc; travel = { basic: 160, skill: 220, ult: 300 }[cat] * sc; }
       if (jh) { prep = { basic: 170, skill: 700, enh: 1500, ult: 1900 }[jm] * sc; travel = (jm === "basic" ? 210 : 300) * sc; }
+      if (av) { prep = { basic: 420, skill: 700, ultimate: 2150 }[cat] * sc; travel = { basic: 300, skill: 200, ultimate: 450 }[cat] * sc; prep /= sc; travel /= sc; }   /* presentation timing only */
       cue(0, vis(function () { E.cardOn(g.actorId, "fx-actor", P.colors.main); }));
       var ach = P.impact === "acheron" && cat !== "basic";
       if (ach) cue(0, vis(function () { achSeq(E, big, A, (tgts.length ? tgts : g.targetIds).map(function (id) { return E.rect(id); })); }));
@@ -19953,6 +20231,18 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         var used = 0; g.gains.forEach(function (x) { if (x.mechanicId === "incandescence" && x.targetId === g.actorId && x.amount < 0) used -= x.amount; });
         cue(0, vis(function () { jhSeq(E, jm, A, (tgts.length ? tgts : g.targetIds).map(function (id) { return E.rect(id); }), used || 3); if (jm !== "basic") banner(E, A.cx, A.y, g.skillName, "#ffd77a", 900); }));
         cue({ basic: 950, skill: 1900, enh: 2900, ult: 3600 }[jm] * sc, function () {});
+      }
+      else if (av) {
+        cue(0, vis(function () {
+          if (cat === "skill") avCast(E, g, A);
+          else avSeq(E, big ? "ult" : cat, A, (tgts.length ? tgts : g.targetIds).map(function (id) { return E.rect(id); }));
+          if (cat !== "basic") banner(E, A.cx, A.y, g.skillName, "#f0c24b", 900);
+        }));
+        cue({ basic: 1400, skill: 2100, ultimate: 4300 }[cat], function () {});
+        if (L.shake && big) cue(prep + travel, vis(function () {
+          var f = E.layerBox && E.layerBox.querySelector(".ga-field");
+          if (f && f.animate) f.animate([{ transform: "none" }, { transform: "translate(-7px,3px)" }, { transform: "translate(5px,-3px)" }, { transform: "none" }], { duration: 340 });
+        }));
       }
       else if (kf) {
         cue(0, vis(function () { kfSeq(E, big ? "ult" : cat, A, (tgts.length ? tgts : g.targetIds).map(function (id) { return E.rect(id); }), kfArt(E, g.actorId)); if (cat !== "basic") banner(E, A.cx, A.y, g.skillName, "#ff4fb4", 900); }));
@@ -19975,10 +20265,10 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         }));
       }
       if (hits.length) {
-        cue(prep * 0.55, vis(function () { if (L.rich && !jy && !kf && !(jh && cat !== "basic")) { E.cardVec(g.actorId, (first.cx - A.cx) * 0.34, (first.cy - A.cy) * 0.34); E.cardOn(g.actorId, "fx-charge"); } }));
+        cue(prep * 0.55, vis(function () { if (L.rich && !jy && !kf && !av && !(jh && cat !== "basic")) { E.cardVec(g.actorId, (first.cx - A.cx) * 0.34, (first.cy - A.cy) * 0.34); E.cardOn(g.actorId, "fx-charge"); } }));
         cue(prep, vis(function () {
-          if (L.rich && !jy && !kf && !(jh && cat !== "basic")) { E.cardOff(g.actorId, "fx-charge"); E.cardOn(g.actorId, "fx-dash"); }
-          if (jh || kf) return;
+          if (L.rich && !jy && !kf && !av && !(jh && cat !== "basic")) { E.cardOff(g.actorId, "fx-charge"); E.cardOn(g.actorId, "fx-dash"); }
+          if (jh || kf || av) return;
           if (big) recipe("ult", P.ult && P.ult.release)(E, P, A, tgts.map(function (id) { return E.rect(id); }));
           else if (jy) return;                                        /* the sky answers: pillars are drawn by each hit */
           else if (tgts.length > 1) tgts.forEach(function (id, k) { E.later(E.d(k * 60), function () { recipe("trail", P.trail)(E, P, A, E.rect(id), { cat: cat, enh: enh }); }); });
@@ -19987,6 +20277,16 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         var tI = prep + travel, prev = null, step = (cat === "basic" ? 130 : 110) * sc;
         hits.forEach(function (h) {
           if (prev) tI += h.splash ? 20 * sc : (prev.targetId === h.targetId ? step : (jy && !big ? 140 : 75) * sc);
+          if (h.label === "follow-up" && E.L.scale > 0 && profOf(h.sourceId).impact === "aventurine") {
+            E.av = true;
+            if (!avFu) {
+              var fl = hits.filter(function (x) { return x.label === "follow-up" && x.sourceId === h.sourceId; }), times = fl.map(function (x, i) { return 700 + i * 240; });
+              tI += 120 * sc; avAt = tI;
+              cue(avAt, vis(function () { var S = E.rect(h.sourceId); avSeq(E, "fu", S, fl.map(function (x) { return E.rect(x.targetId); }), times); banner(E, S.cx, S.y, "Follow-up · Blind Bet", "#f0c24b", 1100); }));
+              cue(avAt + times[times.length - 1] + 1000, function () {});
+            }
+            tI = avAt + 700 + avFu++ * 240;
+          }
           if (h.label === "detonation" && kf && !(prev && prev.label === "detonation")) tI += 320 * sc;
           if (h.label === "follow-up" && profOf(h.sourceId).impact === "kafka") { tI += 160 * sc; (function (x, at) { cue(at, vis(function () { kfSeq(E, "fu", E.rect(x.sourceId), [E.rect(x.targetId)], kfArt(E, x.sourceId)); })); })(h, tI - 200 * sc); }
           if (h.label === "detonation" && (kf || profOf(h.sourceId).impact === "kafka") && !h.immune && (h.damage > 0 || h.shieldAbsorbed > 0)) (function (x, at) { cue(at, vis(function () { kfSeq(E, "det", E.rect(x.targetId), [E.rect(x.targetId)], ""); })); })(h, tI - 220 * sc);
@@ -20045,8 +20345,8 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     });
     g.effects.forEach(function (x) {
       var R = E.rect(x.targetId), s = nextSlot(), col = x.blocked ? "#bbb" : x.shield ? "#7fe8ff" : x.positive ? "#9dff8a" : "#d98bff";
-      cue(s, vis(function () { if (x.blocked) ring(E, R.cx, R.cy, col, 70, 360); else if (x.shield) shieldFx(E, R); else auraFx(E, R, x.positive, col); }));
-      cue(s, function () { E.s.number(x.targetId, R, x.blocked ? "Blocked" : x.shield || x.effectId === "av_wager" ? "Shield" : effectLabel(x), x.blocked ? "imm" : x.positive ? "buff" : "debuff", null); }, true);
+      cue(s, vis(function () { if (x.blocked) ring(E, R.cx, R.cy, col, 70, 360); else if (x.shield) shieldFx(E, R); else if (!(av && x.effectId === "av_wager")) auraFx(E, R, x.positive, col); }));
+      cue(s, function () { E.s.number(x.targetId, R, x.blocked ? "Blocked" : x.effectId === "av_wager" && E.before(x.targetId) != null && E.unit(x.targetId) && E.unit(x.targetId).shield <= E.before(x.targetId) ? "Refreshed" : x.shield || x.effectId === "av_wager" ? "Shield" : effectLabel(x), x.blocked ? "imm" : x.positive ? "buff" : "debuff", null); }, true);
     });
     g.gains.forEach(function (x) {
       var R = E.rect(x.targetId), s = nextSlot();
@@ -20080,7 +20380,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   /* ================= Presenter: what BattleUI talks to ================= */
   function createPresenter(o) {
     var stage = createStage(o.layer, { clock: o.clock }), dir, charOf = o.charOf || function () { return null; };
-    var hooks = { cardEl: o.cardEl, display: o.display, charOf: function (id) { var c = charOf(id); return c ? c.characterId : null; } };
+    var hooks = { cardEl: o.cardEl, display: o.display, unit: charOf, before: o.before, charOf: function (id) { var c = charOf(id); return c ? c.characterId : null; } };
     dir = createDirector({ stage: stage, box: o.layer && o.layer.parentNode, clock: o.clock, level: o.level || Settings.level, hooks: hooks });
     return {
       stage: stage, director: dir,
@@ -20091,7 +20391,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     };
   }
 
-  var CombatVFX = Object.freeze({ version: "4B.1", Settings: Settings, Profiles: Profiles, kfAura: kfAura, Fx: Fx, LEVELS: LEVELS, buildScene: buildScene, createStage: createStage, createDirector: createDirector, createPresenter: createPresenter, ZERO: ZERO });
+  var CombatVFX = Object.freeze({ version: "4B.1", Settings: Settings, Profiles: Profiles, kfAura: kfAura, avAura: avAura, Fx: Fx, LEVELS: LEVELS, buildScene: buildScene, createStage: createStage, createDirector: createDirector, createPresenter: createPresenter, ZERO: ZERO });
   var ns = {}; Object.keys(base).forEach(function (k) { ns[k] = base[k]; }); ns.CombatVFX = CombatVFX;
   try { root.GachaArena = Object.freeze(ns); } catch (e) { /* namespace not replaceable: BattleUI then runs without effects */ }
 })(window);
@@ -20169,9 +20469,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     } : null;
     function changed() { if (c.onChange) c.onChange(); }
     /* Phase 5C: in local PvP both teams are human. "seat" is the team whose player confirmed the device; handover is derived, so it needs no timers. */
-    c.local = local; c.seat = null;
+    c.local = local; c.seat = o.side || null;
     c.can = function (a) { return !!a && a.teamId === (local ? c.seat : "A"); };
-    c.handover = function () { if (!local || view.disposed || view.animating || c.finished()) return null; var a = c.actor(); return a && a.teamId !== c.seat ? a.teamId : null; };
+    c.handover = function () { if (o.side || !local || view.disposed || view.animating || c.finished()) return null; var a = c.actor(); return a && a.teamId !== c.seat ? a.teamId : null; };
     c.confirmHandover = function () { var t = c.handover(); if (!t) return false; c.seat = t; view.message = ""; changed(); return true; };
     c.finished = function () { return !view.disposed && battle.getInfo().status === "finished"; };
     c.actor = function () { if (view.disposed) return null; var id = battle.getInfo().currentActorId; return id ? battle.getCharacter(id) : null; };
@@ -20200,6 +20500,21 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       clk.clear(guard); guard = 0; handle = null; view.animating = false; view.display = null; view.lastEnd = why || "done";
       changed(); settle(); return true;
     }
+    /* Furina: run her canvas VFX first, start the normal presenter (HP, numbers) at her impact frame, unlock when both are done. */
+    function furinaPlay(scene, my) {
+      var g = (scene.groups || []).filter(function (x) { return x.kind === "action" && /^furina\./.test(String(x.skillId)); })[0];
+      if (!g || !c.furinaStage || !root.GA_FurinaVFX) return null;
+      var me = battle.getCharacter(g.actorId), foes = battle.getCharacters().filter(function (x) { return me && x.teamId !== me.teamId && !(view.display[x.instanceId] || {}).defeated; }).map(function (x) { return x.instanceId; });
+      var aim = g.skillId === "furina.basic" && g.targetIds.length ? g.targetIds : foes, fu = null;
+      try { fu = c.furinaStage({ skillId: g.skillId, actorId: g.actorId, team: me && me.teamId, targets: aim }); } catch (e) { fu = null; }
+      if (!fu) return null;
+      var h = null, shown = false, timed = false, t1, t2;
+      function end() { if (shown && timed) { fu.stop(); finishPresentation(my, "done"); } }
+      function quit(how) { clk.clear(t1); clk.clear(t2); fu.stop(); if (h && h[how]) h[how](); }
+      t1 = clk.set(function () { if (my !== token || !view.animating) return; try { h = presenter.play(Object.assign({}, scene, { ultimate: false, groups: scene.groups.map(function (x) { return x.category === "ultimate" ? Object.assign({}, x, { category: "skill" }) : x; }) }), function () { shown = true; end(); }); } catch (e) { shown = true; end(); } }, fu.hit);
+      t2 = clk.set(function () { timed = true; end(); }, fu.dur);
+      return { skip: function () { quit("skip"); }, cancel: function () { quit("cancel"); } };
+    }
     function present(before) {
       var scene = null;
       if (presenter && base.CombatVFX) {
@@ -20210,7 +20525,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       var my = ++token; view.animating = true; view.display = before; view.lastScene = scene;
       clk.clear(guard); guard = clk.set(function () { finishPresentation(my, "timeout"); }, o.maxAnimation || 9000);   /* the game can never stay locked */
       var h = null;
-      try { h = presenter.play(scene, function (why) { finishPresentation(my, why); }); } catch (e) { finishPresentation(my, "error"); return; }
+      try { h = furinaPlay(scene, my) || presenter.play(scene, function (why) { finishPresentation(my, why); }); } catch (e) { finishPresentation(my, "error"); return; }
       if (view.animating && my === token) handle = h;
     }
     c.option = function (type) {
@@ -20410,7 +20725,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     function paintHP(ch) {
       var k = cards[ch.instanceId], ov = c.view.animating && c.view.display ? c.view.display[ch.instanceId] : null, dead = ov ? ov.defeated : ch.defeated;
       var hp = ov ? ov.hp : ch.currentHP, shield = ov ? ov.shield : ch.shield;
-      k.card.classList.toggle("dead", !!dead); jinhsiAura(ch, k.card, dead); fill(k.hp, hp / (ch.maxHP || 1));
+      k.card.classList.toggle("dead", !!dead); jinhsiAura(ch, k.card, dead); avFx(ch, k.card, dead, shield); fill(k.hp, hp / (ch.maxHP || 1));
       set(k.hpText, dead ? "Defeated" : "HP " + Math.round(hp) + (shield ? " +" + Math.round(shield) + " shield" : "") + " · SP " + ch.currentSP);
     }
     function furinaFx(ch, card) {
@@ -20418,9 +20733,6 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       card.classList.toggle("fu-buff", !ch.defeated && ch.statusEffects.some(function (e) { return e.effectId === "fu_buff"; }));
       var f = ch.characterId === "genshin.furina" && !ch.defeated && c.furina(ch.instanceId); if (!f) { if (ch.characterId === "genshin.furina") ["data-fu", "data-fua", "data-fun"].forEach(function (a) { card.removeAttribute(a); }); return; }
       card.setAttribute("data-fu", f.mode); card.setAttribute("data-fua", f.act % 2); card.setAttribute("data-fun", f.n % 2);
-      var on = ch.statusEffects.some(function (e) { return e.effectId === "fu_burst"; });
-      if (on && !card.fuBurst) { var o = el("div", "fu-ult", box, "Let the People Rejoice"); o.setAttribute("aria-hidden", "true"); o.onanimationend = function () { o.remove(); }; if (box.getAttribute("data-fxl") === "off") o.remove(); }
-      card.fuBurst = on;
     }
     /* Firefly's Complete Combustion look. Built once when the state starts, removed when it ends or she falls; lives inside the battle box. */
     var ffAuraN = 0;
@@ -20456,6 +20768,24 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       var cv = root.document.createElement("canvas");
       k.appendChild(cv);
       if (base.CombatVFX) base.CombatVFX.kfAura(card, cv, calm);
+    }
+    /* Aventurine: read-only view of the Fortified Wager value and Blind Bet stacks. */
+    function avFx(ch, card, dead, shield) {
+      var k = card.avFx, lv = base.CombatVFX ? base.CombatVFX.Settings.get() : "off";
+      function find(id) { return ch.statusEffects.filter(function (e) { return e.effectId === id; })[0]; }
+      var w = find("av_wager"), b = ch.characterId === "hsr.aventurine" && find("av_bet"), bet = b ? b.stackCount : 0, src = w && c.battle.getCharacter(w.sourceId), K = root.GA_AV_CFG;
+      var v = w ? Math.max(0, Math.min(w.metadata.pool || 0, shield || 0)) : 0, max = src ? src.currentStats.def * K.shieldCap : 1;
+      var R = root.document.documentElement.classList, calm = lv !== "full" || !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (dead || lv === "off" || R.contains("fx-off") || (k && (k.api.calm !== calm || !k.node.parentNode))) { if (k) { k.node.remove(); card.avFx = null; k = null; } if (dead || lv === "off" || R.contains("fx-off")) return; }
+      if (!k) {
+        if ((!v && !bet) || !base.CombatVFX) return;
+        var node = el("i", "av-aura", card), cv = root.document.createElement("canvas"); node.setAttribute("aria-hidden", "true"); node.appendChild(cv);
+        var api = base.CombatVFX.avAura(card, cv, { v: 0, max: max, bet: 0, need: K.need, destroy: true }, calm);
+        if (!api) { node.remove(); return; }
+        k = card.avFx = { node: node, api: api };
+      }
+      k.api.st.destroy = !!w;   /* effect gone = expiry: vanish at once, no shatter */
+      if (!k.api.update(v, max, bet)) { k.node.remove(); card.avFx = null; }
     }
     function fireflyAura(ch, card, state) {
       if (ch.characterId !== "hsr.firefly") return;
@@ -20522,8 +20852,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     var presenter = null, onVis = null;
     if (VFX && c.vfx) {
       try {
-        presenter = VFX.createPresenter({ layer: fxLayer, clock: c.clock, cardEl: function (id) { return cards[id] && cards[id].card; }, display: c.setDisplay, charOf: function (id) { return c.battle.getCharacter(id); } });
+        presenter = VFX.createPresenter({ layer: fxLayer, clock: c.clock, cardEl: function (id) { return cards[id] && cards[id].card; }, display: c.setDisplay, before: function (id) { var d = c.view.display && c.view.display[id]; return d ? d.shield : null; }, charOf: function (id) { return c.battle.getCharacter(id); } });
         c.setPresenter(presenter); c.onPaint = paintCard;
+        c.furinaStage = function (o) { o.box = box; o.level = VFX.Settings.get(); o.cardEl = function (id) { return cards[id] && cards[id].card; }; return root.GA_FurinaVFX ? root.GA_FurinaVFX.play(o) : null; };
         onVis = function () { if (root.document.hidden) c.skip(); };           /* background tab: finish at once instead of replaying stale effects */
         root.document.addEventListener("visibilitychange", onVis);
       } catch (e) { presenter = null; }
@@ -21627,6 +21958,276 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   try { root.GachaArena = Object.freeze(ns); } catch (e) { /* earlier phases stay as they were */ }
 })(window);
 </script>
+<script id="gacha-arena-online-pvp">
+/* Online PvP (2 players): lockstep. The host validates and commits every action; both clients run the same seeded battle from that log. Data: /gaPvp/CODE.
+Add this block inside "rules" in Firebase, beside "rooms":
+      "gaPvp": {
+    "$c": {
+      ".read": "auth != null && (!data.exists() || data.child('status').val() === 'lobby' || data.child('players/p0/uid').val() === auth.uid || data.child('players/p1/uid').val() === auth.uid)",
+      ".write": "auth != null && ((!newData.exists() && data.child('host').val() === auth.uid && data.child('status').val() !== 'playing') || (newData.exists() && (!data.exists() || (data.child('updated').val() < now - 21600000 && data.child('players/p0/online').val() !== true && data.child('players/p1/online').val() !== true)) && newData.child('host').val() === auth.uid && newData.child('players/p0/uid').val() === auth.uid && newData.child('status').val() === 'lobby' && newData.child('updated').val() === now && !newData.child('players/p1').exists() && !newData.child('seed').exists() && !newData.child('actions').exists() && !newData.child('intent').exists() && !newData.child('result').exists() && !newData.child('banned').exists()))",
+      ".validate": "$c.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.hasChildren(['host','status','updated','players'])",
+      "host": {
+        ".validate": "newData.isString()"
+      },
+      "updated": {
+        ".validate": "newData.isNumber()"
+      },
+      "seed": {
+        ".write": "auth != null && root.child('gaPvp/'+$c+'/host').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'lobby' && newData.exists()",
+        ".validate": "newData.isNumber()"
+      },
+      "status": {
+        ".write": "auth != null && data.exists() && newData.exists() && root.child('gaPvp/'+$c+'/host').val() === auth.uid",
+        ".validate": "newData.val() === data.val() || (data.val() === 'lobby' && newData.val() === 'closed') || (newData.val() === 'lobby' && !newData.parent().child('seed').exists()) || (data.val() === 'lobby' && newData.val() === 'playing' && newData.parent().child('seed').exists() && root.child('gaPvp/'+$c+'/players/p0/ready').val() === true && root.child('gaPvp/'+$c+'/players/p1/ready').val() === true)"
+      },
+      "players": {
+        "$p": {
+          ".write": "auth != null && (($p === 'p0' || $p === 'p1') && ((data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid) || ($p === 'p1' && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'lobby' && root.child('gaPvp/'+$c+'/host').val() !== auth.uid && !root.child('gaPvp/'+$c+'/banned/'+auth.uid).exists()) || (!newData.exists() && root.child('gaPvp/'+$c+'/status').val() === 'lobby' && (data.child('uid').val() === auth.uid || root.child('gaPvp/'+$c+'/host').val() === auth.uid))))))",
+          ".validate": "newData.hasChildren(['uid','name','team','ready','online'])",
+          "uid": {
+            ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 16 && (root.child('gaPvp/'+$c+'/status').val() !== 'playing' || newData.val() === data.val())"
+          },
+          "team": {
+            ".validate": "newData.isString() && newData.val().length <= 200 && (newData.val() === data.val() || !data.exists() || (root.child('gaPvp/'+$c+'/status').val() === 'lobby' && newData.parent().child('ready').val() === false))"
+          },
+          "ready": {
+            ".validate": "newData.isBoolean() && (newData.val() === data.val() || (root.child('gaPvp/'+$c+'/status').val() === 'lobby' && (newData.val() === false || newData.parent().child('team').val().matches(/^[^,]+,[^,]+,[^,]+,[^,]+$/))))"
+          },
+          "online": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$o": {
+            ".validate": false
+          },
+          "seen": {
+            ".validate": "newData.val() === now || newData.val() === data.val()"
+          },
+          "since": {
+            ".validate": "newData.val() === now || newData.val() === data.val()"
+          }
+        }
+      },
+      "banned": {
+        "$u": {
+          ".write": "auth != null && root.child('gaPvp/'+$c+'/host').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'lobby' && $u !== auth.uid",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "intent": {
+        ".write": "auth != null && ((newData.exists() && root.child('gaPvp/'+$c+'/players/p1/uid').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'playing' && !root.child('gaPvp/'+$c+'/result').exists() && !root.child('gaPvp/'+$c+'/desync').exists()) || (!newData.exists() && root.child('gaPvp/'+$c+'/host').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'playing'))",
+        ".validate": "newData.hasChildren(['u','n','k','t']) && newData.child('u').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().matches(/^a+$/) && (newData.child('k').val() === 'basic' || newData.child('k').val() === 'skill' || newData.child('k').val() === 'ultimate') && newData.child('t').isString() && newData.child('t').val().length <= 40",
+        "$o": {
+          ".validate": "$o === 'u' || $o === 'n' || $o === 'k' || $o === 't'"
+        }
+      },
+      "actions": {
+        "$n": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('gaPvp/'+$c+'/host').val() === auth.uid && root.child('gaPvp/'+$c+'/status').val() === 'playing' && !root.child('gaPvp/'+$c+'/result').exists() && !root.child('gaPvp/'+$c+'/desync').exists()",
+          ".validate": "$n.matches(/^a+$/) && $n.length <= 600 && newData.hasChildren(['u','k','t','h','p']) && newData.child('h').isString() && (newData.child('k').val() === 'basic' || newData.child('k').val() === 'skill' || newData.child('k').val() === 'ultimate') && newData.child('t').isString() && newData.child('t').val().length <= 40 && (newData.child('u').val() === auth.uid || (newData.child('u').val() === root.child('gaPvp/'+$c+'/players/p1/uid').val() && root.child('gaPvp/'+$c+'/intent/n').val() === $n && root.child('gaPvp/'+$c+'/intent/k').val() === newData.child('k').val() && root.child('gaPvp/'+$c+'/intent/t').val() === newData.child('t').val())) && newData.child('p').isString() && (($n === 'a' && newData.child('p').val() === '') || ($n !== 'a' && newData.child('p').val() + 'a' === $n && root.child('gaPvp/'+$c+'/actions/' + newData.child('p').val()).exists()))"
+        }
+      },
+      "result": {
+        ".write": "auth != null && !data.exists() && newData.exists() && root.child('gaPvp/'+$c+'/status').val() === 'playing' && !root.child('gaPvp/'+$c+'/desync').exists() && ((newData.child('type').val() === 'combat' && root.child('gaPvp/'+$c+'/host').val() === auth.uid && root.child('gaPvp/'+$c+'/actions/a').exists()) || (newData.child('type').val() === 'surrender' && ((newData.child('w').val() === 'B' && root.child('gaPvp/'+$c+'/players/p0/uid').val() === auth.uid) || (newData.child('w').val() === 'A' && root.child('gaPvp/'+$c+'/players/p1/uid').val() === auth.uid))) || (newData.child('type').val() === 'timeout' && ((newData.child('w').val() === 'A' && root.child('gaPvp/'+$c+'/players/p0/uid').val() === auth.uid && root.child('gaPvp/'+$c+'/players/p1/online').val() === false && root.child('gaPvp/'+$c+'/players/p1/seen').val() < now - 180000 && root.child('gaPvp/'+$c+'/players/p0/since').val() < now - 180000) || (newData.child('w').val() === 'B' && root.child('gaPvp/'+$c+'/players/p1/uid').val() === auth.uid && root.child('gaPvp/'+$c+'/players/p0/online').val() === false && root.child('gaPvp/'+$c+'/players/p0/seen').val() < now - 180000 && root.child('gaPvp/'+$c+'/players/p1/since').val() < now - 180000))))",
+        ".validate": "newData.hasChildren(['w','type']) && (newData.child('w').val() === 'A' || newData.child('w').val() === 'B' || (newData.child('type').val() === 'combat' && newData.child('w').val() === 'draw'))"
+      },
+      "$x": {
+        ".validate": false
+      },
+      "desync": {
+        ".write": "auth != null && !data.exists() && root.child('gaPvp/'+$c+'/status').val() === 'playing' && (root.child('gaPvp/'+$c+'/players/p0/uid').val() === auth.uid || root.child('gaPvp/'+$c+'/players/p1/uid').val() === auth.uid)",
+        ".validate": "newData.val() === true"
+      }
+    }
+  }
+*/
+(function (W) {
+  "use strict";
+  var B = W.GachaArena, D = W.document, play = D.querySelector("#nvGachaHub .ga-play");
+  if (!B || !B.BattleUI || !play) return;
+  var UI = B.BattleUI, DB = B.CharacterDB, box, db, uid, ref, code, R, ctl, n, sending, timer, conn, picks = [], note = "", busy = false;
+  var TS = function () { return W.firebase.database.ServerValue.TIMESTAMP; };
+  function el(tag, parent, text, fn) { var e = D.createElement(tag); if (text != null) e.textContent = text; if (fn) e.onclick = fn; parent.appendChild(e); return e; }
+  function fail(e) { note = "Connection or permission error: " + (e && e.message || e); busy = false; draw(); }
+  var open = el("button", play.parentNode, "Online PvP", function () {
+    if (box || UI.isOpen()) return;
+    box = el("div", D.body); box.id = "gaOn"; box.setAttribute("data-noi18n", ""); box.setAttribute("data-nv-keep", "");
+    note = "Connecting…"; draw();
+    W.AycFirebase.ensure().then(function () { db = W.firebase.database(); uid = W.firebase.auth().currentUser.uid; note = ""; draw(); if (!ref && saved()) join(saved()); }).catch(fail);
+  });
+  open.className = "ga-pvp";
+  var VOID = "Match void: the two games went out of sync. No winner.", offset = 0, claimed = 0, askedAt = 0, LIMIT = 180000, gone = 0, online = false, KEY = "ga_pvp_room", asked = "", backlog = 0;
+  W.addEventListener("load", function () { try { if (W.localStorage.getItem(KEY)) open.click(); } catch (e) {} });
+  el("style", D.head, "#gaOn{position:fixed;inset:0;z-index:2147483200;overflow:auto;background:#0d0920;color:#f4effc;font:15px/1.5 'Trebuchet MS',sans-serif;padding:16px}#gaOn>*{max-width:560px;margin:8px auto;display:block}#gaOn button,#gaOn input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #7a5cff;background:#21164a;color:inherit;margin:3px}#gaOn button[aria-pressed=true]{background:#6b46e5}#gaOn button:disabled{opacity:.4}#gaOnBar{position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:2147483300;background:#21164a;color:#fff;padding:2px 10px;border-radius:0 0 8px 8px;font:12px sans-serif;pointer-events:none;white-space:nowrap}body.ga-online .ga-retry,body.ga-online .ga-teams{display:none!important}");
+  function me() { var p = R && R.players || {}; return p.p0 && p.p0.uid === uid ? "p0" : p.p1 && p.p1.uid === uid ? "p1" : null; }
+  function mine(name) { return { uid: uid, name: name, team: picks.join(","), ready: false, online: true }; }
+  function name() { var i = box.querySelector("input"); var v = (i && i.value.replace(/[<>&"'`]/g, "").trim().slice(0, 16)) || "Player"; try { W.localStorage.setItem("ayc_online_name", v); } catch (e) {} return v; }
+  function create() {
+    var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = "", nm = name(); for (var i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+    busy = true;
+    db.ref("gaPvp/" + c).transaction(function (cur) { return cur ? undefined : { host: uid, status: "lobby", updated: TS(), players: { p0: mine(nm) } }; }, undefined, false)
+      .then(function (r) { busy = false; if (r.committed) watch(c); else create(); }).catch(fail);
+  }
+  function join(c) {
+    var nm = name(); c = c.toUpperCase().trim(); if (!/^[A-HJ-NP-Z2-9]{6}$/.test(c)) return fail("invalid room code");
+    busy = true;
+    db.ref("gaPvp/" + c).once("value").then(function (s) {
+      var v = s.val(); if (!v || v.status === "closed") throw new Error("room not found");
+      R = v; if (me()) return;
+      if (v.players.p1 || v.status !== "lobby") throw new Error("room is full or already started");
+      return db.ref("gaPvp/" + c + "/players/p1").set(mine(nm));
+    }).then(function () { busy = false; watch(c); }).catch(function (e) { if (e.message === "room not found") forget(); fail(e); });
+  }
+  function watch(c) {
+    stop(); code = c; ref = db.ref("gaPvp/" + c); note = "";
+    try { W.localStorage.setItem(KEY, c); } catch (e) {}
+    ref.on("value", function (s) {
+      var v = s.val(), p = v && v.players || {};
+      if (!v || v.status === "closed" || !(p.p0 && p.p0.uid === uid || p.p1 && p.p1.uid === uid)) { if (ctl && ctl.finished() && !(v && v.status === "closed")) return; forget(); return end("The room was closed or you were removed."); }
+      R = v;
+      if (v.desync) { forget(); return end(VOID); }
+      var res = v.result; if (res && res.type !== "combat") { forget(); return end((res.w === (me() === "p0" ? "A" : "B") ? "You win: your opponent " : "You lose: you ") + (res.type === "surrender" ? "surrendered." : "timed out.")); }
+      if (!conn) { conn = db.ref(".info/connected"); conn.on("value", presence); }
+      draw(); sync();
+    }, fail);
+    timer = setInterval(sync, 350);
+  }
+  function presence(s) { if (s.val()) db.ref(".info/serverTimeOffset").once("value").then(function (x) { offset = x.val() || 0; }); online = !!s.val(); if (!online || !me()) return; var o = ref.child("players/" + me()); o.onDisconnect().update({ online: false, seen: TS() }).then(function () { o.update({ online: true, since: TS() }); }).catch(fail); }
+  function stop() {
+    if (ref) { ref.off(); if (me()) ref.child("players/" + me()).onDisconnect().cancel(); }
+    if (conn) conn.off("value", presence);
+    clearInterval(timer); ref = conn = null; sending = false;
+    if (ctl) { ctl = null; UI.close(); }
+    if (box) box.hidden = false; D.body.classList.remove("ga-online"); var bar = D.getElementById("gaOnBar"); if (bar) bar.remove();
+  }
+  function end(msg) { stop(); R = null; code = ""; note = msg; draw(); }
+  function K(i) { return "a".repeat(i + 1); } /* unary ids: rules can require the predecessor */
+  function record(res) { return ref.child("result").transaction(function (cur) { return cur ? undefined : res; }, undefined, false).catch(fail); }
+  function leave() {
+    var who = me(), r = ref, old = R, over = ctl && ctl.finished(), msg = "";
+    if (r && old && old.status === "playing" && !over && !old.result && !old.desync) { record({ w: who === "p0" ? "B" : "A", type: "surrender" }); msg = "You surrendered."; }
+    forget(); stop(); R = null; code = ""; note = msg;
+    if (r && old && old.status === "lobby") (who === "p0" ? r.remove() : r.child("players/p1").remove()).catch(fail);
+    draw();
+  }
+  function forget() { try { W.localStorage.removeItem(KEY); } catch (e) {} }
+  function saved() { try { return W.localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function legal(t) { var x = String(t || "").split(","); return x.length === 4 && x.every(function (id, i) { return DB.get(id) && x.indexOf(id) === i; }); }
+  function start() {
+    var p = R.players;
+    if (!p.p1 || !legal(p.p0.team) || !legal(p.p1.team)) return fail("both players need 4 different characters");
+    ref.update({ seed: Math.floor(Math.random() * 2147483647), status: "playing" }).catch(fail);
+  }
+  var SKIP = /^(matchId|battleLog|createdAt|updatedAt|completedAt|timestamp)$/;
+  function stable(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v) || "null";
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    return "{" + Object.keys(v).filter(function (k) { return !SKIP.test(k); }).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+  }
+  function hash(battle) { /* whole battle state: HP, energy, SP, shields, effects, cooldowns, timeline, resources, summons */
+    var t = stable(battle.getSnapshot()), h = 2166136261, i;
+    for (i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16) + ":" + t.length;
+  }
+  W.GA_pvpHash = hash;
+  function digest() { return hash(ctl.battle); }
+  function abort() { var r = ref; forget(); end(VOID); if (r) r.child("desync").set(true).catch(function () {}); }
+  function valid(k, t) { if (k !== "basic" && k !== "skill" && k !== "ultimate") return false; var o = ctl.option(k); return !o.reason && o.targets.indexOf(t) >= 0; }
+  function commit(u, k, t) {
+    sending = true;
+    ref.child("actions/" + K(n)).transaction(function (cur) { return cur ? undefined : { u: u, k: k, t: t, h: digest(), p: "a".repeat(n) }; }, undefined, false)
+      .then(function () { sending = false; }).catch(function (e) { sending = false; fail(e); });
+  }
+  function begin() {
+    var p = R.players, m = me();
+    n = 0; gone = 0; note = ""; sending = false; asked = ""; backlog = Object.keys(R.actions || {}).length; box.hidden = true; D.body.classList.add("ga-online");
+    ctl = UI.open({ local: true, side: m === "p0" ? "A" : "B", seed: R.seed, teams: { A: p.p0.team.split(","), B: p.p1.team.split(",") } });
+    var apply = ctl.choose;
+    ctl.apply = function (a) { var keep = ctl.seat; ctl.seat = ctl.actor().teamId; var ok = !ctl.select(a.k) ? null : apply(a.t).ok; ctl.seat = keep; if (ctl.onChange) ctl.onChange(); return ok; };
+    ctl.choose = function (target) {
+      var k = ctl.view.selected, key = K(n);
+      if (!ctl.can(ctl.actor()) || !k || ctl.view.animating || R.actions && R.actions[key] || !valid(k, target)) return { ok: false };
+      note = ""; if (me() === "p0") { if (!sending) commit(uid, k, target); }
+      else if (asked !== key || Date.now() - askedAt > 8000) { asked = key; askedAt = Date.now(); ref.child("intent").set({ u: uid, n: key, k: k, t: target }).catch(function (e) { asked = ""; fail(e); }); }
+      return { ok: true };
+    };
+  }
+  function sync() {
+    if (ctl && !UI.isOpen()) return leave();
+    if (!R || R.status !== "playing" || !R.players.p1) return;
+    if (!ctl) { if (UI.isOpen()) return; begin(); }
+    var log = R.actions || {};
+    while (log[K(n)] && !ctl.finished()) {
+      if (ctl.view.animating) { if (!log[K(n + 1)]) break; ctl.skip(); }
+      var ok = undefined, a = log[K(n)], actor = ctl.actor(), owner = actor && R.players[actor.teamId === "A" ? "p0" : "p1"];
+      if (!owner || owner.uid !== a.u || a.h !== digest() || (ok = ctl.apply(a)) === false) return abort();
+      if (ok === null) break;
+      n++;
+      if (n <= backlog && ctl.view.animating) ctl.skip(); /* restore after refresh without re-animating */
+    }
+    var q = R.intent, foe = ctl.actor();
+    if (me() === "p0" && !sending && !ctl.view.animating && !ctl.finished() && q && q.n === K(n) && !log[q.n] && q.u === R.players.p1.uid && foe && foe.teamId === "B") {
+      if (valid(q.k, q.t)) commit(q.u, q.k, q.t);
+      else ref.child("intent").remove().catch(fail);
+    }
+    if (me() === "p1" && asked === K(n) && !q) { asked = ""; note = "Move rejected, choose again."; }
+    if (ctl.finished() && !log[K(n)]) {
+      var res = R.result, h = digest(), w = ctl.winner() || "draw";
+      if (!res && me() === "p0") record({ w: w, type: "combat", h: h });
+      else if (res && res.type === "combat" && (res.h !== h || res.w !== w)) return abort();
+    }
+    var mineNow = R.players[me()], foeNow = R.players[me() === "p0" ? "p1" : "p0"];
+    if (online && !mineNow.online) ref.child("players/" + me()).update({ online: true, since: TS() }).catch(fail);
+    var left = LIMIT - (Date.now() + offset - Math.max(foeNow.seen || 0, mineNow.since || 0));
+    if (online && !foeNow.online && foeNow.seen && mineNow.since && !R.result && !ctl.finished() && left < -1000 && Date.now() - claimed > 5000) { claimed = Date.now(); record({ w: me() === "p0" ? "A" : "B", type: "timeout" }); }
+    var bar = D.getElementById("gaOnBar") || el("div", D.body); bar.id = "gaOnBar";
+    var o = R.players[me() === "p0" ? "p1" : "p0"], t = ctl.actor();
+    bar.textContent = "Room " + code + " · " + (note ? note : !o.online ? "Opponent offline" + (o.seen ? ", timeout in " + Math.max(0, Math.ceil(left / 1000)) + "s" : "") : ctl.finished() ? "Match over" : t && ctl.can(t) ? "Your turn" : "Waiting for " + o.name);
+  }
+  function draw() {
+    if (!box) return;
+    var old = box.querySelector("input"), val = old ? old.value : "";
+    if (!old) { try { val = W.localStorage.getItem("ayc_online_name") || ""; } catch (e) {} }
+    box.textContent = "";
+    el("button", box, "Back", function () { leave(); box.remove(); box = null; });
+    el("h2", box, "Gacha Arena: Online PvP"); if (note) el("p", box, note);
+    if (!db) return;
+    var m = me(), p = R && R.players || {};
+    if (!ref) { var i = el("input", box); i.placeholder = "Your name"; i.value = val; i.maxLength = 16; }
+    else {
+      var h = el("p", box, "Room " + code + " · " + Object.keys(p).length + "/2 players ");
+      el("button", h, "Copy code", function () { navigator.clipboard.writeText(code); });
+      ["p0", "p1"].forEach(function (k) {
+        var x = p[k], row = el("div", box, x ? (k === "p0" ? "★ Host " : "") + x.name + (k === m ? " (you)" : "") + " · " + (!x.online ? "offline" : x.ready ? "ready" : "choosing") : "Waiting for a player…");
+        if (x && k === "p1" && m === "p0") el("button", row, "Kick", function () { var u = x.uid; ref.child("banned/" + u).set(true).then(function () { return ref.child("players/p1").remove(); }).catch(fail); });
+      });
+    }
+    var ready = ref && m && p[m].ready;
+    if (m) picks = p[m].team ? p[m].team.split(",") : [];
+    var list = el("div", box); el("p", list, "Choose 4 characters (" + picks.length + "/4)");
+    DB.getAll().forEach(function (c) {
+      var on = picks.indexOf(c.id) >= 0, b = el("button", list, c.name, function () {
+        if (on) picks.splice(picks.indexOf(c.id), 1); else if (picks.length < 4) picks.push(c.id);
+        if (ref) ref.child("players/" + me() + "/team").set(picks.join(",")).catch(fail); else draw();
+      });
+      b.setAttribute("aria-pressed", on); b.disabled = !!ready;
+    });
+    var act = el("div", box);
+    if (!ref) {
+      el("button", act, "Create Room", create).disabled = busy;
+      var j = el("input", act); j.placeholder = "Room code"; j.id = "gaOnCode"; j.maxLength = 6; j.value = code || saved();
+      j.oninput = function () { code = j.value; };
+      el("button", act, "Join / Rejoin", function () { join(j.value); }).disabled = busy;
+    } else {
+      el("button", act, ready ? "Not ready" : "Ready", function () { ref.child("players/" + m + "/ready").set(!ready).catch(fail); }).disabled = picks.length !== 4;
+      if (m === "p0") el("button", act, "Start match", start).disabled = !(p.p1 && p.p0.ready && p.p1.ready && p.p0.online && p.p1.online);
+      el("button", act, "Leave Room", leave);
+    }
+  }
+})(window);
+</script>
 <script id="gacha-arena-phase6">
 /* PHASE 6 — overlay keyboard routing, paused hidden animations and integration tests: GachaArena.DevTests.runPhase6() */
 (function () {
@@ -22448,6 +23049,198 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   }
   root.GachaArena = Object.freeze(Object.assign({}, ns, { DevTests: Object.freeze(Object.assign({}, base, { runPhase8C: run })) }));
 })(window);
+</script>
+<script id="furina-vfx">
+/* Furina combat VFX: visual only. One canvas inside #gaBattle; every frame is a function of time, so skip/cancel just removes it. */
+(function (root) {
+  "use strict";
+  var PI = Math.PI, TAU = PI * 2, NAVY = "3,16,44", SAPH = "38,104,220", CYAN = "112,218,255", WHITE = "238,250,255", GOLD = "240,205,120";
+  var KIND = { "furina.basic": { dur: 1.5, hit: .6 }, "furina.skill": { dur: 4.6, hit: 2.7 }, "furina.ult": { dur: 7, hit: 4.7 } };
+  function c(rgb, a) { return "rgba(" + rgb + "," + Math.max(0, Math.min(1, a)) + ")"; }
+  function seg(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
+  function ease(p) { return 1 - Math.pow(1 - p, 3); }
+  function rnd(i) { var v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); }
+
+  function play(o) {
+    var doc = root.document, box = o.box, K = KIND[o.skillId], lv = o.level;
+    if (!K || !box || lv === "off" || doc.documentElement.classList.contains("fx-off")) return null;
+    var calm = lv !== "full" || !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var cv = doc.createElement("canvas"), g = cv.getContext && cv.getContext("2d"); if (!g) return null;
+    var br = box.getBoundingClientRect(), W = br.width || root.innerWidth || 360, H = br.height || root.innerHeight || 640, dpr = Math.min(1.5, root.devicePixelRatio || 1);
+    cv.className = "fu-vfx"; cv.setAttribute("aria-hidden", "true"); cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;z-index:29;pointer-events:none";
+    box.appendChild(cv);
+    function pt(id, fx, fy) {
+      var e = id && o.cardEl(id), r = e && e.getBoundingClientRect();
+      return r && r.width ? { x: r.left - br.left + r.width / 2, y: r.top - br.top + r.height / 2 } : { x: W * fx, y: H * fy };
+    }
+    var me = pt(o.actorId, .5, o.team === "B" ? .28 : .68), dir = o.team === "B" ? 1 : -1;
+    var foes = (o.targets || []).map(function (id, i) { return pt(id, .2 + .2 * i, o.team === "B" ? .68 : .28); });
+    if (!foes.length) foes = [{ x: W / 2, y: H / 2 + dir * H * .22 }];
+    var mid = foes.reduce(function (a, f) { return { x: a.x + f.x / foes.length, y: a.y + f.y / foes.length }; }, { x: 0, y: 0 });
+    var S = Math.max(.6, Math.min(1.35, Math.min(W, H) / 560)), N = calm ? .45 : W < 600 ? .65 : 1, speed = calm ? .55 : 1;
+
+    function add() { g.globalCompositeOperation = "lighter"; }
+    function normal() { g.globalCompositeOperation = "source-over"; }
+    function ell(x, y, rx, ry, col, w) { g.beginPath(); g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+    function glow(x, y, r, rgb, a) { if (r <= 0 || a <= 0) return; var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c(rgb, a)); q.addColorStop(1, c(rgb, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    function drop(x, y, r, ang, a) { g.save(); g.translate(x, y); g.rotate(ang); g.beginPath(); g.moveTo(-r * 3, 0); g.quadraticCurveTo(0, -r, r, 0); g.quadraticCurveTo(0, r, -r * 3, 0); g.fillStyle = c(CYAN, a); g.fill(); g.fillStyle = c(WHITE, a); g.fillRect(-r * .2, -r * .4, r * .7, r * .5); g.restore(); }
+    function bubble(x, y, r, a) { ell(x, y, r, r, c(CYAN, a), 1.2); g.fillStyle = c(WHITE, a); g.beginPath(); g.arc(x - r * .35, y - r * .35, r * .22, 0, TAU); g.fill(); }
+    /* tapered flowing ribbon along fn(u) */
+    function ribbon(fn, head, len, width, a) {
+      [[SAPH, 2.4, .45], [CYAN, 1.1, .8], [WHITE, .3, .95]].forEach(function (L) {
+        var prev = null;
+        for (var i = 0; i <= 22; i++) {
+          var k = i / 22, u = head - len * (1 - k); if (u < 0 || u > 1) { prev = null; continue; }
+          var p = fn(u); if (prev) { g.beginPath(); g.moveTo(prev.x, prev.y); g.lineTo(p.x, p.y); g.lineCap = "round"; g.strokeStyle = c(L[0], a * L[2] * k); g.lineWidth = width * L[1] * Math.sin(PI * (.08 + k * .84)); g.stroke(); }
+          prev = p;
+        }
+      });
+    }
+    function spiral(x, y, rad, rise, t, n, a) {
+      for (var s = 0; s < n; s++) ribbon(function (u) { var q = u * TAU * 1.7 + s * TAU / n + t * 2.2, r = rad * (1 - u * .45); return { x: x + Math.cos(q) * r, y: y - u * rise + Math.sin(q) * r * .28 }; }, seg(t, s * .1, 1.2 + s * .1) * 1.5, .6, 5 * S, a);
+    }
+    function splash(x, y, p, size, seed) {
+      if (p <= 0 || p >= 1) return; var a = 1 - p, e = ease(p), i;
+      add(); glow(x, y, size * (.5 + e), CYAN, a * .7);
+      for (i = 0; i < 3; i++) { var q = ease(seg(p, i * .12, 1)); ell(x, y + size * .2, size * q * (1.5 - i * .25), size * q * (.5 - i * .08), c(i ? CYAN : WHITE, a * .9), (3 - i) * S); }
+      for (i = 0; i < 9; i++) { var dx = (i - 4) / 4 * size * (.4 + e * .7), hh = size * (1.1 - Math.abs(i - 4) * .14) * Math.sin(PI * Math.min(1, p * 1.25)); g.beginPath(); g.moveTo(x + dx * .3, y + size * .2); g.quadraticCurveTo(x + dx * .6, y - hh, x + dx, y - hh * .65); g.strokeStyle = c(i % 2 ? CYAN : WHITE, a * .85); g.lineWidth = 4 * S * a; g.stroke(); }
+      for (i = 0; i < 26 * N; i++) { var an = -PI * rnd(i + seed), v = size * (1 + rnd(i + seed + 50) * 1.6), vx = Math.cos(an) * v, vy = Math.sin(an) * v; drop(x + vx * p, y + vy * p + size * 2.2 * p * p, (1.5 + rnd(i) * 2.5) * S, Math.atan2(vy + size * 4.4 * p, vx), a); }
+    }
+    function shoot(from, to, p, bend, w) {
+      if (p <= 0 || p >= 1.35) return;
+      var cx = (from.x + to.x) / 2 + bend, cy = (from.y + to.y) / 2 - Math.abs(bend) * .4;
+      function f(u) { var v = 1 - u; return { x: v * v * from.x + 2 * v * u * cx + u * u * to.x, y: v * v * from.y + 2 * v * u * cy + u * u * to.y + Math.sin(u * 14) * 5 * S * v }; }
+      add(); ribbon(f, p, .45, w, 1);
+      if (p < 1) { var h = f(p); glow(h.x, h.y, w * 5, CYAN, .8); bubble(h.x, h.y, w * 1.5, 1); for (var i = 1; i < 8 * N; i++) { var q = f(Math.max(0, p - i * .045)); drop(q.x + (rnd(i) - .5) * w * 5, q.y + (rnd(i + 9) - .5) * w * 5, 2 * S, Math.atan2(to.y - from.y, to.x - from.x), 1 - i / 9); } }
+    }
+    function theatre(x, y, r, t, a) {
+      add(); glow(x, y, r * 1.4, SAPH, a * .45);
+      g.save(); g.translate(x, y); g.scale(1, .34);
+      [[1, GOLD, 2.5], [.86, CYAN, 1.5], [.55, WHITE, 1]].forEach(function (L) { ell(0, 0, r * L[0], r * L[0], c(L[1], a), L[2]); });
+      for (var i = 0; i < 12; i++) { var q = i * TAU / 12 + t * .8, px = Math.cos(q) * r * .7, py = Math.sin(q) * r * .7; g.save(); g.translate(px, py); g.rotate(q + PI / 2); g.beginPath(); g.moveTo(0, -r * .13); g.quadraticCurveTo(r * .1, r * .04, 0, r * .08); g.quadraticCurveTo(-r * .1, r * .04, 0, -r * .13); g.strokeStyle = c(i % 3 ? CYAN : GOLD, a); g.lineWidth = 2; g.stroke(); g.restore(); }
+      g.restore();
+    }
+    function bubbles(x, y, spread, rise, t, a, n) { add(); for (var i = 0; i < n * N; i++) { var k = (t * (.25 + rnd(i) * .4) + rnd(i + 3)) % 1; bubble(x + (rnd(i + 7) - .5) * spread + Math.sin(t * 3 + i) * 6, y - k * rise, (1.5 + rnd(i + 11) * 5) * S, a * Math.sin(PI * k)); } }
+
+    /* Salon Members, drawn in a 100 x 100 space centred on 0,0 */
+    function body(x, y, s, a, draw, rgb) {
+      if (a <= 0) return; add(); glow(x, y, 75 * s, rgb, .5 * a); normal(); g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a; g.lineCap = g.lineJoin = "round";
+      var q = g.createLinearGradient(0, -45, 0, 45); q.addColorStop(0, c(WHITE, .97)); q.addColorStop(.45, c(rgb, .95)); q.addColorStop(1, c(SAPH, .9)); g.fillStyle = q; g.strokeStyle = q; draw(); g.restore();
+    }
+    function path(d, fill) { var p = new Path2D(d); if (fill) g.fill(p); g.lineWidth = 2; g.save(); g.strokeStyle = c(WHITE, .9); g.stroke(p); g.restore(); }
+    function eye(x, y) { g.save(); g.fillStyle = c(NAVY, 1); g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.fillRect(x, y - 2, 2, 2); g.restore(); }
+    function seahorse(t) {
+      var w = Math.sin(t * 7) * 4;
+      path("M-8-30C6-42 24-30 18-16L40-10L38-3L14-5C4 2 22 8 16 26C12 40-2 40-6 34C-20 46-28 24-12 22C-2 22-4 32-11 30C-10 34 4 36 6 24C8 10-14 6-14-10C-15-20-12-26-8-30Z", true);
+      path("M-12-12Q" + (-34 - w) + " -6 -13 8Q-20-2-12-12Z", true);
+      path("M-6-31L-10-46L0-36L6-48L9-34L20-40L15-27", false); eye(8, -22);
+    }
+    function usher(t) {
+      for (var i = 0; i < 6; i++) { var x = -25 + i * 10, w = Math.sin(t * 6 + i) * 9; g.beginPath(); g.moveTo(x * .7, 8); g.quadraticCurveTo(x + w, 28, x * 1.4 - w, 36); g.quadraticCurveTo(x * 1.6, 44, x * 1.6 + 6, 37); g.lineWidth = 7; g.stroke(); }
+      path("M-28 10C-34-34 34-34 28 10C16 20-16 20-28 10Z", true); eye(-10, -2); eye(10, -2);
+      g.save(); g.translate(5, -24); g.rotate(.18); g.fillStyle = c(NAVY, 1); g.fillRect(-18, -2, 36, 5); g.fillRect(-11, -24, 22, 22); g.fillStyle = c(GOLD, 1); g.fillRect(-11, -9, 22, 4); g.restore();
+    }
+    function crab(t) {
+      var snap = .25 + Math.abs(Math.sin(t * 8)) * .45;
+      [-1, 1].forEach(function (s) {
+        g.save(); g.scale(s, 1); g.lineWidth = 5;
+        for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(20, 8 + i * 6); g.quadraticCurveTo(40, 6 + i * 9, 40 + Math.sin(t * 9 + i) * 3, 26 + i * 7); g.stroke(); }
+        g.lineWidth = 8; g.beginPath(); g.moveTo(22, 2); g.quadraticCurveTo(40, 2, 38, -16); g.stroke(); g.translate(38, -24);
+        [-snap, snap].forEach(function (k) { g.save(); g.rotate(k); path("M-4 8C-16-6-8-24 2-26C0-14 6-4 4 8Z", true); g.restore(); }); g.restore();
+      });
+      path("M-30 6C-24-22 24-22 30 6C20 26-20 26-30 6Z", true); eye(-9, -6); eye(9, -6);
+      g.fillStyle = c(GOLD, 1); path("M0-19L-14-27V-11ZM0-19L14-27V-11Z", true);
+    }
+    function burstAll(t, at, size) { foes.forEach(function (f, i) { splash(f.x, f.y, seg(t, at + i * .07, at + .9 + i * .07), size * S, i * 31); }); }
+
+    function basic(t) {
+      var fade = 1 - seg(t, .5, .8);
+      add(); theatre(me.x, me.y + 24 * S, 46 * S, t, seg(t, 0, .2) * fade);
+      for (var i = 0; i < 3; i++) ribbon(function (u) { var q = u * TAU + i * TAU / 3 + t * 5, r = 55 * S * (1 - u * .8); return { x: me.x + Math.cos(q) * r, y: me.y + Math.sin(q) * r * .7 }; }, t * 3, .7, 4 * S, fade);
+      foes.forEach(function (f) { shoot(me, f, seg(t, .22, .6) + seg(t, .6, .8) * .35, 110 * S, 7 * S); });
+      burstAll(t, .6, 52);
+    }
+    function skill(t) {
+      var out = 1 - seg(t, 3.5, 4.3);
+      normal(); g.fillStyle = c(NAVY, .42 * seg(t, 0, .4) * out); g.fillRect(0, 0, W, H);
+      theatre(me.x, me.y + 30 * S, 120 * S * ease(seg(t, 0, .6)), t, out);
+      add(); spiral(me.x, me.y + 30 * S, 85 * S, 170 * S, t, 3, out);
+      bubbles(me.x, me.y + 30 * S, 240 * S, 230 * S, t, out, 34);
+      [[seahorse, -1, .7, CYAN, "Surintendante Chevalmarin"], [usher, 0, 1.15, "120,160,255", "Gentilhomme Usher"], [crab, 1, 1.6, "90,235,235", "Mademoiselle Crabaletta"]].forEach(function (m, i) {
+        var p = ease(seg(t, m[2], m[2] + .5)); if (!p) return;
+        var hop = i === 2 ? -Math.abs(Math.sin(t * 6)) * 14 : Math.sin(t * (3 + i) + i * 2) * 9;
+        var x = Math.max(50 * S, Math.min(W - 50 * S, me.x + m[1] * Math.min(125 * S, W * .3))), y = me.y + dir * (i === 1 ? 105 : 55) * S + (1 - p) * 70 * S + hop * S;
+        var lunge = Math.sin(PI * seg(t, 2.2 + i * .15, 2.7 + i * .15)) * 28 * S;
+        y += dir * lunge;
+        body(x, y, S * (.4 + .6 * p), p * out, function () { m[0](t); }, m[3]);
+        splash(x, y + 20 * S, seg(t, m[2], m[2] + .8), 42 * S, i * 7);
+        add(); g.font = "italic 700 " + Math.round(11 * S + 1) + "px serif"; g.textAlign = "center"; g.fillStyle = c(GOLD, seg(t, m[2] + .1, m[2] + .4) * (1 - seg(t, m[2] + 1, m[2] + 1.4))); g.fillText(m[4], x, y - 52 * S);
+        var f = foes[i % foes.length];
+        [0, .28].forEach(function (d) { var a = 2.25 + i * .15 + d; shoot({ x: x, y: y }, d ? foes[(i + 1) % foes.length] : f, seg(t, a, a + .45) + seg(t, a + .45, a + .65) * .35, (i - 1 || .4) * 120 * S, (i === 1 ? 9 : 6) * S); });
+      });
+      burstAll(t, 2.75, 60); burstAll(t, 3.15, 95);
+      add(); for (var k = 0; k < 40 * N; k++) { var f = foes[k % foes.length], q = seg(t, 3.1 + rnd(k) * .3, 4.6); if (q > 0) bubble(f.x + (rnd(k + 2) - .5) * 130 * S, f.y + (rnd(k + 4) - .5) * 60 * S - q * 70 * S, (1 + rnd(k) * 3) * S, 1 - q); }
+    }
+    function furina(x, y, s, a, t) {
+      body(x, y, s, a, function () {
+        var w = Math.sin(t * 3) * 6;
+        path("M-10-6Q-20 26 " + (-38 - w) + " 58Q-18 46-6 54L0 30L6 54Q20 44 " + (38 + w) + " 60Q20 26 10-6Z", true);
+        path("M-8 30L-10 74M8 30L13 72", false);
+        path("M-9-6L-7 30H7L9-6Q0-12-9-6Z", true);
+        path("M-9-4Q-30 4-40-" + (18 + w) + "M9-4Q22 12 30 24", false);
+        path("M-15-26C-16-48 16-48 15-26Q22-4 " + (24 + w) + " 10Q8 2 10-18Q0-8-10-18Q-8 2 " + (-24 - w) + " 8Q-22-6-15-26Z", true);
+        g.save(); g.translate(8, -44); g.rotate(.32); g.fillStyle = c(NAVY, 1); g.fillRect(-13, -2, 26, 4); g.fillRect(-8, -20, 16, 19); g.fillStyle = c(GOLD, 1); g.fillRect(-8, -8, 16, 3); g.restore();
+      }, CYAN);
+    }
+    function ult(t) {
+      var out = 1 - seg(t, 5.9, 7), dark = seg(t, 0, .7) * out, cx = W / 2, fy = H * .66, rise = ease(seg(t, .6, 1.7)), i;
+      normal(); var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, c("1,6,22", .96 * dark)); bg.addColorStop(1, c("6,40,92", .92 * dark)); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      /* opera house: arches and stage floor */
+      add(); for (i = 0; i < 3; i++) { var aw = W * (.46 - i * .09), top = H * (.2 + i * .06); g.beginPath(); g.moveTo(cx - aw, fy); g.lineTo(cx - aw, top + aw * .5); g.quadraticCurveTo(cx - aw, top, cx, top - 40 * S); g.quadraticCurveTo(cx + aw, top, cx + aw, top + aw * .5); g.lineTo(cx + aw, fy); g.strokeStyle = c(i ? CYAN : GOLD, rise * out * (.6 - i * .12)); g.lineWidth = (4 - i) * S; g.stroke(); }
+      theatre(cx, fy + 45 * S, Math.min(W * .46, 270 * S) * rise, t, out);
+      /* water curtains */
+      [-1, 1].forEach(function (side) {
+        for (var j = 0; j < 7; j++) { var bx = cx + side * (W * .52 - j * W * .035 * rise + (1 - rise) * -W * .5), sw = Math.sin(t * 2 + j) * 12 * S; g.beginPath(); g.moveTo(bx, 0); g.bezierCurveTo(bx + sw, H * .3, bx - sw, H * .6, bx + side * 30 * S + sw, H); g.strokeStyle = c(j % 2 ? SAPH : CYAN, .3 * rise * out); g.lineWidth = W * .028; g.stroke(); g.strokeStyle = c(WHITE, .35 * rise * out); g.lineWidth = 1.2; g.stroke(); }
+      });
+      var spot = seg(t, 1.3, 1.8) * out, sg = g.createLinearGradient(0, 0, 0, fy); sg.addColorStop(0, c(WHITE, .5 * spot)); sg.addColorStop(1, c(CYAN, .1 * spot)); g.fillStyle = sg; g.beginPath(); g.moveTo(cx - 18 * S, 0); g.lineTo(cx + 18 * S, 0); g.lineTo(cx + 115 * S, fy + 45 * S); g.lineTo(cx - 115 * S, fy + 45 * S); g.fill();
+      var fx = cx, yy = fy - 40 * S - Math.sin(t * 2) * 5 * S;
+      add(); spiral(fx, fy + 40 * S, 120 * S, 250 * S, t - 2, 4, seg(t, 2, 2.4) * out);
+      furina(fx, yy, 1.5 * S * (.85 + .15 * ease(seg(t, 1.4, 2.2))), seg(t, 1.4, 1.9) * out, t);
+      var cr = ease(seg(t, 2.7, 3.7)), ky = yy - 115 * S;
+      if (cr) { add(); glow(fx, ky, 80 * S, GOLD, .45 * cr * out); ell(fx, ky + 16 * S, 46 * S * cr, 12 * S * cr, c(GOLD, out), 3 * S);
+        for (i = 0; i < 7; i++) { var dx = (i - 3) * 15 * S * cr, hh = (i % 2 ? 22 : 38 - Math.abs(i - 3) * 4) * S * cr; g.beginPath(); g.moveTo(fx + dx - 8 * S, ky + 18 * S); g.quadraticCurveTo(fx + dx, ky, fx + dx, ky - hh); g.quadraticCurveTo(fx + dx, ky, fx + dx + 8 * S, ky + 18 * S); g.strokeStyle = c(i % 2 ? CYAN : WHITE, cr * out); g.lineWidth = 2.5 * S; g.stroke(); drop(fx + dx, ky - hh - 6 * S, 3 * S, PI / 2, cr * out); } }
+      /* spectral audience */
+      var au = ease(seg(t, 2.4, 3.8)); normal();
+      for (i = 0; i < 26; i++) { var row = i % 2, ax = (i + .5) / 26 * W, ay = H - (row ? 58 : 24) * S * au + (1 - au) * 70 + Math.sin(t * 2.5 + i) * 4, r = (11 - row * 2) * S; g.beginPath(); g.arc(ax, ay - r * 1.9, r, 0, TAU); g.ellipse(ax, ay + r, r * 1.8, r * 2.1, 0, PI, TAU); g.fillStyle = c(row ? SAPH : NAVY, .75 * au * out); g.fill(); g.strokeStyle = c(CYAN, .5 * au * out); g.lineWidth = 1; g.stroke(); }
+      bubbles(cx, H, W, H * .9, t, seg(t, 2.2, 3) * out, 55);
+      add(); var ta = seg(t, 1.8, 2.3) * (1 - seg(t, 4.2, 4.6));
+      g.font = "italic 700 " + Math.max(20, Math.min(46, W * .065)) + "px serif"; g.textAlign = "center"; g.shadowColor = c(CYAN, 1); g.shadowBlur = 18; g.fillStyle = c(WHITE, ta); g.fillText("Let the People Rejoice", cx, H * .13); g.shadowBlur = 0;
+      /* great wave */
+      var far = Math.hypot(W, H) * .65;
+      for (i = 0; i < 4; i++) { var p = seg(t, 4 + i * .2, 5.6 + i * .2); if (p <= 0 || p >= 1) continue; var rad = far * ease(p), a = 1 - p;
+        ell(cx, yy, rad, rad * .55, c(SAPH, a * .6), 34 * S * a); ell(cx, yy, rad, rad * .55, c(WHITE, a), 3 * S);
+        for (var j = 0; j < 6; j++) ribbon(function (u) { var q = u * TAU / 3 + j * TAU / 6 + p * 2 + i, rr = rad * (1 + Math.sin(u * 12 + t * 6) * .06); return { x: cx + Math.cos(q) * rr, y: yy + Math.sin(q) * rr * .55 }; }, 1, 1, 6 * S * a, a);
+        for (j = 0; j < 34 * N; j++) { var an = j / 34 * TAU / N + i; drop(cx + Math.cos(an) * rad * 1.05, yy + Math.sin(an) * rad * .58, 3 * S, an, a); } }
+      splash(cx, fy, seg(t, 4.65, 6), 190 * S, 5); burstAll(t, 4.75, 100);
+      if (!calm) { add(); g.fillStyle = c(WHITE, .5 * Math.sin(PI * seg(t, 4.6, 5))); g.fillRect(0, 0, W, H); }
+      add(); var rain = seg(t, 5, 5.6) * out;
+      for (i = 0; i < 90 * N && rain; i++) { var yr = (rnd(i) * H + (t - 5) * (70 + rnd(i + 1) * 110)) % H, xr = rnd(i + 2) * W + Math.sin(t + i) * 8; if (i % 4) drop(xr, yr, (1 + rnd(i + 3) * 2) * S, PI / 2, rain * .8); else bubble(xr, yr, 3 * S, rain); }
+    }
+
+    var draw = o.skillId === "furina.ult" ? ult : o.skillId === "furina.skill" ? skill : basic, raf = 0, t0 = null, dead = false;
+    function stop() { if (dead) return; dead = true; if (raf) root.cancelAnimationFrame(raf); raf = 0; cv.remove(); }
+    function frame(now) {
+      if (dead) return; if (t0 === null) t0 = now; var t = (now - t0) / 1000 / speed;
+      if (t >= K.dur || !cv.isConnected) return stop();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); normal(); g.globalAlpha = 1; draw(t); normal();
+      raf = root.requestAnimationFrame(frame);
+    }
+    raf = root.requestAnimationFrame(frame);
+    return { stop: stop, dur: K.dur * speed * 1000, hit: K.hit * speed * 1000 };
+  }
+  root.GA_FurinaVFX = Object.freeze({ play: play });
+})(typeof window !== "undefined" ? window : globalThis);
 </script>
 <style id="furina-fx">
 #gaBattle .ga-card.fu-buff{box-shadow:0 0 0 2px #7fd4ff,0 0 14px #2f8fe0}
