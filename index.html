@@ -8207,7 +8207,7 @@ window.AyC_RealLife={mark,afterRoll,online,reset,offDis,isOff,offBonus,bonuses,g
 })();
 </script>
 <div id="langBtn" data-noi18n data-nv-keep role="group" aria-label="Language"><span aria-hidden="true">🌐</span><button type="button" data-l="en">EN</button><i>|</i><button type="button" data-l="vi">VIE</button></div>
-<style>#langBtn{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:6px;z-index:2147483000;display:flex;align-items:center;gap:3px;padding:3px 6px;border-radius:20px;background:#141026e6;border:1px solid #ffffff40;color:#fff;font:700 12px system-ui,sans-serif}#langBtn i{opacity:.4;font-style:normal}#langBtn button{all:unset;cursor:pointer;padding:3px 6px;border-radius:12px;transition:background .2s,color .2s}#langBtn button[aria-pressed=true]{background:#ffd54a;color:#1a1230}#langBtn button:focus-visible{outline:2px solid #fff}@media(max-width:480px){#langBtn{font-size:11px;padding:2px 4px}}</style>
+<style>#langBtn{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:6px;z-index:2147483647;display:flex;align-items:center;gap:3px;padding:3px 6px;border-radius:20px;background:#141026e6;border:1px solid #ffffff40;color:#fff;font:700 12px system-ui,sans-serif}#navRoot,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaOn{box-sizing:border-box;border-top:calc(38px + env(safe-area-inset-top,0px)) solid transparent}body{padding-top:38px!important}#langBtn i{opacity:.4;font-style:normal}#langBtn button{all:unset;cursor:pointer;padding:3px 6px;border-radius:12px;transition:background .2s,color .2s}#langBtn button[aria-pressed=true]{background:#ffd54a;color:#1a1230}#langBtn button:focus-visible{outline:2px solid #fff}@media(max-width:480px){#langBtn{font-size:11px;padding:2px 4px}}</style>
 <script id="i18n">
 /* Từ điển trung tâm: khóa = chuỗi tiếng Việt gốc. Thêm bản dịch mới vào EN hoặc RX. */
 window.I18N=(()=>{
@@ -8224,16 +8224,91 @@ const EN={
 "Tất cả người chơi phải Ready và đang online.":"All players must be Ready and online.","Chỉ Host mới được chơi lại / sang ván mới.":"Only the Host can restart.","Chỉ Host mới được bấm RANDOM BOTH.":"Only the Host can press RANDOM BOTH.","Chưa tới lượt bạn hoặc không phải bên của bạn.":"Not your turn or not your side.","Chỉ còn 1 người chơi — kết thúc trận.":"Only 1 player left — ending match.",
 "🎲 RANDOM CHO CẢ BÀN (Host)":"🎲 RANDOM FOR TABLE (Host)","⏳ Chờ Host Random":"⏳ Waiting for Host","Đang đồng bộ ván chơi…":"Syncing game…","So sánh tổng điểm 5 ô để tìm người thắng chung cuộc":"Compare 5-slot totals to find the winner","UPGRADE / AWAKENING / KEEP thẻ trước khi đặt vào ô":"UPGRADE / AWAKENING / KEEP before placing the card","Đang triệu hồi…":"Summoning…","Chọn 1 ô trống để đặt nhân vật":"Pick an empty slot for the character"};
 const RX=[[/^(.*) đã vào phòng$/,"$1 joined"],[/^(.*) đã rời phòng$/,"$1 left"],[/^(.*) mất kết nối$/,"$1 disconnected"],[/^Host mới: (.*)$/,"New host: $1"],[/^Người chơi (\d+)$/,"Player $1"],[/^Cần ít nhất (\d+) người chơi\.$/,"At least $1 players needed."],[/^Phòng đã đầy (.*)\.$/,"Room is full $1."],[/^Đã copy Room ID (.*)$/,"Copied Room ID $1"],[/^↩ Vào lại (.*)$/,"↩ Rejoin $1"],[/^Bấm QUAY THẺ để rút \((.*)\)$/,"Press QUAY THẺ to draw ($1)"],[/^(.*)Pity của bạn: (\S+)(.*)$/,(m,a,b,c)=>a+"Your pity: "+b+c.replace("lượt sau chắc chắn Epic+","next pull guaranteed Epic+")]];
+const FR=[["Bật/tắt hiệu ứng hình ảnh gacha (chỉ trên thiết bị này)","Toggle gacha visual effects (this device only)"],
+["Không đọc được ảnh này.","Could not read this image."],
+["Đã sao chép JSON vào clipboard.","JSON copied to clipboard."],
+["Hãy sao chép JSON trong ô bên dưới.","Copy the JSON from the box below."],
+["JSON không hợp lệ hoặc không lưu được.","Invalid JSON or it could not be saved."],
+["Đã nhập","Imported"],
+["ảnh.","images."],
+["Bên Trái","Left side"],
+["Bên Phải","Right side"],
+["Đang rút đồng thời 2 bên...","Drawing for both sides..."],
+["Mỗi bên chọn 1 ô trống để đặt nhân vật","Each side picks an empty slot for its character"],
+["(Trái đã chốt, chờ Phải)","(Left locked, waiting for Right)"],
+["(Phải đã chốt, chờ Trái)","(Right locked, waiting for Left)"],
+["0 điểm (bị loại khỏi tính điểm)","0 points (excluded from scoring)"],
+["0 điểm (đã hiến tế)","0 points (sacrificed)"],
+["Đặt vào đây","Place here"],
+["Trống","Empty"],
+["Ô đang bị Slot Lockdown — chờ vài giây…","Slot is under Slot Lockdown — wait a few seconds…"],
+["Cả hai bên đã đủ 5 thẻ — bấm Check Overall để tính điểm","Both sides have 5 cards — press Check Overall to score"],
+["Bug vẫn đang xử lý — Overall tạm dừng, sẽ thử lại khi idle.","A Bug is still resolving — Overall paused, will retry when idle."],
+["Đang chờ Bug hoàn tất… Overall chưa tính.","Waiting for the Bug to finish… Overall not calculated yet."],
+["Bug vẫn chạy lâu — tiếp tục chờ, chưa tính Overall.","The Bug is taking long — still waiting, Overall not calculated."],
+["Bug chưa idle sau khi chờ — Overall tạm dừng.","The Bug is still busy — Overall paused."],
+["HÒA HOÀN TOÀN!","PERFECT DRAW!"],
+["BÊN TRÁI THẮNG!","LEFT SIDE WINS!"],
+["BÊN PHẢI THẮNG!","RIGHT SIDE WINS!"],
+["không hiệu ứng","no effects"],
+["(lượt sau chắc chắn Epic+)","(next pull guaranteed Epic+)"],
+["Pity — Trái:","Pity — Left:"],
+["· Phải:","· Right:"],
+["Đổi mode ở phòng chờ (Host)","Change mode in the lobby (Host)"],
+["cả 5 chỉ số","all 5 stats"],
+["Tổng","Total"],
+["Cao nhất","Highest"],
+["Thấp nhất","Lowest"],
+["Độ hiếm","Rarity"],
+["tổng điểm","total score"],
+["số ô thắng","slots won"],
+["chỉ số cao nhất","highest stat"],
+["chỉ số thấp nhất","lowest stat"],
+["độ hiếm","rarity"],
+["tổng điểm THẤP nhất","LOWEST total score"],
+["tổng gần trung bình nhất","total closest to average"],
+["Thắng do tổng điểm cao hơn","Won on higher total score"],
+["so với","vs"],
+["Tổng điểm bằng nhau","Total scores are tied"],
+["Mọi tiêu chí đều bằng nhau → hòa","All criteria tied → draw"],
+["Thắng do","Won by"],
+["chỉ số","stat"],
+["nhiều ô thắng nhất thắng","most slots won wins"],
+["tổng THẤP nhất thắng","LOWEST total wins"],
+["gần trung bình nhất thắng","closest to average wins"],
+["(bị Override vô hiệu)","(cancelled by Override)"],
+["Thất bại, đã hoàn tác:","Failed, rolled back:"],
+["lỗi","error"],
+["[Hiến tế]","[Sacrifice]"],
+["Tỷ lệ thành công:","Success rate:"],
+["ĐANG THỨC TỈNH…","AWAKENING…"],
+["ĐANG MỞ THẺ…","REVEALING CARD…"],
+["DÙNG THẺ NÀY","USE THIS CARD"],
+["Thường","Normal"],
+["Không tải được","Could not load"],
+["Phòng đã đầy","Room is full"],
+["Không đổi được mode","Could not change mode"],
+["Cần ít nhất","At least"],
+["người chơi.","players needed."],
+["Host mới:","New host:"],
+["đã vào phòng","joined"],
+["đã rời phòng","left"],
+["mất kết nối","disconnected"],
+["Đây là panel của bên kia.","This is the other side’s panel."]].sort((a,b)=>b[0].length-a[0].length).map(([a,b])=>[new RegExp("(?<!\\p{L})"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(/\p{L}$/u.test(a)?"(?!\\p{L})":""),"gu"),b]);
+const VN=/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹầấậẩẫằắặẳẵềếệểễồốộổỗờớợởỡừứựửữ]/i;
+/* Ghép cụm: chỉ dùng khi dịch được trọn vẹn, tránh nửa Việt nửa Anh */
+const frag=k=>{if(!VN.test(k))return null;let o=k.normalize("NFC");for(const[r,x]of FR)o=o.replace(r,()=>x);return VN.test(o)?null:o};
 let lang="vi";try{lang=localStorage.getItem("ayc_lang")==="en"?"en":"vi"}catch(e){}
 const V={"Duel · Draft · Dominate":"Đấu · Chọn · Thống trị","Assemble your dream fighter, one legendary card at a time.":"Tạo chiến binh trong mơ, từng thẻ huyền thoại một.","Play":"Chơi","Click Play to choose a game":"Bấm Chơi để chọn game","Choose your path":"Chọn hướng đi","Select Mode":"Chọn chế độ","Classic":"Cổ điển","Original Game":"Game gốc","Enter →":"Vào →","New":"Mới","A new cross-game gacha character battle mode.":"Chế độ đấu nhân vật gacha liên game mới.","Return to game":"Quay lại game","← Modes":"← Chế độ","← Back":"← Quay lại","← Back to modes":"← Về chọn chế độ","Back":"Quay lại","Cross-game battle arena":"Đấu trường liên game","Offline battle is playable":"Đã chơi được Offline","Play Offline":"Chơi Offline","Play Online":"Chơi Online","Coming Soon":"Sắp ra mắt","Online battles":"Đấu Online","🔒 Not available yet":"🔒 Chưa mở","Character Collection":"Bộ sưu tập nhân vật","Browse and manage characters from different gacha games.":"Xem và quản lý nhân vật từ nhiều game gacha.","View your characters and set their artwork.":"Xem nhân vật và đặt ảnh cho họ.","Open collection":"Mở bộ sưu tập","Browse":"Xem","Manage":"Quản lý","👑 Mode: ONLY LEGENDARY":"👑 Chế độ: CHỈ LEGENDARY","💥 Mode: CHAOS OVERLOAD":"💥 Chế độ: HỖN LOẠN","⚡ Mode: UPGRADE / DOWNGRADE":"⚡ Chế độ: NÂNG / HẠ CẤP","⇄ Mode: REVERSE MODE":"⇄ Chế độ: ĐẢO NGƯỢC","REAL LIFE":"ĐỜI THỰC","🔨 Mode: AUCTION":"🔨 Chế độ: ĐẤU GIÁ","Gacha Effects: ON":"Hiệu ứng Gacha: BẬT","Gacha Effects: OFF":"Hiệu ứng Gacha: TẮT","📊 Check Overall":"📊 Xem tổng điểm","📋 Bug Log":"📋 Nhật ký Bug","⚡ UPGRADE OR DOWNGRADE":"⚡ NÂNG HAY HẠ CẤP","✨ AWAKENING":"✨ THỨC TỈNH","CONFIRM AWAKENING":"XÁC NHẬN THỨC TỈNH","CANCEL":"HỦY","Play PvE":"Chơi PvE","Local PvP":"PvP cùng máy","Start match":"Bắt đầu trận","Start battle":"Vào trận","Fill both teams to start":"Chọn đủ hai đội để bắt đầu","Change Teams":"Đổi đội","Rematch":"Đấu lại","Remove":"Bỏ","Close":"Đóng","Skip":"Bỏ qua","Abilities":"Kỹ năng","Cancel (Esc)":"Hủy (Esc)","Your turn":"Lượt của bạn","Resolving action":"Đang xử lý","Victory":"Chiến thắng","Defeat":"Thất bại","Draw":"Hòa","Blocked":"Đã chặn","Shield":"Khiên","Skill Points":"Điểm kỹ năng","Energy":"Năng lượng","Uses no Energy.":"Không tốn Năng lượng.","Summon":"Vật triệu hồi","Victories":"Số trận thắng","Arena Coin balance":"Số dư Arena Coin","Rewards unavailable.":"Không có phần thưởng.","Rewards for this battle were already claimed.":"Đã nhận thưởng trận này.","New best rating!":"Xếp hạng tốt nhất mới!","This defeat was already recorded.":"Trận thua này đã được ghi.","No Arena Coins are awarded for a defeat.":"Thua không được Arena Coin.","No rewards for a draw.":"Hòa không có thưởng.","Progress could not be saved in this browser.":"Không lưu được tiến trình trên trình duyệt này.","Reward":"Phần thưởng","Not cleared":"Chưa vượt","✔ Cleared":"✔ Đã vượt","Locked":"Đã khóa","Defeat Training Battle to unlock":"Thắng Training Battle để mở","Full-body artwork":"Ảnh toàn thân","Portrait":"Ảnh chân dung","Upload":"Tải lên"};
 Object.assign(V,{"A lone swordswoman who gathers Slashed Dream with every strike. Once the dream is full she unleashes Slaughter of the Soul on the whole enemy team.":"Nữ kiếm khách đơn độc, mỗi nhát chém tích Slashed Dream. Khi đầy, cô tung Slaughter of the Soul lên toàn đội địch.","Slashes a single enemy for 100% ATK Lightning damage. Gains 1 Slashed Dream stack (Atop Rainleaves).":"Chém 1 kẻ địch, gây 100% ATK sát thương Lôi. Nhận 1 tầng Slashed Dream (Atop Rainleaves).","Costs 1 SP. Strikes a single enemy for 190% ATK Lightning damage. Gains 2 Slashed Dream stacks (Atop Rainleaves).":"Tốn 1 SP. Đánh 1 kẻ địch, gây 190% ATK sát thương Lôi. Nhận 2 tầng Slashed Dream (Atop Rainleaves).","Needs 9 Slashed Dream stacks and no Energy. Lowers the DEF of all enemies by 20% for 2 turns, then deals 340% ATK Lightning damage to every enemy. Consumes all 9 stacks.":"Cần 9 tầng Slashed Dream, không cần Năng lượng. Giảm 20% DEF toàn địch trong 2 lượt rồi gây 340% ATK sát thương Lôi lên tất cả. Tiêu hao cả 9 tầng.","Acheron gains Slashed Dream stacks (max 9): +1 after a Basic Attack, +2 after a Skill, +1 when she is hit (once per turn) and +2 when she defeats an enemy. Stacks gained by the Ultimate's own kills are kept.":"Acheron tích Slashed Dream (tối đa 9): +1 sau đánh thường, +2 sau Kỹ năng, +1 khi bị đánh (1 lần mỗi lượt), +2 khi hạ địch. Tầng nhận từ Tuyệt kỹ được giữ lại.","Unique resource (0-9 stacks, tracked separately for every Acheron in every battle). Her Ultimate is unavailable until all 9 stacks are gathered and uses no Energy.":"Tài nguyên riêng (0-9 tầng, tính riêng cho từng Acheron). Tuyệt kỹ chỉ mở khi đủ 9 tầng và không tốn Năng lượng.","A burning girl in a borrowed armor who spends her own HP to ignite. When her Energy is full she enters Complete Combustion: faster, stronger and with a set of enhanced attacks.":"Cô gái rực lửa trong bộ giáp mượn, đốt HP của mình để bùng cháy. Đầy Năng lượng, cô vào Complete Combustion: nhanh hơn, mạnh hơn, đòn đánh cường hóa.","Normal form only. Deals 100% ATK Fire damage to a single enemy and restores 20 Energy. Costs no SP.":"Chỉ ở dạng thường. Gây 100% ATK sát thương Hỏa lên 1 địch, hồi 20 Năng lượng. Không tốn SP.","Normal form only. Costs 1 SP and consumes 40% of Firefly's max HP (she is never reduced below 1 HP). Deals 180% ATK Fire damage to a single enemy and restores 60 Energy.":"Chỉ ở dạng thường. Tốn 1 SP và 40% HP tối đa của Firefly (không xuống dưới 1 HP). Gây 180% ATK sát thương Hỏa lên 1 địch, hồi 60 Năng lượng.","Needs 120 Energy and cannot be used while Complete Combustion is already active. Firefly enters Complete Combustion for 3 of her own turns: SPD +30% and ATK +20%, her Basic Attack and Skill are replaced by enhanced versions, and her next action is advanced by 100%.":"Cần 120 Năng lượng, không dùng được khi đang Complete Combustion. Firefly vào trạng thái này 3 lượt: SPD +30%, ATK +20%, đánh thường và Kỹ năng được cường hóa, lượt kế tiếp đẩy sớm 100%.","Only during Complete Combustion (replaces the Basic Attack). Deals 210% ATK Fire damage to a single enemy. Costs no SP.":"Chỉ khi Complete Combustion (thay đánh thường). Gây 210% ATK sát thương Hỏa lên 1 địch. Không tốn SP.","Only during Complete Combustion (replaces the Skill). Costs 1 SP and no HP. Deals 300% ATK Fire damage to the target and 120% ATK Fire damage to every other enemy (splash never crits). The target takes 20% more damage for 2 turns.":"Chỉ khi Complete Combustion (thay Kỹ năng). Tốn 1 SP, không tốn HP. Gây 300% ATK sát thương Hỏa lên mục tiêu và 120% ATK lên các địch khác (sát thương lan không chí mạng). Mục tiêu chịu thêm 20% sát thương trong 2 lượt.","Whenever Firefly is hit, or uses her Skill, while at or below 50% of her max HP, she takes 20% less damage for 2 turns (the effect refreshes, it does not stack).":"Khi Firefly bị đánh hoặc dùng Kỹ năng lúc HP từ 50% trở xuống, cô giảm 20% sát thương nhận vào trong 2 lượt (làm mới, không cộng dồn).","Alternate state (tracked separately for every Firefly in every battle). Lasts 3 of her own turns, then SPD and ATK return to normal and her normal Basic Attack and Skill come back.":"Trạng thái biến đổi (tính riêng cho từng Firefly). Kéo dài 3 lượt của cô, sau đó SPD, ATK, đánh thường và Kỹ năng trở lại bình thường.","A general who fights through Lightning-Lord, a thunder spirit that strikes at random. Every Skill and Ultimate makes its next attack hit more often, and faster.":"Vị tướng chiến đấu cùng Lightning-Lord, linh thần sấm đánh ngẫu nhiên. Mỗi Kỹ năng và Tuyệt kỹ giúp đòn kế tiếp của nó đánh nhiều hơn, nhanh hơn.","Deals 100% ATK Lightning damage to a single enemy. Costs no SP.":"Gây 100% ATK sát thương Lôi lên 1 địch. Không tốn SP.","Costs 1 SP. Deals 90% ATK Lightning damage to all enemies. Lightning-Lord's next attack gets +2 hits.":"Tốn 1 SP. Gây 90% ATK sát thương Lôi lên toàn địch. Đòn kế của Lightning-Lord +2 hit.","Needs 130 Energy. Deals 200% ATK Lightning damage to all enemies. Lightning-Lord's next attack gets +3 hits.":"Cần 130 Năng lượng. Gây 200% ATK sát thương Lôi lên toàn địch. Đòn kế của Lightning-Lord +3 hit.","Jing Yuan enters battle with Lightning-Lord (SPD 60, 3 hits, max 10). It acts on its own place in the turn order, hitting a random living enemy per hit (neighbours take splash damage); each hit above 3 adds 10 SPD. After it attacks, its hit count and SPD reset. It cannot act while Jing Yuan is defeated or unable to act.":"Jing Yuan vào trận cùng Lightning-Lord (SPD 60, 3 hit, tối đa 10). Nó có lượt riêng, mỗi hit đánh ngẫu nhiên 1 địch (kèm sát thương lan); mỗi hit trên 3 thêm 10 SPD. Đánh xong, số hit và SPD đặt lại. Không hành động khi Jing Yuan bị hạ hoặc bị khống chế.","Summoned unit (one per Jing Yuan, tracked separately in every battle). It does not take a team slot, cannot be targeted and never spends SP or grants Energy.":"Vật triệu hồi (mỗi Jing Yuan một con). Không chiếm ô đội, không thể bị chọn làm mục tiêu, không tốn SP hay tạo Năng lượng.","A magistrate who gathers Incandescence from every blow struck around her. Once enough has built up, Illuminous Epiphany spends all of it in one devastating Spectro strike.":"Vị quan tích Incandescence từ mỗi đòn đánh quanh mình. Khi đủ, Illuminous Epiphany dồn tất cả vào một đòn Spectro hủy diệt.","Deals 100% ATK Spectro damage to a single enemy. Costs no SP. Gains 1 Incandescence.":"Gây 100% ATK sát thương Spectro lên 1 địch. Không tốn SP. Nhận 1 Incandescence.","Needs 3 or more Incandescence; it replaces Crescent Divinity automatically while that is true. Costs 1 SP. Consumes ALL Incandescence and deals 200% ATK Spectro damage to a single enemy, increased by 25% for every consumed stack. Gives no Incandescence itself.":"Cần từ 3 Incandescence; khi đó tự thay Crescent Divinity. Tốn 1 SP. Tiêu TOÀN BỘ Incandescence, gây 200% ATK sát thương Spectro lên 1 địch, +25% mỗi tầng tiêu hao. Không tạo Incandescence.","Costs 1 SP. Deals 170% ATK Spectro damage to a single enemy. Gains 2 Incandescence.":"Tốn 1 SP. Gây 170% ATK sát thương Spectro lên 1 địch. Nhận 2 Incandescence.","Needs 125 Energy. Deals 220% ATK Spectro damage to all enemies. Jinhsi deals 20% more damage for 2 turns. Gains 3 Incandescence.":"Cần 125 Năng lượng. Gây 220% ATK sát thương Spectro lên toàn địch. Jinhsi tăng 20% sát thương trong 2 lượt. Nhận 3 Incandescence.","Jinhsi gains Incandescence (max 6): +1 after her Basic Attack, +2 after Crescent Divinity, +3 after her Ultimate, and +1 whenever an ally completes an attack that deals non-physical damage (once per attack, never per hit, never from a defeated ally). All stacks are lost when she is defeated.":"Jinhsi nhận Incandescence (tối đa 6): +1 sau đánh thường, +2 sau Crescent Divinity, +3 sau Tuyệt kỹ, +1 khi đồng minh hoàn thành đòn gây sát thương phi vật lý (mỗi đòn 1 lần). Mất hết khi bị hạ.","Unique resource (0-6 Incandescence, tracked separately for every Jinhsi in every battle). Illuminous Epiphany becomes available at 3 stacks and consumes all of them.":"Tài nguyên riêng (0-6 Incandescence, tính riêng cho từng Jinhsi). Illuminous Epiphany mở ở 3 tầng và tiêu hết.","A calm hunter who threads lightning through her enemies and makes damage over time burst on command.":"Thợ săn điềm tĩnh, xâu sét qua kẻ địch và kích nổ sát thương theo thời gian theo lệnh.","A high-stakes gambler who shields the whole team and turns incoming attacks into follow-ups.":"Con bạc liều lĩnh, tạo khiên cho cả đội và biến đòn địch thành đòn đánh tiếp.","The star of the stage: Salon Members or the Singer of Many Waters, and a team that grows stronger on Fanfare.":"Ngôi sao sân khấu: Salon Members hoặc Singer of Many Waters, cùng đội mạnh dần nhờ Fanfare.","A composed strategist who gathers Enflamement and releases it as a phoenix of Fusion fire.":"Nhà chiến lược điềm đạm, tích Enflamement rồi giải phóng thành phượng hoàng lửa Fusion.","Weakened opponents. Learn each character’s kit; you start with full Skill Points.":"Địch yếu hơn. Làm quen bộ kỹ năng; bạn bắt đầu với đầy Điểm kỹ năng.","An even mirror match with unmodified stats.":"Trận cân bằng, chỉ số không đổi.","Two Acherons lead a reinforced squad that starts with full Skill Points.":"Hai Acheron dẫn đầu đội tăng viện, bắt đầu với đầy Điểm kỹ năng.","Basic Attack":"Đánh thường","Skill":"Kỹ năng","Ultimate":"Tuyệt kỹ","Talent":"Thiên phú","Target":"Mục tiêu","Cancel":"Hủy","Confirm":"Xác nhận"});
-const VR=[[/^Choosing for (.*)$/,"Đang chọn cho $1"],[/^Best rating: (.*)$/,"Xếp hạng tốt nhất: $1"],[/^Best: (\d+) turns$/,"Tốt nhất: $1 lượt"],[/^🔓 Unlocked: (.*)$/,"🔓 Đã mở: $1"],[/^Now: HP (.*)$/,"Hiện tại: HP $1"]];
-const t=(v,p)=>{if(p)return t(v).replace(/\{(\w+)\}/g,(m,n)=>n in p?p[n]:m);if(lang!=="en"){const k=v.trim();if(V.hasOwnProperty(k))return v.replace(k,()=>V[k]);for(const[r,x]of VR)if(r.test(k))return v.replace(k,()=>k.replace(r,x));return v}const k=v.trim();if(!k)return v;let o=EN.hasOwnProperty(k)?EN[k]:null;if(o===null)for(const[r,x]of RX)if(r.test(k)){o=k.replace(r,x);break}return o===null?v:v.replace(k,()=>o)};
-const ATTR=["placeholder","title","aria-label"],SKIP="script,style,textarea,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills),.art,.ol-rid";
+Object.assign(V,{"Your PvE lineup":"Đội của bạn","Bot lineup":"Đội của Bot","Empty slot":"Ô trống","Hidden":"Bí mật","Clear lineup":"Bỏ chọn tất cả","The bot picked 4 random characters. They are revealed when the battle starts.":"Bot đã chọn ngẫu nhiên 4 nhân vật, lộ diện khi trận đấu bắt đầu.","Tap a character to add or remove it. A team cannot have duplicates.":"Chạm vào nhân vật để chọn hoặc bỏ chọn. Không được chọn trùng trong một đội.","An even 4v4 match with unmodified stats.":"Trận 4v4 cân bằng, chỉ số giữ nguyên.","A reinforced bot squad that starts with full Skill Points.":"Đội Bot được tăng cường, bắt đầu với đầy Điểm kỹ năng."});
+const VR=[[/^Selected (\d)\/4$/,"Đã chọn $1/4"],[/^Pick your lineup \((\d)\/4\)$/,"Chọn đội hình ($1/4)"],[/^Choosing for (.*)$/,"Đang chọn cho $1"],[/^Best rating: (.*)$/,"Xếp hạng tốt nhất: $1"],[/^Best: (\d+) turns$/,"Tốt nhất: $1 lượt"],[/^🔓 Unlocked: (.*)$/,"🔓 Đã mở: $1"],[/^Now: HP (.*)$/,"Hiện tại: HP $1"]];
+const t=(v,p)=>{if(p)return t(v).replace(/\{(\w+)\}/g,(m,n)=>n in p?p[n]:m);if(lang!=="en"){const k=v.trim();if(V.hasOwnProperty(k))return v.replace(k,()=>V[k]);for(const[r,x]of VR)if(r.test(k))return v.replace(k,()=>k.replace(r,x));return v}const k=v.trim();if(!k)return v;let o=EN.hasOwnProperty(k)?EN[k]:null;if(o===null)for(const[r,x]of RX)if(r.test(k)){o=k.replace(r,x);break}if(o===null)o=frag(k);return o===null?v:v.replace(k,()=>o)};
+const ATTR=["placeholder","title","aria-label"],SKIP="script,style,textarea,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills,#gaOn),.art,.ol-rid";
 function one(n,key,get,set){const m=n._i||(n._i={}),c=get();let r=m[key];if(!r||c!==r.out)r=m[key]={src:c};r.out=t(r.src);if(r.out!==c)set(r.out)}
 function walk(n){
   if(n.nodeType===3){if(!n.parentElement||!n.parentElement.closest(SKIP))one(n,"t",()=>n.nodeValue,v=>n.nodeValue=v);return}
-  if(n.nodeType!==1||n.matches("script,style,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills)"))return;
+  if(n.nodeType!==1||n.matches("script,style,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills,#gaOn)"))return;
   ATTR.forEach(a=>{if(n.hasAttribute(a))one(n,a,()=>n.getAttribute(a),v=>n.setAttribute(a,v))});
   n.childNodes.forEach(walk)}
 function source(e){const c=e.cloneNode(true);(function f(a,b){
@@ -8243,6 +8318,7 @@ const btn=document.getElementById("langBtn");
 function apply(){document.documentElement.lang=lang;btn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));walk(document.body)}
 btn.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem("ayc_lang",lang)}catch(e){}apply()};
 new MutationObserver(L=>{L.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+["alert","confirm","prompt"].forEach(f=>{const n=window[f].bind(window);window[f]=(m,...r)=>n(String(m??"").split("\n").map(x=>t(x)).join("\n"),...r)});
 apply();return{t,source}})();
 </script>
 <div class="auc" id="auc" hidden><div class="w" id="aucW"></div></div><div class="atoast" id="aToast"></div>
@@ -21029,7 +21105,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   function open(opts) {
     if (live) return live.controller;
     var doc = root.document, nav = doc.getElementById("navRoot"), back = doc.activeElement;
-    var c = createController(opts), ui = mount(doc.body, c, close, function () { close(); open(opts); },
+    var c = createController(opts), ui = mount(doc.body, c, close, function () { close(); if (opts && opts.onRetry) opts.onRetry(); else open(opts); },
       opts && opts.onChangeTeams ? function () { close(); opts.onChangeTeams(); } : null);
     live = { controller: c, ui: ui, nav: nav, back: back };
     if (nav) nav.setAttribute("inert", "");
@@ -21330,8 +21406,8 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     if (v.ok) registry.push(copy(e)); return v;
   }
   [{ id: "training", name: "Training Battle", difficulty: "Easy", description: "Weakened opponents. Learn each character’s kit; you start with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 0.6, atk: 0.6 }, rules: { playerStartSP: 3, enemyStartSP: 1 }, rewards: { coins: 50, firstClear: 100 } },
-   { id: "standard", name: "Standard Battle", difficulty: "Normal", description: "An even mirror match with unmodified stats.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], rewards: { coins: 100, firstClear: 200 } },
-   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "Two Acherons lead a reinforced squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, A, F, S], enemyModifiers: { hp: 1.35, atk: 1.2, def: 1.15 }, rules: { enemyStartSP: 3 }, rewards: { coins: 200, firstClear: 400 } }
+   { id: "standard", name: "Standard Battle", difficulty: "Normal", description: "An even 4v4 match with unmodified stats.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], rewards: { coins: 100, firstClear: 200 } },
+   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "A reinforced bot squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 1.35, atk: 1.2, def: 1.15 }, rules: { enemyStartSP: 3 }, rewards: { coins: 200, firstClear: 400 } }
   ].forEach(register);
 
   /* ---- Phase 5B: persistent PvE progression (localStorage, namespaced; Firebase is never touched) ---- */
@@ -21467,11 +21543,25 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     return buildResult(c.settlement);
   }
 
+  /* A PvE lineup is exactly 4 different, known characters. */
+  function isLineup(t) { return Array.isArray(t) && t.length === 4 && t.every(function (id, i) { return !!DB.get(id) && t.indexOf(id) === i; }); }
+  function randomTeam(rng) {
+    var pool = DB.getAll().map(function (c) { return c.id; }), out = [];
+    while (out.length < 4 && pool.length) out.push(pool.splice(Math.floor((rng || Math.random)() * pool.length), 1)[0]);
+    return out;
+  }
   function start(id, opts) {
     var e = find(id); if (!e || UI.isOpen()) return null;
     if (!(opts && opts.ignoreLock) && !active.isUnlocked(id)) return null;   /* locked encounters cannot be started */
+    var enc = copy(e), picked = !!opts && opts.playerTeam !== undefined;
+    if (picked) {
+      if (!isLineup(opts.playerTeam)) return null;
+      enc.playerTeam = opts.playerTeam.slice();
+      enc.enemyTeam = isLineup(opts.enemyTeam) ? opts.enemyTeam.slice() : randomTeam();
+    }
     closeSelect();
-    return UI.open(Object.assign({}, opts, { encounter: copy(e), resultView: function (c) { return settleBattle(c, e.id, opts && opts.ignoreLock); } }));
+    return UI.open(Object.assign({}, opts, { encounter: enc, resultView: function (c) { return settleBattle(c, e.id, opts && opts.ignoreLock); },
+      onRetry: picked ? function () { openSelect(e.id); } : null }));
   }
   function cardMeta(b, e, snap) {
     var s = snap.byId[e.id], rw = e.rewards || { coins: 0, firstClear: 0 }, m = el("span", "pv-meta", b);
@@ -21492,11 +21582,11 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     return true;
   }
   function el(tag, cls, parent, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
-  function openSelect() {
+  function openSelect(prefer) {
     if (screen || UI.isOpen() || doc.getElementById("gaPvp")) return false;
     var box = el("div", "", doc.body); box.id = "gaPve";
     box.setAttribute("data-nv-keep", ""); box.setAttribute("data-noi18n", ""); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Choose a PvE encounter");
-    screen = { box: box, nav: doc.getElementById("navRoot"), back: doc.activeElement, selected: null };
+    screen = { box: box, nav: doc.getElementById("navRoot"), back: doc.activeElement, selected: null, team: [null, null, null, null], enemy: randomTeam() };
     if (screen.nav) screen.nav.setAttribute("inert", "");
     var wrap = el("div", "pv-wrap", box), back = el("button", "pv-back", wrap, "Back");
     back.type = "button"; back.onclick = closeSelect;
@@ -21505,24 +21595,63 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     el("p", "pv-sum", wrap, "Victories " + snap.victories + " · Defeats " + snap.defeats + " · Total earned " + snap.earned + " coins" + (snap.persistent ? "" : " · progress cannot be saved in this browser"));
     var list = el("div", "pv-list", wrap), preview = el("div", "pv-preview", wrap), go = el("button", "pv-go", wrap, "Start battle");
     if (window.GachaArena.SkillInfo) window.GachaArena.SkillInfo.bar(wrap, box);
-    go.type = "button"; go.onclick = function () { if (screen && !go.disabled) start(screen.selected); };
-    function select(id) {
-      var e = find(id); screen.selected = id; preview.textContent = "";
-      var isLocked = !active.isUnlocked(id); go.disabled = isLocked; go.textContent = isLocked ? "Locked — " + requirement(id) : "Start battle";
-      Array.prototype.forEach.call(list.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === id)); });
-      [["Your team", e.playerTeam], ["Enemy team", e.enemyTeam]].forEach(function (side, i) {
-        var col = el("section", i ? "e" : "", preview); el("h3", "", col, side[0]);
-        var row = el("div", "pv-team", col);
-        side[1].forEach(function (cid) {
-          var unit = el("figure", "", row), name = DB.get(cid).name, art = el("span", "", unit, name.slice(0, 2));
-          if (window.GachaArena.Images) window.GachaArena.Images.mount(art, cid, "portrait");
-          el("figcaption", "", unit, name);
-        });
+    go.type = "button"; go.onclick = function () { if (screen && !go.disabled && isLineup(screen.team)) start(screen.selected, { playerTeam: screen.team.slice(), enemyTeam: screen.enemy.slice() }); };
+    function count() { return screen.team.filter(Boolean).length; }
+    function toggle(cid, ev) {
+      if (!screen || (ev && ev.detail > 1)) return;
+      var at = screen.team.indexOf(cid), free = screen.team.indexOf(null);
+      if (at >= 0) screen.team[at] = null; else if (free >= 0) screen.team[free] = cid; else return;
+      render('.pv-pick[data-c="' + cid + '"]');
+    }
+    function art(parent, cid) {
+      var a = el("span", "pv-art", parent, DB.get(cid).name.slice(0, 2));
+      if (window.GachaArena.Images) window.GachaArena.Images.mount(a, cid, "portrait");
+    }
+    function render(focusSel) {
+      var id = screen.selected, e = find(id), n = count(), isLocked = !active.isUnlocked(id);
+      preview.textContent = "";
+      var mine = el("section", "", preview), head = el("div", "pv-head", mine);
+      el("h3", "", head, "Your PvE lineup");
+      el("span", "pv-count", head, "Selected " + n + "/4").setAttribute("aria-live", "polite");
+      var row = el("div", "pv-team", mine);
+      screen.team.forEach(function (cid) {
+        var unit = el("figure", "", row);
+        if (!cid) { el("span", "", unit, "+"); el("figcaption", "", unit, "Empty slot"); return; }
+        var b = el("button", "pv-slot", unit), name = DB.get(cid).name; b.type = "button";
+        b.setAttribute("aria-label", "Remove " + name); art(b, cid); el("figcaption", "", b, name); el("i", "", b, "×");
+        b.onclick = function (ev) { toggle(cid, ev); };
       });
+      var bot = el("section", "e", preview); el("h3", "", el("div", "pv-head", bot), "Bot lineup");
+      var botRow = el("div", "pv-team", bot);
+      screen.enemy.forEach(function () { var unit = el("figure", "", botRow); el("span", "", unit, "?"); el("figcaption", "", unit, "Hidden"); });
+      el("p", "pv-hint", bot, "The bot picked 4 random characters. They are revealed when the battle starts.");
+
+      var pickHead = el("div", "pv-head pv-wide", preview);
+      el("p", "pv-hint", pickHead, "Tap a character to add or remove it. A team cannot have duplicates.");
+      var clear = el("button", "pv-clear", pickHead, "Clear lineup"); clear.type = "button"; clear.disabled = !n;
+      clear.onclick = function () { screen.team = [null, null, null, null]; render(".pv-pick"); };
+      var roster = el("div", "pv-roster pv-wide", preview);
+      DB.getAll().forEach(function (c) {
+        var b = el("button", "pv-pick", roster), at = screen.team.indexOf(c.id); b.type = "button";
+        b.setAttribute("data-c", c.id); b.setAttribute("aria-pressed", String(at >= 0));
+        art(b, c.id); el("b", "", b, c.name); el("small", "", b, c.metadata.roleLabel || String(c.primaryRole).replace(/_/g, " "));
+        if (at >= 0) el("i", "", b, String(at + 1));
+        b.disabled = at < 0 && n === 4; b.onclick = function (ev) { toggle(c.id, ev); };
+      });
+
       var m = e.enemyModifiers || {}, r = e.rules || {}, notes = Object.keys(m).map(function (k) { return "Enemy " + k.toUpperCase() + " ×" + m[k]; });
       if (r.playerStartSP != null) notes.push("Your starting SP: " + r.playerStartSP);
       if (r.enemyStartSP != null) notes.push("Enemy starting SP: " + r.enemyStartSP);
-      el("p", "", preview, notes.join(", ") || "Standard rules");
+      el("p", "pv-wide", preview, notes.join(", ") || "Standard rules");
+
+      go.disabled = isLocked || n !== 4;
+      go.textContent = isLocked ? "Locked — " + requirement(id) : n === 4 ? "Start battle" : "Pick your lineup (" + n + "/4)";
+      if (focusSel) { var f = box.querySelector(focusSel); if (f && !f.disabled) f.focus({ preventScroll: true }); }
+    }
+    function select(id) {
+      screen.selected = id;
+      Array.prototype.forEach.call(list.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === id)); });
+      render();
     }
     registry.forEach(function (e) {
       var b = el("button", "pv-card", list); b.type = "button"; b.setAttribute("data-id", e.id); b.setAttribute("data-d", e.difficulty);
@@ -21531,6 +21660,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     });
     box.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === "Escape") closeSelect(); };
     var pick = registry[0].id; registry.forEach(function (e) { if (snap.byId[e.id] && snap.byId[e.id].unlocked) pick = e.id; });
+    if (typeof prefer === "string" && snap.byId[prefer] && snap.byId[prefer].unlocked) pick = prefer;   /* replay keeps the chosen difficulty */
     select(pick); var pc = list.querySelector('[data-id="' + pick + '"]'); (pc || list.firstChild).focus();
     return true;
   }
@@ -21545,7 +21675,15 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     "#gaPve .pv-team{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#gaPve figure{margin:0;text-align:center;font-size:12px}#gaPve figure span{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#251a48;font-weight:700}#gaPve img{width:100%;height:100%;object-fit:cover}" +
     "#gaPve .pv-go{display:block;width:100%;background:#ffb52e;border-color:#ffd34d;color:#1b1030;font-weight:700;position:sticky;bottom:8px}" +
     "#gaBattle .ga-stats{white-space:pre-line}" +
-    "@media(max-width:699px){#gaPve .pv-list,#gaPve .pv-preview{grid-template-columns:1fr}}").id = "ga-pve-style";
+    "#gaPve .pv-preview section{min-width:0}#gaPve .pv-wide{grid-column:1/-1}#gaPve .pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:28px}#gaPve .pv-head h3{margin:0}" +
+    "#gaPve .pv-head{margin-bottom:8px}#gaPve .pv-count{color:#ffd34d;font-weight:700}#gaPve .pv-preview .pv-hint{margin:6px 0 0;font-size:13px;opacity:.8}" +
+    "#gaPve .pv-team figure{min-width:0}#gaPve .pv-team figcaption{overflow-wrap:anywhere}#gaPve button.pv-slot{position:relative;display:block;width:100%;padding:0;border:0;background:none;border-radius:8px}" +
+    "#gaPve .pv-slot i{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#ff6b6b;color:#1b1030;font:700 15px/20px sans-serif}" +
+    "#gaPve .pv-roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#gaPve button.pv-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-width:0;text-align:center;touch-action:manipulation}" +
+    "#gaPve .pv-pick .pv-art{display:grid;place-items:center;width:100%;max-width:110px;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#251a48}#gaPve .pv-pick .pv-art img{width:100%;height:100%;object-fit:cover}" +
+    "#gaPve .pv-pick b{font-size:13px;overflow-wrap:anywhere}#gaPve .pv-pick small{font-size:11px;opacity:.75}#gaPve .pv-pick[aria-pressed=true]{border-color:#29e8ff;background:#0f2740;box-shadow:0 0 12px #29e8ff55}" +
+    "#gaPve .pv-pick i{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#29e8ff;color:#07121c;font:700 13px/22px sans-serif}#gaPve button:disabled{cursor:not-allowed}#gaPve .pv-pick:disabled,#gaPve .pv-clear:disabled{opacity:.4}#gaPve .pv-go{z-index:2}" +
+    "@media(max-width:699px){#gaPve .pv-list,#gaPve .pv-preview{grid-template-columns:1fr}#gaPve .pv-roster{gap:6px}#gaPve button.pv-pick{padding:6px 2px}#gaPve .pv-pick b{font-size:11px}#gaPve .pv-pick small{display:none}}").id = "ga-pve-style";
 
   el("style", "", doc.head,
     "#gaPve .pv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}" +
@@ -21797,8 +21935,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         closeSelect(); win(active, "training", 8, 4);
         yes(openSelect()); cards = doc.querySelectorAll("#gaPve .pv-card"); go = doc.querySelector("#gaPve .pv-go");
         var c0 = cards[0].textContent; yes(c0.indexOf("✔ Cleared") >= 0 && c0.indexOf("Best: 8 turns") >= 0 && c0.indexOf("★★★") >= 0 && c0.indexOf("first clear claimed") >= 0, "status shown");
-        yes(doc.querySelector("#gaPve .pv-coins").textContent.indexOf("150 Arena Coins") >= 0); eq(cards[1].getAttribute("data-locked"), "false"); eq(screen.selected, "standard"); yes(!go.disabled);
-        go.click(); yes(UI.isOpen() && !doc.getElementById("gaPve")); eq(JSON.parse(s.dump()[KEY]).coins, 150);
+        yes(doc.querySelector("#gaPve .pv-coins").textContent.indexOf("150 Arena Coins") >= 0); eq(cards[1].getAttribute("data-locked"), "false"); eq(screen.selected, "standard"); yes(go.disabled, "needs 4 characters");
+        for (var i = 0; i < 4; i++) doc.querySelector('#gaPve .pv-pick[aria-pressed="false"]').click();
+        yes(!go.disabled); go.click(); yes(UI.isOpen() && !doc.getElementById("gaPve")); eq(JSON.parse(s.dump()[KEY]).coins, 150);
       });
       t("5B active battle is never stored as progress", function () {
         var s = fresh(); win(active, "training", 9, 4); var before = JSON.stringify(s.dump());
