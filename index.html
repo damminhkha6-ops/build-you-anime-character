@@ -9768,7 +9768,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   var TOP_FIELDS = ["id", "name", "gameId", "gameName", "rarity", "element", "primaryRole", "roleTags", "description",
                     "aliases", "images", "baseStats", "energy", "skills", "uniqueMechanics", "dataStatus", "sourceNote", "metadata"];
   var STAT_FIELDS = ["hp", "atk", "def", "spd", "critRate", "critDmg", "critRateCap"];
-  var DEFAULTS = Object.freeze({ critRate: 5, critDmg: 50, critRateCap: 100, dataStatus: "unverified" });
+  /* CRIT mặc định dùng chung cho MỌI nhân vật (hiện tại và thêm sau): chỉ cần sửa ở đây. critDmg là phần CỘNG THÊM (100 = đòn chí mạng x2). */
+  var BASE_CRIT = Object.freeze({ critRate: 50, critDmg: 100 });
+  var DEFAULTS = Object.freeze({ critRate: BASE_CRIT.critRate, critDmg: BASE_CRIT.critDmg, critRateCap: 100, dataStatus: "unverified" });
 
   /* Neutral fallback artwork (inline SVG data URI) — used when an image is missing. */
   var FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -10143,8 +10145,14 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     function addTo(index, key, id) { var l = index.get(key); if (!l) index.set(key, l = []); l.push(id); }
     function copies(ids) { return ids.map(function (i) { return deepClone(byId.get(i)); }); }
 
+    /* options.baseCrit: GÁN (không cộng dồn) chỉ số CRIT gốc lên bản sao của định nghĩa. Buff / passive được tính riêng trong trận. */
+    function withBaseCrit(entry) {
+      if (!options.baseCrit || !entry || !isPlainObject(entry.baseStats)) return entry;
+      return Object.assign({}, entry, { baseStats: Object.assign({}, entry.baseStats, options.baseCrit) });
+    }
+
     function tryRegister(entry) {
-      var res = validator.validate(entry, { hasId: function (i) { return byId.has(i); } });
+      var res = validator.validate(withBaseCrit(entry), { hasId: function (i) { return byId.has(i); } });
       var out = { ok: res.valid, id: res.valid ? res.normalized.id : (entry && typeof entry.id === "string" ? entry.id : null),
                   errors: res.errors, warnings: res.warnings, infos: res.infos };
       if (!res.valid) { report.rejected.push({ id: out.id, errors: res.errors.slice(), warnings: res.warnings.slice() }); return out; }
@@ -10209,7 +10217,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       /* Dry run against the current DB (duplicate check included). Does NOT add anything. */
       validate: function (entry) {
         ensure();
-        var r = validator.validate(entry, { hasId: function (i) { return byId.has(i); } });
+        var r = validator.validate(withBaseCrit(entry), { hasId: function (i) { return byId.has(i); } });
         return { valid: r.valid, errors: r.errors, warnings: r.warnings, infos: r.infos, normalized: r.normalized };
       },
       getReport: function () { ensure(); return deepClone(report); },
@@ -10840,8 +10848,6 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
 
   var SEED_CHARACTERS = [ACHERON_PLAYABLE, FIREFLY_PLAYABLE, JING_YUAN_PLAYABLE, JINHSI_PLAYABLE].concat(PHASE_8A_PLACEHOLDERS, [HYSILENS_PLAYABLE, BLACKSWAN_PLAYABLE, JIAOQIU_PLAYABLE, SILVERWOLF_PLAYABLE, ZHEZHI_PLAYABLE, VERINA_PLAYABLE, RUANMEI_PLAYABLE, TINGYUN_PLAYABLE, SUNDAY_PLAYABLE, GALLAGHER_PLAYABLE], JJK);
   /* Global HP buff: +500 Base HP, applied exactly once to the seed definitions (Mahoraga excluded). */
-  /* Global base CRIT: 20% Rate / 100% DMG for every character. */
-  SEED_CHARACTERS.forEach(function (c) { c.baseStats = Object.assign({}, c.baseStats, { critRate: 20, critDmg: 100 }); });
   SEED_CHARACTERS.forEach(function (c) {
     if (c.id !== "jjk.mahoraga") c.baseStats = Object.assign({}, c.baseStats, { hp: c.baseStats.hp + 500 });
   });
@@ -10849,7 +10855,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   /* ============================== 8. SHARED INSTANCES ============================== */
   var defaultRegistries = createRegistries();
   var defaultValidator = createValidator(defaultRegistries);
-  var CharacterDB = createCharacterDB({ registries: defaultRegistries, seed: SEED_CHARACTERS });
+  var CharacterDB = createCharacterDB({ registries: defaultRegistries, seed: SEED_CHARACTERS, baseCrit: BASE_CRIT });
 
   /* ============================== 7. DEV DIAGNOSTICS (manual only) ==============================
      Run from the browser console:  GachaArena.DevTests.run()
@@ -10952,7 +10958,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     });
     t("sensible defaults for optional fields (crit, roleTags, images, gameName)", function () {
       var d = fresh(); ok(d.register(valid()).ok); var c = d.get("hsr.test-char");
-      eq(c.baseStats.critRate, 5); eq(c.baseStats.critDmg, 50); eq(c.baseStats.critRateCap, 100);
+      eq(c.baseStats.critRate, 50); eq(c.baseStats.critDmg, 100); eq(c.baseStats.critRateCap, 100);
       eq(c.roleTags.length, 0); eq(c.gameName, "Honkai: Star Rail"); eq(c.images.portrait, null); eq(c.dataStatus, "unverified");
     });
     t("invalid entries do not corrupt the database (valid ones still load)", function () {
@@ -12383,7 +12389,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
    Formulas (all isolated in the Damage / Timeline objects so they can be replaced later):
      Damage   base       = attacker.ATK × ability multiplier
               crit       : critRate is a PERCENT (50 = 50 %). A hit crits when rng()×100 < critRate.
-                           critDmg is BONUS percent points (default 50 = +50 %), so the crit multiplier
+                           critDmg is BONUS percent points (default 100 = +100 %), so the crit multiplier
                            is TOTAL = 1 + critDmg/100 (50 → ×1.5, 100 → ×2). It is applied exactly once.
               mitigation = damage × 100 / (100 + defender.DEF)
               final      = max(0, value) rounded to an integer (Damage.calculate({round:false}) skips rounding)
