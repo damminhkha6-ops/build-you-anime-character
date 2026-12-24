@@ -10839,7 +10839,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Costs 120 Energy (less below 50% Megumi HP, down to 60). Needs someone on the team below 50% HP. Once per battle: permanently sacrifices the team for Mahoraga. Passive: 20% to dodge a direct hit, negating its negative effects and Toughness damage, countering for 100% ATK and +20 Energy.", "Tốn 120 Năng lượng (giảm khi HP Megumi từ 50% trở xuống, tối thiểu 60). Cần có người trong đội dưới 50% HP. 1 lần/trận: hiến tế cả đội (không thể hồi sinh) để gọi Mahoraga. Nội tại: 20% né đòn trực tiếp (vô hiệu hiệu ứng xấu và sát thương Khiên Phá Vỡ), phản công 100% ATK, +20 Năng lượng.")
     ], { vi: vi });
     var maho = ch("jjk.mahoraga", "Mahoraga", "physical", { hp: 2800, atk: 300, def: 115, spd: 109, critRate: 30, critDmg: 90 }, "Divine General. Regenerates and adapts to each attack.", [
-      sk("maho.basic", "Sword of Extermination", "basic", "single_enemy", [dmg(1.5, "single_enemy")], "150% ATK, +100% ATK against shields; Hemorrhage (healing -70%, 3 turns). +1 SP, +20 Energy. Passive: heals 20% Max HP after each own turn and gains +15% damage per action (permanent); adapts to each enemy ability (-25/50/75%), healing 5% per new level.", "150% ATK, thêm 100% ATK nếu có Khiên; Xuất huyết (giảm 70% hồi máu, 3 lượt). +1 SP, +20 Năng lượng. Nội tại: hồi 20% HP tối đa cuối lượt, mỗi lượt hành động +15% sát thương (vĩnh viễn); thích nghi từng kỹ năng địch (-25/50/75%), mỗi cấp mới hồi 5% HP."),
+      sk("maho.basic", "Sword of Extermination", "basic", "single_enemy", [dmg(1.5, "single_enemy")], "150% ATK, +100% ATK against shields; Hemorrhage (healing -70%, 3 turns). +1 SP, +20 Energy. Passive: heals 15% Max HP after each own turn and gains +15% damage per action (permanent); adapts to each enemy ability (-25/50/75%), healing 5% per new level.", "150% ATK, thêm 100% ATK nếu có Khiên; Xuất huyết (giảm 70% hồi máu, 3 lượt). +1 SP, +20 Năng lượng. Nội tại: hồi 15% HP tối đa cuối lượt, mỗi lượt hành động +15% sát thương (vĩnh viễn); thích nghi từng kỹ năng địch (-25/50/75%), mỗi cấp mới hồi 5% HP."),
       sk("maho.skill", "Earthquake", "skill", "all_enemies", [dmg(1, "all_enemies")], "1 SP. All enemies: 15% of their Max HP + 50% ATK, or 130% ATK if shielded. SPD -10% once per enemy per battle. +30 Energy.", "Tốn 1 SP. Toàn địch: 15% HP tối đa + 50% ATK, có Khiên thì 130% ATK. Giảm 10% SPD, 1 lần/địch/trận. +30 Năng lượng.", { spCost: 1 }),
       sk("maho.ult", "World-Cutting Slash", "ultimate", "all_enemies", [dmg(1, "all_enemies")], "Unlocked after 6 Defensive Adaptations. True damage: 45% Max HP, ignores DEF, Shield and defensive buffs. Bleed: 5% Max HP per turn, 2 turns, max 2 stacks. Cooldown: 3 of Mahoraga's turns.", "Mở khóa sau 6 lần Thích nghi phòng thủ. Sát thương chuẩn 45% HP tối đa, bỏ qua DEF, Khiên và buff phòng thủ. Chảy máu 5% HP tối đa mỗi lượt, 2 lượt, tối đa 2 cộng dồn. Hồi chiêu: 3 lượt của Mahoraga.", { energyCost: 0, cooldown: 3 })
     ], { vi: vi, hidden: true });
@@ -10847,9 +10847,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   })();
 
   var SEED_CHARACTERS = [ACHERON_PLAYABLE, FIREFLY_PLAYABLE, JING_YUAN_PLAYABLE, JINHSI_PLAYABLE].concat(PHASE_8A_PLACEHOLDERS, [HYSILENS_PLAYABLE, BLACKSWAN_PLAYABLE, JIAOQIU_PLAYABLE, SILVERWOLF_PLAYABLE, ZHEZHI_PLAYABLE, VERINA_PLAYABLE, RUANMEI_PLAYABLE, TINGYUN_PLAYABLE, SUNDAY_PLAYABLE, GALLAGHER_PLAYABLE], JJK);
-  /* Global HP buff: +500 Base HP, applied exactly once to the seed definitions (Mahoraga excluded). */
+  /* Global HP buff: +1000 Base HP, applied exactly once to the seed definitions. */
   SEED_CHARACTERS.forEach(function (c) {
-    if (c.id !== "jjk.mahoraga") c.baseStats = Object.assign({}, c.baseStats, { hp: c.baseStats.hp + 500 });
+    c.baseStats = Object.assign({}, c.baseStats, { hp: c.baseStats.hp + 1000 });
   });
 
   /* ============================== 8. SHARED INSTANCES ============================== */
@@ -13800,7 +13800,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
             if (self.characterId === "jjk.mahoraga" && alive(self)) {
               var mh = self.metadata.maho; M(battle.setMeta(actorId, { maho: Object.assign({}, mh, { off: (mh.off || 0) + 1 }) }));
               log("MAHO_POWER", actorId, [actorId], "☸ Offensive Adaptation ×" + ((mh.off || 0) + 1), {});
-              healCore(actorId, actorId, Math.round(self.maxHP * 0.2), "regeneration", ctx);
+              healCore(actorId, actorId, Math.round(self.maxHP * 0.15), "regeneration", ctx);
             }
           }
           if (healedAny && !(skill.metadata && skill.metadata.noHealEnergy)) gains = gains.concat(reward("onHeal", actorId, "heal", rules.onHeal, ctx));
