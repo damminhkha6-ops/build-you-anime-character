@@ -10597,7 +10597,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   PHASE_8A_PLACEHOLDERS = PHASE_8A_PLACEHOLDERS.map(function (c) { return c.id === "hsr.kafka" ? KAFKA_PLAYABLE : c; });
 
   /* ===== PHASE 8C: AVENTURINE (all numbers live in AV_CFG; every multiplier is x DEF) ===== */
-  var AV_CFG = root.GA_AV_CFG = { atk: 120, def: 160, ultCost: 110, basic: 1.0, skillShield: 0.6, skillFlat: 40, shieldTurns: 3, shieldCap: 2.0, techShield: 0.5,
+  var AV_CFG = root.GA_AV_CFG = { atk: 120, def: 160, ultCost: 110, basic: 1.0, skillShield: 2.7, skillFlat: 80, shieldTurns: 3, shieldCap: 5.0, techShield: 0.5,
     ult: 1.8, vuln: 15, vulnTurns: 2, ultBet: 3, need: 7, maxBet: 10, hits: 5, hit: 0.25, followShield: 0.3, aiLow: 0.5 };
   var AVENTURINE_PLAYABLE = (function (K) {
     function p(x) { return Math.round(x * 100) + "%"; }
@@ -10929,7 +10929,7 @@ globalThis.gaMgMissing = function (a, chars) {
     var megumi = ch("jjk.megumi", "Megumi Fushiguro", "lightning", { hp: 1100, atk: 220, def: 85, spd: 99, critRate: 20, critDmg: 75 }, "Ten Shadows user who can sacrifice the team to call Mahoraga.", [
       sk("megumi.basic", "Divine Dog: Totality", "basic", "single_enemy", [dmg(1.2, "single_enemy")], "120% ATK to one enemy. +1 SP, +20 Energy.", "Gây 120% ATK lên 1 mục tiêu. +1 SP, +20 Năng lượng."),
       sk("megumi.skill", "Nue", "skill", "single_enemy", [dmg(1.6, "single_enemy"), { id: "shock", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_shock", metadata: { label: "Shock" } } }], "1 SP. 160% ATK to the target and one other enemy; Shock (50% ATK per turn, 2 turns, max 2 stacks). +40 Energy.", "Tốn 1 SP. 160% ATK lên 2 địch; Shock (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +40 Năng lượng.", { spCost: 1 }),
-      sk("megumi.ult", "Madness", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "100 Energy. Lose 30% Max HP (min 1 HP), enter Madness for 3 turns and act again. Energy becomes 0 when Madness ends.", "100 Năng lượng. Mất 30% HP tối đa (còn ít nhất 1 HP), vào trạng thái Điên Loạn 3 lượt và hành động ngay. Hết Điên Loạn thì Năng lượng về 0.", { energyCost: 100 }),
+      sk("megumi.ult", "Madness", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "100 Energy. Lose 15% Max HP (min 1 HP), enter Madness for 3 turns and act again. Energy becomes 0 when Madness ends.", "100 Năng lượng. Mất 15% HP tối đa (còn ít nhất 1 HP), vào trạng thái Điên Loạn 3 lượt và hành động ngay. Hết Điên Loạn thì Năng lượng về 0.", { energyCost: 100 }),
 sk("megumi.serpent", "Great Serpent", "basic", "single_enemy", [dmg(1.3, "single_enemy"), { id: "bleed", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_bleed", metadata: { label: "Bleed" } } }], "Madness. 130% ATK to the target and one other enemy; Bleed (50% ATK per turn, 2 turns, max 2 stacks). +1 SP, +20 Energy.", "Điên Loạn. 130% ATK lên 2 địch; Chảy Máu (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +1 SP, +20 Năng lượng."),
 sk("megumi.elephant", "Max Elephant", "skill", "all_enemies", [dmg(2.2, "all_enemies"), { id: "down", type: "debuff", value: -15, duration: 2, target: "all_enemies", stack: { mode: "refresh" }, config: { kind: "def", effectId: "mg_defdown" } }], "Madness. 1 SP. 220% ATK to all enemies, DEF -15% for 2 turns. +30 Energy.", "Điên Loạn. Tốn 1 SP. 220% ATK toàn địch, giảm 15% DEF trong 2 lượt. +30 Năng lượng.", { spCost: 1 }),
 sk("megumi.chimera", "Chimera Shadow Garden", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Madness. Free, keeps the turn. 230% ATK to all enemies after the DEF cut. Ends Madness (Energy 0). 2 turns: ATK +20%, CRIT Rate +10%, dodge 30%; all enemies SPD -5%, DEF -10%.", "Điên Loạn. Miễn phí, không mất lượt. Gây 230% ATK lên toàn địch sau khi giảm DEF. Kết thúc Điên Loạn (Năng lượng 0). 2 lượt: ATK +20%, Tỉ lệ bạo kích +10%, né 30%; toàn địch giảm 5% SPD và 10% DEF.", { energyCost: 0 }),
@@ -14259,7 +14259,7 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
   var mgHits = [], mgDown = [];
   if (skill.id === "megumi.ult") {
     M(battle.adjustResource(actorId, "energy", -energyCost));
-    M(battle.setResource(actorId, "hp", Math.max(1, actor.currentHP - Math.round(actor.maxHP * 0.3))));
+    M(battle.setResource(actorId, "hp", Math.max(1, actor.currentHP - Math.round(actor.maxHP * 0.15))));
     /* Not ticked on the casting turn, so 2 = this action plus two more turns. */
     mgPut(actorId, { kind: "healing_received", amount: 0.000001, duration: 2, effectId: "mg_madness", metadata: { label: "Madness" } });
   } else {
@@ -22323,6 +22323,104 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
 .mh-wh[hidden]{display:none}@keyframes mhSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mh-wh{animation:none}}
 </style>
+<script id="megumi-vfx-plus">
+/* Megumi: Madness quote, Great Serpent, Chimera Shadow Garden. Display only. */
+(function(){
+var NS="http://www.w3.org/2000/svg",field=null;
+function div(p,css,html){var n=document.createElement("div");n.style.cssText="position:absolute;pointer-events:none;"+css;if(html)n.innerHTML=html;p.appendChild(n);return n;}
+function S(p,tag,at){var n=document.createElementNS(NS,tag),k;for(k in at)n.setAttribute(k,at[k]);p.appendChild(n);return n;}
+function A(n,f,delay,dur){return n.animate(f,{delay:delay||0,duration:dur,fill:"both",easing:"ease-out"});}
+function shake(n,delay,px){if(n)n.animate([{transform:"none"},{transform:"translate("+px+"px,2px)"},{transform:"translate("+-px+"px,-2px)"},{transform:"none"}],{delay:delay,duration:220});}
+function clearField(){if(!field)return;var f=field;field=null;clearInterval(f.timer);if(!f.node)return;
+  var a=A(f.node,[{opacity:1},{opacity:0}],0,500);a.onfinish=function(){f.node.remove();};}
+/* Tint lives inside .ga-field at z-index 0: the teams (z-index 1) always paint above it. */
+function holdField(box,active,delay){clearField();var f=field={node:null};
+  function tick(){if(field!==f)return;if(!box.isConnected||!active())return clearField();
+    var host=box.querySelector(".ga-field");if(!host)return;
+    if(!f.node||!f.node.isConnected){f.node=div(host,"inset:-10px;z-index:0;border-radius:18px;background:radial-gradient(ellipse at 50% 60%,#05010df2,#1e1650cc 65%,#4c1d9566);box-shadow:0 0 40px 12px #12082eaa");
+      A(f.node,[{opacity:0},{opacity:1}],delay,500);delay=0;
+      for(var i=0;i<4;i++){var r=div(f.node,"left:"+(8+i*24)+"%;top:"+(62+(i%2)*18)+"%;width:18%;height:10%;border:1px solid #8b5cf6aa;border-radius:50%");
+        r.animate([{transform:"scale(.3)",opacity:.8},{transform:"scale(1.7)",opacity:0}],{duration:2400,delay:i*600,iterations:Infinity});}}}
+  tick();f.timer=setInterval(tick,300);}
+
+/* Original stylised ten-finger interlock: two palms, crossing fingers, raised thumbs. */
+var HANDS=(function(){var s="",i,y;
+  for(i=0;i<5;i++){y=92+i*19;s+='<path d="M62 '+(y+22)+'Q105 '+(y-4)+' 176 '+y+'"/><path d="M238 '+(y+31)+'Q195 '+(y+5)+' 124 '+(y+9)+'"/>';}
+  return '<svg viewBox="0 0 300 260" style="width:100%;height:100%;overflow:visible"><g fill="none" stroke-linecap="round">'+
+  '<g stroke="#a78bfa" stroke-width="17">'+s+'<path d="M82 118Q108 52 142 42M218 118Q192 52 158 42"/></g>'+
+  '<g stroke="#12082b" stroke-width="12">'+s+'<path d="M82 118Q108 52 142 42M218 118Q192 52 158 42"/></g></g>'+
+  '<path fill="#12082b" stroke="#a78bfa" stroke-width="3" d="M70 108Q30 150 8 235L62 258Q75 205 96 180ZM230 108Q270 150 292 235L238 258Q225 205 204 180Z"/></svg>';})();
+
+window.gaMegumiPlus=function(o){
+  var box=o.box,F=window.AyCFX;if(!box||!box.animate||o.level==="off"||(F&&F.isEnabled&&!F.isEnabled()))return null;
+  var calm=o.level==="reduced"||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nodes=[],timers=[],raf=0,b=box.getBoundingClientRect(),W=b.width,H=b.height;
+  function at(id){var n=o.cardEl(id);if(!n)return null;var r=n.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,el:n};}
+  function add(p,css,html){var n=div(p,css,html);nodes.push(n);return n;}
+  function stop(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);nodes.forEach(function(n){n.remove();});}
+  function done(impact,dur){timers.push(setTimeout(stop,dur));return{impact:impact,dur:dur,stop:stop};}
+  var me=at(o.actor)||{x:W/2,y:H*.7};
+
+  if(o.skill==="megumi.ult"){
+    var w=Math.min(340,W-24),q=add(box,"z-index:61;box-sizing:border-box;width:"+w+"px;left:"+Math.max(12,Math.min(W-w-12,me.x-w/2))+"px;top:"+Math.max(60,Math.min(H-110,me.y-100))+"px;padding:14px 16px;text-align:center;background:linear-gradient(160deg,#050208,#17103d);border:2px solid #8b5cf6;border-radius:4px 16px;color:#f1eaff;font:italic 700 18px/1.3 'Trebuchet MS',sans-serif");
+    q.setAttribute("role","status");q.textContent="Picture it in your head! With no boundaries!";
+    A(q,[{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"scale(1.04)",offset:.13},{opacity:1,transform:"none",offset:.2},{opacity:1,offset:.8},{opacity:0,transform:"translateY(-8px)"}],0,1500);
+    q.animate([{boxShadow:"0 0 8px #7c3aed"},{boxShadow:"0 0 34px 8px #6d28d9"}],{duration:375,iterations:4,direction:"alternate"});
+    return done(200,1500);
+  }
+
+  if(o.skill==="megumi.chimera"){
+    var dim=add(box,"inset:0;z-index:61;background:radial-gradient(circle,#2e106599,#030008ee 75%);display:flex;flex-direction:column;align-items:center;justify-content:center");
+    var art=div(dim,"position:relative;width:min(300px,70vw,44vh);aspect-ratio:300/260",HANDS);
+    for(var k=0;k<8;k++){var wisp=div(art,"left:"+(k*13-4)+"%;bottom:0;width:14px;height:70%;z-index:-1;border-radius:50%;background:linear-gradient(transparent,#7c3aed,#05010d);filter:blur(5px)");
+      A(wisp,[{transform:"translateY(40px) scaleY(.3)",opacity:0},{opacity:.9,offset:.4},{transform:"translateY(-70px) skewX("+(k%2?14:-14)+"deg)",opacity:0}],k*40,750);}
+    div(dim,"position:relative;margin-top:14px;padding:0 12px;text-align:center;color:#ede9fe;font:700 clamp(16px,4.5vw,28px) Georgia,serif;text-shadow:0 0 14px #7c3aed","Domain Expansion: Chimera Shadow Garden");
+    A(art,[{transform:"scale(1.25)"},{transform:"scale(1)"}],0,300);
+    var full="polygon(0 0,100% 0,100% 100%,0 100%)";
+    A(dim,[{opacity:0,clipPath:full},{opacity:1,clipPath:full,offset:.15},{opacity:1,clipPath:full,offset:.8},{opacity:0,clipPath:"polygon(0 0,100% 0,100% 0,0 35%)"}],0,850);
+    var host=box.querySelector(".ga-field");
+    if(host){var h=host.getBoundingClientRect(),fl=add(host,"inset:-10px;z-index:0;overflow:hidden;border-radius:18px"),x=me.x+b.left-h.left+10,y=me.y+b.top-h.top+10,R=Math.hypot(h.width,h.height)+40;
+      [["#020005",0],["#4338ca",110],["#05010d",190],["#7c3aed",300],["#08031a",380]].forEach(function(c,i){
+        var d=div(fl,"left:"+(x-R)+"px;top:"+(y-R)+"px;width:"+2*R+"px;height:"+2*R+"px;border-radius:50%;"+(i%2?"border:5px solid "+c[0]+";box-shadow:0 0 18px "+c[0]:"background:"+c[0]));
+        A(d,[{transform:"scale(0)"},{transform:"scale(1)"}],750+c[1]*(calm?.5:1),520);});
+      for(var j=0;j<12;j++){var t=div(fl,"left:"+(j*9-2)+"%;bottom:-6px;width:"+(14+j%3*8)+"px;height:"+(40+j%4*18)+"px;border-radius:50% 50% 0 0;background:#020005;border-top:3px solid #6d28d9;transform-origin:bottom");
+        A(t,[{transform:"scaleY(0)"},{transform:"scaleY(1.2) skewX(10deg)",offset:.6},{transform:"scaleY(0)"}],900+j%5*60,620);}
+      A(fl,[{opacity:1},{opacity:1,offset:.8},{opacity:0}],750,900);
+      if(!calm)shake(host,800,7);}
+    holdField(box,o.active,1300);
+    return done(1150,1700);
+  }
+
+  if(o.skill==="megumi.serpent"){
+    var ts=o.targets.map(at).filter(Boolean).slice(0,2);if(!ts.length)return null;
+    var svg=S(box,"svg",{viewBox:"0 0 "+W+" "+H});svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:29;overflow:hidden";nodes.push(svg);
+    var t1=ts[0],dir=t1.x>=me.x?1:-1,px=me.x+dir*38,py=me.y;
+    function pool(x,y,delay,dur){var e=S(svg,"ellipse",{cx:x,cy:y,rx:42,ry:17,fill:"#030008",stroke:"#6d28d9","stroke-width":4});e.style.transformOrigin=x+"px "+y+"px";
+      A(e,[{transform:"scale(0)",opacity:0},{transform:"scale(1)",opacity:1,offset:.2},{transform:"scale(1.1)",opacity:1,offset:.75},{transform:"scale(0)",opacity:0}],delay,dur);}
+    pool(px,py,0,1150);
+    var d="M"+px+" "+py+"C"+(px+dir*70)+" "+(py-150)+" "+(t1.x-dir*130)+" "+(t1.y+110)+" "+t1.x+" "+t1.y;
+    if(ts[1])d+="Q"+((t1.x+ts[1].x)/2+70)+" "+((t1.y+ts[1].y)/2-40)+" "+ts[1].x+" "+ts[1].y;
+    var snake=S(svg,"g",{}),body=[["#7c3aed",34],["#07020f",27],["#312e81",5]].map(function(c){return S(snake,"path",{d:d,fill:"none",stroke:c[0],"stroke-width":c[1],"stroke-linecap":"round"});});
+    var head=S(snake,"g",{});
+    head.innerHTML='<path d="M-30-22Q5-36 44-7L20-3 44 10Q5 38-30 22Z" fill="#07020f" stroke="#8b5cf6" stroke-width="3"/><path d="M22-4L27 7 31-5 35 3 39-6M24 6L29-2 34 8" fill="#f5f3ff"/><ellipse cx="2" cy="-14" rx="7" ry="3.5" fill="#fde047"/><ellipse cx="2" cy="14" rx="7" ry="3.5" fill="#c084fc"/>';
+    var L=body[0].getTotalLength(),start=performance.now();
+    (function frame(now){var k=Math.max(0,Math.min(1,((now||start)-start-250)/400)),l=L*k,p=body[0].getPointAtLength(l),p0=body[0].getPointAtLength(Math.max(0,l-6));
+      body.forEach(function(n){n.style.strokeDasharray=l+" "+(L+60);});
+      head.setAttribute("transform","translate("+p.x+" "+p.y+") rotate("+Math.atan2(p.y-p0.y,p.x-p0.x)*180/Math.PI+")"+(W<600?" scale(.75)":""));
+      snake.style.visibility=k?"visible":"hidden";if(k<1)raf=requestAnimationFrame(frame);})();
+    A(snake,[{transform:"none",opacity:1},{transform:"translateY(80px)",opacity:0}],850,300);
+    ts.forEach(function(t,i){var hit=ts.length>1&&!i?520:650;pool(t.x,t.y+28,780,400);
+      if(!calm)shake(t.el,hit,9);
+      var cut=S(svg,"path",{d:"M"+(t.x-34)+" "+(t.y-30)+"Q"+t.x+" "+t.y+" "+(t.x+22)+" "+(t.y+34)+"M"+(t.x-14)+" "+(t.y-36)+"Q"+(t.x+16)+" "+(t.y-4)+" "+(t.x+36)+" "+(t.y+24),fill:"none",stroke:"#f43f5e","stroke-width":6,"stroke-linecap":"round"});
+      A(cut,[{opacity:0},{opacity:1,offset:.2},{opacity:0}],hit,260);
+      for(var n=0;n<10;n++){var a=n*.63,c=S(svg,"circle",{cx:t.x,cy:t.y,r:3+n%3*2,fill:n%3?"#0b0418":"#be123c",stroke:"#7c3aed"});
+        A(c,[{transform:"none",opacity:0},{opacity:1,offset:.1},{transform:"translate("+Math.cos(a)*55+"px,"+Math.sin(a)*45+"px)",opacity:0}],hit,330);}});
+    return done(650,1200);
+  }
+  return null;
+};
+})();
+</script>
 <script id="megumi-vfx">
 (function(){
 var NS="http://www.w3.org/2000/svg";
@@ -22647,14 +22745,14 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     /* Megumi: VFX chạy trước, HP/số sát thương hiện đúng khung va chạm. Chỉ đọc log, không đổi cơ chế. */
   function megumiPlay(scene, evs, my) {
     if (!c.megumiStage) return null;
-    var act = evs.filter(function (x) { return x.eventType === "ACTION_USED" && /^(megumi\.(basic|skill|serpent|elephant|mahoraga)|maho\.(skill|ult))/.test(String((x.data || {}).skillId)); })[0], jobs = [];
+    var act = evs.filter(function (x) { return x.eventType === "ACTION_USED" && /^(megumi\.(basic|skill|serpent|elephant|mahoraga|ult|chimera)|maho\.(skill|ult))/.test(String((x.data || {}).skillId)); })[0], jobs = [];
     function uniq(a) { return a.filter(function (v, i) { return v && a.indexOf(v) === i; }); }
     if (act) {
       var kind = act.data.skillId.split(".")[1], me = act.sourceInstanceId;
       var tg = uniq([].concat.apply([], evs.filter(function (x) { return x.eventType === "DAMAGE_DEALT" && x.sourceInstanceId === me && !(x.data || {}).dot; }).map(function (x) { return x.targetInstanceIds; })));
       if (kind === "mahoraga") kind = "maho"; if (kind === "serpent") kind = "basic"; if (kind === "elephant") kind = "ult";
           if (act.data.skillId === "maho.skill") kind = "quake"; if (act.data.skillId === "maho.ult") kind = "slash";
-      jobs.push({ kind: kind, actor: me, targets: tg.length ? tg : act.targetInstanceIds });
+      jobs.push({ kind: kind, skill: act.data.skillId, actor: me, targets: tg.length ? tg : act.targetInstanceIds });
     }
     var shocked = uniq(evs.filter(function (x) { return x.eventType === "DAMAGE_DEALT" && x.data && x.data.dot && x.data.effectId === "mg_shock"; }).map(function (x) { return x.targetInstanceIds[0]; }));
     if (shocked.length) jobs.push({ kind: "shock", targets: shocked });
@@ -23879,6 +23977,8 @@ function clArt() {
         c.setPresenter(presenter); c.onPaint = paintCard;
         c.megumiStage = function (j) {
           function at(id) { var n = cards[id] && cards[id].card; if (!n) return null; var r = n.getBoundingClientRect(), b = box.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; }
+          if (/^megumi\.(ult|serpent|chimera)$/.test(j.skill)) return window.gaMegumiPlus ? window.gaMegumiPlus({ skill: j.skill, actor: j.actor, targets: j.targets || [], box: box, level: VFX.Settings.get(), cardEl: function (id) { return cards[id] && cards[id].card; },
+            active: function () { var u = c.battle.getCharacter(j.actor); return !!u && !u.defeated && !c.finished() && u.statusEffects.some(function (e) { return e.effectId === "mg_chimera_atk"; }); } }) : null;
           return window.gaMegumiFx ? window.gaMegumiFx({ kind: j.kind, box: box, level: VFX.Settings.get(), from: at(j.actor), to: (j.targets || []).map(at).filter(Boolean) }) : null;
         };
         c.furinaStage = function (o) { o.box = box; o.level = VFX.Settings.get(); o.cardEl = function (id) { return cards[id] && cards[id].card; }; return root.GA_FurinaVFX ? root.GA_FurinaVFX.play(o) : null; };
@@ -26205,7 +26305,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
     t("AI: Skill when needed, Ultimate first, else Basic", function () { [["skill", 0, 0], ["ultimate", 110, 0], ["basic", 0, 300]].forEach(function (v) { var c = open({ ai: true }), a = id(c, K), i = 0; while (c.actor().instanceId !== a && i++ < 40) { heal(c); if (c.actor().teamId === "B") c.enemyAct(); else act(c, "basic"); }
         set(c, a, "sp", 3); set(c, a, "energy", v[1]); all(c).forEach(function (x) { if (x.teamId === "B") set(c, x.instanceId, "shield", v[2]); }); eq(c.enemyAct(), true); eq(c.dev.battle.getLog({ eventType: "ACTION_USED" }).pop().data.actionType, v[0]); UI.close(); }); });
     t("Offline battles finish without trigger errors", function () { [1, 2, 3].forEach(function (s) { var c = open({ seed: s, foe: "hsr.kafka" }); for (var i = 0; i < 800 && !c.finished(); i++) { c.confirmHandover(); act(c, ["ultimate", "skill", "basic"].filter(function (x) { return !c.option(x).reason; })[0]); all(c).forEach(function (x) { eq(x.shield >= 0 && x.shield <= 320, true, "shield range"); }); } eq(c.finished(), true, "finished"); eq(c.dev.battle.getLog({ eventType: "TRIGGER_ERROR" }).length, 0); UI.close(); }); });
-    t("Descriptions match values", function () { var x = ns.SkillInfo.describe(K).abilities.map(function (a) { return a.text; }).join(" "); ["100% DEF", "60% DEF + 40", "180% DEF", "+15%", "25% DEF", "capped at 200% DEF", "shields all living allies for 50% DEF"].forEach(function (v) { eq(x.indexOf(v) >= 0, true, v); }); });
+    t("Descriptions match values", function () { var x = ns.SkillInfo.describe(K).abilities.map(function (a) { return a.text; }).join(" "); ["100% DEF", "270% DEF + 80", "180% DEF", "+15%", "25% DEF", "capped at 500% DEF", "shields all living allies for 50% DEF"].forEach(function (v) { eq(x.indexOf(v) >= 0, true, v); }); });
     return { total: out.length, passed: out.filter(function (r) { return r.pass; }).length, failed: out.filter(function (r) { return !r.pass; }), results: out };
   }
   root.GachaArena = Object.freeze(Object.assign({}, ns, { DevTests: Object.freeze(Object.assign({}, base, { runPhase8C: run })) }));
