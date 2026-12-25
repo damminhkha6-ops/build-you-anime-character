@@ -10879,9 +10879,12 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     var v = r > 50 ? 120 : r === 50 ? 100 : r >= 30 ? 90 + (r - 30) / 2 : r >= 10 ? 60 + (r - 10) * 1.5 : 60;
     return Math.ceil(v - 1e-9);
   };
-  globalThis.gaMgMissing = function (a, chars) {
+  globalThis.gaMgMad = function (a) { return (a.statusEffects || []).some(function (e) { return e.effectId === "mg_madness"; }); };
+globalThis.gaMgHidden = function (a, id) { return (globalThis.gaMgMad(a) ? ["megumi.basic", "megumi.skill", "megumi.ult"] : ["megumi.serpent", "megumi.elephant", "megumi.chimera"]).indexOf(id) >= 0; };
+globalThis.gaMgMissing = function (a, chars) {
     var team = chars.filter(function (c) { return c.teamId === a.teamId; }), m = [], cost = globalThis.gaMgCost(a);
-    if (a.currentEnergy < cost) m.push("Energy " + Math.floor(a.currentEnergy) + "/" + cost);
+    if (!globalThis.gaMgMad(a)) m.push("Madness");
+  if (a.currentEnergy < cost) m.push("Energy " + Math.floor(a.currentEnergy) + "/" + cost);
     if (!team.some(function (c) { return !c.defeated && c.currentHP < c.maxHP * 0.5; })) m.push("an ally below 50% HP");
     return m;
   };
@@ -10892,9 +10895,13 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     function ch(id, name, el, st, desc, skills, md) { return { id: id, name: name, gameId: "jjk", rarity: 5, element: el, primaryRole: "main_dps", description: desc, dataStatus: "unverified", sourceNote: "Original Gacha Arena kit inspired by Jujutsu Kaisen.", metadata: md, baseStats: st, energy: { start: 0, max: 120, ultCost: 120 }, skills: skills }; }
     var megumi = ch("jjk.megumi", "Megumi Fushiguro", "lightning", { hp: 1100, atk: 220, def: 85, spd: 99, critRate: 20, critDmg: 75 }, "Ten Shadows user who can sacrifice the team to call Mahoraga.", [
       sk("megumi.basic", "Divine Dog: Totality", "basic", "single_enemy", [dmg(1.2, "single_enemy")], "120% ATK to one enemy. +1 SP, +20 Energy.", "Gây 120% ATK lên 1 mục tiêu. +1 SP, +20 Năng lượng."),
-      sk("megumi.skill", "Nue", "skill", "single_enemy", [dmg(1.55, "single_enemy"), { id: "shock", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_shock", metadata: { label: "Shock" } } }], "1 SP. 155% ATK to the target and one other enemy; Shock (50% ATK per turn, 2 turns, max 2 stacks). +30 Energy.", "Tốn 1 SP. 155% ATK lên 2 địch; Shock (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +30 Năng lượng.", { spCost: 1 }),
-      sk("megumi.ult", "Max Elephant", "ultimate", "all_enemies", [dmg(1.8, "all_enemies"), { id: "down", type: "debuff", value: -15, duration: 2, target: "all_enemies", stack: { mode: "refresh" }, config: { kind: "def", effectId: "mg_defdown" } }], "120 Energy. 180% ATK to all enemies, DEF -15% for 2 turns.", "120 Năng lượng. 180% ATK toàn địch, giảm 15% DEF trong 2 lượt."),
-      sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Costs 120 Energy (less below 50% Megumi HP, down to 60). Needs someone on the team below 50% HP. Once per battle: permanently sacrifices the team for Mahoraga. Passive: 20% to dodge a direct hit, negating its negative effects and Toughness damage, countering for 100% ATK and +20 Energy.", "Tốn 120 Năng lượng (giảm khi HP Megumi từ 50% trở xuống, tối thiểu 60). Cần có người trong đội dưới 50% HP. 1 lần/trận: hiến tế cả đội (không thể hồi sinh) để gọi Mahoraga. Nội tại: 20% né đòn trực tiếp (vô hiệu hiệu ứng xấu và sát thương Khiên Phá Vỡ), phản công 100% ATK, +20 Năng lượng.")
+      sk("megumi.skill", "Nue", "skill", "single_enemy", [dmg(1.6, "single_enemy"), { id: "shock", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_shock", metadata: { label: "Shock" } } }], "1 SP. 160% ATK to the target and one other enemy; Shock (50% ATK per turn, 2 turns, max 2 stacks). +30 Energy.", "Tốn 1 SP. 160% ATK lên 2 địch; Shock (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +30 Năng lượng.", { spCost: 1 }),
+      sk("megumi.ult", "Madness", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "120 Energy. Lose 30% Max HP (min 1 HP), enter Madness for 3 turns and act again. Energy becomes 0 when Madness ends.", "120 Năng lượng. Mất 30% HP tối đa (còn ít nhất 1 HP), vào trạng thái Điên Loạn 3 lượt và hành động ngay. Hết Điên Loạn thì Năng lượng về 0."),
+sk("megumi.serpent", "Great Serpent", "basic", "single_enemy", [dmg(1.3, "single_enemy"), { id: "bleed", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_bleed", metadata: { label: "Bleed" } } }], "Madness. 130% ATK to the target and one other enemy; Bleed (50% ATK per turn, 2 turns, max 2 stacks). +1 SP, +20 Energy.", "Điên Loạn. 130% ATK lên 2 địch; Chảy Máu (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +1 SP, +20 Năng lượng."),
+sk("megumi.elephant", "Max Elephant", "skill", "all_enemies", [dmg(1.8, "all_enemies"), { id: "down", type: "debuff", value: -15, duration: 2, target: "all_enemies", stack: { mode: "refresh" }, config: { kind: "def", effectId: "mg_defdown" } }], "Madness. 1 SP. 180% ATK to all enemies, DEF -15% for 2 turns. +30 Energy.", "Điên Loạn. Tốn 1 SP. 180% ATK toàn địch, giảm 15% DEF trong 2 lượt. +30 Năng lượng.", { spCost: 1 }),
+sk("megumi.chimera", "Chimera Shadow Garden", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Madness. Free, keeps the turn. Ends Madness (Energy 0). 2 turns: ATK +30%, CRIT Rate +15%, dodge 30%; all enemies SPD -5%, DEF -10%.", "Điên Loạn. Miễn phí, không mất lượt. Kết thúc Điên Loạn (Năng lượng 0). 2 lượt: ATK +30%, Tỉ lệ bạo kích +15%, né 30%; toàn địch giảm 5% SPD và 10% DEF.", { energyCost: 0 }),
+sk("megumi.passive", "Shadow Evasion", "passive", "none", [], "20% to dodge a direct hit, negating its effects and Toughness damage, then counter for 100% ATK and +20 Energy.", "20% né đòn trực tiếp, vô hiệu hiệu ứng và sát thương Khiên, phản công 100% ATK, +20 Năng lượng."),
+sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Costs 120 Energy (less below 50% Megumi HP, down to 60). Needs someone on the team below 50% HP. Once per battle: permanently sacrifices the team for Mahoraga. Only usable during Madness.", "Tốn 120 Năng lượng (giảm khi HP Megumi từ 50% trở xuống, tối thiểu 60). Cần có người trong đội dưới 50% HP. 1 lần/trận: hiến tế cả đội (không thể hồi sinh) để gọi Mahoraga. Chỉ dùng được khi Điên Loạn.")
     ], { vi: vi });
     var maho = ch("jjk.mahoraga", "Mahoraga", "physical", { hp: 3200, atk: 300, def: 115, spd: 109, critRate: 30, critDmg: 90 }, "Divine General. Regenerates and adapts to each attack.", [
       sk("maho.basic", "Sword of Extermination", "basic", "single_enemy", [dmg(1.5, "single_enemy")], "150% ATK, +100% ATK against shields; Hemorrhage (healing -70%, 3 turns). +1 SP, +20 Energy. Passive: heals 20% Max HP after each own turn and gains +15% damage per action (permanent); adapts to each enemy ability (-25/50/75%), healing 5% per new level.", "150% ATK, thêm 100% ATK nếu có Khiên; Xuất huyết (giảm 70% hồi máu, 3 lượt). +1 SP, +20 Năng lượng. Nội tại: hồi 20% HP tối đa cuối lượt, mỗi lượt hành động +15% sát thương (vĩnh viễn); thích nghi từng kỹ năng địch (-25/50/75%), mỗi cấp mới hồi 5% HP."),
@@ -10932,6 +10939,16 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
     {id:"shorekeeper.skill",name:"Chaos Theory",type:"skill",targetType:"all_allies",description:"Costs 1 team SP. Heals all allies for 15% Max HP; the ally with the lowest HP heals an extra 10%.",effects:[{id:"heal",type:"heal",value:{kind:"percent",amount:15},target:"all_allies"}],spCost:1,metadata:{noHealEnergy:true}},
     {id:"shorekeeper.ult",name:"End Loop",type:"ultimate",targetType:"all_allies",description:"Costs 120 Energy. Heals all allies 20% Max HP and opens a Stellarealm for 3 of Shorekeeper's turns: team CRIT Rate +12.5%. After 2 ally Skills/Ultimates it evolves: CRIT DMG +25%. Does not stack. Firefly gains no CRIT buff.",effects:[{id:"heal",type:"heal",value:{kind:"percent",amount:20},target:"all_allies"}],spCost:0,energyCost:120,metadata:{noHealEnergy:true}},
     {id:"shorekeeper.passive",name:"Superstring Theory",type:"passive",targetType:"none",description:"While Stellarealm is active, an ally taking lethal damage survives with 10% Max HP. Once per ally per battle. Does not protect Shorekeeper.",effects:[]}]});
+  PHASE_8A_PLACEHOLDERS.push((function(){
+    function sk(id,name,type,tt,sp,v,d){return{id:"mavuika."+id,name:name,type:type,targetType:tt,spCost:sp,description:d,effects:v?[{id:"dmg",type:"damage",value:v,target:tt}]:[]};}
+    var u=sk("ult","Hour of Burning Skies","ultimate","all_enemies",0,3,"EN: Needs 100 Fighting Spirit (FS), consumes all. 300% + 1% ATK per FS to all enemies; Crucible for 2 turns: free empowered Basic, +0.5% ATK per FS. · VI: Cần 100 FS, tiêu hết. 300% + 1% ATK mỗi FS lên toàn địch; vào Crucible 2 lượt: Basic cường hóa miễn phí, +0,5% ATK mỗi FS.");u.energyCost=100;
+    return{id:"genshin.mavuika",name:"Mavuika",gameId:"genshin",rarity:5,element:"pyro",primaryRole:"main_dps",roleTags:[],description:"Pyro · Claymore · Main DPS. Uses Fighting Spirit / Dùng Fighting Spirit.",
+      dataStatus:"unverified",sourceNote:"Custom Gacha Arena kit.",metadata:{roleLabel:"Main DPS"},baseStats:{hp:1150,atk:200,def:90,spd:103,critRate:5,critDmg:50},energy:{start:0,max:200,ultCost:100},skills:[
+      sk("basic","Flames Weave Life","basic","single_enemy",0,1,"EN: 100% ATK Pyro (150% Flamestrider). Restores 1 SP. · VI: 100% ATK Pyro (dạng Flamestrider 150%). Hồi 1 SP."),
+      sk("skill","Ring of Searing Radiance","skill","all_enemies",1,1.2,"EN: 120% ATK to all, 80 Nightsoul. Ring deals 40% at the end of her turns, spending 20. · VI: 120% ATK toàn địch, nhận 80 Nightsoul. Cuối lượt vòng lửa gây 40%, tốn 20."),
+      sk("bike","Flamestrider","skill","single_enemy",1,1.5,"EN: 150% ATK, 80 Nightsoul; Basic becomes 150% and spends 20. · VI: 150% ATK, nhận 80 Nightsoul; Basic thành 150%, tốn 20."),
+      u,sk("passive","Gift of Flaming Flowers · Kiongozi","passive","none",0,0,"EN: +15 FS when another ally hits with Basic; Nightsoul spent gives equal FS and ATK +10% (2 turns). Ultimate: DMG +0.2% per FS (max 40%), halving each turn. · VI: Đồng minh đánh thường trúng: +15 FS; tiêu Nightsoul: nhận FS tương ứng và ATK +10% 2 lượt. Sau Ultimate: DMG +0,2% mỗi FS (tối đa 40%), giảm nửa mỗi lượt.")]};
+  })());
   var SEED_CHARACTERS = [ACHERON_PLAYABLE, FIREFLY_PLAYABLE, JING_YUAN_PLAYABLE, JINHSI_PLAYABLE].concat(PHASE_8A_PLACEHOLDERS, [HYSILENS_PLAYABLE, BLACKSWAN_PLAYABLE, JIAOQIU_PLAYABLE, SILVERWOLF_PLAYABLE, ZHEZHI_PLAYABLE, VERINA_PLAYABLE, RUANMEI_PLAYABLE, TINGYUN_PLAYABLE, SUNDAY_PLAYABLE, GALLAGHER_PLAYABLE], JJK);
   /* Global HP buff: +1000 Base HP, applied exactly once to the seed definitions (Mahoraga excluded). */
   SEED_CHARACTERS.forEach(function (c) {
@@ -13183,7 +13200,9 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
         if (isPlain(e.metadata) && e.metadata.skipTickTurn === turn) return;
         if (e.remainingTurns - 1 <= 0) expired.push(e.effectInstanceId); else M(battle.updateEffect(e.effectInstanceId, { remainingTurns: e.remainingTurns - 1 }));
       });
-      expired.forEach(function (eid) { removeEffectCore(eid, "expired", { touched: true }); });
+      var wasMad = globalThis.gaMgMad(c);
+expired.forEach(function (eid) { removeEffectCore(eid, "expired", { touched: true }); });
+if (wasMad && !globalThis.gaMgMad(getC(id))) M(battle.setResource(id, "energy", 0));
       return expired;
     }
     function cleanseCore(tid, o, tc) {
@@ -13201,6 +13220,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
 
     /* ============================== DAMAGE / DEFEAT ============================== */
     function processDefeat(tid, srcId, overkill, tc) {
+if (globalThis.gaMgMad(getC(tid))) M(battle.setResource(tid, "energy", 0));
       tc.touched = true;
       var victim = getC(tid), srcName = srcId ? (getC(srcId) || {}).characterName : null;
       M(battle.markDefeated(tid));
@@ -13218,7 +13238,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       var me = getC(actorId), atk = me.currentStats.atk;
       function put(tid, spec) { var r = applyEffectCore(Object.assign({ targetId: tid, sourceId: actorId }, spec), tc); if (!r.ok) bail(r); }
       if (skill.id === "megumi.skill") log("MG_NUE", actorId, tids, "Nue!", {});
-      if (skill.id === "megumi.ult") log("MG_ELEPHANT", actorId, tids, "Max Elephant!", {});
+      if (skill.id === "megumi.elephant") log("MG_ELEPHANT", actorId, tids, "Max Elephant!", {});
       if (skill.id === "maho.basic") hits.forEach(function (h) {
         if (h.damage <= 0 || !alive(getC(h.targetId))) return;
         put(h.targetId, { kind: "healing_received", amount: -70, mode: "percent", duration: 3, effectId: "maho_hemo", stackBehavior: "refresh", metadata: { label: "Hemorrhage" } });
@@ -13253,7 +13273,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
       tc.touched = true;
       var dodged = false, adapted = false;
       if (!immune && dmg > 0 && !meta.dot && !meta.pierce && src && src.teamId !== cur.teamId) {
-        if (cur.characterId === "jjk.megumi" && alive(cur) && !meta.counter && drawRoll() < 0.2) {
+        if (cur.characterId === "jjk.megumi" && alive(cur) && !meta.counter && drawRoll() < (cur.statusEffects.some(function (e) { return e.effectId === "mg_chimera_atk"; }) ? 0.3 : 0.2)) {
           dodged = true; dmg = 0; if (win) (win.dodged || (win.dodged = {}))[tid] = true;
         } else if (cur.characterId === "jjk.mahoraga") {
           var ms = cur.metadata.maho, key = src.instanceId + "|" + (meta.skillId || meta.summonId || meta.label || "attack"), act = battle.getInfo().actionNumber;
@@ -13493,6 +13513,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
     function gainCore(id, res, amount, meta, tc) {
       var c = getC(id); if (!alive(c)) return { gained: 0, skipped: "defeated" };
       if (res === "energy" && c.energyMode === "none") return { gained: 0, skipped: "no_energy" };
+      if (res === "energy" && c.characterId === "genshin.mavuika" && !(meta && meta.fs)) return { gained: 0, skipped: "fighting_spirit" };
       var cur = res === "sp" ? c.currentSP : c.currentEnergy, max = res === "sp" ? c.maxSP : c.maxEnergy;
       var actual = round6(amount >= 0 ? Math.min(amount, Math.max(0, max - cur)) : -Math.min(-amount, cur));
       if (actual === 0) return { gained: 0, before: cur, after: cur };
@@ -13575,12 +13596,12 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
       var list = Array.isArray(def.skills) ? def.skills : [], s = null, i;
       if (skillId != null) {
         if (typeof skillId !== "string") return { err: fail("BAD_ACTION", "skillId", "must be a string") };
-        for (i = 0; i < list.length; i++) if (list[i].id === skillId) s = list[i];
+        for (i = 0; i < list.length; i++) if (list[i].id === skillId && !(actor && globalThis.gaMgHidden(actor, skillId))) s = list[i];
         if (!s) return { err: fail("UNKNOWN_SKILL", "skillId", "character '" + def.id + "' has no skill '" + skillId + "'") };
         if (s.type !== actionType) return { err: fail("SKILL_TYPE_MISMATCH", "skillId", "skill '" + skillId + "' is a '" + s.type + "' skill, not '" + actionType + "'") };
         return { skill: s };
       }
-      var cands = list.filter(function (x) { return x.type === actionType; });
+      var cands = list.filter(function (x) { return !(actor && globalThis.gaMgHidden(actor, x.id)) && x.type === actionType; });
       if (cands.length > 1 && actor && gates.length) {
         for (i = 0; i < cands.length; i++) {
           var probe = { actorId: actor.instanceId, actionType: actionType, skillId: cands[i].id, skill: cands[i], actor: actor, targetIds: [], battle: battle };
@@ -13733,6 +13754,15 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
         M(battle.setMeta(c.instanceId, { brShield: 0 }));
       });
     }
+    /* Hook: any future Nightsoul user (Citlali, Xilonen) calls mvNightsoul(id, amount, ctx) once when it spends. */
+    function mvNightsoul(id, n, ctx) {
+      var who = getC(id); if (!who || n <= 0) return;
+      battle.getActiveCharacters(who.teamId).forEach(function (m) {
+        if (m.characterId !== "genshin.mavuika" || !m.alive || m.defeated) return;
+        gainCore(m.instanceId, "energy", n, { fs: true, sourceId: id, reason: "nightsoul" }, ctx);
+        var a = applyEffectCore({ kind: "atk", amount: 10, duration: 2, targetId: m.instanceId, sourceId: m.instanceId, effectId: "mv_atk", stackBehavior: "refresh" }, ctx); if (!a.ok) bail(a);
+      });
+    }
     function teamChain(actorId, skill, tids, ctx) {
       var K = root.GA_CL_CFG, actor = getC(actorId); if (!actor) return;
       function up(c) { return !!c && c.alive && !c.defeated; }
@@ -13743,6 +13773,25 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
         var before = c.uniqueState[res].values.stacks || 0; if (before >= K.max) return;
         M(battle.adjustUniqueCounter(id, res, "stacks", 1, { min: 0, max: K.max }));
         log("UNIQUE_RESOURCE_GAINED", id, [id], c.characterName + " gained 1 " + (res === "wolflame" ? "Wolflame" : res === "bravo" ? "Bravo" : "Enflamement") + " (" + (before + 1) + "/" + K.max + ")", { mechanicId: res, key: "stacks", resource: res, amount: 1 });
+      }
+      function mavuika() {
+        if (actor.characterId !== "genshin.mavuika") {
+          if (skill.type === "basic") battle.getActiveCharacters(actor.teamId).forEach(function (m) { if (m.characterId === "genshin.mavuika" && up(m)) gainCore(m.instanceId, "energy", 15, { fs: true, sourceId: actorId, reason: "ally_basic" }, ctx); });
+          return;
+        }
+        var me = getC(actorId); if (!up(me)) return;
+        var m = me.metadata, ns = m.mvNS || 0, form = m.mvF || "", c = m.mvC || 0, b = m.mvB || 0;
+        function spend() { var n = Math.min(20, ns); ns -= n; mvNightsoul(actorId, n, ctx); if (!ns) form = ""; }
+        if (skill.id === "mavuika.skill") { ns = 80; form = "ring"; }
+        if (skill.id === "mavuika.bike") { ns = 80; form = "bike"; }
+        if (skill.id === "mavuika.basic" && form === "bike" && !c) spend();
+        if (form === "ring") {
+          log("MV_RING", actorId, [actorId], "Ring of Searing Radiance", {});
+          foes().forEach(function (f) { strike(actorId, f.instanceId, 0.4, 0, b, "ring"); }); spend();
+        }
+        if (skill.id === "mavuika.ult") { c = 2; b /= 2; }
+        else if (c > 0) { c--; b = c ? b / 2 : 0; }
+        M(battle.setMeta(actorId, { mvNS: ns, mvF: form, mvC: c, mvB: b }));
       }
       function strike(srcId, tid, mult, ignore, bonus, label) {
         var a = getC(srcId), t = getC(tid); if (!up(a) || !up(t)) return false;
@@ -13757,6 +13806,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
       /* The +30% buff is granted after the ultimate so it lasts Changli's next 2 turns. */
       if (skill.id === "changli.ult" && up(getC(actorId))) M(battle.setMeta(actorId, { clFuaUntil: (getC(actorId).metadata.clTurns || 0) + K.fuaTurns + 1 }));
       if (actor.characterId === "wuwa.changli") M(battle.setMeta(actorId, { clTurns: (getC(actorId).metadata.clTurns || 0) + 1 }));
+      mavuika();
       zani();
       if (actor.characterId === "wuwa.phoebe") phoebe();
       function phoebe(){
@@ -13783,7 +13833,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
         battle.getActiveCharacters().forEach(function(z){
           if(z.characterId!=="wuwa.zani"||z.teamId===actor.teamId||!up(z)||!z.metadata.zGuard||tids.indexOf(z.instanceId)<0||Effects.restrictions(z.statusEffects).disabled)return;
           M(battle.setMeta(z.instanceId,{zGuard:0}));
-          log("TEAM_FOLLOW_UP",z.instanceId,[actorId],"🛡 Zani counter → "+actor.characterName,{});
+          log("TEAM_FOLLOW_UP",z.instanceId,[actorId],"🛡 Zani counter → "+actor.characterName,{kind:"counter"});
           strike(z.instanceId,actorId,0.8,0,0,"zani-counter");
         });
         if(actor.characterId!=="wuwa.zani")return;
@@ -13805,7 +13855,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
           blaze=Math.max(0,blaze-(id==="zani.basic_enhanced"?Z.cost:Z.skCost)); hits++;
           if(blaze<=0){
             var alive=foes(), last=alive.filter(function(x){return x.instanceId===tid;})[0]||alive[0];
-            if(hits>=2&&last){log("TEAM_FOLLOW_UP",actorId,[last.instanceId],"☀ The Last Stand!",{});strike(actorId,last.instanceId,Z.last,0,0,"zani-last");}
+            if(hits>=2&&last){log("TEAM_FOLLOW_UP",actorId,[last.instanceId],"☀ The Last Stand!",{kind:"last_stand"});strike(actorId,last.instanceId,Z.last,0,0,"zani-last");}
             (battle.getCharacter(actorId).statusEffects||[]).forEach(function(e){if(e.metadata&&e.metadata.stateMechanicId==="state")M(battle.removeEffect(e.effectInstanceId));});
             M(battle.setUniqueValue(actorId,"state","state","normal")); M(battle.setUniqueValue(actorId,"state","remaining",0)); hits=0;
           }
@@ -14008,7 +14058,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
 
           /* --- targets --- */
           var pt = pickTargets(actor, tt, action); if (pt.err) return pt.err;
-          if (skill.id === "megumi.skill") pt = { targets: pt.targets.concat(livingEnemiesOf(actor.teamId).filter(function (c) { return c.instanceId !== pt.targets[0].instanceId; }).sort(function (a, b) { return a.currentHP - b.currentHP; }).slice(0, 1)) };
+          if (skill.id === "megumi.skill" || skill.id === "megumi.serpent") pt = { targets: pt.targets.concat(livingEnemiesOf(actor.teamId).filter(function (c) { return c.instanceId !== pt.targets[0].instanceId; }).sort(function (a, b) { return a.currentHP - b.currentHP; }).slice(0, 1)) };
           if (tt === "dead_ally") { var rv = reviveCheck(pt.targets[0], actorId); if (rv) return rv; }
 
           /* --- cooldown + resources (the actor's OWN SP / Energy) --- */
@@ -14016,6 +14066,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
           var spCost = skill.spCost == null ? 0 : skill.spCost, energyCost = skill.energyCost;
           if (energyCost == null) energyCost = action.type === "ultimate" ? actor.ultimateEnergyCost : 0;
           if (skill.id === "megumi.mahoraga") energyCost = globalThis.gaMgCost(actor);
+          if (skill.id === "mavuika.ult") energyCost = Math.max(100, actor.currentEnergy);
           if (!isNum(spCost) || spCost < 0) return fail("INCOMPLETE_SKILL_DATA", "skill.spCost", "invalid spCost");
           if (energyCost == null) return fail("INCOMPLETE_SKILL_DATA", "skill.energyCost", "this ultimate has no energy cost");
           if (!isNum(energyCost) || energyCost < 0) return fail("INCOMPLETE_SKILL_DATA", "skill.energyCost", "invalid energyCost");
@@ -14031,7 +14082,33 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
             if (skill.id === "phoebe.switch") return fail("SWITCH_ALREADY_USED", "skillId", "Turn of Faith can only be used once per turn");
             if (action.type === "ultimate") return fail("BONUS_ACTION_NO_ULTIMATE", "type", "the bonus action must be a Basic Attack or a Skill");
           }
-          /* Free action: no cost, no reward, no action triggers, no end of turn. */
+          /* Megumi: Madness and Chimera keep the turn and grant no Energy. */
+if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
+  ctx.touched = true;
+  var mgPut = function (tid, spec) { var r = applyEffectCore(Object.assign({ targetId: tid, sourceId: actorId }, spec), ctx); if (!r.ok) bail(r); };
+  M(battle.setTurnInfo({ actionNumber: info.actionNumber + 1 }));
+  if (skill.id === "megumi.ult") {
+    M(battle.adjustResource(actorId, "energy", -energyCost));
+    M(battle.setResource(actorId, "hp", Math.max(1, actor.currentHP - Math.round(actor.maxHP * 0.3))));
+    /* Not ticked on the casting turn, so 2 = this action plus two more turns. */
+    mgPut(actorId, { kind: "healing_received", amount: 0.000001, duration: 2, effectId: "mg_madness", metadata: { label: "Madness" } });
+  } else {
+    getC(actorId).statusEffects.filter(function (e) { return e.effectId === "mg_madness"; }).forEach(function (e) { removeEffectCore(e.effectInstanceId, "consumed", ctx); });
+    M(battle.setResource(actorId, "energy", 0));
+    mgPut(actorId, { kind: "atk", amount: 30, duration: 2, effectId: "mg_chimera_atk" });
+    mgPut(actorId, { kind: "crit_rate", amount: 15, duration: 2, effectId: "mg_chimera_crit" });
+    livingEnemiesOf(actor.teamId).forEach(function (c) {
+      mgPut(c.instanceId, { kind: "spd", amount: -5, duration: 2, effectId: "mg_chimera_spd" });
+      mgPut(c.instanceId, { kind: "def", amount: -10, duration: 2, effectId: "mg_chimera_def" });
+      syncSpeed(c.instanceId, c.currentStats.spd, getC(c.instanceId).currentStats.spd);
+    });
+  }
+  log("ACTION_USED", actorId, [actorId], actor.characterName + " used " + skill.name, { actionType: "special", skillId: skill.id, skillName: skill.name, spCost: 0, energyCost: energyCost, multiplier: null, multiplierSource: "none", targetCount: 1, skippedEffects: [] });
+  flush();
+  var mgNow = battle.getInfo();
+  return { ok: true, actorId: actorId, actionType: action.type, skillId: skill.id, skillName: skill.name, turnNumber: mgNow.turnNumber, actionNumber: mgNow.actionNumber, costs: { sp: 0, energy: energyCost }, multiplier: null, multiplierSource: "none", hits: [], defeated: [], skippedEffects: [], effectResults: [], resourceGains: [], extraTurn: false, turnContinues: true, battleFinished: false, result: null };
+}
+/* Free action: no cost, no reward, no action triggers, no end of turn. */
           if (skill.id === "phoebe.switch") {
             ctx.touched = true;
             var form = actor.uniqueState.state.values.state === "absolution" ? "confession" : "absolution";
@@ -14054,12 +14131,14 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
           if (spCost > 0) M(battle.adjustResource(actorId, "sp", -spCost));
           if (energyCost > 0) M(battle.adjustResource(actorId, "energy", -energyCost));
           runGateCommits(gateCtx);
+          var mvEmp = skill.id === "mavuika.basic" && (actor.metadata.mvC > 0 || actor.metadata.mvF === "bike");
+          if (skill.id === "mavuika.ult") M(battle.setMeta(actorId, { mvFS: energyCost, mvB: Math.min(40, energyCost * 0.2) }));
           var cdKey = isInt(skill.cooldown) && skill.cooldown > 0 ? skill.id : null;
           if (cdKey) M(battle.setCooldown(actorId, cdKey, skill.cooldown));
           var tids = pt.targets.map(function (c) { return c.instanceId; });
           var mult = dmgPlan ? dmgPlan.mult : null, multSource = dmgPlan ? dmgPlan.multSource : "none";
           log("ACTION_USED", actorId, tids, actor.characterName + " used " + skill.name,
-              { actionType: action.type, skillId: skill.id, skillName: skill.name, spCost: spCost, energyCost: energyCost, multiplier: mult, multiplierSource: multSource, targetCount: tids.length, skippedEffects: skipped });
+              { emp: mvEmp, actionType: action.type, skillId: skill.id, skillName: skill.name, spCost: spCost, energyCost: energyCost, multiplier: mult, multiplierSource: multSource, targetCount: tids.length, skippedEffects: skipped });
           if (dmgPlan) { queueEvent("BEFORE_ATTACK", { sourceId: actorId, targetId: tids[0] || null, targetIds: tids, skillId: skill.id, actionType: action.type }); flush(); }
 
           var hits = [], defeatedIds = [], effectResults = [], gains = [], healedAny = false;
@@ -14078,8 +14157,8 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
               var plan = [];
               list.forEach(function (t) {
                 var roll = Damage.rollCrit(now.currentStats.critRate, rng); if (!roll.ok) bail(roll);
-                var calc = Damage.calculate({ atk: now.currentStats[(skill.metadata && skill.metadata.scaleStat) || "atk"], def: t.currentStats.def * (skill.id === "changli.skill_enhanced" ? 1 - root.GA_CL_CFG.defIgnore : 1), multiplier: p.mult, isCrit: roll.isCrit, critDmg: now.currentStats.critDmg,
-                                              dealtPct: pctOf(now, "damage_dealt") + clResonance(now) + (skill.type === "skill" ? metaSum(now, "skillDealtPct") : 0), receivedPct: pctOf(t, "damage_received") + (skill.type === "ultimate" ? metaSum(t, "ultTakenPct") : 0) });
+                var calc = Damage.calculate({ atk: now.currentStats[(skill.metadata && skill.metadata.scaleStat) || "atk"], def: t.currentStats.def * (skill.id === "changli.skill_enhanced" ? 1 - root.GA_CL_CFG.defIgnore : 1), multiplier: skill.id === "mavuika.ult" ? 3 + energyCost * 0.01 : mvEmp ? 1.5 + (now.metadata.mvC > 0 ? now.metadata.mvFS * 0.005 : 0) : p.mult, isCrit: roll.isCrit, critDmg: now.currentStats.critDmg,
+                                              dealtPct: pctOf(now, "damage_dealt") + (now.metadata.mvB || 0) + clResonance(now) + (skill.type === "skill" ? metaSum(now, "skillDealtPct") : 0), receivedPct: pctOf(t, "damage_received") + (skill.type === "ultimate" ? metaSum(t, "ultTakenPct") : 0) });
                 if (!calc.ok) bail(calc);
                 var atk = now.currentStats.atk, pierce = skill.id === "maho.ult";
                 if (skill.id === "maho.basic" && t.shield > 0) calc = Damage.calculate({ atk: atk, def: t.currentStats.def, multiplier: p.mult + 1, isCrit: roll.isCrit, critDmg: now.currentStats.critDmg, dealtPct: pctOf(now, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
@@ -18689,7 +18768,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
     if (order === "random") { order = ["ultimate", "skill", "basic"].slice(); for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(view.rand() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; } }
     var status = {}; var st = view.session.getAbilityStatus(a.instanceId); if (st.ok) st.abilities.forEach(function (x) { status[x.skillId] = x; });
     order.forEach(function (type) {
-      var ok = (def.skills || []).filter(function (s) { return s.type === type && s.id !== "phoebe.switch" && (!status[s.id] || status[s.id].uniqueRequirementsMet); });
+      var ok = (def.skills || []).filter(function (s) { return s.type === type && !globalThis.gaMgHidden(a, s.id) && s.id !== "phoebe.switch" && (!status[s.id] || status[s.id].uniqueRequirementsMet); });
       if (!ok.length) return;
       var sp = Math.min.apply(null, ok.map(function (s) { return n0(s.spCost); })); if (a.currentSP < sp) return;
       var ec = Math.min.apply(null, ok.map(function (s) { return s.energyCost != null ? n0(s.energyCost) : (type === "ultimate" ? n0(a.ultimateEnergyCost) : 0); }));
@@ -21000,6 +21079,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
   Profiles.register("hsr.kafka", { label: "Kafka", colors: { main: "#ff5fae", sub: "#b26bff", core: "#ffe6f4", dark: "#22041a" }, cast: "kafka", trail: "kafka", impact: "kafka", ult: { release: "kafka" } });
   Profiles.register("hsr.aventurine", { label: "Aventurine", colors: { main: "#f0c24b", sub: "#3fe0c0", core: "#fff8dc", dark: "#1d1600" }, cast: "aventurine", trail: "aventurine", impact: "aventurine", ult: { release: "aventurine" } });
   Profiles.register("genshin.furina", { label: "Furina", colors: { main: "#4fa8ff", sub: "#a8e6ff", core: "#eefaff", dark: "#03142b" } });
+  Profiles.register("genshin.mavuika", { label: "Mavuika", colors: { main: "#e8432c", sub: "#ffb12e", core: "#fff8e8", dark: "#170b09" } });
   Profiles.register("wuwa.phoebe", { label: "Phoebe", colors: { main: "#f2d479", sub: "#a9d8ff", core: "#fffdf2", dark: "#0d1226" } });
   Profiles.register("wuwa.shorekeeper", { label: "The Shorekeeper", colors: { main: "#8fb8ff", sub: "#a67cff", core: "#ffffff", dark: "#070b24" } });
   Profiles.register("wuwa.zani", { label: "Zani", colors: { main: "#FFD700", sub: "#D4AF37", core: "#FFF9E3", dark: "#241B0A" }, ult: { bg: "zani", release: "generic" } });
@@ -21747,9 +21827,9 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
           if (f && f.animate) f.animate([{ transform: "none" }, { transform: "translate(" + -m + "px,3px)" }, { transform: "translate(" + m + "px,-2px)" }, { transform: "none" }], { duration: big ? 340 : 220 });
         }));
       }
-      else if (big && L.overlays) { cue(0, vis(function () { cutin(E, P, g, A); })); cue(120 * sc, vis(function () { gather(E, P, A, 640); })); }
-      else if (big) cue(0, vis(function () { banner(E, A.cx, A.y, g.skillName, P.colors.main, 900); }));
-      else if (L.rich && !ff) cue(prep * 0.25, vis(function () { recipe("cast", P.cast)(E, P, A, { cat: cat, enh: enh }); }));
+      else if (big && L.overlays && !g.ownCine) { cue(0, vis(function () { cutin(E, P, g, A); })); cue(120 * sc, vis(function () { gather(E, P, A, 640); })); }
+      else if (big && !g.ownCine) cue(0, vis(function () { banner(E, A.cx, A.y, g.skillName, P.colors.main, 900); }));
+      else if (L.rich && !ff && !big) cue(prep * 0.25, vis(function () { recipe("cast", P.cast)(E, P, A, { cat: cat, enh: enh }); }));
       if (ff) {
         var fa = E.artRect(g.actorId);
         cue(0, vis(function () { ffSeq(E, big ? "ult" : cat === "basic" ? (enh ? "eb" : "basic") : enh ? "enh" : "skill", fa, (tgts.length ? tgts : g.targetIds).map(function (id) { return E.rect(id); })); }));
@@ -21764,7 +21844,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
         cue(prep, vis(function () {
           if (L.rich && !jy && !kf && !hy && !bs && !jq && !sw && !av && !(jh && cat !== "basic")) { E.cardOff(g.actorId, "fx-charge"); E.cardOn(g.actorId, "fx-dash"); }
           if (jh || kf || av || hy || bs || jq || sw) return;
-          if (big) recipe("ult", P.ult && P.ult.release)(E, P, A, tgts.map(function (id) { return E.rect(id); }));
+          if (big) { if (!g.ownCine) recipe("ult", P.ult && P.ult.release)(E, P, A, tgts.map(function (id) { return E.rect(id); })); }
           else if (jy) return;                                        /* the sky answers: pillars are drawn by each hit */
           else if (tgts.length > 1) tgts.forEach(function (id, k) { E.later(E.d(k * 60), function () { recipe("trail", P.trail)(E, P, A, E.rect(id), { cat: cat, enh: enh }); }); });
           else recipe("trail", P.trail)(E, P, A, first, { cat: cat, enh: enh });
@@ -22246,12 +22326,12 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     /* Megumi: VFX chạy trước, HP/số sát thương hiện đúng khung va chạm. Chỉ đọc log, không đổi cơ chế. */
   function megumiPlay(scene, evs, my) {
     if (!c.megumiStage) return null;
-    var act = evs.filter(function (x) { return x.eventType === "ACTION_USED" && /^(megumi\.|maho\.(skill|ult))/.test(String((x.data || {}).skillId)); })[0], jobs = [];
+    var act = evs.filter(function (x) { return x.eventType === "ACTION_USED" && /^(megumi\.(basic|skill|serpent|elephant|mahoraga)|maho\.(skill|ult))/.test(String((x.data || {}).skillId)); })[0], jobs = [];
     function uniq(a) { return a.filter(function (v, i) { return v && a.indexOf(v) === i; }); }
     if (act) {
       var kind = act.data.skillId.split(".")[1], me = act.sourceInstanceId;
       var tg = uniq([].concat.apply([], evs.filter(function (x) { return x.eventType === "DAMAGE_DEALT" && x.sourceInstanceId === me && !(x.data || {}).dot; }).map(function (x) { return x.targetInstanceIds; })));
-      if (kind === "mahoraga") kind = "maho";
+      if (kind === "mahoraga") kind = "maho"; if (kind === "serpent") kind = "basic"; if (kind === "elephant") kind = "ult";
           if (act.data.skillId === "maho.skill") kind = "quake"; if (act.data.skillId === "maho.ult") kind = "slash";
       jobs.push({ kind: kind, actor: me, targets: tg.length ? tg : act.targetInstanceIds });
     }
@@ -22285,6 +22365,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (!scene || scene.empty) { settle(); return; }               /* nothing to show (or the effect system failed): the engine state is simply shown */
       if (window.gaTyFx && base.CombatVFX.Settings.get() !== "off" && scene.groups.some(function (g) { return g.skillId === "tingyun.ult"; })) scene = Object.assign({}, scene, { ultimate: false, groups: scene.groups.map(function (g) { return g.skillId === "tingyun.ult" ? Object.assign({}, g, { category: "skill" }) : g; }) });
       if (window.gaSuFx && base.CombatVFX.Settings.get() !== "off" && scene.groups.some(function (g) { return g.skillId === "sunday.ult"; })) scene = Object.assign({}, scene, { ultimate: false, groups: scene.groups.map(function (g) { return g.skillId === "sunday.ult" ? Object.assign({}, g, { category: "skill" }) : g; }) });
+      if (c.ownCinematic) scene.groups.forEach(function (g) { g.ownCine = g.kind === "action" && g.category === "ultimate" && c.ownCinematic(g); });
       var my = ++token; view.animating = true; view.display = before; view.lastScene = scene;
       clk.clear(guard); guard = clk.set(function () { finishPresentation(my, "timeout"); }, o.maxAnimation || 9000);   /* the game can never stay locked */
       var h = null;
@@ -22295,7 +22376,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       var a = c.actor(), r = { type: type, skill: null, targets: [], single: false, reason: null };
       if (!a || c.finished()) { r.reason = "No turn in progress"; return r; }
       var status = {}; (session.getAbilityStatus(a.instanceId).abilities || []).forEach(function (x) { status[x.skillId] = x; });
-      var list = (db.get(a.characterId).skills || []).filter(function (s) { var sid = a.characterId === "wuwa.phoebe" ? "phoebe.switch" : "megumi.mahoraga"; return type === "special" ? s.id === sid : s.type === type && s.id !== sid; });
+      var list = (db.get(a.characterId).skills || []).filter(function (s) { var sid = a.characterId === "genshin.mavuika" ? "mavuika.bike" : a.characterId === "wuwa.phoebe" ? "phoebe.switch" : "megumi.mahoraga"; if (globalThis.gaMgHidden(a, s.id)) return false; return type === "special" ? s.id === sid : s.type === type && s.id !== sid; });
       var s = list.filter(function (x) { return !status[x.id] || status[x.id].uniqueRequirementsMet; })[0];
       if (!s) { r.reason = list[0] && status[list[0].id] ? status[list[0].id].reason : "Not available"; r.skill = list[0] || null; return r; }
       r.skill = s;
@@ -22316,7 +22397,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (a.metadata.phSwitched && (type === "ultimate" || type === "special")) r.reason = type === "special" ? "Already switched this turn" : "Bonus action: Basic or Skill only";
       if (type === "special" && a.characterId === "wuwa.phoebe") {
         if (!a.metadata.phSwitched) r.reason = rs && rs.blocked.ultimate ? "Blocked by " + rs.blockedBy.ultimate : null;
-      } else if (type === "special") {
+      } else if (type === "special" && a.characterId !== "genshin.mavuika") {
         var miss = globalThis.gaMgMissing(a, battle.getCharacters());
       r.cost = globalThis.gaMgCost(a);
       if (rs && rs.blocked.ultimate) miss.unshift("Ultimate unlocked");
@@ -22336,6 +22417,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
         if (ch.defeated) w.push("Defeated");
         if (!x.uniqueRequirementsMet) w.push(x.reason);
         else if (s.id === "phoebe.switch") { if (ch.metadata.phSwitched) w.push("Already switched this turn"); }
+        else if (s.id === "mavuika.bike") {}
         else if (used[x.type]) w.push("Replaced by " + used[x.type]); else used[x.type] = x.name;
         if (ch.metadata.phSwitched && s.id === "phoebe.ult") w.push("Bonus action: Basic or Skill only");
         if (ch.currentSP < (s.spCost || 0)) w.push("Needs " + s.spCost + " SP");
@@ -22357,7 +22439,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       var op = c.option(type);
       if (op.reason) return { ok: false, error: op.reason };
       if (op.targets.indexOf(targetId) < 0) return { ok: false, error: "Invalid target" };
-      var act = { type: type }, a = c.actor(); if (type === "special") { act.type = "ultimate"; act.skillId = a.characterId === "wuwa.phoebe" ? "phoebe.switch" : "megumi.mahoraga"; } if (op.single) act.targetId = targetId;
+      var act = { type: type }, a = c.actor(); if (type === "special" && a.characterId === "genshin.mavuika") { act.type = "skill"; act.skillId = "mavuika.bike"; } else if (type === "special") { act.type = "ultimate"; act.skillId = a.characterId === "wuwa.phoebe" ? "phoebe.switch" : "megumi.mahoraga"; } if (op.single) act.targetId = targetId;
       return engine.executeAction(act);
     }
     function commit(type, targetId) {
@@ -22368,7 +22450,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
         var r = perform(type, targetId);
         if (r.ok) {
           view.lastSkill = pre.s; view.lastActor = pre.a;
-          if (r.turnContinues) { view.selected = null; view.message = "✠ Switched to " + (r.form === "absolution" ? "Absolution" : "Confession") + "! Phoebe may act again: Basic or Skill."; }
+          if (r.turnContinues) { if (/^megumi\./.test(r.skillId)) { view.selected = null; view.message = r.skillName + "! Megumi acts again: Basic, Skill or Ultimate."; } else { view.selected = null; view.message = "✠ Switched to " + (r.form === "absolution" ? "Absolution" : "Confession") + "! Phoebe may act again: Basic or Skill."; }}
           else { view.message = ""; advance(); }
           present(before);
         } else view.message = err(r);
@@ -22388,6 +22470,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (local || held || view.disposed || view.animating || busy) return false;     /* never act in the middle of an animation or another action */
       var a = c.actor(); if (!a || a.teamId !== "B") return false;
       var order = (a.characterId === "jjk.megumi" || c.phoebeWants(a) ? ["special"] : []).concat(["ultimate", "skill", "basic"]);
+      if (a.characterId === "genshin.mavuika") order = ["ultimate"].concat(a.metadata.mvC > 0 || a.metadata.mvNS > 0 ? ["basic"] : [battle.getActiveCharacters().filter(function (x) { return x.teamId !== a.teamId && !x.defeated; }).length > 1 ? "skill" : "special", "basic"]);
       for (var i = 0; i < order.length; i++) {
         var op = c.option(order[i]); if (op.reason) continue;
         var kafka = a.characterId === "hsr.kafka", dots = function (id) { return battle.getCharacter(id).statusEffects.filter(function (e) { return e.effectType === "damage_over_time"; }).length; };
@@ -22475,6 +22558,35 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     };
     return c;
   }
+
+  /* ================= VFX EVENT HUB =================
+     Combat Engine -> Combat Log -> vfxNormalize() -> one dispatcher (in mount) -> character VFX.
+     Real log entry fields: logId, sequenceNumber, turnNumber, actionNumber, eventType, sourceInstanceId,
+     targetInstanceIds, message, data {skillId, actionType, emp, ...}, timestamp. Never read any other name, never parse message.
+     A new character only needs: GA_VFX.register(characterId, { name, ownUlt, run: function (events, api) {} }).  */
+  root.GA_VFX_DEBUG = false;   /* true = print every VFX decision to the console */
+  var VFX_CUSTOM = Object.create(null), vfxWarned = Object.create(null);
+  root.GA_VFX = { normalize: vfxNormalize, register: function (characterId, route) { if (!characterId || !route || typeof route.run !== "function") return false; VFX_CUSTOM[characterId] = route; return true; } };
+  /* characters whose VFX are started outside the log dispatcher */
+  var VFX_ELSEWHERE = { "genshin.furina": "GA_FurinaVFX (present)", "jjk.megumi": "gaMegumiFx (present)", "jjk.mahoraga": "gaMegumiFx (present)", "hsr.tingyun": "gaTyFx (engine hook)", "hsr.sunday": "gaSuFx (engine hook)" };
+  function vfxNormalize(e, battle) {
+    var d = e.data || {}, actorId = e.sourceInstanceId || null, me = actorId ? battle.getCharacter(actorId) : null, ids = (e.targetInstanceIds || []).slice();
+    var skillId = d.skillId ? String(d.skillId) : "", allies = [], enemies = [];
+    if (me) battle.getCharacters().forEach(function (x) { if (!x.defeated) (x.teamId === me.teamId ? allies : enemies).push(x.instanceId); });
+    function mine(id) { var x = battle.getCharacter(id); return !!(me && x && x.teamId === me.teamId); }
+    return { sequence: e.sequenceNumber, eventType: e.eventType, actorId: actorId, characterId: me ? me.characterId : null, teamId: me ? me.teamId : null,
+             skillId: skillId, action: skillId.slice(skillId.indexOf(".") + 1), actionType: d.actionType || null,
+             targetIds: ids, allyTargetIds: ids.filter(mine), enemyTargetIds: ids.filter(function (i) { return !mine(i); }), allies: allies, enemies: enemies,
+             empowered: !!d.emp || /enhanced/.test(skillId), data: d, raw: e };
+  }
+  function vfxProfile(characterId) { var P = base.CombatVFX || (root.GachaArena && root.GachaArena.CombatVFX); return P && characterId ? P.Profiles.get(characterId) : null; }
+  function vfxReport(ev, handler, reason) {
+    if (!root.GA_VFX_DEBUG || !root.console) return;
+    var p = vfxProfile(ev.characterId);
+    root.console.log("[GA VFX]", { raw: ev.raw, characterId: ev.characterId, skillId: ev.skillId, actionType: ev.actionType, targetIds: ev.targetIds, empowered: ev.empowered, profile: p ? p.id : null, handler: handler, reason: reason || null });
+  }
+  function vfxWarn(key, msg, err) { if (vfxWarned[key] && !err) return; vfxWarned[key] = 1; if (root.console) root.console.warn("[GA VFX] " + msg, err || ""); }
+  function vfxReducedMotion() { try { return !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
 
   /* ---- rendering ---- */
   function el(tag, cls, parent, text) { var n = root.document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
@@ -22818,20 +22930,54 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (card.frzT) { card.frzT.hidden = !fr; card.frzT.textContent = "✦ Frazzle " + fr + "/5"; }
       if (ch.characterId === "wuwa.phoebe") { var ab = ch.uniqueState.state.values.state === "absolution"; card.classList.toggle("ph-c", !ch.defeated && !ab); card.classList.toggle("ph-a", !ch.defeated && ab); if (!card.phT) card.phT = el("b", "ph-tag", card); card.phT.textContent = ab ? "✠ Absolution" : "❂ Confession"; }
       if (ch.characterId === "wuwa.zani") { var on = !ch.defeated && ch.uniqueState.state.values.state === "inferno"; card.classList.toggle("zn-inf", on); card.classList.toggle("zn-guard", !ch.defeated && !!ch.metadata.zGuard); if (!card.znA) { card.znA = el("i", "zn-aura", card); card.znA.innerHTML = "<b></b><b></b><s></s><s></s><s></s><u></u><u></u><u></u><u></u><u></u><i></i><i></i><i></i><i></i><em></em>"; } if (!card.znT) card.znT = el("b", "zn-tag", card); card.znT.textContent = "☀ Blaze " + (ch.metadata.zBlaze || 0); }
+      card.classList.toggle("mv-ring", ch.characterId === "genshin.mavuika" && !ch.defeated && ch.metadata.mvF === "ring");
       if (ch.characterId !== "wuwa.brant") return;
       if (!card.brAura) card.brAura = el("i", "br-aura", card);
       var n = ch.defeated ? 0 : ch.uniqueState.bravo.values.stacks || 0, f = ch.defeated ? 0 : ch.metadata.fc || 0;
       card.brAura.textContent = "🔥".repeat(n) + " ⚓" + "◆".repeat(f) + "◇".repeat(3 - f) + (f >= 3 ? " 🐦‍🔥🐺⚓" : "");
       card.brAura.classList.toggle("rdy", f >= 3);
     }
-    var brSeen = -1;
-    function brantCast() {
-      var log = c.battle.getLog(), last = log.length ? log[log.length - 1].sequenceNumber : 0, prev = brSeen; brSeen = last;
-      if (prev < 0 || last <= prev) return;
-      var lv = base.CombatVFX ? base.CombatVFX.Settings.get() : "off";
-      if (lv === "off" || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-      var W = root.innerWidth, H = root.innerHeight;
-      function mid(t) { if (!cards[t]) return null; var r = cards[t].card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    var vfxSeen = 0;
+    function cardMid(t) { if (!cards[t]) return null; var r = cards[t].card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function cardArt(id) { var a = cards[id] && cards[id].card.querySelector(".ga-art img"); return a && !/^data:image\/svg/.test(a.src) ? a.src : ""; }
+    function vfxLevel() { return base.CombatVFX ? base.CombatVFX.Settings.get() : "off"; }
+
+    function mavuikaVfx(evs) {
+      var cast = {}; evs.forEach(function (ev) { if (ev.skillId === "mavuika.skill") cast[ev.actorId] = 1; });
+      evs.forEach(function (ev) {
+        if (ev.eventType === "MV_RING" && cast[ev.actorId]) return;      /* the Skill cast already draws the ring: never twice */
+        var kind = ev.eventType === "MV_RING" ? "ring" : ev.empowered ? "ride" : ev.action;
+        var ids = kind === "ring" ? ev.enemies : ev.targetIds;
+        root.GA_MVFX(kind, cardMid(ev.actorId), ids.map(cardMid).filter(Boolean), cards[ev.actorId] && cards[ev.actorId].card.querySelector("img"));
+      });
+    }
+    function phoebeVfx(evs) { evs.forEach(function (ev) { root.GA_PFX(ev.skillId, cardMid(ev.actorId), ev.targetIds.map(cardMid).filter(Boolean)); }); }
+    function zaniVfx(evs) {
+      var lv = vfxLevel();
+      evs.forEach(function (ev) {
+        var kind = ev.eventType === "TEAM_FOLLOW_UP" ? (ev.data.kind === "last_stand" ? "last" : "counter") : ev.action, from = cardMid(ev.actorId); if (!from) return;
+        var ids = kind === "ult" ? ev.enemies : ev.targetIds;
+        root.GA_ZFX(kind, { from: from, to: ids.map(cardMid).filter(Boolean), img: cardArt(ev.actorId), lite: root.innerWidth < 640 || (lv !== "full" && lv !== "high"), delay: kind === "last" ? 1000 : 0 });
+      });
+    }
+    function brantVfx(evs) {
+      var lv = vfxLevel(), W = root.innerWidth, mid = cardMid;
+      evs.forEach(function (ev) {
+        var me = c.battle.getCharacter(ev.actorId), ids = ev.targetIds; if (!me) return;
+        var fua = ev.eventType === "TEAM_FOLLOW_UP";
+        var from = mid(me.instanceId); if (!from) return;
+        function side(mine) { return Object.keys(cards).filter(function (i) { var x = c.battle.getCharacter(i); return x && !x.defeated && (x.teamId === me.teamId) === mine; }); }
+        var hit = ids.filter(function (i) { var x = c.battle.getCharacter(i); return x && x.teamId !== me.teamId; }).map(mid).filter(Boolean);
+        if (!hit.length) hit = side(false).map(mid).slice(0, 1);
+        var kind = fua ? "fua" : ev.action;
+        if (kind === "ult") hit = side(false).map(mid).concat(hit).slice(0, 5);
+        if (!hit.length) return;
+        var art = cards[me.instanceId].card.querySelector(".ga-art img");
+        root.GA_BRFX(kind, { from: from, hit: hit, allies: side(true).map(mid), img: art && !/^data:image\/svg/.test(art.src) ? art.src : "", lite: lv !== "full" && lv !== "high" || W < 640 });
+      });
+    }
+    function fusionVfx() {
+      var W = root.innerWidth, H = root.innerHeight, mid0 = { x: W / 2, y: H / 2 };
       function fx(cls, p, from, to, dur, delay, txt) {
         var o = el("div", "br-v br-" + cls, box); o.setAttribute("aria-hidden", "true"); o.style.left = p.x + "px"; o.style.top = p.y + "px"; if (txt) o.textContent = txt;
         if (!o.animate) { o.remove(); return; }
@@ -22840,37 +22986,59 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       }
       function burst(p, d) { fx("ring", p, [0, 0, 0, .1], [0, 0, 0, 2.4], 600, d); for (var i = 0; i < (W < 640 ? 6 : 12); i++) { var a = i * 6.283 / (W < 640 ? 6 : 12); fx("ember", p, [0, 0, 0, 1], [Math.cos(a) * 90, Math.sin(a) * 90, 0, .2], 650, d); } }
       function anchor(p, d, k) { fx("anchor", p, [-60, -220, -35, k], [0, 0, 0, k * 1.1], 520, d, "⚓"); burst(p, d + 400); }
-      var mid0 = { x: W / 2, y: H / 2 };
-      log.filter(function (e) { return e.sequenceNumber > prev; }).forEach(function (e, n) {
-        var src = e.sourceId || e.actorId, ids = e.targetIds || [], me = c.battle.getCharacter(src), d = e.data || {};
-        var zc = e.sourceInstanceId && c.battle.getCharacter(e.sourceInstanceId); if (zc && (zc.characterId === "wuwa.zani" || zc.characterId === "wuwa.brant" || zc.characterId === "wuwa.phoebe")) { src = e.sourceInstanceId; ids = e.targetInstanceIds || []; me = zc; }
-        if (e.eventType === "FUSION_COMBO") {
-          fx("sky", mid0, [0, 0, 0, 1], [0, 0, 0, 1.05], 1700);
-          ["🐦‍🔥", "🐺", "⚓"].forEach(function (s, i) { fx("big", mid0, [(i - 1) * W * .45, i === 2 ? -H / 2 : 0, 0, 1], [0, 0, 0, 1.4], 700, 200 + i * 250, s); });
-          burst(mid0, 1100); return;
+      fx("sky", mid0, [0, 0, 0, 1], [0, 0, 0, 1.05], 1700);
+      ["🐦‍🔥", "🐺", "⚓"].forEach(function (s, i) { fx("big", mid0, [(i - 1) * W * .45, i === 2 ? -H / 2 : 0, 0, 1], [0, 0, 0, 1.4], 700, 200 + i * 250, s); });
+      burst(mid0, 1100);
+    }
+
+    /* characterId -> handler. "types" = log events it draws; "needs" = global it calls; "ownUlt" = it has its own Ultimate cinematic. */
+    var VFX_ROUTES = {
+      "genshin.mavuika": { calm: true, name: "GA_MVFX", needs: "GA_MVFX", ownUlt: true, types: ["ACTION_USED", "MV_RING"], run: mavuikaVfx },
+      "wuwa.phoebe": { calm: true, name: "GA_PFX", needs: "GA_PFX", ownUlt: true, types: ["ACTION_USED"], run: phoebeVfx },
+      "wuwa.zani": { calm: true, name: "GA_ZFX", needs: "GA_ZFX", ownUlt: true, types: ["ACTION_USED", "TEAM_FOLLOW_UP"], run: zaniVfx },
+      "wuwa.brant": { calm: true, name: "GA_BRFX", needs: "GA_BRFX", ownUlt: true, types: ["ACTION_USED", "TEAM_FOLLOW_UP"], run: brantVfx },
+      "wuwa.lupa": { calm: true, name: "lupaCast", ownUlt: true, types: ["ACTION_USED", "TEAM_FOLLOW_UP"], run: lupaCast },
+      "wuwa.changli": { calm: true, name: "changliCast", ownUlt: true, types: ["ACTION_USED", "TEAM_FOLLOW_UP"], run: changliCast },
+      "wuwa.shorekeeper": { name: "GA_ShoreFX", needs: "GA_ShoreFX", ownUlt: true, types: ["ACTION_USED", "SHORE_EVOLVE", "SHORE_SAVE"], run: shoreCast },
+      "wuwa.verina": { name: "verinaCast", ownUlt: true, types: ["ACTION_USED", "VERINA_SAVE", "VERINA_PHOTO"], run: verinaCast },
+      "wuwa.zhezhi": { name: "GA_BotanicInkVFX", needs: "GA_BotanicInkVFX", ownUlt: true, types: ["ACTION_USED", "ZHEZHI_ASSIST", "ZHEZHI_BLESS"], run: zhezhiCast },
+      "hsr.gallagher": { name: "GA_GallagherVFX", needs: "GA_GallagherVFX", ownUlt: true, types: ["ACTION_USED", "CHARACTER_HEALED"], run: gallagherCast }
+    };
+    function routeOf(id) { return VFX_CUSTOM[id] || VFX_ROUTES[id] || null; }
+    function ownCinematic(g) {
+      var r = g.actorChar && routeOf(g.actorChar.characterId), lv = vfxLevel();
+      return !!(r && r.ownUlt && (!r.needs || root[r.needs]) && lv !== "off" && !(r.calm && vfxReducedMotion()));
+    }
+    c.ownCinematic = ownCinematic;
+
+    /* Single cursor: every log entry is handled exactly once, however often the screen re-renders. */
+    function vfxDispatch() {
+      var all = c.battle.getLog(), end = all.length ? all[all.length - 1].sequenceNumber : 0;
+      if (end <= vfxSeen) return;
+      var fresh = all.filter(function (e) { return e.sequenceNumber > vfxSeen; }); vfxSeen = end;
+      var lv = vfxLevel(), batches = {}, fusion = false;
+      fresh.forEach(function (e) {
+        var ev = vfxNormalize(e, c.battle), cast = e.eventType === "ACTION_USED", id = ev.characterId;
+        if (e.eventType === "FUSION_COMBO") { fusion = true; vfxReport(ev, "fusionVfx"); return; }
+        /* Gallagher's sip is a talent heal: the log source can be the ally who attacked */
+        if (e.eventType === "CHARACTER_HEALED") { if (ev.data.reason !== "gl_talent") return; id = "hsr.gallagher"; }
+        var r = id && routeOf(id);
+        if (r && r.types && r.types.indexOf(e.eventType) < 0) return;
+        if (!r) {
+          if (!cast) return;
+          var p = vfxProfile(id), other = VFX_ELSEWHERE[id] || (p && p.impact !== "generic" ? "CombatVFX scene:" + p.impact : null);
+          if (other) vfxReport(ev, other);
+          else { vfxWarn("none:" + id, "No dedicated VFX for " + id + " / " + ev.skillId + " (generic fallback only)"); vfxReport(ev, "generic fallback", "no handler registered"); }
+          return;
         }
-        if(me&&me.characterId==="wuwa.phoebe"){ if(e.eventType==="ACTION_USED") root.GA_PFX(String(e.message||""),mid(src),ids.map(mid).filter(Boolean)); return; }
-        if(me&&me.characterId==="wuwa.zani"){
-          var fu=e.eventType==="TEAM_FOLLOW_UP"; if(!fu&&e.eventType!=="ACTION_USED")return;
-          var zk=fu?(/Last Stand/.test(e.message)?"last":"counter"):String(d.skillId||"").replace("zani.",""), zf=mid(src); if(!zf||!root.GA_ZFX)return;
-          var zt=ids;
-          if(zk==="ult")zt=Object.keys(cards).filter(function(i){var x=c.battle.getCharacter(i);return x&&!x.defeated&&x.teamId!==me.teamId;});
-          var za=cards[src].card.querySelector(".ga-art img");
-          root.GA_ZFX(zk,{from:zf,to:zt.map(mid).filter(Boolean),img:za&&!/^data:image\/svg/.test(za.src)?za.src:"",lite:W<640||(lv!=="full"&&lv!=="high"),delay:zk==="last"?1000:0});
-          return; }
-        if (!me || me.characterId !== "wuwa.brant" || !root.GA_BRFX) return;
-        var fua = e.eventType === "TEAM_FOLLOW_UP";
-        if (!fua && e.eventType !== "ACTION_USED") return;
-        var from = mid(me.instanceId); if (!from) return;
-        function side(mine) { return Object.keys(cards).filter(function (i) { var x = c.battle.getCharacter(i); return x && !x.defeated && (x.teamId === me.teamId) === mine; }); }
-        var hit = ids.filter(function (i) { var x = c.battle.getCharacter(i); return x && x.teamId !== me.teamId; }).map(mid).filter(Boolean);
-        if (!hit.length) hit = side(false).map(mid).slice(0, 1);
-        var kind = fua ? "fua" : String(d.skillId || "").replace("brant.", "");
-        if (kind === "ult") hit = side(false).map(mid).concat(hit).slice(0, 5);
-        if (!hit.length) return;
-        var art = cards[me.instanceId].card.querySelector(".ga-art img");
-        root.GA_BRFX(kind, { from: from, hit: hit, allies: side(true).map(mid), img: art && !/^data:image\/svg/.test(art.src) ? art.src : "", lite: lv !== "full" && lv !== "high" || W < 640 });
+        var why = lv === "off" ? "FX level is off" : r.calm && vfxReducedMotion() ? "reduced motion is enabled on this device" : r.needs && !root[r.needs] ? "handler " + r.needs + " is missing" : null;
+        if (r.needs && !root[r.needs]) vfxWarn("missing:" + r.needs, "Handler " + r.needs + " is missing for " + id);
+        vfxReport(ev, r.name || "custom", why);
+        if (!why) (batches[id] || (batches[id] = [])).push(ev);
       });
+      var api = { box: box, mid: cardMid, level: lv, battle: c.battle };
+      Object.keys(batches).forEach(function (id) { try { routeOf(id).run(batches[id], api); } catch (err) { vfxWarn("err:" + id, "Handler failed for " + id, err); } });
+      if (fusion && lv !== "off" && !vfxReducedMotion()) { try { fusionVfx(); } catch (err) { vfxWarn("err:fusion", "Fusion VFX failed", err); } }
     }
     function lupaAura(ch, card) {
       var has = function (e) { return !ch.defeated && ch.statusEffects.some(function (s) { return s.effectId === e; }); };
@@ -22882,7 +23050,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       a.classList.toggle("on", on); a.classList.toggle("max", n >= 4); a.style.setProperty("--p", n / 4);
       Array.prototype.forEach.call(a.querySelectorAll("b"), function (b, i) { b.style.transitionDelay = (i >= n ? (3 - i) * 90 : 0) + "ms"; b.classList.toggle("s", i < n); });
     }
-    var lpSeen = 0, lpFuaSeen = 0, lpUid = 0;
+    var lpUid = 0;
     /* ===== LUPA CINEMATIC (lpu) ===== */
     function lpuFlame(cx, cy, r0, r1, n, a0, a1) {
       var p = function (a, r) { return (cx + Math.cos(a) * r).toFixed(0) + " " + (cy + Math.sin(a) * r).toFixed(0); }, st = (a1 - a0) / n, d = "M" + p(a0, r0);
@@ -22990,12 +23158,9 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       });
       lpuNow = { o: o, t: setTimeout(lpuClear, T + 60), w: setInterval(function () { if (!box.isConnected || (base.CombatVFX && base.CombatVFX.Settings.get() === "off")) lpuClear(); }, 200) };
     }
-    function lupaCast() {
-      var acts = c.battle.getLog({ eventType: "ACTION_USED" }), x = acts[acts.length - 1], fu = c.battle.getLog({ eventType: "TEAM_FOLLOW_UP" }), last = fu.length ? fu[fu.length - 1].sequenceNumber : 0;
-      if (last < lpFuaSeen) lpFuaSeen = 0;
-      if (x && x.sequenceNumber < lpSeen) lpSeen = 0;
-      var fresh = fu.filter(function (f) { return f.sequenceNumber > lpFuaSeen && / Lupa follow-up/.test(f.message); }); lpFuaSeen = last;
-      var id = x && x.sequenceNumber > lpSeen ? String((x.data || {}).skillId || "") : ""; if (x) lpSeen = x.sequenceNumber;
+    function lupaCast(evs) {
+      var acts = evs.filter(function (e) { return e.eventType === "ACTION_USED"; }), last = acts[acts.length - 1], x = last && last.raw;
+      var fresh = evs.filter(function (e) { return e.eventType === "TEAM_FOLLOW_UP"; }).map(function (e) { return e.raw; }), id = last ? last.skillId : "";
       var lv = base.CombatVFX ? base.CombatVFX.Settings.get() : "off";
       if (lv === "off" || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) { lpuClear(); Array.prototype.forEach.call(box.querySelectorAll(".lpx-v"), function (n) { n.remove(); }); return; }
       var W = root.innerWidth, H = root.innerHeight, lite = W < 640, S = lite ? .65 : 1;
@@ -23072,12 +23237,8 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
         links(B + 300);
       }
     }
-    var clSeen = 0;
-    function clClear() { lpuClear(); if (root.GA_GallagherVFX) root.GA_GallagherVFX.clear(); if (root.GA_BotanicInkVFX) root.GA_BotanicInkVFX.clear(); Array.prototype.forEach.call(box.querySelectorAll(".cl-hit,.cl-phoenix,.cl-v,.lp-v"), function (n) { n.remove(); }); }
-    var vrSeen = 0;
-    var skSeen = 0;
+    function clClear() { Array.prototype.forEach.call(root.document.querySelectorAll(".mvx,.znx,.ph-x"), function (n) { n.remove(); }); lpuClear(); if (root.GA_GallagherVFX) root.GA_GallagherVFX.clear(); if (root.GA_BotanicInkVFX) root.GA_BotanicInkVFX.clear(); Array.prototype.forEach.call(box.querySelectorAll(".cl-hit,.cl-phoenix,.cl-v,.lp-v"), function (n) { n.remove(); }); }
     function shoreFx() {
-      var lg = c.battle.getLog(), end = lg.length ? lg[lg.length - 1].sequenceNumber : 0; if (end < skSeen) skSeen = end;
       var lvl = base.CombatVFX ? base.CombatVFX.Settings.get() : "off", vi = document.documentElement.lang === "vi", chars = c.battle.getCharacters();
       var live = chars.filter(function (k) { return k.characterId === "wuwa.shorekeeper" && !k.defeated && k.metadata.skLeft > 0; });
       var old = box.querySelector(":scope > .sk-realm"), sig = live.map(function (k) { return k.teamId + k.metadata.skLeft + !!k.metadata.skEvo; }).join();
@@ -23088,21 +23249,21 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
         live.forEach(function (k) { el("span", "", t, "✦ Stellarealm" + (k.metadata.skEvo ? " ★" : "") + " · " + k.characterName + ": " + k.metadata.skLeft + (vi ? " lượt" : " turns")); });
       }
       function at(i) { var k = cards[i]; if (!k) return null; var r = k.card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-      lg.forEach(function (x) {
-        if (x.sequenceNumber <= skSeen || lvl === "off" || !root.GA_ShoreFX) return;
+    }
+    function shoreCast(evs) {
+      var lvl = vfxLevel(), chars = c.battle.getCharacters(), at = cardMid;
+      evs.forEach(function (ev) {
+        var x = ev.raw;
         var id = x.eventType === "ACTION_USED" ? String((x.data || {}).skillId || "") : "", me = c.battle.getCharacter(x.sourceInstanceId);
         var kind = x.eventType === "SHORE_EVOLVE" ? "evolve" : x.eventType === "SHORE_SAVE" ? "save" : id.indexOf("shorekeeper.") === 0 ? id.slice(12) : "";
         if (!kind || !me) return;
         var ids = kind === "basic" || kind === "save" ? x.targetInstanceIds || [] : chars.filter(function (a) { return a.teamId === me.teamId && !a.defeated; }).map(function (a) { return a.instanceId; });
         root.GA_ShoreFX(kind, box, at(x.sourceInstanceId), ids.map(at).filter(Boolean), lvl);
       });
-      skSeen = end;
     }
-    function verinaFx() {
-      var log = c.battle.getLog(), end = log.length ? log[log.length - 1].sequenceNumber : 0; if (end < vrSeen) vrSeen = end;
-      var off = !base.CombatVFX || base.CombatVFX.Settings.get() === "off";
-      log.forEach(function (x) {
-        if (x.sequenceNumber <= vrSeen || off) return;
+    function verinaCast(evs) {
+      evs.forEach(function (ev) {
+        var x = ev.raw;
         var id = x.eventType === "ACTION_USED" ? String((x.data || {}).skillId || "") : "";
         if (id.indexOf("verina.") !== 0 && x.eventType !== "VERINA_SAVE" && x.eventType !== "VERINA_PHOTO") return;
         function spawn(cls, i, text, delay) {
@@ -23123,20 +23284,18 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
           root.GA_BotanicInkVFX.play(ult ? "vult" : "vskill", { box: box, level: base.CombatVFX.Settings.get(), from: mid(me), to: allies.map(mid), foes: ult ? foes.map(mid) : [], title: "Arboreal Flourish", label: ult ? "HP +20% · DMG +15%" : "HP +15% · ATK +15%" });
         }
       });
-      vrSeen = end;
     }
-    var glSeen = 0;
     function gallagherFx() {
-      var log = c.battle.getLog(), end = log.length ? log[log.length - 1].sequenceNumber : 0; if (end < glSeen) glSeen = end;
-      var fxl = base.CombatVFX ? base.CombatVFX.Settings.get() : "off", fx = root.GA_GallagherVFX, sips = {};
       c.battle.getCharacters().forEach(function (ch) {
         var card = cards[ch.instanceId] && cards[ch.instanceId].card; if (!card) return;
         var on = !ch.defeated && ch.statusEffects.some(function (e) { return e.effectId === "gl_besotted"; }), b = card.querySelector(":scope > .gl-badge");
         if (on && !b) { b = el("div", "gl-badge", card); b.textContent = "🍸"; b.title = "Besotted"; } else if (!on && b) b.remove();
       });
-      function at(i) { var k = cards[i]; if (!k) return null; var r = k.card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-      log.forEach(function (x) {
-        if (x.sequenceNumber <= glSeen || fxl === "off" || !fx) return;
+    }
+    function gallagherCast(evs) {
+      var fxl = vfxLevel(), fx = root.GA_GallagherVFX, sips = {}, at = cardMid;
+      evs.forEach(function (ev) {
+        var x = ev.raw;
         var d = x.data || {}, id = String(d.skillId || ""), t = x.targetInstanceIds || [];
         if (x.eventType === "CHARACTER_HEALED" && d.reason === "gl_talent") { sips[t[0]] = x.sourceInstanceId; return; }
         if (x.eventType !== "ACTION_USED" || id.indexOf("gallagher.") !== 0) return;
@@ -23145,14 +23304,11 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       });
       Object.keys(sips).forEach(function (i) { var to = at(i), foe = c.battle.getActiveCharacters().filter(function (a) { return a.statusEffects.some(function (e) { return e.effectId === "gl_besotted"; }); })[0];
         if (to) fx.play("sip", { level: fxl, host: box, from: foe ? at(foe.instanceId) : at(sips[i]), to: [to] }); });
-      glSeen = end;
     }
-    var zzSeen = 0;
-    function zhezhiFx() {
-      var log = c.battle.getLog(), end = log.length ? log[log.length - 1].sequenceNumber : 0; if (end < zzSeen) zzSeen = end;
-      var fxl = base.CombatVFX ? base.CombatVFX.Settings.get() : "off";
-      log.forEach(function (x) {
-        if (x.sequenceNumber <= zzSeen) return;
+    function zhezhiCast(evs) {
+      var fxl = vfxLevel();
+      evs.forEach(function (ev) {
+        var x = ev.raw;
         var id = String((x.data || {}).skillId || ""), assist = x.eventType === "ZHEZHI_ASSIST", bless = x.eventType === "ZHEZHI_BLESS";
         if (fxl === "off" || !(assist || bless || (x.eventType === "ACTION_USED" && id.indexOf("zhezhi.") === 0))) return;
         function at(i) { var r = cards[i] && cards[i].card.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
@@ -23165,7 +23321,6 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
         var targets = x.targetInstanceIds || [], kind = assist ? "zassist" : bless ? "zbless" : id === "zhezhi.ult" ? "zult" : id === "zhezhi.skill" ? "zskill" : "zbasic";
         root.GA_BotanicInkVFX.play(kind, { box: box, level: fxl, from: at(x.sourceInstanceId), to: targets.map(at), title: "Living Canvas", delay: assist ? 600 : bless ? 350 : 0 });
       });
-      zzSeen = end;
     }
 function clArt() {
       if (box.querySelector(".cl-defs")) return;
@@ -23193,14 +23348,10 @@ function clArt() {
       for (var a = 0; a < 360; a += 45) h += '<path transform="rotate(' + a + ')" stroke="#ff8a24" stroke-width="2" d="M0-58C22-66 20-84 4-84C-8-83-7-70 4-72M0-58Q-16-70-12-92"/>';
       return h + '</svg>';
     }
-    var clFuaSeen = 0;
-    function changliCast() {
-      var lv = base.CombatVFX ? base.CombatVFX.Settings.get() : "off";
-      var casts = c.battle.getLog({ eventType: "ACTION_USED" }), x = casts[casts.length - 1], fuas = c.battle.getLog({ eventType: "TEAM_FOLLOW_UP" }), lastF = fuas.length ? fuas[fuas.length - 1].sequenceNumber : 0;
-      if (lastF < clFuaSeen) clFuaSeen = 0;
-      var fresh = fuas.filter(function (f) { return f.sequenceNumber > clFuaSeen && /Changli/.test(f.message); }); clFuaSeen = lastF;
-      var id = x && x.sequenceNumber > clSeen ? String((x.data || {}).skillId || "") : ""; if (x) clSeen = x.sequenceNumber;
-      if (lv === "off" || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    function changliCast(evs) {
+      var lv = vfxLevel();
+      var acts = evs.filter(function (e) { return e.eventType === "ACTION_USED"; }), last = acts[acts.length - 1], x = last && last.raw;
+      var fresh = evs.filter(function (e) { return e.eventType === "TEAM_FOLLOW_UP"; }).map(function (e) { return e.raw; }), id = last ? last.skillId : "";
       var lite = lv !== "full" && lv !== "high" || root.innerWidth < 640, S = Math.min(1, root.innerWidth / 800 + .25);
       function mid(t) { if (!cards[t]) return null; var r = cards[t].card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
       function fx(cls, p, frames, dur, delay, html) {
@@ -23354,7 +23505,7 @@ function clArt() {
         var max = ch.maxEnergy || ch.ultimateEnergyCost, stt = c.stateOf ? c.stateOf(ch.instanceId) : "";
         if (stt) k.card.setAttribute("data-fxs", stt); else k.card.removeAttribute("data-fxs");
         k.en.parentNode.hidden = ch.energyMode === "none"; if (max) fill(k.en, ch.currentEnergy / max);
-        set(k.enText, ch.energyMode === "none" ? "No Energy" : "Energy " + Math.round(ch.currentEnergy) + (max ? "/" + max : ""));
+        k.en.parentNode.classList.toggle("mv-fs", ch.characterId === "genshin.mavuika"); set(k.enText, ch.characterId === "genshin.mavuika" ? "FS " + Math.round(ch.currentEnergy) + "/200 · NS " + (ch.metadata.mvNS || 0) + (ch.metadata.mvC ? " · Crucible " + ch.metadata.mvC : "") : ch.energyMode === "none" ? "No Energy" : "Energy " + Math.round(ch.currentEnergy) + (max ? "/" + max : ""));
         set(k.res, c.resources(ch.instanceId).join(" · "));
         if (ch.metadata.maho) set(k.res, "☸ Offense ×" + (ch.metadata.maho.off || 0) + " (+" + 15 * (ch.metadata.maho.off || 0) + "%) · " + (ch.metadata.maho.pts < 6 ? "Adaptation " + ch.metadata.maho.pts + "/6" : ch.cooldowns["maho.ult"] > 0 ? "Slash CD " + ch.cooldowns["maho.ult"] : "Slash unlocked"));
         var mh = ch.characterId === "jjk.mahoraga" && !ch.defeated && ch.metadata.maho;
@@ -23377,11 +23528,9 @@ function clArt() {
       if (!anim && a) actId = a.instanceId;
       box.classList.toggle("ga-focus", !c.over() && !!(a || anim)); box.classList.toggle("ga-aim", !!op);
       set(turnNo, "Turn " + (c.battle.getInfo().actionNumber || 1));
-      changliCast(); lupaCast(); brantCast();
-      zhezhiFx();
       gallagherFx();
       shoreFx();
-      verinaFx();
+      vfxDispatch();
       hyZone();
       var order = (a ? [{ instanceId: a.instanceId, now: true }] : []).concat(c.timeline().filter(function (r) { return !a || r.instanceId !== a.instanceId; })), sig = order.map(function (r) { return r.instanceId + (r.now ? "*" : ""); }).join("|");
       var tn = 0, redraw = line.getAttribute("data-sig") !== sig; if (redraw) { line.textContent = ""; line.setAttribute("data-sig", sig); }
@@ -23404,9 +23553,9 @@ function clArt() {
         set(b.sub, o && o.reason ? o.reason : LABEL[t] + (cs ? " · " + cs : t === "ultimate" && o && o.skill ? " · READY" : ""));
         if (o && o.reason) why.push(LABEL[t] + ": " + o.reason);
       });
-      var isPh = a && a.characterId === "wuwa.phoebe", sp = mine && (a.characterId === "jjk.megumi" || isPh) ? c.option("special") : null;
+      var isPh = a && a.characterId === "wuwa.phoebe", sp = mine && (a.characterId === "jjk.megumi" || isPh || a.characterId === "genshin.mavuika") ? c.option("special") : null;
       if (!spBtn) { spBtn = el("button", "ga-maho", dock); spBtn.type = "button"; spBtn.style.cssText = "width:100%;min-height:40px;margin-top:4px;padding:6px;border:2px solid #d9b76a;border-radius:8px;background:#1b1030;color:#f7e3a8"; spBtn.onclick = function () { c.select("special"); }; }
-      spBtn.hidden = !sp; if (sp) { spBtn.disabled = !!sp.reason; set(spBtn, isPh ? (a.uniqueState.state.values.state === "absolution" ? "✠ Absolution → Confession" : "❂ Confession → Absolution") + " — " + (sp.reason || (c.view.selected === "special" ? "tap Phoebe" : "Turn of Faith")) : "☸ Mahoraga [" + sp.cost + " Energy] — " + (sp.reason || (c.view.selected === "special" ? "tap Megumi to confirm the sacrifice" : "READY (sacrifices the whole team)"))); }
+      spBtn.hidden = !sp; if (sp) { spBtn.disabled = !!sp.reason; set(spBtn, a.characterId === "genshin.mavuika" ? "Flamestrider · 1 SP — " + (sp.reason || (c.view.selected === "special" ? "chọn mục tiêu / pick target" : "150% ATK")) : isPh ? (a.uniqueState.state.values.state === "absolution" ? "✠ Absolution → Confession" : "❂ Confession → Absolution") + " — " + (sp.reason || (c.view.selected === "special" ? "tap Phoebe" : "Turn of Faith")) : "☸ Mahoraga [" + sp.cost + " Energy] — " + (sp.reason || (c.view.selected === "special" ? "tap Megumi to confirm the sacrifice" : "READY (sacrifices the whole team)"))); }
       set(msg, anim ? "" : c.view.message || (op ? "Choose a target for " + (op.skill ? op.skill.name : "this action") + ": click, tap or press Enter on a highlighted character. Esc cancels." : why.join(" · ") || (mine ? "Choose an action." : "")));
       var bn = anim ? (c.view.lastSkill ? c.view.lastActor + " — " + c.view.lastSkill : "") : a ? (c.local ? seatName(a.teamId) + "’s turn · " : mine ? "Your turn · " : "Enemy turn · ") + a.characterName : "";
       if (banner.textContent !== bn) { banner.textContent = bn; banner.classList.remove("on"); if (bn) { void banner.offsetWidth; banner.classList.add("on"); } }
@@ -23437,6 +23586,7 @@ function clArt() {
     return { element: box, render: render, presenter: presenter, destroy: function () {
       c.onChange = null; c.onPaint = null;
       if (onVis) root.document.removeEventListener("visibilitychange", onVis);
+      clClear();
       if (presenter) { c.setPresenter(null); presenter.destroy(); presenter = null; }
       if (box.parentNode) box.parentNode.removeChild(box);
     } };
@@ -24934,6 +25084,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
     "genshin.furina": { portrait: "", full: "", color: "#2f7fd6" },
     "wuwa.changli":   { portrait: "", full: "", color: "#d9572b" },
     "wuwa.zani": { portrait: "", full: "", color: "#D4AF37" },
+    "genshin.mavuika": { portrait: "", full: "", color: "#c8382a" },
     "wuwa.phoebe": { portrait: "", full: "", color: "#c9b25a" },
     "wuwa.brant":     { portrait: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%234a120c'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%23f2c6a0'/%3E%3Cpath d='M22 38Q50 2 78 38Q50 26 22 38Z' fill='%23d8321f'/%3E%3Cpath d='M14 38Q50 20 86 38L80 44Q50 32 20 44Z' fill='%23f0b429'/%3E%3Ctext x='50' y='94' font-size='26' text-anchor='middle' fill='%23ffd36b'%3E%E2%9A%93%3C/text%3E%3C/svg%3E", full: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%234a120c'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%23f2c6a0'/%3E%3Cpath d='M22 38Q50 2 78 38Q50 26 22 38Z' fill='%23d8321f'/%3E%3Cpath d='M14 38Q50 20 86 38L80 44Q50 32 20 44Z' fill='%23f0b429'/%3E%3Ctext x='50' y='94' font-size='26' text-anchor='middle' fill='%23ffd36b'%3E%E2%9A%93%3C/text%3E%3C/svg%3E", color: "#e8541f" },
     "wuwa.lupa":      { portrait: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232a0602'/%3E%3Cpath d='M20 12L38 34H62L80 12L84 52L66 72L50 90L34 72L16 52Z' fill='%23ff4a2a'/%3E%3Cpath d='M30 48L44 54L32 58ZM70 48L56 54L68 58ZM43 72H57L50 82Z' fill='%23ffd08a'/%3E%3C/svg%3E", full: "", color: "#e0391c" },
@@ -27016,16 +27167,16 @@ fx(p,box(r*.3,r*.55)+"clip-path:polygon(50% 0,100% 28%,80% 100%,20% 100%,0 28%);
 pts.forEach(function(s,i){beam(s,pts[(i+3)%k],c,450,t+450+i*40);});}
 function sigil(p,s,t){fx(p,box(s*.12,s)+"background:linear-gradient(transparent,#fff,#f2d479,transparent)",[[0,0,0,0,0],[0,0,0,1,1],[0,0,0,1,0]],800,t);fx(p,box(s*.6,s*.1)+"background:linear-gradient(90deg,transparent,#fff,#f2d479,transparent)",[[0,-s*.15,0,0,0],[0,-s*.15,0,1,1],[0,-s*.15,0,1,0]],800,t);}
 function word(s,c,t){var o=fx(mid,"font:900 "+Math.min(40,W/13)+"px/1 serif;white-space:nowrap;color:"+c+";text-shadow:0 0 16px #f2b92e,2px 2px #123",[[0,0,0,1.8,0],[0,0,0,1,1],[0,0,0,1,1],[0,-16,0,1,0]],900,t);o.textContent=s;}
-if(/Dawn of Revelation/.test(msg)){
+if(msg==="phoebe.ult"){
 fx(mid,box(W,H)+"background:#070b1e",[[0,0,0,1,0],[0,0,0,1,.82],[0,0,0,1,.82],[0,0,0,1,.82],[0,0,0,1,0]],2600);
 [[120,"#f2d479"],[220,"#a9d8ff"],[320,"#fff"]].forEach(function(r,i){ring(mid,r[0],r[1],1400,200+i*220,i%2?-90:90);});
 var top={x:W/2,y:-20};for(var i=0;i<n;i++){var s={x:i*W/(n-1),y:-20};beam(s,{x:W/2,y:H*.35},i%2?"#a9d8ff":"#f2d479",600,800+i*25);}
 fx({x:W/2,y:H/4},box(Math.min(160,W/3),H*.8)+"background:linear-gradient(90deg,transparent,#fff6c8,#fff,#a9d8ff,transparent)",[[0,-H*.6,0,.3,0],[0,0,0,1,1],[0,0,0,2.4,0]],800,1350);
 fx(mid,box(W,H)+"background:radial-gradient(#fff8 0,#f2d47966 35%,transparent 70%)",[[0,0,0,.1,0],[0,0,0,1.2,1],[0,0,0,1.8,0]],700,1800);
 ts.forEach(function(p){sigil(p,150,1800);burst(p,110,1850);});word("DAWN OF REVELATION","#fff4c4",1500);
-}else if(/Ring of Mirrors/.test(msg)){
+}else if(msg==="phoebe.skill"){
 ts.forEach(function(p){ring(a,90,"#a9d8ff",500,0);beam(a,p,"#f2d479",400,100);mirrors(p,sm?55:80,"#a9d8ff",250);mirrors(p,sm?35:50,"#ffd9f2",420);sigil(p,120,900);burst(p,90,1100);});
-}else if(/Turn of Faith/.test(msg)){
+}else if(msg==="phoebe.switch"){
 ring(a,100,"#a9d8ff",700,0);ring(a,150,"#f2d479",800,150,-90);sigil(a,160,200);burst(a,70,450);
 }else{ts.forEach(function(p){ring(a,60,"#f2d479",350,0);beam(a,p,"#f2d479",350,80);beam({x:a.x,y:a.y-18},p,"#cfe8ff",350,160);burst(p,55,320);});}
 };
@@ -27298,6 +27449,47 @@ window.GA_ZFX=function(kind,o){
     }
   };
 })(window);
+</script>
+<style>
+.mv-fs{position:relative}.mv-fs:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff8e8}
+.mv-ring{box-shadow:0 0 0 2px #ffb12e,0 0 18px #e8432c!important}
+.mvx{position:fixed;inset:0;z-index:2147483300;pointer-events:none;overflow:hidden}.mvx>*{position:absolute}
+.mvx .sky{inset:0;background:radial-gradient(circle at 50% 32%,#fff8e8 0 4%,#ffb12e 9%,#b3200f 17%,#2a0b08 45%,#0c0706)}
+</style>
+<script>
+window.GA_MVFX=function(kind,from,ts,img){
+  if(!from||!document.body.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var W=innerWidth,H=innerHeight,ult=kind==="ult",o=document.createElement("div");o.className="mvx";o.setAttribute("aria-hidden","true");document.body.appendChild(o);
+  function el(css,x,y,frames,dur,delay,html){var e=document.createElement("i");e.style.cssText="left:"+x+"px;top:"+y+"px;"+css;if(html)e.innerHTML=html;o.appendChild(e);e.animate(frames,{duration:dur,delay:delay||0,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});return e;}
+  function T(s,r,x,y){return"translate(-50%,-50%) translate("+(x||0)+"px,"+(y||0)+"px) rotate("+(r||0)+"deg) scale("+s+")";}
+  function blast(p,d,k){
+    [0,1,2].forEach(function(i){el("width:"+(90+i*40)*k+"px;height:"+(90+i*40)*k+"px;border-radius:50%;border:"+(6-i*2)+"px solid "+["#fff8e8","#ffb12e","#e8432c"][i],p.x,p.y,[{transform:T(.1),opacity:1},{transform:T(1.4),opacity:0}],520,d+i*90);});
+    for(var i=0,n=W<640?7:14;i<n;i++){var a=i*6.283/n,r=(60+i%3*30)*k;el("width:5px;height:12px;border-radius:3px;background:"+(i%2?"#ffb12e":"#ff5a2e"),p.x,p.y,[{transform:T(1,a*57+90),opacity:1},{transform:T(.3,a*57+90,Math.cos(a)*r,Math.sin(a)*r-40),opacity:0}],700,d);}
+    el("width:"+90*k+"px;height:14px;border-radius:50%;background:radial-gradient(#e8432c,transparent 70%)",p.x,p.y+30,[{opacity:0},{opacity:.9,offset:.2},{opacity:0}],900,d);
+  }
+  function arc(p,d,size,rot){el("width:"+size+"px;height:"+size+"px",p.x,p.y,[{transform:T(.5,rot-90),opacity:0},{opacity:1,offset:.3},{transform:T(1.15,rot+40),opacity:0}],460,d,'<svg viewBox="0 0 100 100" width="100%" height="100%" fill="none" stroke-linecap="round"><path d="M10 70Q30 0 92 28" stroke="#c8261a" stroke-width="13"/><path d="M14 66Q34 8 88 29" stroke="#ffb12e" stroke-width="6"/><path d="M18 62Q38 16 84 30" stroke="#fff8e8" stroke-width="2"/></svg>');}
+  /* plain spinning fire wheel and skid trail */
+  function ride(a,b,d){
+    var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    el("width:"+len+"px;height:10px;transform-origin:0 50%;border-radius:9px;background:linear-gradient(90deg,transparent,#c8261a,#ffb12e,#fff8e8)",a.x,a.y,[{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(0)",opacity:1},{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(1)",opacity:1,offset:.6},{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(1)",opacity:0}],750,d);
+    el("width:58px;height:58px;border-radius:50%;border:7px dashed #ffb12e;box-shadow:0 0 16px #e8432c,inset 0 0 12px #fff8e8",a.x,a.y,[{transform:T(.8,0),opacity:1},{transform:T(1.2,900,dx,dy),opacity:1,offset:.9},{transform:T(1.2,960,dx,dy),opacity:0}],500,d);
+  }
+  var life=1400;
+  if(ult){
+    life=3000;var src=img&&img.src;
+    el("",0,0,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.7},{opacity:0}],2700).className="sky";
+    if(src){var p=el("width:min(46vw,260px);height:min(60vh,340px);object-fit:cover;border-radius:12px;border:3px solid #ffb12e",W/2,H*.62,[{transform:T(.7,-6,-W*.6,80),opacity:0},{transform:T(1,0),opacity:1,offset:.35},{transform:T(.9,4,0,-H*.34),opacity:1,offset:.65},{transform:T(.35,20,0,H*.2),opacity:0}],1900,150);var im=new Image();im.src=src;im.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:9px";p.appendChild(im);}
+    ride({x:-60,y:H*.85},{x:W/2,y:H*.62},100);ride({x:W/2,y:H*.62},{x:W/2,y:H*.2},800);
+    arc({x:W/2,y:H*.45},1550,Math.min(W,H)*1.2,60);
+    el("width:100%;height:45%",0,H*.55,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.6},{opacity:0}],1200,1800,'<svg viewBox="0 0 100 45" preserveAspectRatio="none" width="100%" height="100%" fill="none" stroke="#ff7a1f" stroke-width=".7"><path d="M50 4L42 16L45 24L28 45M50 4L60 14L56 27L74 45M42 16L14 22L0 34M60 14L86 19L100 30M45 24L52 45"/></svg>');
+    blast({x:W/2,y:H*.7},1800,3);ts.forEach(function(t,i){blast(t,2000+i*90,1.2);});
+  }else if(kind==="skill"||kind==="ring"){
+    el("width:150px;height:150px;border-radius:50%;border:5px double #ffb12e;box-shadow:0 0 22px #e8432c;color:#fff8e8;font:700 18px serif;text-align:center",from.x,from.y,[{transform:T(.3,0),opacity:0},{opacity:1,offset:.25},{transform:T(1.15,200),opacity:0}],1100,0,"<b style='position:absolute;inset:0'>◈<br><br>✦ &nbsp; &nbsp; &nbsp; &nbsp; ✦<br><br>◈</b>");
+    ts.forEach(function(t,i){blast(t,300+i*70,.9);});
+  }else if(kind==="bike"||kind==="ride"){ts.forEach(function(t){ride(from,t,0);arc(t,420,150,20);blast(t,500,.8);});}
+  else ts.forEach(function(t){arc(t,80,180,0);blast(t,240,.6);});
+  setTimeout(function(){o.remove();},life+200);
+};
 </script>
 </body>
 </html>
