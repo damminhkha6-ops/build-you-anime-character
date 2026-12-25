@@ -10895,11 +10895,11 @@ globalThis.gaMgMissing = function (a, chars) {
     function ch(id, name, el, st, desc, skills, md) { return { id: id, name: name, gameId: "jjk", rarity: 5, element: el, primaryRole: "main_dps", description: desc, dataStatus: "unverified", sourceNote: "Original Gacha Arena kit inspired by Jujutsu Kaisen.", metadata: md, baseStats: st, energy: { start: 0, max: 120, ultCost: 120 }, skills: skills }; }
     var megumi = ch("jjk.megumi", "Megumi Fushiguro", "lightning", { hp: 1100, atk: 220, def: 85, spd: 99, critRate: 20, critDmg: 75 }, "Ten Shadows user who can sacrifice the team to call Mahoraga.", [
       sk("megumi.basic", "Divine Dog: Totality", "basic", "single_enemy", [dmg(1.2, "single_enemy")], "120% ATK to one enemy. +1 SP, +20 Energy.", "Gây 120% ATK lên 1 mục tiêu. +1 SP, +20 Năng lượng."),
-      sk("megumi.skill", "Nue", "skill", "single_enemy", [dmg(1.6, "single_enemy"), { id: "shock", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_shock", metadata: { label: "Shock" } } }], "1 SP. 160% ATK to the target and one other enemy; Shock (50% ATK per turn, 2 turns, max 2 stacks). +30 Energy.", "Tốn 1 SP. 160% ATK lên 2 địch; Shock (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +30 Năng lượng.", { spCost: 1 }),
-      sk("megumi.ult", "Madness", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "120 Energy. Lose 30% Max HP (min 1 HP), enter Madness for 3 turns and act again. Energy becomes 0 when Madness ends.", "120 Năng lượng. Mất 30% HP tối đa (còn ít nhất 1 HP), vào trạng thái Điên Loạn 3 lượt và hành động ngay. Hết Điên Loạn thì Năng lượng về 0."),
+      sk("megumi.skill", "Nue", "skill", "single_enemy", [dmg(1.6, "single_enemy"), { id: "shock", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_shock", metadata: { label: "Shock" } } }], "1 SP. 160% ATK to the target and one other enemy; Shock (50% ATK per turn, 2 turns, max 2 stacks). +40 Energy.", "Tốn 1 SP. 160% ATK lên 2 địch; Shock (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +40 Năng lượng.", { spCost: 1 }),
+      sk("megumi.ult", "Madness", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "100 Energy. Lose 30% Max HP (min 1 HP), enter Madness for 3 turns and act again. Energy becomes 0 when Madness ends.", "100 Năng lượng. Mất 30% HP tối đa (còn ít nhất 1 HP), vào trạng thái Điên Loạn 3 lượt và hành động ngay. Hết Điên Loạn thì Năng lượng về 0.", { energyCost: 100 }),
 sk("megumi.serpent", "Great Serpent", "basic", "single_enemy", [dmg(1.3, "single_enemy"), { id: "bleed", type: "debuff", value: 0.5, duration: 2, target: "single_enemy", stack: { mode: "stack", max: 2 }, config: { kind: "damage_over_time", effectId: "mg_bleed", metadata: { label: "Bleed" } } }], "Madness. 130% ATK to the target and one other enemy; Bleed (50% ATK per turn, 2 turns, max 2 stacks). +1 SP, +20 Energy.", "Điên Loạn. 130% ATK lên 2 địch; Chảy Máu (50% ATK mỗi lượt, 2 lượt, tối đa 2 cộng dồn). +1 SP, +20 Năng lượng."),
-sk("megumi.elephant", "Max Elephant", "skill", "all_enemies", [dmg(1.8, "all_enemies"), { id: "down", type: "debuff", value: -15, duration: 2, target: "all_enemies", stack: { mode: "refresh" }, config: { kind: "def", effectId: "mg_defdown" } }], "Madness. 1 SP. 180% ATK to all enemies, DEF -15% for 2 turns. +30 Energy.", "Điên Loạn. Tốn 1 SP. 180% ATK toàn địch, giảm 15% DEF trong 2 lượt. +30 Năng lượng.", { spCost: 1 }),
-sk("megumi.chimera", "Chimera Shadow Garden", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Madness. Free, keeps the turn. Ends Madness (Energy 0). 2 turns: ATK +30%, CRIT Rate +15%, dodge 30%; all enemies SPD -5%, DEF -10%.", "Điên Loạn. Miễn phí, không mất lượt. Kết thúc Điên Loạn (Năng lượng 0). 2 lượt: ATK +30%, Tỉ lệ bạo kích +15%, né 30%; toàn địch giảm 5% SPD và 10% DEF.", { energyCost: 0 }),
+sk("megumi.elephant", "Max Elephant", "skill", "all_enemies", [dmg(2.2, "all_enemies"), { id: "down", type: "debuff", value: -15, duration: 2, target: "all_enemies", stack: { mode: "refresh" }, config: { kind: "def", effectId: "mg_defdown" } }], "Madness. 1 SP. 220% ATK to all enemies, DEF -15% for 2 turns. +30 Energy.", "Điên Loạn. Tốn 1 SP. 220% ATK toàn địch, giảm 15% DEF trong 2 lượt. +30 Năng lượng.", { spCost: 1 }),
+sk("megumi.chimera", "Chimera Shadow Garden", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Madness. Free, keeps the turn. 250% ATK to all enemies after the DEF cut. Ends Madness (Energy 0). 2 turns: ATK +30%, CRIT Rate +15%, dodge 30%; all enemies SPD -5%, DEF -10%.", "Điên Loạn. Miễn phí, không mất lượt. Gây 250% ATK lên toàn địch sau khi giảm DEF. Kết thúc Điên Loạn (Năng lượng 0). 2 lượt: ATK +30%, Tỉ lệ bạo kích +15%, né 30%; toàn địch giảm 5% SPD và 10% DEF.", { energyCost: 0 }),
 sk("megumi.passive", "Shadow Evasion", "passive", "none", [], "20% to dodge a direct hit, negating its effects and Toughness damage, then counter for 100% ATK and +20 Energy.", "20% né đòn trực tiếp, vô hiệu hiệu ứng và sát thương Khiên, phản công 100% ATK, +20 Năng lượng."),
 sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id: "e", type: "energy_mod", value: 1, target: "self" }], "Costs 120 Energy (less below 50% Megumi HP, down to 60). Needs someone on the team below 50% HP. Once per battle: permanently sacrifices the team for Mahoraga. Only usable during Madness.", "Tốn 120 Năng lượng (giảm khi HP Megumi từ 50% trở xuống, tối thiểu 60). Cần có người trong đội dưới 50% HP. 1 lần/trận: hiến tế cả đội (không thể hồi sinh) để gọi Mahoraga. Chỉ dùng được khi Điên Loạn.")
     ], { vi: vi });
@@ -14087,6 +14087,7 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
   ctx.touched = true;
   var mgPut = function (tid, spec) { var r = applyEffectCore(Object.assign({ targetId: tid, sourceId: actorId }, spec), ctx); if (!r.ok) bail(r); };
   M(battle.setTurnInfo({ actionNumber: info.actionNumber + 1 }));
+  var mgHits = [], mgDown = [];
   if (skill.id === "megumi.ult") {
     M(battle.adjustResource(actorId, "energy", -energyCost));
     M(battle.setResource(actorId, "hp", Math.max(1, actor.currentHP - Math.round(actor.maxHP * 0.3))));
@@ -14095,18 +14096,31 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
   } else {
     getC(actorId).statusEffects.filter(function (e) { return e.effectId === "mg_madness"; }).forEach(function (e) { removeEffectCore(e.effectInstanceId, "consumed", ctx); });
     M(battle.setResource(actorId, "energy", 0));
-    mgPut(actorId, { kind: "atk", amount: 30, duration: 2, effectId: "mg_chimera_atk" });
-    mgPut(actorId, { kind: "crit_rate", amount: 15, duration: 2, effectId: "mg_chimera_crit" });
     livingEnemiesOf(actor.teamId).forEach(function (c) {
       mgPut(c.instanceId, { kind: "spd", amount: -5, duration: 2, effectId: "mg_chimera_spd" });
       mgPut(c.instanceId, { kind: "def", amount: -10, duration: 2, effectId: "mg_chimera_def" });
       syncSpeed(c.instanceId, c.currentStats.spd, getC(c.instanceId).currentStats.spd);
     });
+    livingEnemiesOf(actor.teamId).forEach(function (c) {
+      var now = getC(actorId), t = getC(c.instanceId); if (!alive(now) || !alive(t)) return;
+      var roll = Damage.rollCrit(now.currentStats.critRate, rng); if (!roll.ok) bail(roll);
+      var calc = Damage.calculate({ atk: now.currentStats.atk, def: t.currentStats.def, multiplier: 2.5, isCrit: roll.isCrit, critDmg: now.currentStats.critDmg, dealtPct: pctOf(now, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
+      if (!calc.ok) bail(calc);
+      var hit = applyDamage(actorId, c.instanceId, calc.damage, { baseDamage: calc.baseDamage, afterDefense: calc.afterDefense, isCrit: calc.isCrit, critMultiplier: calc.critMultiplier, critRate: now.currentStats.critRate, critDmg: now.currentStats.critDmg, skillId: skill.id }, ctx);
+      mgHits.push(hit);
+      if (hit.defeated) { mgDown.push(c.instanceId); reward("onDefeatEnemy", actorId, c.instanceId, rules.onDefeatEnemy, ctx); }
+      else if (hit.damage > 0) reward("onDamaged", c.instanceId, "hit", rules.onDamaged, ctx);
+    });
+    /* A kill must not refill the Energy that ending Madness just cleared. */
+    M(battle.setResource(actorId, "energy", 0));
+    mgPut(actorId, { kind: "atk", amount: 30, duration: 2, effectId: "mg_chimera_atk" });
+    mgPut(actorId, { kind: "crit_rate", amount: 15, duration: 2, effectId: "mg_chimera_crit" });
   }
   log("ACTION_USED", actorId, [actorId], actor.characterName + " used " + skill.name, { actionType: "special", skillId: skill.id, skillName: skill.name, spCost: 0, energyCost: energyCost, multiplier: null, multiplierSource: "none", targetCount: 1, skippedEffects: [] });
   flush();
+  var mgFin = settle();
   var mgNow = battle.getInfo();
-  return { ok: true, actorId: actorId, actionType: action.type, skillId: skill.id, skillName: skill.name, turnNumber: mgNow.turnNumber, actionNumber: mgNow.actionNumber, costs: { sp: 0, energy: energyCost }, multiplier: null, multiplierSource: "none", hits: [], defeated: [], skippedEffects: [], effectResults: [], resourceGains: [], extraTurn: false, turnContinues: true, battleFinished: false, result: null };
+  return { ok: true, actorId: actorId, actionType: action.type, skillId: skill.id, skillName: skill.name, turnNumber: mgNow.turnNumber, actionNumber: mgNow.actionNumber, costs: { sp: 0, energy: energyCost }, multiplier: null, multiplierSource: "none", hits: mgHits, defeated: mgDown, skippedEffects: [], effectResults: [], resourceGains: [], extraTurn: false, turnContinues: !mgFin.finished, battleFinished: !!mgFin.finished, result: mgFin.finished ? battle.getResult() : null };
 }
 /* Free action: no cost, no reward, no action triggers, no end of turn. */
           if (skill.id === "phoebe.switch") {
@@ -14216,7 +14230,7 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
           }
           win.superBreak = null;
           if (skill.id !== "megumi.mahoraga") {
-            gains = gains.concat(reward("onAction", actorId, "action", rules.onAction[action.type], ctx));
+            gains = gains.concat(reward("onAction", actorId, "action", skill.id === "megumi.skill" && rules.onAction.skill ? Object.assign({}, rules.onAction.skill, { energy: 40 }) : rules.onAction[action.type], ctx));
             var self = getC(actorId);
             if (self.characterId === "jjk.mahoraga" && alive(self)) {
               var mh = self.metadata.maho; M(battle.setMeta(actorId, { maho: Object.assign({}, mh, { off: (mh.off || 0) + 1 }) }));
