@@ -10941,7 +10941,7 @@ sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id
     ], { vi: vi });
     var maho = ch("jjk.mahoraga", "Mahoraga", "physical", { hp: 3200, atk: 300, def: 115, spd: 109, critRate: 30, critDmg: 90 }, "Divine General. Regenerates and adapts to each attack.", [
       sk("maho.basic", "Sword of Extermination", "basic", "single_enemy", [dmg(1.5, "single_enemy")], "150% ATK, +100% ATK against shields; Hemorrhage (healing -70%, 3 turns). +1 SP, +20 Energy. Passive: heals 20% Max HP after each own turn and gains +15% damage per action (permanent); adapts to each enemy ability (-25/50/75%), healing 5% per new level.", "150% ATK, thêm 100% ATK nếu có Khiên; Xuất huyết (giảm 70% hồi máu, 3 lượt). +1 SP, +20 Năng lượng. Nội tại: hồi 20% HP tối đa cuối lượt, mỗi lượt hành động +15% sát thương (vĩnh viễn); thích nghi từng kỹ năng địch (-25/50/75%), mỗi cấp mới hồi 5% HP."),
-      sk("maho.skill", "Earthquake", "skill", "all_enemies", [dmg(1, "all_enemies")], "1 SP. All enemies: 15% of their Max HP + 50% ATK, or 130% ATK if shielded. SPD -10% once per enemy per battle. +30 Energy.", "Tốn 1 SP. Toàn địch: 15% HP tối đa + 50% ATK, có Khiên thì 130% ATK. Giảm 10% SPD, 1 lần/địch/trận. +30 Năng lượng.", { spCost: 1 }),
+      sk("maho.skill", "Earthquake", "skill", "all_enemies", [dmg(1, "all_enemies")], "1 SP. All enemies: 50% ATK + 15% of their Max HP; against shielded targets: 130% ATK + 15% of their Max HP. SPD -10% once per enemy per battle. +30 Energy.", "Tốn 1 SP. Toàn địch: 50% ATK + 15% HP tối đa của mục tiêu; nếu mục tiêu có Khiên: 130% ATK + 15% HP tối đa của mục tiêu. Giảm 10% SPD, 1 lần/địch/trận. +30 Năng lượng.", { spCost: 1 }),
       sk("maho.ult", "World-Cutting Slash", "ultimate", "all_enemies", [dmg(1, "all_enemies")], "Unlocked after 6 Defensive Adaptations. True damage: 45% Max HP, ignores DEF, Shield and defensive buffs. Bleed: 5% Max HP per turn, 2 turns, max 2 stacks. Cooldown: 3 of Mahoraga's turns.", "Mở khóa sau 6 lần Thích nghi phòng thủ. Sát thương chuẩn 45% HP tối đa, bỏ qua DEF, Khiên và buff phòng thủ. Chảy máu 5% HP tối đa mỗi lượt, 2 lượt, tối đa 2 cộng dồn. Hồi chiêu: 3 lượt của Mahoraga.", { energyCost: 0, cooldown: 3 })
     ], { vi: vi, hidden: true });
     return [megumi, maho];
@@ -14472,7 +14472,7 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
                 if (!calc.ok) bail(calc);
                 var atk = now.currentStats.atk, pierce = skill.id === "maho.ult";
                 if (skill.id === "maho.basic" && t.shield > 0) calc = Damage.calculate({ atk: atk, def: t.currentStats.def, multiplier: p.mult + 1, isCrit: roll.isCrit, critDmg: now.currentStats.critDmg, dealtPct: pctOf(now, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
-                if (skill.id === "maho.skill") calc = Damage.calculate({ atk: t.shield > 0 ? atk * 1.3 : t.maxHP * 0.15 + atk * 0.5, def: t.currentStats.def, multiplier: 1, dealtPct: pctOf(now, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
+                if (skill.id === "maho.skill") calc = Damage.calculate({ atk: atk * (t.shield > 0 ? 1.3 : 0.5) + t.maxHP * 0.15, def: t.currentStats.def, multiplier: 1, dealtPct: pctOf(now, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
                 if (pierce) { var raw = Math.round(t.maxHP * 0.45); calc = { damage: raw, baseDamage: raw, afterDefense: raw, isCrit: false, critMultiplier: 1 }; }
                 plan.push({ targetId: t.instanceId, calc: calc, pierce: pierce });
               });
