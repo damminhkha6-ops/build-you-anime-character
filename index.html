@@ -11016,6 +11016,25 @@ sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id
   })();
   /* ===== PHOEBE ===== */
   PHASE_8A_PLACEHOLDERS.push({"id": "wuwa.phoebe", "name": "Phoebe", "gameId": "wuwa", "rarity": 5, "element": "spectro", "primaryRole": "sub_dps", "roleTags": ["support"], "description": "Rectifier wielder who spreads Spectro Frazzle through mirrors of light.", "dataStatus": "unverified", "sourceNote": "Original Gacha Arena kit inspired by Phoebe (Wuthering Waves). Numbers are game-balance values.", "metadata": {"roleLabel": "Sub DPS / Support"}, "baseStats": {"hp": 1050, "atk": 190, "def": 100, "spd": 107, "critRate": 30, "critDmg": 70}, "energy": {"start": 120, "max": 120, "ultCost": 120}, "uniqueMechanics": [{"id": "state", "type": "alternate_state", "config": {"label": "Forte Mode", "states": ["confession", "absolution"], "defaultState": "confession", "persistent": true, "definitions": {"absolution": {"label": "Absolution Mode", "duration": 30, "modifiers": [{"kind": "atk", "amount": 1, "mode": "percent"}]}}}}], "skills": [{"id": "phoebe.basic", "name": "Starflash", "type": "basic", "targetType": "single_enemy", "spCost": 0, "description": "100% ATK Spectro to one enemy, gains Energy.", "effects": [{"id": "dmg", "type": "damage", "value": 1.0, "target": "single_enemy"}]}, {"id": "phoebe.skill", "name": "Ring of Mirrors", "type": "skill", "targetType": "single_enemy", "spCost": 1, "description": "Costs 1 team SP. 150% ATK Spectro. Spectro Frazzle +2 (Confession) or +1 (Absolution), max 5. SPD -10% for 2 turns, once per enemy per battle.", "effects": [{"id": "dmg", "type": "damage", "value": 1.5, "target": "single_enemy"}]}, {"id": "phoebe.ult", "name": "Dawn of Revelation", "type": "ultimate", "targetType": "all_enemies", "spCost": 0, "description": "Costs 120 Energy. 160% ATK Spectro to all enemies. Confession: Frazzle +3, ally Frazzle damage +30% for 2 turns. Absolution: Frazzle +1, personal damage up for 2 turns. Does not stack.", "effects": [{"id": "dmg", "type": "damage", "value": 1.6, "target": "all_enemies"}], "energyCost": 120}, {"id": "phoebe.switch", "name": "Turn of Faith", "type": "ultimate", "targetType": "self", "spCost": 0, "energyCost": 0, "effects": [{"id": "e", "type": "energy_mod", "value": 1, "target": "self"}], "description": "Switch between Confession (support, default) and Absolution (personal damage). Free: Phoebe then takes one Basic Attack or Skill in the same turn. Once per turn."}, {"id": "phoebe.passive", "name": "Forte Circuit", "type": "passive", "targetType": "none", "effects": [], "description": "Spectro Frazzle (max 5) burns for 12% of Phoebe's ATK per stack at the enemy's turn. Each stack she applies gives allied Zani 5 Blaze. Absolution adds 40% damage (70% after Ultimate)."}]});
+  /* ===== AUGUSTA (core kit) ===== */
+  PHASE_8A_PLACEHOLDERS.push((function(){
+    function sk(id,name,type,tt,sp,v,d){return{id:"augusta."+id,name:name,type:type,targetType:tt,spCost:sp,description:d,effects:v?[{id:"dmg",type:"damage",value:v,target:tt}]:[]};}
+    var u=sk("ult","Radiant Sovereign: Judgment of Thunder","ultimate","all_enemies",0,1.8,"EN: 120 Energy. 180% ATK Electro to all enemies. · VI: Tốn 120 Energy. 180% ATK Lôi lên toàn địch.");u.energyCost=120;
+    return{id:"wuwa.augusta",name:"Augusta",gameId:"wuwa",rarity:5,element:"electro",primaryRole:"main_dps",roleTags:[],description:"Electro · Broadblade · Main DPS / Chủ lực Lôi.",dataStatus:"unverified",sourceNote:"Custom Gacha Arena kit.",metadata:{roleLabel:"Main DPS"},
+      baseStats:{hp:2200,atk:190,def:80,spd:105,critRate:50,critDmg:100},energy:{start:0,max:120,ultCost:120},skills:[
+      sk("basic","Sovereign's Edge","basic","single_enemy",0,1,"EN: 100% ATK Electro to one enemy. · VI: 100% ATK Lôi lên một địch."),
+      sk("skill","Thunderous Dominion","skill","single_enemy",1,2.2,"EN: 220% ATK Electro to one enemy. · VI: 220% ATK Lôi lên một địch."),u]};
+  })());
+  /* ===== IUNO ===== */
+  PHASE_8A_PLACEHOLDERS.push((function(){
+    function sk(id,name,type,tt,sp,v,d){return{id:"iuno."+id,name:name,type:type,targetType:tt,spCost:sp,description:d,effects:v?[{id:"dmg",type:"damage",value:v,target:tt}]:[]};}
+    var u=sk("ult","Moonlit Celestial Dance","ultimate","all_enemies",0,3.5,"EN: 350% ATK Aero to all; +3 Moonlight; team shield 12% Max HP; Heavy +20%. · VI: 350% ATK Phong toàn địch; +3 Moonlight; khiên toàn đội 12% HP; Heavy +20%.");u.energyCost=120;
+    return{id:"wuwa.iuno",name:"Iuno",gameId:"wuwa",rarity:5,element:"anemo",primaryRole:"support",roleTags:[],description:"Aero · Sub DPS / Heavy Attack & Shield Support",
+      baseStats:{hp:2400,atk:160,def:100,spd:115,critRate:50,critDmg:100},energy:{start:0,max:120,ultCost:120},skills:[
+      sk("basic","Lunar Crescent","basic","single_enemy",0,1,"EN: 100% ATK Aero; +1 Moonlight. · VI: 100% ATK Phong; +1 Moonlight."),
+      sk("skill","Blessing of the Moon","skill","single_enemy",1,1.5,"EN: 150% ATK Aero; +2 Moonlight; buffs Augusta or the highest-ATK ally (Heavy +30%, shield 15%). · VI: 150% ATK Phong; +2 Moonlight; buff Augusta hoặc đồng minh ATK cao nhất (Heavy +30%, khiên 15%)."),u,
+      {id:"iuno.passive",name:"Lunar Protection / Moonlit Coordination",type:"passive",targetType:"none",spCost:0,effects:[],description:"EN: At 6 Moonlight, Lunar Tide fires automatically. Follows up the blessed ally's Skill (max 2). · VI: Đủ 6 Moonlight tự tung Lunar Tide. Phối hợp khi đồng minh được buff dùng Skill (tối đa 2)."}]};
+  })());
   /* ===== SHOREKEEPER (numbers in GA_SK_CFG) ===== */
   root.GA_SK_CFG = { tideLead: 30, tideRest: 5, turns: 3, need: 2, cr: 12.5, cd: 25, bonusHeal: 10, save: 10 };
   PHASE_8A_PLACEHOLDERS.push({id:"wuwa.shorekeeper",name:"The Shorekeeper",gameId:"wuwa",rarity:5,element:"spectro",primaryRole:"support",roleTags:[],description:"A guardian of the Black Shores who heals allies and shelters them within a sea of stars.",dataStatus:"unverified",sourceNote:"Original Gacha Arena kit inspired by The Shorekeeper (Wuthering Waves). Numbers are game-balance values.",metadata:{roleLabel:"Healer / Support"},
@@ -13751,7 +13770,8 @@ if (meta.label === "team-fua") dmg = Math.round(dmg * 0.75); /* Changli / Lupa /
 if (src.characterId === "wuwa.zani") dmg = Math.round(dmg * 1.2);
 if (meta.skillId === "mavuika.ult" && meta.label !== "Break") dmg = Math.round(dmg * 0.75);
 }
-var sbHit = dmg > 0 && isSuperBreak(src, cur); if (sbHit) dmg = Math.round(dmg * 1.75); /* Firefly Super Break: +75%, applied once per damage instance */
+if (dmg > 0 && src) dmg = Math.round(dmg * iuHeavy(src, meta));
+      var sbHit = dmg > 0 && isSuperBreak(src, cur); if (sbHit) dmg = Math.round(dmg * 1.75); /* Firefly Super Break: +75%, applied once per damage instance */
 if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /* Break hits already got the Ruan Mei bonus in breakHit */
       tc.touched = true;
       if (petHits && meta.summonId && src && src.teamId !== cur.teamId) petHits[tid] = 1;
@@ -13874,6 +13894,64 @@ if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /*
     }
     /* Verina's Grace of Life: once per Verina per battle (read from the log, so snapshots and online stay in step). */
     /* ---- The Shorekeeper. State lives in her metadata and normal status effects, so snapshots/online stay in step. ---- */
+    /* Iuno. State in metadata so snapshots/online stay in step. Heavy Attack = an ally's Skill. */
+    function iuHeavy(src, meta) {
+      var b = src && src.metadata.iu; if (!b || !/\.skill$/.test(meta.skillId || "")) return 1;
+      var aug = src.characterId === "wuwa.augusta", p = (b.t > 0 ? 30 + (aug ? 10 : 0) : 0) + (b.tide > 0 ? 20 : 0) + (b.ult > 0 ? 20 : 0);
+      if (src.shield > 0) p += 10 + (aug ? (b.t > 0 ? 20 : 10) : 0);
+      return 1 + p / 100;
+    }
+    function iuAct(actorId, skill, tids, tc) {
+      var all = battle.getActiveCharacters().filter(function (c) { return c.alive && !c.defeated; });
+      all.filter(function (c) { return c.characterId === "wuwa.iuno"; }).forEach(function (k0) {
+        var id = k0.instanceId, k = getC(id), st = Object.assign({ moon: 2, used: 0, init: 0 }, k.metadata.iuno);
+        var team = all.filter(function (c) { return c.teamId === k.teamId; });
+        var best = team.filter(function (c) { return c.instanceId !== id; }).sort(function (a, b) { return (b.characterId === "wuwa.augusta") - (a.characterId === "wuwa.augusta") || b.currentStats.atk - a.currentStats.atk; })[0] || k;
+        function fx(kind, to) { log("IU_FX", id, to, "🌙 " + kind + " · Moonlight " + st.moon + "/6 · Coordination " + (2 - st.used), { k: kind }); tc.touched = true; }
+        function buff(tid, set, pct) {
+          var c = getC(tid), b = Object.assign({ t: 0, tide: 0, ult: 0, sh: 0, left: 0 }, c.metadata.iu), v = pct ? Math.round(k.maxHP * pct) : 0;
+          if (v) { M(battle.setResource(tid, "shield", c.shield - Math.min(c.shield, b.sh) + v)); b.sh = v; b.left = 2; }
+          M(battle.setMeta(tid, { iu: Object.assign(b, set) }));
+        }
+        function hit(t, mult, label) {
+          var me = getC(id), f = getC(t); if (!f || !f.alive || f.defeated) return;
+          var roll = Damage.rollCrit(me.currentStats.critRate, rng); if (!roll.ok) bail(roll);
+          var d = Damage.calculate({ atk: me.currentStats.atk, def: f.currentStats.def, multiplier: mult, isCrit: roll.isCrit, critDmg: me.currentStats.critDmg }); if (!d.ok) bail(d);
+          applyDamage(id, t, d.damage, { baseDamage: d.baseDamage, afterDefense: d.afterDefense, isCrit: roll.isCrit, label: label, skillId: "iuno.follow" }, tc);
+        }
+        if (!st.init) { st.init = 1; buff(best.instanceId, {}, 0.10); }
+        var act = getC(actorId), b = act && act.metadata.iu;
+        if (actorId === id) {
+          st.used = 0;
+          if (skill.id === "iuno.basic") st.moon += 1;
+          if (skill.id === "iuno.skill") { st.moon += 2; buff(best.instanceId, { t: 2 }, 0.15); var r = applyEffectCore({ targetId: best.instanceId, sourceId: id, kind: "atk", amount: 15, mode: "percent", duration: 2, effectId: "iu_atk", stackBehavior: "refresh", metadata: { label: "Blessing of the Moon" } }, tc); if (!r.ok) bail(r); }
+          if (skill.id === "iuno.ult") { st.moon += 3; team.forEach(function (c) { buff(c.instanceId, { ult: 2 }, 0.12); }); if (best.characterId === "wuwa.augusta") gainCore(best.instanceId, "energy", 20, { sourceId: id, reason: "iuno_ult" }, tc); tids.forEach(function (t) { toughen(id, t, 35, 0, skill.id, tc); }); }
+          fx(skill.type, skill.type === "ultimate" ? tids : tids.concat(best.instanceId));
+        } else if (act && act.teamId === k.teamId && b && b.t > 0 && skill.type === "skill" && st.used < 2 && tids[0]) {
+          var aug = act.characterId === "wuwa.augusta";
+          st.used++; if (aug) st.moon++;
+          hit(tids[0], aug ? 1.1 : 0.8, "iu-coord"); toughen(id, tids[0], 10, 0, "iuno.follow", tc);
+          if (aug) [actorId, id].forEach(function (x) { gainCore(x, "energy", 10, { sourceId: id, reason: "resonance" }, tc); });
+          fx(aug ? "resonance" : "coord", [tids[0], actorId]);
+        }
+        st.moon = Math.min(6, st.moon);
+        if (actorId === id && st.moon >= 6 && tids[0]) {
+          st.moon = 0;
+          all.filter(function (c) { return c.teamId !== k.teamId; }).forEach(function (f) { hit(f.instanceId, f.instanceId === tids[0] ? 2.8 : 1, "Lunar Tide"); });
+          toughen(id, tids[0], 30, 0, "iuno.follow", tc);
+          buff(best.instanceId, { tide: 1 }, 0.15); gainCore(id, "energy", 25, { sourceId: id, reason: "lunar_tide" }, tc);
+          fx("tide", [tids[0], best.instanceId]);
+        }
+        M(battle.setMeta(id, { iuno: st }));
+      });
+      /* durations tick after the buffed ally's own action */
+      var a = getC(actorId), x = a && a.metadata.iu;
+      if (x && a.characterId !== "wuwa.iuno") {
+        var n = { t: Math.max(0, x.t - 1), tide: Math.max(0, x.tide - 1), ult: Math.max(0, x.ult - 1), sh: x.sh, left: Math.max(0, x.left - 1) };
+        if (!n.left && n.sh) { M(battle.setResource(actorId, "shield", Math.max(0, a.shield - n.sh))); n.sh = 0; }
+        M(battle.setMeta(actorId, { iu: n }));
+      }
+    }
     function skUp(c) { return !!c && c.alive && !c.defeated; }
     function skSync(tc) {
       var K = root.GA_SK_CFG, all = battle.getActiveCharacters();
@@ -14992,6 +15070,7 @@ if (skill.id === "hiyuki.liberation") calc = Object.assign({}, calc, { damage: c
         if (healedAny && !(skill.metadata && skill.metadata.noHealEnergy)) gains = gains.concat(reward("onHeal", actorId, "heal", rules.onHeal, ctx));
 
           skAct(actorId, skill, ctx); flush();
+    iuAct(actorId, skill, tids, ctx); flush();
 hyAfter(actorId, skill, tids, extraTurn, ctx); flush();
 suAfter(actorId, skill, tids, ctx); flush();
 luAfter(actorId, skill, tids, ctx); flush();
@@ -31475,6 +31554,192 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     }
     requestAnimationFrame(frame);
   };
+})();
+</script>
+<script id="gacha-arena-augusta-vfx">
+(function(){
+ if(!window.GA_VFX)return;
+ var TAU=Math.PI*2,live=null,GOLD="#ffc53d",PALE="#fff6d0",VIO="#9b4dff",ORG="#ff7a1f";
+ function rng(n){return function(){n=(n*16807)%2147483647;return n/2147483647;};}
+ function cl(v){return v<0?0:v>1?1:v;}
+ function seg(t,a,b){return cl((t-a)/(b-a));}
+ function out(p){return 1-Math.pow(1-p,3);}
+ function AugustaVFX(ev,api){
+  if(live)live.stop();
+  var W=innerWidth,H=innerHeight,small=W<700,dpr=Math.min(devicePixelRatio||1,small?1.25:1.75);
+  var kind=ev.action==="ult"?"ult":ev.action==="skill"?"skill":"basic";
+  var T={basic:900,skill:1900,ult:3800}[kind],speed=small&&kind==="ult"?1.3:1;
+  var me=api.mid(ev.actorId)||{x:W*.3,y:H*.7};
+  var ids=ev.enemyTargetIds.length?ev.enemyTargetIds:kind==="ult"?ev.enemies:ev.enemies.slice(0,1);
+  var ts=ids.map(api.mid).filter(Boolean);if(!ts.length)ts=[{x:W*.5,y:H*.3}];
+  var foe={x:0,y:0};ts.forEach(function(p){foe.x+=p.x/ts.length;foe.y+=p.y/ts.length;});
+  var img=null;if(document.elementsFromPoint)document.elementsFromPoint(me.x,me.y).some(function(e){img=e.querySelector&&e.querySelector(".ga-art img");return img;});
+  var c=document.createElement("canvas");c.width=W*dpr;c.height=H*dpr;
+  c.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483600";
+  document.body.appendChild(c);var g=c.getContext("2d"),raf=0,t0=null,timer;
+  function path(pts){g.beginPath();pts.forEach(function(p,i){g[i?"lineTo":"moveTo"](p[0],p[1]);});}
+  function stroke(col,w,a){g.strokeStyle=col;g.lineWidth=w;g.globalAlpha=a;g.stroke();}
+  function glow(x,y,r,col,a){if(r<1||a<=0)return;var q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=a;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
+  function fork(x1,y1,x2,y2,r,off,depth){
+   var pts=[[x1,y1],[x2,y2]];
+   for(var k=0;k<5;k++,off*=.55){for(var i=pts.length-1;i>0;i--){var a=pts[i-1],b=pts[i];pts.splice(i,0,[(a[0]+b[0])/2+(r()-.5)*off,(a[1]+b[1])/2+(r()-.5)*off*.5]);}}
+   path(pts);stroke(VIO,depth?5:11,.35);stroke("#c99bff",depth?2:4,.9);stroke(PALE,1.3,1);
+   if(!depth)for(var j=8;j<28;j+=9){var p=pts[j];fork(p[0],p[1],p[0]+(r()-.5)*180,p[1]+40+r()*90,r,50,1);}
+  }
+  function bolt(t,a,b,x1,y1,x2,y2){if(t>a&&t<b)fork(x1,y1,x2,y2,rng(7+Math.floor(t/60)*31+Math.floor(x2)),70,0);}
+  /* lưỡi liềm quét dần, 3 lớp dư ảnh lệch pha */
+  function crescent(t,a,d,x,y,R,rot,sweep,squash){
+   if(t<a||t>a+d+260)return;
+   [[110,VIO,1.14],[55,ORG,1.04],[0,PALE,.94]].forEach(function(l,i){
+    var p=out(seg(t-l[0]*.6,a,a+d)),fade=1-seg(t,a+d,a+d+260);if(!p)return;
+    g.save();g.translate(x,y);g.rotate(rot);g.scale(1,squash);
+    var from=-sweep/2+sweep*Math.max(0,p-.75),to=-sweep/2+sweep*p,n=20,k,q,u,w,pts=[];
+    for(k=0;k<=n;k++){q=from+(to-from)*k/n;pts.push([Math.cos(q)*R*l[2],Math.sin(q)*R*l[2]]);}
+    for(k=n;k>=0;k--){q=from+(to-from)*k/n;u=k/n;w=R*(l[2]-(i<2?.34:.2)*Math.sin(u*Math.PI*.85));pts.push([Math.cos(q)*w,Math.sin(q)*w]);}
+    path(pts);g.globalAlpha=fade*(i<2?.6:1);g.fillStyle=l[1];g.shadowColor=i<2?l[1]:GOLD;g.shadowBlur=small?8:22;g.fill();g.restore();
+   });
+  }
+  function sun(t,x,y,R,a){
+   if(a<=0)return;glow(x,y,R*2.4,"rgba(255,150,30,.9)",a*.7);glow(x,y,R,PALE,a);
+   g.save();g.translate(x,y);
+   [[1.15,3,1,[]],[1.45,9,-1,[3,14]],[1.75,2,1.6,[40,18,6,18]]].forEach(function(o){g.save();g.rotate(t*.0007*o[2]);g.setLineDash(o[3]);g.beginPath();g.arc(0,0,R*o[0],0,TAU);stroke(GOLD,o[1],a);g.restore();});
+   g.rotate(t*.0004);for(var i=0;i<12;i++){g.rotate(TAU/12);path([[R*1.9,-R*.08],[R*(i%2?2.3:2.8),0],[R*1.9,R*.08]]);g.globalAlpha=a*.8;g.fillStyle=GOLD;g.fill();}
+   g.restore();
+  }
+  function domain(t,x,y,R,a){
+   if(a<=0)return;g.save();g.translate(x,y);g.scale(1,.34);
+   [1,.78,.5].forEach(function(k,i){g.save();g.rotate(t*.0012*(i%2?-1:1));g.beginPath();g.arc(0,0,R*k,0,TAU);stroke(i%2?VIO:GOLD,3,a);
+    for(var j=0;j<16;j++){g.rotate(TAU/16);path([[R*k*.86,-5],[R*k*.94,0],[R*k*.86,5],[R*k*.8,0],[R*k*.86,-5]]);stroke(PALE,1.5,a);}g.restore();});
+   g.restore();
+   for(var i=0,r=rng(5);i<(small?10:22);i++){var u=(t*.001*(.5+r())+r())%1;glow(x+(r()-.5)*R*1.8,y-u*R*1.6,3+r()*5,GOLD,a*(1-u));}
+  }
+  function cracks(t,a,x,y,R){
+   var p=out(seg(t,a,a+250)),f=1-seg(t,a+500,a+950);if(!p||!f)return;
+   for(var i=0,r=rng(11);i<9;i++){var q=i*TAU/9+r()*.5,pts=[[x,y]];for(var k=1;k<6;k++){var d=R*p*k/5;pts.push([x+Math.cos(q)*d+(r()-.5)*22,y+Math.sin(q)*d*.35+(r()-.5)*9]);}path(pts);stroke(ORG,6,f*.7);stroke(PALE,1.5,f);}
+  }
+  function burst(t,a,x,y,R){
+   var p=seg(t,a,a+750);if(t<a||p>=1)return;var f=1-p,e=out(p),i,r=rng(3+Math.floor(x));
+   for(i=0;i<5;i++)glow(x+(r()-.5)*R,y-p*R*.6+(r()-.5)*R*.5,R*(.4+p*.6),"rgba(120,70,170,.6)",f*.5);
+   glow(x,y,R*(.5+e),PALE,f*f);
+   [[1.5,GOLD,12,1],[1.95,VIO,7,.55],[1.1,ORG,4,.34]].forEach(function(o){g.beginPath();g.ellipse(x,y,R*o[0]*e+1,R*o[0]*e*o[3]+1,0,0,TAU);stroke(o[1],o[2]*f+.5,f);});
+   for(i=0;i<(small?14:30);i++){var q=r()*TAU,v=R*(.8+r()*1.8),px=x+Math.cos(q)*v*e,py=y+Math.sin(q)*v*e+R*1.2*p*p,s=(3+r()*7)*f;
+    path([[px,py],[px-Math.cos(q)*s*4,py-Math.sin(q)*s*4]]);stroke(i%3?GOLD:"#c99bff",s*.6,f);}
+   if(p<.6)for(i=0;i<3;i++)bolt(t,a,a+450,x,y,x+Math.cos(i*2.1+1)*R*1.3,y+Math.sin(i*2.1+1)*R*.8);
+  }
+  function dim(a){g.globalCompositeOperation="source-over";g.globalAlpha=a;g.fillStyle="#12051f";g.fillRect(0,0,W,H);}
+  var S=Math.min(W,H),dir=Math.atan2(foe.y-me.y,foe.x-me.x);
+  function draw(t){
+   g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation="source-over";g.clearRect(0,0,W,H);g.lineCap=g.lineJoin="round";
+   var fade=1-seg(t,T-300,T),i;
+   if(kind!=="basic")dim((kind==="ult"?.9:.45)*seg(t,0,300)*fade);
+   if(kind==="ult"){
+    for(i=0;i<(small?9:18);i++){var r=rng(i*97+13),cx=((r()*W+t*.03*(i%2?1:-1))%W+W)%W;glow(cx,r()*H*.45,60+r()*S*.25,i%3?"rgba(75,35,120,.85)":"rgba(190,110,50,.5)",.6*fade);}
+   }
+   g.globalCompositeOperation="lighter";
+   if(kind==="basic"){
+    domain(t,me.x,me.y+30,65,1-seg(t,450,700));
+    for(i=0;i<14;i++){var u=seg(t,i*12,280+i*6),q=i*2.4;if(u<1)glow(me.x+Math.cos(q)*90*(1-u),me.y+Math.sin(q)*90*(1-u),7,GOLD,u);}
+    ts.forEach(function(p){crescent(t,260,220,p.x,p.y,85,-.5,2.7,.65);burst(t,450,p.x,p.y,45);});
+   }else if(kind==="skill"){
+    domain(t,me.x,me.y+30,130,seg(t,0,250)*fade);cracks(t,150,me.x,me.y+30,150);
+    bolt(t,150,420,me.x-90,0,me.x-80,me.y+30);bolt(t,250,520,me.x+90,0,me.x+85,me.y+30);
+    crescent(t,450,240,foe.x,foe.y,S*.24,dir+Math.PI/2,2.5,.45);
+    ts.forEach(function(p){burst(t,640,p.x,p.y,50);});
+    bolt(t,720,980,me.x,0,me.x,me.y-30);
+    crescent(t,980,260,foe.x,foe.y,S*.38,dir+.75,3.3,.62);
+    ts.forEach(function(p){bolt(t,1180,1450,p.x,0,p.x,p.y);burst(t,1210,p.x,p.y,85);cracks(t,1210,p.x,p.y+25,150);});
+   }else{
+    var sx=W/2,sy=H*.27,rise=out(seg(t,200,1100));
+    sun(t,sx,sy+(1-rise)*90,S*.13*(.5+rise*.5),rise*(1-seg(t,3100,3600)));
+    var pa=seg(t,550,800)*(1-seg(t,1550,1750));
+    if(pa>0){
+     var z=1+seg(t,550,1750)*.08,h=S*.42*z,w=img&&img.naturalWidth?h*img.naturalWidth/img.naturalHeight:h*.7;
+     domain(t,sx,H*.54+h/2,S*.3,pa);
+     if(img&&img.complete&&img.naturalWidth){g.globalCompositeOperation="source-over";g.globalAlpha=pa;g.drawImage(img,sx-w/2,H*.54-h/2,w,h);g.globalCompositeOperation="lighter";}
+     var bx=sx+w/2+18,top=H*.54+h/2-out(seg(t,800,1500))*h*1.35;
+     path([[bx-14,H*.54+h/2],[bx-9,top+35],[bx,top],[bx+9,top+35],[bx+14,H*.54+h/2]]);g.fillStyle=GOLD;g.globalAlpha=pa*.8;g.fill();stroke(PALE,3,pa);
+     bolt(t,900,1600,sx,sy,bx,top);bolt(t,1150,1600,sx-S*.45,0,bx,top+h*.4);
+    }
+    crescent(t,1750,200,foe.x,foe.y,S*.36,Math.PI/2,2.2,.16);
+    crescent(t,2000,200,foe.x,foe.y,S*.34,-.6,2.6,.34);
+    crescent(t,2250,240,foe.x,foe.y+50,S*.32,-Math.PI/2,4,.9);
+    ts.forEach(function(p){burst(t,1900,p.x-35,p.y,34);burst(t,2150,p.x+35,p.y-25,38);burst(t,2400,p.x,p.y+20,42);});
+    bolt(t,2450,2800,sx,sy,me.x,me.y-40);
+    var cut=out(seg(t,2650,2860)),cf=1-seg(t,2950,3400);
+    if(cut&&cf){var y2=-40+(foe.y+S*.25+40)*cut;[[70,VIO,.5],[42,GOLD,.85],[15,PALE,1]].forEach(function(l){path([[foe.x-4,-60],[foe.x+l[0]*cf,y2-90],[foe.x,y2],[foe.x-l[0]*cf,y2-90]]);g.globalAlpha=cf*l[2];g.fillStyle=l[1];g.fill();});}
+    ts.forEach(function(p){bolt(t,2750,3100,p.x,0,p.x,p.y);bolt(t,2800,3150,p.x+40,0,p.x,p.y);burst(t,2850,p.x,p.y,S*.14);cracks(t,2850,p.x,p.y+30,S*.3);});
+    sun(t,me.x,me.y,34,seg(t,3200,3400)*fade);
+   }
+  }
+  function stop(){cancelAnimationFrame(raf);clearTimeout(timer);c.remove();if(live&&live.c===c)live=null;}
+  function frame(now){if(t0===null)t0=now;var t=(now-t0)*speed;if(t>=T)return stop();draw(t);raf=requestAnimationFrame(frame);}
+  live={c:c,stop:stop};raf=requestAnimationFrame(frame);timer=setTimeout(stop,T/speed+600);
+ }
+ GA_VFX.register("wuwa.augusta",{name:"AugustaVFX",ownUlt:true,calm:true,types:["ACTION_USED"],run:function(events,api){events.forEach(function(e){AugustaVFX(e,api);});}});
+})();
+</script>
+<script id="gacha-arena-iuno-vfx">
+(function(){
+if(!window.GA_VFX)return;
+var TAU=Math.PI*2,S="#eaf6ff",J="#6ff0d2",B="#9fd4ff",V="#c3a6ff",G="#ffd35a",queue=[],live=null;
+var DUR={basic:950,skill:2100,tide:2400,ultimate:3600,coord:850,resonance:1150};
+var NAME={basic:"Lunar Crescent",skill:"Blessing of the Moon",tide:"Lunar Tide",ultimate:"Moonlit Celestial Dance",coord:"LUNAR COORDINATION",resonance:"SOLAR & LUNAR RESONANCE"};
+function cl(v){return v<0?0:v>1?1:v}
+function ease(v){v=cl(v);return v*v*(3-2*v)}
+function seg(p,a,b){return cl((p-a)/(b-a))}
+function h(i,k){var v=Math.sin(i*91.7+k*47.3)*43758.5;return v-Math.floor(v)} /* deterministic, never touches combat RNG */
+function IunoVFX(ev,api,done){
+ var x=ev.raw||ev,k=(x.data||{}).k||"basic",W=innerWidth,H=innerHeight,small=W<700,D=DUR[k]*(small&&k==="ultimate"?.8:1),N=small?26:56;
+ var ids=(x.targetInstanceIds||[]).slice(),me=api.mid(x.sourceInstanceId)||{x:W*.3,y:H*.7};
+ var ally=(k==="skill"||k==="tide"||k==="coord"||k==="resonance"||k==="basic")&&ids.length>1?ids.pop():null;
+ var pa=ally&&api.mid(ally),ts=ids.map(api.mid).filter(Boolean);if(k==="basic")pa=null;if(!ts.length)ts=[{x:W*.6,y:H*.3}];
+ var img=null;document.elementsFromPoint(me.x,me.y).some(function(e){img=e.querySelector&&e.querySelector(".ga-art img");return img});
+ var c=document.createElement("canvas"),d=Math.min(devicePixelRatio||1,small?1.25:1.6),R=Math.min(W,H);
+ c.id="iu-fx";c.width=W*d;c.height=H*d;c.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483550";
+ document.body.appendChild(c);var g=c.getContext("2d"),raf,t0,timer;g.scale(d,d);
+ function glow(px,py,r,col,a){if(r<=0||a<=0)return;var q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,col);q.addColorStop(1,"transparent");g.globalAlpha=cl(a);g.fillStyle=q;g.fillRect(px-r,py-r,r*2,r*2)}
+ function arc(px,py,r,a0,a1,col,w,a){if(r<=0||a<=0)return;g.globalAlpha=cl(a);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(px,py,r,a0,a1);g.stroke()}
+ function crescent(px,py,r,rot,col,a){if(r<=0||a<=0)return;g.save();g.translate(px,py);g.rotate(rot);g.globalAlpha=cl(a);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=18;g.beginPath();g.arc(0,0,r,-1.9,1.9);g.quadraticCurveTo(r*.85,0,r*Math.cos(-1.9),r*Math.sin(-1.9));g.fill();g.restore()}
+ function moon(px,py,r,a){glow(px,py,r*2.4,"#8fa8ff",a*.55);if(r<=0||a<=0)return;var q=g.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);q.addColorStop(0,"#fff");q.addColorStop(.6,"#d5e6ff");q.addColorStop(1,"#8d86d8");g.globalAlpha=cl(a);g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,TAU);g.fill();g.fillStyle="#7a78c044";for(var i=0;i<9;i++){g.beginPath();g.arc(px+(h(i,1)-.5)*r*1.3,py+(h(i,2)-.5)*r*1.3,r*(.05+h(i,3)*.14),0,TAU);g.fill()}}
+ function circle(px,py,r,t,a,flat){if(r<=0||a<=0)return;g.save();g.translate(px,py);g.scale(1,flat||1);for(var i=0;i<3;i++){var rr=r*(1-i*.22),sp=t*(i%2?-2.2:1.6);for(var j=0;j<3;j++)arc(0,0,rr,sp+j*TAU/3,sp+j*TAU/3+1.5,[J,V,S][i],2.5-i*.5,a);for(j=0;j<8;j++){var an=-sp+j*TAU/8;crescent(Math.cos(an)*rr*.89,Math.sin(an)*rr*.89,r*.035,an,S,a*(.4+.6*Math.abs(Math.sin(t*5+j))))}}g.restore()}
+ function ribbons(px,py,r,t,a){if(a<=0)return;for(var i=0;i<4;i++){g.globalAlpha=cl(a*.75);g.strokeStyle=[J,B,V,S][i];g.lineWidth=1.5+i%2*2;g.beginPath();for(var j=0;j<=24;j++){var u=j/24,an=t*(2+i*.4)+i*1.6+u*3.4,rr=r*(.45+u*.7+Math.sin(u*9+t*6+i)*.1);var X=px+Math.cos(an)*rr,Y=py+Math.sin(an)*rr*.45+(u-.5)*r*.7;j?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}}
+ function bow(px,py,r,ang,pull,a){if(a<=0)return;g.save();g.translate(px,py);g.rotate(ang);g.globalAlpha=cl(a);g.shadowColor=J;g.shadowBlur=20;[[J,7],[S,2.5]].forEach(function(s){g.strokeStyle=s[0];g.lineWidth=s[1];g.beginPath();g.moveTo(-r*.25,-r);g.bezierCurveTo(r*.75,-r*.6,r*.1,-r*.2,r*.45,0);g.bezierCurveTo(r*.1,r*.2,r*.75,r*.6,-r*.25,r);g.stroke()});g.lineWidth=1.5;g.beginPath();g.moveTo(-r*.25,-r);g.lineTo(-r*.25-pull*r*.55,0);g.lineTo(-r*.25,r);g.stroke();g.restore()}
+ /* curved arrow with tapered ribbon trail, then layered impact */
+ function arrow(a,b,p,bend,sz,col){if(p<=0||p>=1)return;var mx=(a.x+b.x)/2+bend,my=(a.y+b.y)/2-Math.abs(bend)*.6;function at(u){var v=1-u;return{x:v*v*a.x+2*v*u*mx+u*u*b.x,y:v*v*a.y+2*v*u*my+u*u*b.y}}var e=p*p*(2-p),i,q,o;for(i=14;i>0;i--){q=at(cl(e-i*.022));o=at(cl(e-(i-1)*.022));g.globalAlpha=1-i/15;g.strokeStyle=i%2?col:S;g.lineWidth=sz*(1-i/15)*.5;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(o.x,o.y);g.stroke();glow(q.x+Math.sin(i*2+p*20)*sz,q.y+Math.cos(i*2+p*20)*sz,sz*.45,col,.5*(1-i/15))}q=at(e);o=at(cl(e-.03));var an=Math.atan2(q.y-o.y,q.x-o.x);glow(q.x,q.y,sz*2.6,col,.9);crescent(q.x,q.y,sz,an,S,1)}
+ function burst(t,p,r,col){if(p<=0||p>=1)return;var f=1-p,i,an,v;glow(t.x,t.y,r*(.5+p),"#fff",f*f);arc(t.x,t.y,r*1.5*ease(p),0,TAU,col,7*f,f);g.save();g.translate(t.x,t.y);g.scale(1,.4);arc(0,0,r*2.1*ease(p),0,TAU,V,9*f,f*.8);g.restore();crescent(t.x,t.y,r*(.5+p*.7),-.8+p,S,f);crescent(t.x,t.y,r*(.4+p),2.3-p,col,f*.8);for(i=0;i<N/3;i++){an=h(i,4)*TAU;v=r*(.6+h(i,5)*1.7)*ease(p);crescent(t.x+Math.cos(an)*v,t.y+Math.sin(an)*v+p*p*r*h(i,6),2+h(i,7)*6,an+p*6,i%2?col:S,f)}ribbons(t.x,t.y,r*(.6+p),p*3,f)}
+ function link(a,b,p,a1){for(var i=0;i<3;i++){g.globalAlpha=cl(a1);g.strokeStyle=[J,S,V][i];g.lineWidth=2.5;g.beginPath();var n=Math.ceil(30*p);for(var j=0;j<=n;j++){var u=j/30,w=Math.sin(u*12-p*14+i*2.1)*18*Math.sin(u*3.14),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,X=a.x+dx*u-dy/L*w,Y=a.y+dy*u+dx/L*w;j?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}}
+ function dome(t,r,tm,p,a){if(p<=0||a<=0)return;glow(t.x,t.y,r*1.25,"#8fe6ff",a*.35);var i,an,dist=(1-ease(p))*r*2;for(i=0;i<10;i++){an=i*TAU/10+tm;crescent(t.x+Math.cos(an)*(r+dist),t.y+Math.sin(an)*(r+dist),r*.13,an,i%2?S:J,a)}arc(t.x,t.y,r,0,TAU*p,B,3,a);for(i=1;i<4;i++){g.globalAlpha=a*.4;g.strokeStyle=S;g.lineWidth=1;g.beginPath();g.ellipse(t.x,t.y,r*Math.abs(Math.cos(tm+i)),r,0,0,TAU);g.stroke()}arc(t.x,t.y,r*1.04,tm*4,tm*4+1,"#fff",4,a)}
+ function sky(a){g.globalAlpha=cl(a);var q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,"#070b2a");q.addColorStop(.6,"#291a5c");q.addColorStop(1,"#08263c");g.fillStyle=q;g.fillRect(0,0,W,H);for(var i=0;i<N;i++){g.globalAlpha=a*(.3+.7*Math.abs(Math.sin(i+performance.now()/400)));g.fillStyle=S;g.fillRect(h(i,8)*W,h(i,9)*H*.7,2,2)}}
+ function water(px,py,t,a){g.save();g.translate(px,py);g.scale(1,.25);glow(0,0,R*.45,"#4fb8d8",a*.6);for(var i=0;i<5;i++){var u=(t*.8+i/5)%1;arc(0,0,R*.45*u,0,TAU,B,3,a*(1-u))}g.restore()}
+ function motes(px,py,p,a,inward){for(var i=0;i<N;i++){var u=(p*2+h(i,10))%1,an=h(i,11)*TAU,r=R*.4*(inward?1-u:h(i,12));glow(px+Math.cos(an+u)*r,py+(inward?Math.sin(an+u)*r:R*.2-u*R*.45),3+h(i,13)*6,i%3?S:J,a*Math.sin(u*3.14))}}
+ /* slow drifting clouds */
+ function clouds(p,part,a){for(var i=0;i<8;i++){var s=i%2?1:-1;g.save();g.translate(W/2+s*(R*.08+part*W*.45+h(i,14)*R*.2)+p*s*40,H*.27+(h(i,15)-.5)*R*.3);g.scale(2.4,.6);glow(0,0,R*.16,i%3?"#4a3a8a":"#232a66",a*.9);g.restore()}}
+ function portrait(r,px,py,a){if(!img||!img.naturalWidth||a<=0)return;var s=Math.min(img.naturalWidth,img.naturalHeight);g.save();g.globalAlpha=cl(a);g.beginPath();g.arc(px,py,r,0,TAU);g.clip();g.drawImage(img,(img.naturalWidth-s)/2,0,s,s,px-r,py-r,r*2,r*2);g.restore();arc(px,py,r+3,0,TAU,S,3,a)}
+ function title(p){g.globalAlpha=Math.sin(cl(p)*3.14);g.font="italic 800 "+(small?19:30)+"px serif";g.textAlign="center";g.fillStyle=S;g.shadowColor=J;g.shadowBlur=16;g.fillText(NAME[k],W/2,H*(k==="ultimate"?.9:.14),W-24);g.shadowBlur=0}
+ var r=small?38:52,front={x:ts[0].x,y:ts[0].y};
+ var scene={
+ basic:function(p){var ang=Math.atan2(front.y-me.y,front.x-me.x),a=1-seg(p,.6,.8);crescent(me.x-18,me.y-10,r*ease(p*4),2.6+p,B,a*.8);ribbons(me.x,me.y,r,p*3,a);motes(me.x,me.y,p,a*.4,1);bow(me.x,me.y,r*.8,ang,seg(p,.1,.35)*(p<.38?1:0),ease(p*5)*a);circle(front.x,front.y,r*.8,p,Math.sin(seg(p,.2,.55)*3.14));arrow(me,front,seg(p,.38,.62),60,13,J);burst(front,seg(p,.62,1),r,J)},
+ skill:function(p){var a=1-seg(p,.85,1),o=pa||me,hand={x:me.x,y:me.y-r*1.4};sky(.6*ease(p*4)*a);moon(me.x,me.y-r*2.6,r*1.2*ease(p*3),a);water(me.x,me.y+r*.7,p*3,a);circle(me.x,me.y+r*.7,r*1.8*ease(p*3),p*3,a,.3);ribbons(me.x,me.y,r*1.3,p*4,a);motes(me.x,me.y,p,a*.5);circle(hand.x,hand.y,r*ease(seg(p,.2,.4)),p*5,seg(p,.2,.3)*(1-seg(p,.55,.65)));glow(hand.x,hand.y,r*1.3*seg(p,.25,.45),"#fff",1-seg(p,.45,.55));link(hand,o,seg(p,.4,.62),Math.sin(seg(p,.4,.8)*3.14));circle(o.x,o.y+r*.7,r*1.5*ease(seg(p,.55,.75)),p*4,a,.3);crescent(o.x,o.y-r*.3,r*1.25*ease(seg(p,.55,.75)),-1.57,V,a*.55);dome(o,r*1.15,p*2,seg(p,.6,.85),a);burst(o,seg(p,.82,1),r*.8,B);burst(front,seg(p,.35,.65),r,J);if(pa&&api.battle){var u=api.battle.getCharacter(ally);if(u&&u.characterId==="wuwa.augusta"){moon(o.x+r,o.y-r,r*.3,a*seg(p,.6,.7));glow(o.x-r,o.y-r,r,G,a*seg(p,.6,.7))}}},
+ tide:function(p){var a=1-seg(p,.9,1),m={x:me.x,y:me.y-r*2.4},i;sky(.75*ease(p*5)*(1-seg(p,.82,1)));moon(m.x,m.y,r*1.7*ease(p*3),a);water(me.x,me.y+r*.7,p*3,a);circle(m.x,m.y,r*3*ease(p*2.5),p*4,a*.8);for(i=0;i<6;i++){var an=i*TAU/6+p*9,rr=r*1.7*(1-seg(p,.55,.7));moon(me.x+Math.cos(an)*rr,me.y+Math.sin(an)*rr*.5,r*.14,seg(p,i*.02,i*.02+.08)*(1-seg(p,.66,.7)))}motes(me.x,me.y,p,a*.5);var ang=Math.atan2(front.y-me.y,front.x-me.x);bow(me.x,me.y,r*(1.1+seg(p,.5,.65)),ang,seg(p,.1,.22)*(p<.22?1:0)+seg(p,.52,.64)*(p<.64?1:0),ease(p*6)*(1-seg(p,.72,.82)));arrow(me,front,seg(p,.22,.34),-90,18,J);burst(front,seg(p,.34,.55),r,J);for(i=0;i<6;i++){var t=ts[i%ts.length],s={x:m.x+Math.cos(i*1.05)*r*2,y:m.y+Math.sin(i*1.05)*r*1.3};arrow(s,t,seg(p,.36+i*.025,.5+i*.025),i%2?120:-120,10,i%2?V:B);burst(t,seg(p,.5+i*.025,.66+i*.025),r*.55,i%2?V:J)}arrow(me,front,seg(p,.64,.74),50,48,B);ts.forEach(function(t){burst(t,seg(p,.74,.96),r*1.7,J);water(t.x,t.y+r*.5,p*4,seg(p,.74,.8)*a*.6)});if(pa){link(front,pa,seg(p,.8,.9),Math.sin(seg(p,.8,1)*3.14));dome(pa,r*1.15,p*3,seg(p,.83,.97),a)}},
+ ultimate:function(p){var a=1-seg(p,.92,1),cx=W/2,my=H*.27,mr=R*.2,cy=H*.66,sk=ease(p*6)*(1-seg(p,.86,1)),z=1+.08*ease(seg(p,.05,.4)),i;sky(.96*sk);moon(cx,my,mr*(.8+.2*ease(p*3)),sk);clouds(p,ease(seg(p,.06,.2)),sk*(1-seg(p,.3,.45)));water(cx,H*.82,p*5,sk);
+  var hero=(1-seg(p,.55,.62));circle(cx,cy,R*.27*ease(seg(p,.14,.32)),p*5,hero);crescent(cx,cy,R*.19*ease(seg(p,.12,.24)),3.14,V,hero*.8);ribbons(cx,cy,R*.22,p*7,seg(p,.15,.25)*hero);portrait(R*.11*z,cx,cy,seg(p,.08,.18)*hero);motes(cx,cy,p*2,seg(p,.2,.3)*hero*.7,1);
+  bow(cx,cy-R*.12,R*.13*ease(seg(p,.24,.36)),-1.57,seg(p,.36,.46)*(p<.47?1:0),seg(p,.24,.32)*hero);if(p<.47){var ch=seg(p,.34,.46);for(i=0;i<3;i++){g.save();g.translate(cx,cy-R*.18-i*R*.05);g.scale(1,.3);arc(0,0,R*.08*ch*(1-i*.2),p*30,p*30+5,J,4,ch);g.restore()}crescent(cx,cy-R*.22,R*.06*ch,-1.57,S,ch)}
+  arrow({x:cx,y:cy-R*.2},{x:cx,y:my},seg(p,.47,.56),0,R*.055,B);burst({x:cx,y:my},seg(p,.56,.7),mr,J);circle(cx,my,R*.42*ease(seg(p,.56,.68)),p*6,seg(p,.56,.6)*(1-seg(p,.76,.84)),.55);
+  ts.forEach(function(t,n){for(i=0;i<(small?3:5);i++){var s=.6+i*.022+n*.008;arrow({x:cx+(h(i,n+20)-.5)*R*.5,y:my},t,seg(p,s,s+.11),(i%2?1:-1)*(60+i*25),12,[J,B,V][i%3]);burst(t,seg(p,s+.11,s+.2),r*.6,J)}
+   var q=seg(p,.74,.83);if(q>0&&q<1){g.save();g.globalCompositeOperation="lighter";for(i=0;i<4;i++){g.globalAlpha=Math.sin(q*3.14)*.4;g.strokeStyle=[S,J,B,V][i];g.lineWidth=(40-i*9)*Math.sin(q*3.14);g.beginPath();g.moveTo(cx,my);g.quadraticCurveTo(t.x+Math.sin(p*40+i)*50,(my+t.y)/2,t.x,t.y);g.stroke()}g.restore()}
+   burst(t,seg(p,.79,.95),r*2,J);burst(t,seg(p,.82,.99),r*1.4,V)});
+  if(p>.85)ids.length&&allies.forEach(function(o,j){var q=seg(p,.85,.93);link({x:cx,y:0},o,q,(1-seg(p,.92,1))*.8);circle(o.x,o.y+r*.6,r*1.3*ease(q),p*5,a,.3);dome(o,r,p*3+j,q,a)})},
+ coord:function(p){var a=1-seg(p,.6,.8),ang=Math.atan2(front.y-me.y,front.x-me.x);crescent(me.x-14,me.y,r*ease(p*5),3.14,V,a*.8);bow(me.x,me.y,r*.6,ang,p<.25?p*4:0,ease(p*6)*a);arrow(me,front,seg(p,.25,.55),-70,12,B);burst(front,seg(p,.55,1),r*.9,B)},
+ resonance:function(p){var a=1-seg(p,.85,1),o=pa||{x:W*.2,y:H*.7},i;sky(.5*ease(p*5)*a);glow(o.x,o.y-r*2,r*2*ease(p*3),G,a);circle(o.x,o.y-r*2,r,p*6,a);moon(me.x,me.y-r*2,r*.8*ease(p*3),a);link(o,me,seg(p,.1,.35),a*(1-seg(p,.4,.55)));for(i=0;i<3&&p>.3&&p<.66;i++){g.globalAlpha=.9;g.strokeStyle=i?V:G;g.lineWidth=4-i;g.beginPath();g.moveTo(o.x,o.y);for(var j=1;j<9;j++){var u=j/8;g.lineTo(o.x+(front.x-o.x)*u+(j<8?(h(j+i*9,Math.floor(p*30))-.5)*44:0),o.y+(front.y-o.y)*u+(j<8?(h(j,i+Math.floor(p*30))-.5)*44:0))}g.stroke()}arrow(me,front,seg(p,.35,.62),80,18,J);burst(front,seg(p,.62,.95),r*1.5,G);burst(front,seg(p,.66,1),r*1.2,J)}
+ };
+ var allies=[];if(k==="ultimate"&&api.battle){var src=api.battle.getCharacter(x.sourceInstanceId);if(src)api.battle.getCharacters().forEach(function(u){if(u.teamId===src.teamId&&u.alive&&!u.defeated){var m=api.mid(u.instanceId);if(m)allies.push(m)}})}
+ function end(){cancelAnimationFrame(raf);clearTimeout(timer);c.remove();if(live===end)live=null;done()}
+ function frame(now){if(!t0)t0=now;var p=(now-t0)/D;if(p>=1||!c.isConnected)return end();g.clearRect(0,0,W,H);g.save();scene[k](p);g.restore();title(p);raf=requestAnimationFrame(frame)}
+ if(!scene[k])k="basic";live=end;raf=requestAnimationFrame(frame);timer=setTimeout(end,D+500);
+}
+function next(){if(live||!queue.length)return;var q=queue.shift();if(!document.getElementById("gaBattle")){queue=[];return}try{IunoVFX(q[0],q[1],next)}catch(e){live=null;console.warn("IunoVFX",e);var n=document.getElementById("iu-fx");if(n)n.remove()}}
+window.IunoVFX=IunoVFX;
+GA_VFX.register("wuwa.iuno",{name:"IunoVFX",ownUlt:true,calm:true,types:["IU_FX"],run:function(events,api){events.forEach(function(e){queue.push([e,api])});if(queue.length>6)queue=queue.slice(-6);next()}});
 })();
 </script>
 </body>
