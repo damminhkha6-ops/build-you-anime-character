@@ -9944,7 +9944,7 @@ if(!go()){const o=new MutationObserver(()=>{if(go())o.disconnect()});o.observe(d
   }
   function seedGames(reg) {
     [["hsr", "Honkai: Star Rail"], ["genshin", "Genshin Impact"], ["wuwa", "Wuthering Waves"],
-     ["jjk", "Jujutsu Kaisen"], ["pgr", "Punishing: Gray Raven"], ["reverse1999", "Reverse: 1999"]].forEach(function (g) { reg.register(g[0], { name: g[1] }); });
+     ["jjk", "Jujutsu Kaisen"], ["pgr", "Punishing: Gray Raven"], ["reverse1999", "Reverse: 1999"], ["original", "Original"]].forEach(function (g) { reg.register(g[0], { name: g[1] }); });
   }
   function seedElements(reg) {
     /* Not exhaustive on purpose: unknown elements only produce a warning. Extend via Elements.register(). */
@@ -11166,7 +11166,27 @@ sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id
     ["vigor","Blessing of the Clear Sky","passive","none",0,[],"Battle start: Castorice, Evernight and Hyacine on this team gain +500 Max HP for the whole battle. Does not stack."],
     ["ica","Little Ica","passive","none",0,[],"Acts on its own turn (SPD 110): 20% Max HP DMG, heals lowest 10%, +10 Energy. At 3 Charges (ally HP spent or enemy attack), heals team 12% (+8% below 40%), +10 Energy."]
     ].map(function(a){var o={id:"hyacine."+a[0],name:a[1],type:a[2],targetType:a[3],spCost:a[4],effects:a[5],description:a[6]};if(a[0]==="ult")o.energyCost=120;return o;})};
-  var SEED_CHARACTERS = [HYACINE_PLAYABLE, EVERNIGHT_PLAYABLE, CASTORICE_PLAYABLE, LUCILLA_PLAYABLE, SUISUI_PLAYABLE, HIYUKI_PLAYABLE, ACHERON_PLAYABLE, FIREFLY_PLAYABLE, JING_YUAN_PLAYABLE, JINHSI_PLAYABLE].concat(PHASE_8A_PLACEHOLDERS, [HYSILENS_PLAYABLE, BLACKSWAN_PLAYABLE, JIAOQIU_PLAYABLE, SILVERWOLF_PLAYABLE, ZHEZHI_PLAYABLE, VERINA_PLAYABLE, RUANMEI_PLAYABLE, TINGYUN_PLAYABLE, SUNDAY_PLAYABLE, GALLAGHER_PLAYABLE, SPARKLE_PLAYABLE], JJK);
+  var LOICO_PLAYABLE={id:"original.loico",name:"Raiden Shogun",gameId:"original",rarity:5,element:"electro",primaryRole:"main_dps",description:"Nữ cổ thủ gọi sấm. Main DPS / hồi Energy / Burst.",dataStatus:"unverified",sourceNote:"Original Gacha Arena kit.",
+    baseStats:{hp:1600,atk:200,def:90,spd:110,critRate:50,critDmg:100},energy:{start:0,max:120,ultCost:120},uniqueMechanics:[],
+    skills:[["basic","Liên Kích Dùi Trống","basic","single_enemy",0,[{id:"dmg",type:"damage",value:1.0,target:"single_enemy"},{id:"energy",type:"energy_mod",value:20,target:"self"},{id:"sp",type:"sp_mod",value:1,target:"self"}],"100% ATK (Lôi Vũ: 180%, đồng đội +10 Energy). +20 Energy, +1 SP.",{toughness:20}],
+    ["skill","Trống Sấm Hộ Trận","skill","all_enemies",1,[{id:"dmg",type:"damage",value:1.5,target:"all_enemies"},{id:"energy",type:"energy_mod",value:30,target:"self"}],"150% ATK toàn địch. Gọi Trống Sấm 3 lượt: đồng đội tấn công thì đánh thêm 60% ATK.",{toughness:30}],
+    ["ult","Thiên Cổ Lôi Đình","ultimate","all_enemies",0,[{id:"dmg",type:"damage",value:4.0,target:"all_enemies"}],"400% ATK toàn địch, +8% mỗi Nhịp Sấm (tối đa 6). Vào Lôi Vũ 2 lượt.",{toughness:80}],
+    ["passive","Nhịp Sấm","passive","none",0,[],"Đồng đội dùng Ultimate: +2 Nhịp (tối đa 6)."]
+    ].map(function(a){var o={id:"loico."+a[0],name:a[1],type:a[2],targetType:a[3],spCost:a[4],effects:a[5],description:a[6]};if(a[7])o.metadata=a[7];if(a[0]==="ult")o.energyCost=120;return o;})};
+  /* ===== YAE MIKO ===== */
+  var YAE_PLAYABLE = { id: "genshin.yae", name: "Yae Miko", gameId: "genshin", rarity: 5, element: "electro", primaryRole: "sub_dps", roleTags: [], description: "Sub-DPS / Summoner / AoE: triệu hồi Sesshou Sakura đánh cùng đội.",
+    dataStatus: "unverified", sourceNote: "Original Gacha Arena kit inspired by Yae Miko (Genshin Impact).", metadata: { roleLabel: "Sub DPS / Summoner / AoE DPS" },
+    baseStats: { hp: 1300, atk: 195, def: 75, spd: 110, critRate: 50, critDmg: 100 }, energy: { start: 0, max: 120, ultCost: 120 },
+    skills: [
+      { id: "yae.basic", name: "Spiritfox Sin-Eater", type: "basic", targetType: "single_enemy", spCost: 0, description: "Gây 100% ATK Electro lên 1 địch. +20 Energy, +1 SP.", effects: [{ id: "dmg", type: "damage", value: 1, target: "single_enemy" }], metadata: { toughness: 10 } },
+      { id: "yae.skill", name: "Yakan Evocation: Sesshou Sakura", type: "skill", targetType: "self", spCost: 1, description: "Tốn 1 SP, +30 Energy. Triệu hồi 1 Sakura (tối đa 3, tồn tại 3 lượt của Yae; đủ 3 thì làm mới Sakura cũ nhất). Sau mỗi hành động của đồng đội, 1 Sakura đánh ngẫu nhiên 1 địch: 70/85/100% ATK theo số Sakura.", effects: [{ id: "mark", type: "buff", value: 0.001, duration: 1, target: "self", stack: { mode: "refresh", max: 1 }, config: { kind: "healing_received", effectId: "yae_cast" } }] },
+      { id: "yae.ult", name: "Great Secret Art: Tenko Kenshin", type: "ultimate", targetType: "all_enemies", spCost: 0, energyCost: 120, description: "280% ATK Electro toàn địch, thêm 1 đợt 90% ATK cho mỗi Sakura (tối đa 3), rồi tái triệu hồi Sakura với đủ thời gian.", effects: [{ id: "dmg", type: "damage", value: 2.8, target: "all_enemies" }], metadata: { toughness: 20 } },
+      { id: "yae.passive", name: "The Shrine's Sacred Shade", type: "passive", targetType: "none", description: "Mỗi Sakura +5% Electro DMG cho Yae (tối đa 15%). Sakura gây sát thương hồi 5 Energy. Raiden đồng đội dùng Ultimate: Yae +20 Energy.", effects: [] }
+    ] };
+
+  var SARA_PLAYABLE={id:"genshin.sara",name:"Kujou Sara",gameId:"genshin",rarity:5,element:"electro",primaryRole:"support",roleTags:["support"],description:"Support: buff ATK và Electro.",dataStatus:"unverified",sourceNote:"Original Gacha Arena kit inspired by Kujou Sara (Genshin Impact).",metadata:{roleLabel:"Support / ATK & Electro Buffer"},
+    baseStats:{hp:1400,atk:165,def:90,spd:120,critRate:50,critDmg:100},energy:{start:0,max:120,ultCost:120},skills:[{id:"sara.basic",name:"Tengu Stormcall",type:"basic",targetType:"single_enemy",spCost:0,metadata:{toughness:10},description:"Gây 100% ATK Electro lên 1 địch. +20 Energy, +1 SP.",effects:[{id:"dmg",type:"damage",value:1,target:"single_enemy"}]},{id:"sara.skill",name:"Tengu Stormcall: Crowfeather Cover",type:"skill",targetType:"single_ally",spCost:1,description:"Tốn 1 SP, +30 Energy. 1 đồng đội +35% ATK (Electro: +15% Electro DMG) trong 2 lượt.",effects:[{id:"mark",type:"buff",value:0.001,duration:1,target:"single_ally",config:{kind:"healing_received",effectId:"sara_cast"}}]},{id:"sara.ult",name:"Koukou Sendou",type:"ultimate",targetType:"all_enemies",spCost:0,energyCost:120,metadata:{toughness:20},description:"220% ATK toàn địch + 4 đợt sét 35% ATK. Đội +25% ATK; Electro +30% CRIT DMG (+5% mỗi stack), +15% Electro DMG, 2 lượt.",effects:[{id:"dmg",type:"damage",value:2.2,target:"all_enemies"}]},{id:"sara.passive",name:"Tengu’s Blessing",type:"passive",targetType:"none",description:"Đồng đội Electro dùng Ultimate: +1 stack (tối đa 3), mỗi stack +5% ATK cho Sara. Electro Trinity (Raiden, Yae, Sara): +10% Electro DMG.",effects:[]}]};
+  var SEED_CHARACTERS = [SARA_PLAYABLE, YAE_PLAYABLE, LOICO_PLAYABLE, HYACINE_PLAYABLE, EVERNIGHT_PLAYABLE, CASTORICE_PLAYABLE, LUCILLA_PLAYABLE, SUISUI_PLAYABLE, HIYUKI_PLAYABLE, ACHERON_PLAYABLE, FIREFLY_PLAYABLE, JING_YUAN_PLAYABLE, JINHSI_PLAYABLE].concat(PHASE_8A_PLACEHOLDERS, [HYSILENS_PLAYABLE, BLACKSWAN_PLAYABLE, JIAOQIU_PLAYABLE, SILVERWOLF_PLAYABLE, ZHEZHI_PLAYABLE, VERINA_PLAYABLE, RUANMEI_PLAYABLE, TINGYUN_PLAYABLE, SUNDAY_PLAYABLE, GALLAGHER_PLAYABLE, SPARKLE_PLAYABLE], JJK);
   /* Global HP buff: +1000 Base HP, applied exactly once to the seed definitions (Mahoraga excluded). */
   SEED_CHARACTERS.forEach(function (c) {
     if (c.id !== "jjk.mahoraga" && c.id !== "hsr.castorice" && c.id !== "hsr.evernight" && c.id !== "hsr.hyacine") c.baseStats = Object.assign({}, c.baseStats, { hp: c.baseStats.hp + 1000 });
@@ -13471,6 +13491,104 @@ function luHit(a, isUlt, isCrit, tc) {
 function luFx(src, tid, id, kind, amount, label, meta, tc) {
   var r = applyEffectCore({ targetId: tid, sourceId: src, kind: kind, amount: amount, mode: /^crit/.test(kind) ? "flat" : "percent", duration: 2, effectId: id, stackBehavior: "replace", metadata: Object.assign({ label: label }, meta) }, tc); if (!r.ok) bail(r);
 }
+function saraAfter(actorId, skill, tids, tc) {
+  var actor=getC(actorId); if(!actor) return;
+  var all=function(){return battle.getActiveCharacters();};
+  function fx(src,tid,id,kind,amt,label,dur){
+    var t=getC(tid); if(!t||!alive(t)) return;
+    var old=t.statusEffects.filter(function(e){return e.effectId===id;})[0];
+    if(old) amt=Math.max(amt,old.metadata.amt||0);
+    var r=applyEffectCore({targetId:tid,sourceId:src,effectId:id,kind:kind,amount:amt,mode:kind==="crit_dmg"?"flat":"percent",duration:dur||2,stackBehavior:"replace",metadata:{label:label,amt:amt}},tc); if(!r.ok) bail(r);
+  }
+  function elec(x){var def=db.get(x.characterId);return !!def&&def.element==="electro";}
+  function drop(c,id){c.statusEffects.forEach(function(e){if(e.effectId===id) M(battle.removeEffect(e.effectInstanceId));});}
+  function stacks(id,n){M(battle.setMeta(id,{sara:{n:n}})); if(n) fx(id,id,"sara_stack","atk",5*n,"Tengu’s Blessing ×"+n,"permanent"); else drop(getC(id),"sara_stack"); tc.touched=true;}
+  all().filter(function(c){return c.characterId==="genshin.sara"&&alive(c);}).forEach(function(c){
+    var id=c.instanceId,n=(c.metadata.sara||{}).n||0;
+    var mates=all().filter(function(x){return x.teamId===c.teamId;});
+    function find(re){return mates.filter(function(x){return re.test(x.characterId)&&alive(x);})[0];}
+    var rai=find(/raiden/i),yae=find(/genshin\.yae/);
+    if(actorId!==id){
+      if(actor.teamId===c.teamId&&skill.type==="ultimate"&&elec(actor)&&n<3){stacks(id,n+1);log("SARA_STACK",id,[id],"Tengu’s Blessing "+(n+1)+"/3",{n:n+1,allies:mates.filter(alive).map(function(x){return x.instanceId;})});}
+    } else if(skill.id==="sara.skill"){
+      var t=getC(tids[0]); if(!t||!alive(t)) return;
+      fx(id,t.instanceId,"sara_atk","atk",35,"Crowfeather Cover");
+      if(elec(t)) fx(id,t.instanceId,"sara_edmg","damage_dealt",15,"Crowfeather Electro DMG");
+      if(rai&&t.instanceId===rai.instanceId) gainCore(t.instanceId,"energy",10,{sourceId:id,reason:"action"},tc);
+      if(yae&&t.instanceId===yae.instanceId) gainCore(t.instanceId,"sp",1,{sourceId:id,reason:"action"},tc);
+      log("SARA_SKILL",id,[t.instanceId],"Crowfeather Cover → "+t.characterName,{ally:t.characterId});
+    } else if(skill.id==="sara.ult"){
+      var foes=all().filter(function(x){return x.teamId!==c.teamId;});
+      log("SARA_ULT",id,foes.filter(alive).map(function(x){return x.instanceId;}),"Koukou Sendou",{n:n,allies:mates.filter(alive).map(function(x){return x.instanceId;})});
+      for(var w=0;w<4;w++) foes.forEach(function(f0){
+        var y=getC(id),f=getC(f0.instanceId); if(!alive(f)) return;
+        var roll=Damage.rollCrit(y.currentStats.critRate,rng); if(!roll.ok) bail(roll);
+        var d=Damage.calculate({atk:y.currentStats.atk,def:f.currentStats.def,multiplier:0.35,isCrit:roll.isCrit,critDmg:y.currentStats.critDmg,dealtPct:pctOf(y,"damage_dealt"),receivedPct:pctOf(f,"damage_received")}); if(!d.ok) bail(d);
+        applyDamage(id,f.instanceId,d.damage,{baseDamage:d.baseDamage,afterDefense:d.afterDefense,isCrit:roll.isCrit,critMultiplier:d.critMultiplier,critRate:y.currentStats.critRate,critDmg:y.currentStats.critDmg,skillId:"sara.ult",label:"sét phụ "+(w+1)},tc);
+      });
+      mates.forEach(function(m){
+        fx(id,m.instanceId,"sara_atk","atk",25,"Tengu ATK");
+        if(elec(m)){fx(id,m.instanceId,"sara_cd","crit_dmg",30+5*n,"Tengu CRIT DMG");fx(id,m.instanceId,"sara_edmg","damage_dealt",15,"Tengu Electro DMG");}
+      });
+      if(rai){var rm=getC(rai.instanceId).metadata; if(typeof rm.resolve==="number") M(battle.setMeta(rai.instanceId,{resolve:rm.resolve+1}));}
+      if(yae) getC(yae.instanceId).statusEffects.forEach(function(e){if(e.effectId==="yae_sk") M(battle.updateEffect(e.effectInstanceId,{metadata:{t:e.metadata.t.map(function(){return 3;})}}));});
+      stacks(id,0);
+    }
+    var trio=[c,find(/raiden/i),find(/genshin\.yae/)],on=!!(trio[1]&&trio[2]),fresh=false;
+    mates.forEach(function(m){
+      var cur=getC(m.instanceId),has=cur.statusEffects.some(function(e){return e.effectId==="sara_trinity";});
+      var want=on&&trio.some(function(x){return x.instanceId===m.instanceId;});
+      if(want&&!has){fx(id,m.instanceId,"sara_trinity","damage_dealt",10,"Electro Trinity","permanent");fresh=true;}
+      else if(!want&&has) drop(cur,"sara_trinity");
+    });
+    if(fresh) log("SARA_TRINITY",id,trio.map(function(x){return x.instanceId;}),"⚡ ELECTRO TRINITY",{});
+  });
+}
+function yaeAfter(actorId, skill, tc) {
+  var actor = getC(actorId); if (!actor) return;
+  function foesOf(y) { return battle.getActiveCharacters().filter(function (c) { return c.teamId !== y.teamId && alive(c); }); }
+  function eff(y, k) { return y.statusEffects.filter(function (e) { return e.effectId === k; })[0]; }
+  function strike(yid, t, mult, sid) {
+    var y = getC(yid), foe = getC(t.instanceId); if (!y || !alive(y) || !foe || !alive(foe)) return;
+    var roll = Damage.rollCrit(y.currentStats.critRate, rng); if (!roll.ok) bail(roll);
+    var c = Damage.calculate({ atk: y.currentStats.atk, def: foe.currentStats.def, multiplier: mult, isCrit: roll.isCrit, critDmg: y.currentStats.critDmg, dealtPct: pctOf(y, "damage_dealt"), receivedPct: pctOf(foe, "damage_received") });
+    if (!c.ok) bail(c);
+    applyDamage(yid, foe.instanceId, c.damage, { baseDamage: c.baseDamage, afterDefense: c.afterDefense, isCrit: roll.isCrit, critMultiplier: c.critMultiplier, critRate: y.currentStats.critRate, critDmg: y.currentStats.critDmg, skillId: sid, label: "follow-up" }, tc);
+  }
+  battle.getActiveCharacters().concat([actor]).filter(function (c, i, a) { return c.characterId === "genshin.yae" && a.map(function (x) { return x.instanceId; }).indexOf(c.instanceId) === i; }).forEach(function (y0) {
+    var id = y0.instanceId, y = getC(id), m = eff(y, "yae_sk"), t = m ? m.metadata.t.slice() : [], own = actorId === id;
+    function save() {
+      var cur = getC(id), e = eff(cur, "yae_sk"), d = eff(cur, "yae_dmg");
+      if (e) { if (t.length) M(battle.updateEffect(e.effectInstanceId, { metadata: { t: t.slice() } })); else M(battle.removeEffect(e.effectInstanceId)); }
+      else if (t.length) toughMark(id, id, "yae_sk", "permanent", { t: t.slice() });
+      if (d) M(battle.removeEffect(d.effectInstanceId));
+      if (t.length) { var b = Effects.build({ kind: "damage_dealt", amount: 5 * t.length, effectId: "yae_dmg", duration: "permanent", metadata: { label: "Sacred Shade" } }); if (!b.ok) bail(b); var f = b.def;
+        M(battle.addEffect(id, { effectId: f.effectId, effectType: f.effectType, sourceInstanceId: id, duration: f.duration, remainingTurns: f.remainingTurns, stackCount: 1, maxStacks: 1, value: f.value, stackBehavior: f.stackBehavior, metadata: f.metadata })); }
+    }
+    if (!alive(y)) { if (t.length) { t = []; save(); } return; }
+    if (own) {
+      if (skill.id === "yae.ult") {
+        var n = t.length;
+        log("YAE_ULT", id, foesOf(y).map(function (c) { return c.instanceId; }), "Tenko Kenshin · " + n + " đợt sét bổ sung", { n: n });
+        for (var w = 0; w < n; w++) foesOf(getC(id)).forEach(function (f) { strike(id, f, 0.9, "yae.ult"); });
+        t = t.map(function () { return 3; }); save(); return;
+      }
+      t = t.map(function (v) { return v - 1; }).filter(function (v) { return v > 0; });
+      if (skill.id === "yae.skill") {
+        if (t.length < 3) t.push(3); else t[t.indexOf(Math.min.apply(null, t))] = 3;
+        log("YAE_SKILL", id, [id], "🌸 Sesshou Sakura " + t.length + "/3", { n: t.length });
+      }
+      save(); return;
+    }
+    if (actor.teamId !== y.teamId) return;
+    if (skill.type === "ultimate" && /raiden/i.test(actor.characterId)) gainCore(id, "energy", 20, { reason: "action" }, tc);
+    var list = foesOf(y); if (!t.length || !list.length) return;
+    var tgt = list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
+    log("YAE_SAKURA", id, [tgt.instanceId], "⚡ Sesshou Sakura → " + tgt.characterName, { n: t.length });
+    strike(id, tgt, [0.7, 0.85, 1][t.length - 1], "yae.sakura");
+    gainCore(id, "energy", 5, { reason: "action" }, tc);
+  });
+}
 function luAfter(actorId, skill, tids, tc) {
   var a = getC(actorId); if (!a || !alive(a)) return;
   var all = battle.getActiveCharacters(), foes = all.filter(function (c) { return c.teamId !== a.teamId && alive(c); });
@@ -14228,6 +14346,37 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
       ciExpire();
       M(battle.setTurnInfo({ currentActorId: null }));
       if (standingCount() >= 2) { queueEvent("TURN_END", { sourceId: actorId, extraTurn: !!o.extra }); flush(); if (!o.extra && standingCount() >= 2) { skRound(actorId, tc); flush(); } }
+    }
+
+    /* Lôi Cổ: chạy đúng 1 lần cho mỗi action trực tiếp; summon/DoT không đi qua đây nên không tạo chuỗi. */
+    function lcAfter(actorId, skill, tids, extra, attacked, tc) {
+      var a = getC(actorId); if (!a) return;
+      battle.getActiveCharacters(a.teamId).forEach(function (o) {
+        if (o.characterId !== "original.loico" || !alive(o)) return;
+        var id = o.instanceId, md = o.metadata, n = md.lcN || 0, d = md.lcD || 0, lv = md.lcLv || 0;
+        if (id !== actorId) {
+          if (skill.type === "ultimate" && n < 6) {
+            M(battle.setMeta(id, { lcN: Math.min(6, n + 2) }));
+            log("LC_GAIN", id, [actorId], o.characterName + " nhận Nhịp Sấm", {});
+            if (n + 2 >= 6) log("LC_MAX", id, [id], o.characterName + ": Nhịp Sấm tối đa!", {});
+          }
+          if (!attacked || d <= 0) return;
+          var t = tids[0] && getC(tids[0]);
+          if (!t || !alive(t) || t.teamId === o.teamId) t = battle.getActiveCharacters().filter(function (x) { return x.teamId !== o.teamId && alive(x); })[0];
+          if (!t) return;
+          var roll = Damage.rollCrit(o.currentStats.critRate, rng); if (!roll.ok) bail(roll);
+          var c = Damage.calculate({ atk: o.currentStats.atk, def: t.currentStats.def, multiplier: 0.6, isCrit: roll.isCrit, critDmg: o.currentStats.critDmg, dealtPct: pctOf(o, "damage_dealt"), receivedPct: pctOf(t, "damage_received") });
+          if (!c.ok) bail(c);
+          log("LC_DRUM", id, [t.instanceId], "Trống Sấm đánh phối hợp!", {});
+          applyDamage(id, t.instanceId, c.damage, { baseDamage: c.baseDamage, afterDefense: c.afterDefense, isCrit: roll.isCrit, critMultiplier: roll.isCrit ? 1 + o.currentStats.critDmg / 100 : 1, effectId: "lc_drum", skillId: "loico.drum" }, tc);
+          return;
+        }
+        if (skill.id === "loico.basic" && lv > 0) log("LC_FEED", id, battle.getActiveCharacters(o.teamId).filter(function (x) { return x.instanceId !== id && alive(x); }).map(function (x) { return x.instanceId; }), "Lôi Vũ truyền Energy", {});
+        if (skill.id === "loico.basic" && lv > 0) battle.getActiveCharacters(o.teamId).forEach(function (x) { if (x.instanceId !== id && alive(x)) gainCore(x.instanceId, "energy", 10, { sourceId: id, reason: "loico.loivu" }, tc); });
+        if (skill.type === "ultimate") M(battle.setMeta(id, { lcN: 0, lcLv: 2 }));
+        else if (!extra) M(battle.setMeta(id, { lcD: skill.id === "loico.skill" ? 3 : Math.max(0, d - 1), lcLv: Math.max(0, lv - 1) }));
+        else if (skill.id === "loico.skill") M(battle.setMeta(id, { lcD: 3 }));
+      });
     }
 
     /* ============================== SKILL DATA ============================== */
@@ -14990,13 +15139,14 @@ if (skill.id === "megumi.ult" || skill.id === "megumi.chimera") {
           predictSuperBreak(actorId, tids[0], skill.metadata || {});
           planned.forEach(function (p) {
             var now = getC(actorId), list = targetsFor(p);
+            if (p.type === "damage" && skill.id === "loico.basic" && actor.metadata.lcLv > 0) p = Object.assign({}, p, { mult: 1.8 });
             if (p.type === "damage") {
               var plan = [];
               list.forEach(function (t) {
                 var roll = Damage.rollCrit(now.currentStats.critRate + (now.metadata.caDE > 0 && now.characterId === "hsr.castorice" ? 15 : 0), rng); if (!roll.ok) bail(roll);
                 var hyS = /^hiyuki\./.test(skill.id) && skill.id !== "hiyuki.ult" && t.instanceId !== tids[0] ? (skill.id === "hiyuki.jade" ? 0.6 : 0.5) : 1;
 var calc = Damage.calculate({ atk: now.characterId === "hsr.castorice" || now.characterId === "hsr.evernight" || now.characterId === "hsr.hyacine" ? now.maxHP : now.currentStats[skill.id === "xilonen.basic" && now.metadata.xlB ? "def" : (skill.metadata && skill.metadata.scaleStat) || "atk"], def: t.currentStats.def * (1 - metaSum(now, "defIgn") / 100) * (skill.id === "changli.skill_enhanced" ? 1 - root.GA_CL_CFG.defIgnore : 1 - 0.08 * hyRustN(now) - (skill.id === "hiyuki.jade" ? 0.15 : skill.id === "hiyuki.skill" ? 0.1 : 0)), multiplier: hyS * (skill.id === "hiyuki.liberation" ? (3.2 + 1.1 * globalThis.gaHy(now).s) / p.mult : 1) * (skill.type !== "basic" && skill.id !== "changli.skill_enhanced" && /^wuwa\.(changli|brant|lupa)$/.test(now.characterId) ? 0.9 : 1) * (skill.id === "mavuika.ult" ? 3 + energyCost * 0.01 : mvEmp ? 1.5 + (now.metadata.mvC > 0 ? now.metadata.mvFS * 0.005 : 0) : p.mult), isCrit: roll.isCrit, critDmg: now.currentStats.critDmg + (now.characterId === "hsr.lucilla" && now.metadata.lu ? 5 * now.metadata.lu.n : 0) + 15 * hyRustN(now),
-                                              dealtPct: globalThis.gaCa(now) + pctOf(now, "damage_dealt") + (skill.type === "ultimate" || (skill.metadata && skill.metadata.asUlt) ? metaSum(now, "ultDealtPct") : 0) + (skill.id === "xilonen.basic" && now.metadata.xlB && !now.metadata.xlSup ? 30 : 0) + (now.metadata.mvB || 0) + clResonance(now) + (skill.type === "skill" ? metaSum(now, "skillDealtPct") : 0), receivedPct: pctOf(t, "damage_received") + (skill.type === "ultimate" || (skill.metadata && skill.metadata.asUlt) ? metaSum(t, "ultTakenPct") : 0) });
+                                              dealtPct: globalThis.gaCa(now) + pctOf(now, "damage_dealt") + (skill.type === "ultimate" || (skill.metadata && skill.metadata.asUlt) ? metaSum(now, "ultDealtPct") : 0) + (skill.id === "xilonen.basic" && now.metadata.xlB && !now.metadata.xlSup ? 30 : 0) + (now.metadata.mvB || 0) + (skill.id === "loico.ult" ? 8 * (now.metadata.lcN || 0) : 0) + clResonance(now) + (skill.type === "skill" ? metaSum(now, "skillDealtPct") : 0), receivedPct: pctOf(t, "damage_received") + (skill.type === "ultimate" || (skill.metadata && skill.metadata.asUlt) ? metaSum(t, "ultTakenPct") : 0) });
 if (skill.id === "hiyuki.liberation") calc = Object.assign({}, calc, { damage: calc.damage + Math.round(now.currentStats.atk * 1.0 * hyS) }); /* True DMG: no DEF, no crit */
                 if (!calc.ok) bail(calc);
                 luHit(now, skill.type === "ultimate" || !!(skill.metadata && skill.metadata.asUlt), roll.isCrit, ctx);
@@ -15055,7 +15205,7 @@ if (skill.id === "hiyuki.liberation") calc = Object.assign({}, calc, { damage: c
             flush();
           }
           win.superBreak = null;
-          if (skill.id !== "megumi.mahoraga" && skill.id !== "evernight.ult" && !/^hyacine\./.test(skill.id)) {
+          if (skill.id !== "megumi.mahoraga" && skill.id !== "evernight.ult" && !/^(hyacine|loico)\./.test(skill.id)) {
             gains = gains.concat(reward("onAction", actorId, "action", skill.id === "megumi.skill" && rules.onAction.skill ? Object.assign({}, rules.onAction.skill, { energy: 40 }) : skill.id === "castorice.skill_enhanced" ? Object.assign({}, rules.onAction.skill, { energy: 25 }) : rules.onAction[action.type], ctx));
             var self = getC(actorId);
             if (self.characterId === "jjk.mahoraga" && alive(self)) {
@@ -15069,11 +15219,14 @@ if (skill.id === "hiyuki.liberation") calc = Object.assign({}, calc, { damage: c
           xilonen(actorId, skill, ctx);
         if (healedAny && !(skill.metadata && skill.metadata.noHealEnergy)) gains = gains.concat(reward("onHeal", actorId, "heal", rules.onHeal, ctx));
 
+          lcAfter(actorId, skill, tids, extraTurn, !!dmgPlan, ctx); flush();
           skAct(actorId, skill, ctx); flush();
     iuAct(actorId, skill, tids, ctx); flush();
 hyAfter(actorId, skill, tids, extraTurn, ctx); flush();
 suAfter(actorId, skill, tids, ctx); flush();
 luAfter(actorId, skill, tids, ctx); flush();
+saraAfter(actorId, skill, tids, ctx); flush();
+yaeAfter(actorId, skill, ctx); flush();
           /* --- end of the actor's turn --- */
           if (!md.keepsTurn) finishTurn(actorId, { cdKey: cdKey, extra: extraTurn }, ctx);
            /* Ability data flag extraAction: one extra action, queued after this turn has closed. It cannot use an Ultimate, so it never chains. */
@@ -21497,8 +21650,8 @@ var fin = settle(), now2 = battle.getInfo();
       for (i = 0; i < 3; i++) C.ring(W / 2, H * 0.62, W * (0.22 + i * 0.14), H * (0.06 + i * 0.04), i % 2 ? "#8a4dff" : "#ffd34d", 4, 250 + i * 250, 750);
     } else if (C.rich && document.body.animate) {
       var d = document.createElement("div"); d.setAttribute("aria-hidden", "true");
-      d.style.cssText = "position:fixed;inset:0;z-index:40;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 50% 35%,#ffd34d99,#6b2fd088 40%,#0878c066 70%,#08001a66)";
-      document.body.appendChild(d);
+      d.style.cssText = "position:fixed;inset:0;z-index:29;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 50% 35%,#ffd34d99,#6b2fd088 40%,#0878c066 70%,#08001a66)";
+      (document.getElementById("gaBattle") || document.body).appendChild(d);
       d.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.2 }, { opacity: 0.55, offset: 0.75 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: E.d(3200) }).onfinish = function () { d.remove(); };
     }
     C.spawn();
@@ -21615,8 +21768,8 @@ var fin = settle(), now2 = battle.getInfo();
   Fx.ult.kafka = function (E, P, a, ts) {
     var c = P.colors, d = root.document;
     if (E.L.overlays && d && d.body.animate) {
-      var v = d.createElement("div"); v.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(circle,#3b0a5a55,#0d0220dd)";
-      d.body.appendChild(v); v.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], 1300).onfinish = function () { v.remove(); };
+      var v = d.createElement("div"); v.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:29;background:radial-gradient(circle,#3b0a5a55,#0d0220dd)";
+      (d.getElementById("gaBattle") || d.body).appendChild(v); v.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], 1300).onfinish = function () { v.remove(); };
     }
     ts.forEach(function (t) { flow(E, a, t, c.main, c.sub, 2, 700, 0.3); flow(E, a, t, KBLUE, c.sub, 2, 700, -0.3); });
     E.later(E.d(450), function () { ts.forEach(function (t) { bolt(E, t.cx + 20, 0, t.cx, t.cy, c.core, c.sub, 5, 420, 24); ring(E, t.cx, t.cy, c.main, 140, 500); flash(E, t.cx, t.cy, c.main, 120, 300); }); });
@@ -21628,8 +21781,8 @@ var fin = settle(), now2 = battle.getInfo();
   Fx.impact.aventurine = function (E, P, t) { flash(E, t.cx, t.cy, P.colors.main, 90, 260); ring(E, t.cx, t.cy, P.colors.sub, 80, 360); burst(E, t.cx, t.cy, 8, { colors: [P.colors.main, P.colors.core], shape: "dia", size: 6, dist: 46 }); };
   Fx.ult.aventurine = function (E, P, a, ts) {
     var d = root.document; if (E.L.overlays && d && d.body.animate) { var w = d.createElement("div");
-      w.style.cssText = "position:fixed;left:50%;top:42%;width:190px;height:190px;margin:-95px;border-radius:50%;pointer-events:none;z-index:40;border:6px solid #f0c24b;background:repeating-conic-gradient(#f0c24bcc 0 22.5deg,#0e5a4ecc 0 45deg);box-shadow:0 0 0 100vmax #1d160099";
-      d.body.appendChild(w); w.animate([{ opacity: 0, transform: "rotate(0deg) scale(.5)" }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "rotate(900deg) scale(1.15)" }], { duration: 1100, easing: "ease-out" }).onfinish = function () { w.remove(); }; }
+      w.style.cssText = "position:fixed;left:50%;top:42%;width:190px;height:190px;margin:-95px;border-radius:50%;pointer-events:none;z-index:29;border:6px solid #f0c24b;background:repeating-conic-gradient(#f0c24bcc 0 22.5deg,#0e5a4ecc 0 45deg);box-shadow:0 0 0 100vmax #1d160099";
+      (d.getElementById("gaBattle") || d.body).appendChild(w); w.animate([{ opacity: 0, transform: "rotate(0deg) scale(.5)" }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "rotate(900deg) scale(1.15)" }], { duration: 1100, easing: "ease-out" }).onfinish = function () { w.remove(); }; }
     E.later(E.d(650), function () { ts.forEach(function (t) { flash(E, t.cx, t.cy, P.colors.core, 160, 320); ring(E, t.cx, t.cy, P.colors.main, 150, 500); }); });
   };
 
@@ -22165,6 +22318,8 @@ var fin = settle(), now2 = battle.getInfo();
   Profiles.register("hsr.castorice", { label: "Castorice", colors: { main: "#9b5cff", sub: "#e3b8ff", core: "#ffffff", dark: "#12001f" }, cast: "castorice", trail: "castorice", impact: "castorice", ult: { bg: "generic", release: "castorice" }, particle: ["dia", "shard"] });
   Profiles.register("hsr.silverwolf", { label: "Silver Wolf", colors: { main: "#b58cff", sub: "#4ff3ff", core: "#f3ecff", dark: "#0d0522" }, impact: "silverwolf" });
   Profiles.register("wuwa.verina", { label: "Verina", colors: { main: "#d9ef6b", sub: "#3f9b73", core: "#fffbe0", dark: "#0c2118" } });
+  Profiles.register("genshin.sara", { label: "Kujou Sara", colors: { main: "#a855f7", sub: "#ffd66b", core: "#ffffff", dark: "#12062a" } });
+  Profiles.register("genshin.yae", { label: "Yae Miko", colors: { main: "#ff8fd0", sub: "#8b4fd6", core: "#fff0fb", dark: "#1a0826" } });
   Profiles.register("wuwa.zhezhi", { label: "Zhezhi", colors: { main: "#6fb8e8", sub: "#2f6f9f", core: "#eef8ff", dark: "#061725" } });
   /* ===== Hysilens VFX: sea, strings and stage. Every node is owned by the FX stage, so skip / cancel removes it. ===== */
   var HYV = (function () {
@@ -23852,6 +24007,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (fx("lupa_hunt")) out.push("🔥 Hunt DMG +15%");
       if (me.characterId === "wuwa.changli") { if (c.changli(id) >= root.GA_CL_CFG.max) out.push("🔥 Enhanced READY"); var cl = me.cooldowns["changli.skill"] || 0; out.push(cl > 0 ? "Skill CD " + cl : "Skill ready"); }
       if (fx("jq_roast")) out.push("🔥 Ashen Roast " + fx("jq_roast").stackCount + "/" + root.GA_JQ_CFG.max);
+      if (me.characterId === "genshin.yae") out.push("🌸 Sakura " + (fx("yae_sk") ? fx("yae_sk").metadata.t.length + "/3 (" + fx("yae_sk").metadata.t.join(",") + " lượt)" : "0/3"));
       if (me.characterId === "wuwa.zhezhi") out.push("🐦 Ink Spirits " + (fx("zz_ink") ? fx("zz_ink").stackCount : 0) + "/" + root.GA_ZZ_CFG.max);
       if (fx("sk_cr")) { var skk = c.battle.getCharacter(fx("sk_cr").sourceInstanceId), skl = (skk && skk.metadata.skLeft) || 0; out.push("🦋 CRIT +12.5%" + (fx("sk_cd") ? " · CRIT DMG +25%" : "") + " (" + skl + "t)"); }
       if (me.characterId === "wuwa.shorekeeper") out.push("✦ Stellarealm " + (me.metadata.skLeft ? me.metadata.skLeft + "t" + (me.metadata.skEvo ? " ★" : " " + (me.metadata.skCasts || 0) + "/2") : "—"));
@@ -24234,6 +24390,96 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (down && (m.caNB || m.caNW || m.caDE)) a.textContent = "🐉 Defeated";
       
     }
+    /* Lôi Cổ VFX: một canvas, không chặn input, tự xoá khi xong. */
+    function lcCast(evs) {
+      evs.forEach(function (ev) {
+        if (!cards[ev.actorId]) return;
+        function mid(id) { var r = cards[id].card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+        var k = { LC_DRUM: "drum", LC_FEED: "feed", LC_GAIN: "gain", LC_MAX: "max" }[ev.type] || String(ev.skillId || "").split(".")[1];
+        if (k) lcDraw(k, mid(ev.actorId), (ev.targetIds || []).filter(function (i) { return cards[i]; }).map(mid));
+      });
+    }
+    function lcDraw(k, a, ts) {
+      var W = window.innerWidth, H = window.innerHeight, T = 6.2832, low = W < 700, calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var cv = document.createElement("canvas"), g = cv.getContext("2d"), t0 = null;
+      var dur = calm ? 700 : ({ basic: 900, drum: 1000, skill: 2200, ult: 5600, feed: 1100, gain: 900, max: 1500 }[k] || 900);
+      cv.width = W; cv.height = H; cv.style.cssText = "position:fixed;inset:0;z-index:2147483300;pointer-events:none"; document.body.appendChild(cv);
+      var kill = setTimeout(function () { cv.remove(); }, dur + 500);
+      function cl(v) { return Math.max(0, Math.min(1, v)); }
+      function rnd(n) { var v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); }
+      function line(pts, col, w) { g.beginPath(); pts.forEach(function (q, i) { g[i ? "lineTo" : "moveTo"](q[0], q[1]); }); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+      function path(x1, y1, x2, y2, jit, seed) { var n = low ? 7 : 11, out = [[x1, y1]], i; for (i = 1; i < n; i++) out.push([x1 + (x2 - x1) * i / n + (rnd(seed + i) - .5) * jit, y1 + (y2 - y1) * i / n + (rnd(seed - i) - .5) * jit]); out.push([x2, y2]); return out; }
+      function bolt(x1, y1, x2, y2, w, seed) {
+        var m = path(x1, y1, x2, y2, 46, seed), i;
+        line(m, "rgba(107,33,201,.35)", w * 5); line(m, "#a855f7", w * 2); line(m, "#f5efff", w * .7);
+        for (i = 2; i < m.length - 1; i += 3) line(path(m[i][0], m[i][1], m[i][0] + (rnd(seed + i * 9) - .5) * 150, m[i][1] + rnd(seed + i * 5) * 100, 26, seed + i), "#c084fc", w * .5);
+      }
+      function ring(x, y, r, col, w, flat) { g.beginPath(); g.ellipse(x, y, Math.max(1, r), Math.max(1, r * (flat || 1)), 0, 0, T); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+      function glow(x, y, r, col) { if (r < 1) return; var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, "rgba(48,16,82,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      function drum(x, y, r, spin) {
+        if (r < 2) return; var i, an;
+        glow(x, y, r * 2, "rgba(168,85,247,.55)");
+        g.beginPath(); g.arc(x, y, r, 0, T); g.fillStyle = "#18072e"; g.fill();
+        ring(x, y, r, "#6b21c9", r * .18); ring(x, y, r * .84, "#e9d5ff", 2); ring(x, y, r * .5, "#c084fc", 2);
+        for (i = 0; i < 12; i++) { an = spin + i * T / 12; g.beginPath(); g.arc(x + Math.cos(an) * r, y + Math.sin(an) * r, r * .055, 0, T); g.fillStyle = "#ffd76a"; g.fill(); }
+        for (i = 0; i < 3; i++) { an = -spin + i * T / 3; g.beginPath(); g.arc(x + Math.cos(an) * r * .2, y + Math.sin(an) * r * .2, r * .2, an, an + 3.6); g.strokeStyle = "#e9d5ff"; g.lineWidth = r * .07; g.stroke(); }
+      }
+      function crack(x, y, r, seed) { for (var i = 0; i < 7; i++) { var an = i * T / 7 + rnd(seed + i); line(path(x, y, x + Math.cos(an) * r, y + Math.sin(an) * r * .4, 18, seed + i), "#a855f7", 3); } }
+      function boom(x, y, q, seed) { if (q <= 0 || q >= 1) return; var f = g.globalAlpha; g.globalAlpha = f * (1 - q); glow(x, y, 120, "rgba(245,239,255,.9)"); ring(x, y, q * 90, "#f5efff", 4); ring(x, y, q * 130, "#a855f7", 7); ring(x, y + 25, q * 170, "#301052", 10, .35); crack(x, y + 25, 40 + q * 80, seed); g.globalAlpha = f; }
+      function clouds(y, al, spin) { for (var i = 0; i < (low ? 10 : 18); i++) glow(W / 2 + Math.cos(i * 1.7 + spin) * W * (.1 + rnd(i) * .5), y + Math.sin(i * 2.3 + spin) * 50, 70 + rnd(i + 3) * 90, "rgba(48,16,82," + al + ")"); }
+      function frame(t) {
+        if (t0 === null) t0 = t;
+        var p = cl((t - t0) / dur), sd = Math.floor((t - t0) / 90) + 3, i, q;
+        g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.globalAlpha = cl((1 - p) * 5);
+        if (calm) { ts.concat([a]).forEach(function (b) { ring(b.x, b.y, 45, "#a855f7", 5); }); }
+        else if (k === "basic") {
+          ring(a.x, a.y + 40, 55, "#a855f7", 3, .3);
+          ts.forEach(function (b) {
+            for (i = 0; i < 3; i++) { q = cl((p - i * .18) * 4); if (q > 0 && q < 1) { var x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q + (i - 1) * 26; bolt(a.x, a.y, x, y, 3, sd + i * 40); drum(x, y, 14, p * 20); } }
+            boom(b.x, b.y, (p - .55) / .45, 7);
+          });
+        } else if (k === "drum") {
+          var sy = H * .14; clouds(sy, .5 * cl(p * 4), p); drum(W / 2, sy, 34 + 10 * cl(1 - Math.abs(p - .4) * 8), p * 6);
+          ts.forEach(function (b) { ring(b.x, b.y + 30, 70 - 30 * cl(p * 2), "#c084fc", 3, .35); if (p > .4 && p < .75) bolt(W / 2, sy, b.x, b.y, 5, sd); boom(b.x, b.y, (p - .42) / .55, 11); });
+        } else if (k === "skill") {
+          g.fillStyle = "rgba(24,7,46," + .7 * cl(p * 5) + ")"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
+          var dy = H * .24; clouds(H * .08, .55, p * 2);
+          for (i = 0; i < 3; i++) ring(a.x, a.y + 40, (40 + i * 24) * cl(p * 3), ["#e9d5ff", "#a855f7", "#6b21c9"][i], 3, .32);
+          for (i = 0; i < (low ? 14 : 30); i++) { g.fillStyle = "#c084fc"; g.fillRect(rnd(i) * W, H - ((rnd(i + 9) + p * 1.4) % 1) * H, 2, 10); }
+          drum(W / 2, dy, Math.min(W, H) * .15 * cl((p - .1) * 3), p * 5);
+          if (p > .45) { for (i = 0; i < 3; i++) ring(W / 2, dy, (p - .45 - i * .07) * W, "#a855f7", 4); ts.forEach(function (b, n) { q = (p - .5 - n * .05) / .35; if (q > 0 && q < .45) bolt(W / 2, dy, b.x, b.y, 6, sd + n * 30); boom(b.x, b.y, q, n * 13); }); }
+        } else if (k === "feed") {
+          ring(a.x, a.y, p * 90, "#c084fc", 4);
+          ts.forEach(function (b, n) { q = cl(p * 1.6 - n * .08); var x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q - Math.sin(q * 3.1416) * 90; bolt(a.x, a.y, x, y, 2.5, sd + n * 20); glow(x, y, 30, "#e9d5ff"); if (q === 1) ring(b.x, b.y, 30 + 30 * p, "#a855f7", 3); });
+        } else if (k === "gain") {
+          ts.forEach(function (b) { for (i = 0; i < 2; i++) { q = cl(p * 1.3 - i * .2); var x = b.x + (a.x - b.x) * q, y = b.y + (a.y - b.y) * q - Math.sin(q * 3.1416) * (60 + i * 60); glow(x, y, 34, "#e9d5ff"); drum(x, y, 10, p * 15); } });
+          ring(a.x, a.y, 90 * (1 - p) + 30, "#a855f7", 4);
+        } else if (k === "max") {
+          var pts = []; for (i = 0; i < 6; i++) pts.push([a.x + Math.cos(i * T / 6 + p * 2) * 85 * cl(p * 3), a.y + Math.sin(i * T / 6 + p * 2) * 85 * cl(p * 3)]);
+          pts.forEach(function (c, n) { var d = pts[(n + 1) % 6]; bolt(c[0], c[1], d[0], d[1], 1.5, sd + n); drum(c[0], c[1], 13, p * 8); });
+          ring(a.x, a.y, p * 200, "#c084fc", 4); g.fillStyle = "#f5efff"; g.font = "700 18px sans-serif"; g.textAlign = "center"; g.fillText("NHỊP SẤM TỐI ĐA", a.x, a.y - 110);
+        } else {
+          var cx = W / 2, cy = H * .36, R = Math.min(W, H) * .2;
+          g.fillStyle = "rgba(24,7,46," + .93 * cl(p * 8) * cl((1 - p) * 6) + ")"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
+          clouds(cy - R, .5, p * 4); clouds(H * .9, .35, -p * 2);
+          for (i = 0; i < (low ? 24 : 55); i++) { g.fillStyle = i % 9 ? "#a855f7" : "#ffd76a"; g.fillRect(rnd(i) * W, H - ((rnd(i + 50) + p * 2) % 1) * H, 2, 6 + rnd(i) * 12); }
+          drum(cx, cy, R * cl(p * 5) * (1 + .12 * cl(1 - Math.abs(p - .56) * 25)), p * 9);
+          if (p > .12 && p < .55) for (i = 0; i < 6; i++) { q = cl((p - .12 - i * .045) * 9); var an = i * T / 6 + p * 2.5, x = cx + Math.cos(an) * R * 2, y = cy + Math.sin(an) * R * 1.6; drum(x, y, R * .25 * q, -p * 12); if (q === 1) bolt(x, y, cx, cy, 2.5, sd + i * 17); }
+          if (p > .42) { var s2 = cl((p - .5) / .06), ang = 1.25 - s2 * 1.05; [-1, 1].forEach(function (d) { var hx = cx + d * R * (.35 + Math.sin(ang) * 1.5), hy = cy - Math.cos(ang) * R * 1.3; if (p < .66) { line([[hx + d * R * .9, hy - R * .5], [hx, hy]], "#6b21c9", 16); line([[hx + d * R * .9, hy - R * .5], [hx, hy]], "#e9d5ff", 5); glow(hx, hy, 40, "#f5efff"); } }); }
+          if (p > .56) {
+            q = (p - .56) / .44;
+            for (i = 0; i < 4; i++) ring(cx, cy, (q - i * .09) * Math.max(W, H) * 1.3, ["#f5efff", "#c084fc", "#a855f7", "#6b21c9"][i], 10 * (1 - q) + 2);
+            if (q < .3) glow(cx, cy, R * 3, "rgba(245,239,255,.8)");
+            ts.forEach(function (b, n) { var h = (q - .12 - n * .04) / .5; if (h > 0 && h < .4) { bolt(b.x + 70, 0, b.x, b.y, 9, sd + n * 41); bolt(cx, cy, b.x, b.y, 4, sd + n * 23); } boom(b.x, b.y, h, n * 19); });
+            if (q > .35) for (i = 0; i < 6; i++) bolt(rnd(i + sd) * W, H * .82, rnd(i + sd + 4) * W, H * .9, 1.2, sd + i);
+          }
+          g.globalAlpha = cl((p - .02) * 8) * cl((1 - p) * 6); g.fillStyle = "#e9d5ff"; g.textAlign = "center"; g.font = "800 " + (low ? 22 : 34) + "px sans-serif";
+          g.fillText(p < .82 ? "THIÊN CỔ LÔI ĐÌNH" : "LÔI VŨ", cx, H * .76);
+        }
+        if (p < 1) requestAnimationFrame(frame); else { clearTimeout(kill); cv.remove(); }
+      }
+      requestAnimationFrame(frame);
+    }
     function gaKitCast(evs) {
       evs.forEach(function (ev) {
         var me = c.battle.getCharacter(ev.actorId); if (!me || !cards[ev.actorId]) return;
@@ -24415,6 +24661,13 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       if (fr && !card.frzT) card.frzT = el("b", "ph-frz", card);
       if (card.frzT) { card.frzT.hidden = !fr; card.frzT.textContent = "✦ Frazzle " + fr + "/5"; }
       if (ch.characterId === "wuwa.phoebe") { var ab = ch.uniqueState.state.values.state === "absolution"; card.classList.toggle("ph-c", !ch.defeated && !ab); card.classList.toggle("ph-a", !ch.defeated && ab); if (!card.phT) card.phT = el("b", "ph-tag", card); card.phT.textContent = ab ? "✠ Absolution" : "❂ Confession"; }
+      if (ch.characterId === "original.loico") {
+        var lm = ch.metadata || {}, b = card.querySelector(".lc-badge");
+        if (!b) { b = document.createElement("div"); b.className = "lc-badge"; b.style.cssText = "font:700 11px sans-serif;color:#e9d5ff;background:#18072ecc;border-radius:6px;padding:2px 4px;text-align:center"; card.appendChild(b); }
+        var n = lm.lcN || 0;
+        b.textContent = "Nhịp " + "◆".repeat(n) + "◇".repeat(6 - n) + (n >= 6 ? " MAX" : "") + (lm.lcD ? " · Trống " + lm.lcD : "") + (lm.lcLv ? " · Lôi Vũ " + lm.lcLv : "");
+        card.style.boxShadow = ch.defeated ? "" : lm.lcLv ? "0 0 0 3px #f5efff, 0 0 22px 8px #a855f7, inset 0 0 24px #6b21c9" : n ? "0 0 " + (4 + n * 3) + "px " + (n >= 6 ? "3px #c084fc" : "#a855f7") : "";
+      }
       if (ch.characterId === "wuwa.zani") { var on = !ch.defeated && ch.uniqueState.state.values.state === "inferno"; card.classList.toggle("zn-inf", on); card.classList.toggle("zn-guard", !ch.defeated && !!ch.metadata.zGuard); if (!card.znA) { card.znA = el("i", "zn-aura", card); card.znA.innerHTML = "<b></b><b></b><s></s><s></s><s></s><u></u><u></u><u></u><u></u><u></u><i></i><i></i><i></i><i></i><em></em>"; } if (!card.znT) card.znT = el("b", "zn-tag", card); card.znT.textContent = "☀ Blaze " + (ch.metadata.zBlaze || 0); }
       var zg = ch.defeated ? 0 : ch.metadata.zGuard || 0, sk = !ch.defeated && ch.characterId === "wuwa.shorekeeper";
       if ((zg || sk) && !card.gaTag) { card.gaTag = el("b", "", card); card.gaTag.style.cssText = "position:absolute;right:2px;top:38%;z-index:6;padding:1px 5px;border-radius:8px;background:#000c;color:#ffe58a;font:700 10px sans-serif;pointer-events:none"; }
@@ -24490,7 +24743,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     }
     function fxNode(host, css, frames, ms, delay, text) {
       var n = document.createElement("div"); n.textContent = text || "";
-      n.style.cssText = "position:fixed;pointer-events:none;z-index:2147483000;" + css;
+      n.style.cssText = "position:fixed;pointer-events:none;z-index:31;" + css;
       host.appendChild(n);
       var an = n.animate(frames, { duration: ms, delay: delay || 0, fill: "both", easing: "ease-out" });
       an.onfinish = an.oncancel = function () { n.remove(); };
@@ -24502,7 +24755,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       list.forEach(function (l) {
         if (l.sequenceNumber <= seen || l.targetInstanceIds[0] !== ch.instanceId) return;
         var to = cardMid(ch.instanceId), from = cardMid(l.sourceInstanceId); if (!to || !from) return;
-        var host = card.closest("dialog") || document.body, d = l.data, calm = vfxLevel() === "off" || vfxReducedMotion();
+        var host = card.closest("dialog, #gaBattle") || document.body, d = l.data, calm = vfxLevel() === "off" || vfxReducedMotion();
         var at = function (p, s) { return "translate(" + p.x + "px," + p.y + "px) translate(-50%,-50%) scale(" + s + ")"; };
         if (!calm) {
           fxNode(host, "left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 14px 7px #ff4d6d", [{ transform: at(from, .6) }, { transform: at(to, 1.4) }], 420);
@@ -25090,6 +25343,7 @@ function xlFx(evs) {
     }
     var VFX_ROUTES = {
       "hsr.evernight": { calm: true, name: "gaKitCast", ownUlt: true, types: ["ACTION_USED"], run: gaKitCast },
+      "original.loico": { calm: true, name: "lcCast", ownUlt: true, types: ["ACTION_USED", "LC_DRUM", "LC_FEED", "LC_GAIN", "LC_MAX"], run: lcCast },
       "hsr.hyacine": { calm: true, name: "gaKitCast", ownUlt: true, types: ["ACTION_USED"], run: gaKitCast },
       "hsr.castorice": { calm: true, name: "castoCast", ownUlt: true, types: ["ACTION_USED"], run: castoCast },
       "hsr.lucilla": { calm: true, name: "lucillaFx", ownUlt: true, types: ["LU_CAST"], run: lucillaFx },
@@ -25105,6 +25359,8 @@ function xlFx(evs) {
       "wuwa.changli": { calm: true, name: "changliCast", ownUlt: true, types: ["ACTION_USED", "TEAM_FOLLOW_UP"], run: changliCast },
       "wuwa.shorekeeper": { name: "GA_ShoreFX", needs: "GA_ShoreFX", ownUlt: true, types: ["ACTION_USED", "SHORE_EVOLVE", "SHORE_SAVE", "SHORE_TIDE"], run: shoreCast },
       "wuwa.verina": { name: "verinaCast", ownUlt: true, types: ["ACTION_USED", "VERINA_SAVE", "VERINA_PHOTO"], run: verinaCast },
+      "genshin.sara": { name: "saraVfx", ownUlt: true, types: ["ACTION_USED", "SARA_SKILL", "SARA_ULT", "SARA_TRINITY", "SARA_STACK"], run: saraVfx },
+      "genshin.yae": { name: "yaeVfx", ownUlt: true, types: ["ACTION_USED", "YAE_SKILL", "YAE_SAKURA", "YAE_ULT"], run: yaeVfx },
       "wuwa.zhezhi": { name: "GA_BotanicInkVFX", needs: "GA_BotanicInkVFX", ownUlt: true, types: ["ACTION_USED", "ZHEZHI_ASSIST", "ZHEZHI_BLESS"], run: zhezhiCast },
       "hsr.sparkle": { name: "sparkleCast", needs: "gaSpk", ownUlt: true, types: ["ACTION_USED"], run: sparkleCast },
       "hsr.gallagher": { name: "GA_GallagherVFX", needs: "GA_GallagherVFX", ownUlt: true, types: ["ACTION_USED", "CHARACTER_HEALED"], run: gallagherCast }
@@ -25121,6 +25377,7 @@ function xlFx(evs) {
       var all = c.battle.getLog(), end = all.length ? all[all.length - 1].sequenceNumber : 0;
       if (end <= vfxSeen) return;
       var fresh = all.filter(function (e) { return e.sequenceNumber > vfxSeen; }); vfxSeen = end;
+      saraState(fresh);
       var lv = vfxLevel(), batches = {}, fusion = false;
       fresh.forEach(function (e) {
         var ev = vfxNormalize(e, c.battle), cast = e.eventType === "ACTION_USED", id = ev.characterId;
@@ -25145,7 +25402,158 @@ function xlFx(evs) {
       Object.keys(batches).forEach(function (id) { try { routeOf(id).run(batches[id], api); } catch (err) { vfxWarn("err:" + id, "Handler failed for " + id, err); } });
       if (fusion && lv !== "off" && !vfxReducedMotion()) { try { fusionVfx(); } catch (err) { vfxWarn("err:fusion", "Fusion VFX failed", err); } }
     }
+    function yaeAura(ch, card) {
+      if (ch.characterId !== "genshin.yae") return;
+      var m = !ch.defeated && ch.statusEffects.filter(function (e) { return e.effectId === "yae_sk"; })[0], t = m ? m.metadata.t : [], n = t.length, key = n + ":" + t.join();
+      var a = card.yaeS; if (!a || !a.isConnected) { a = card.yaeS = el("div", "yae-s", card); a.setAttribute("aria-hidden", "true"); a.dataset.k = ""; }
+      card.classList.toggle("yae-max", n === 3);
+      if (a.dataset.k === key) return; a.dataset.k = key; a.className = "yae-s n" + n;
+      var petals = "", i; for (i = 0; i < 5; i++) petals += '<path transform="rotate(' + i * 72 + ' 20 20)" d="M20 20C10 14 11 4 17 3L20 7 23 3C29 4 30 14 20 20Z"/>';
+      a.innerHTML = t.map(function (v) {
+        return '<b><svg viewBox="0 0 40 52"><ellipse cx="20" cy="46" rx="17" ry="4.5" fill="none" stroke="#C084FC"/>' + (n === 3 ? '<path d="M20 41L30 49H10Z" fill="none" stroke="#FFD68A"/>' : "") + '<path d="M18 46L19 26H21L22 46Z" fill="#9333EA"/><g class="p" fill="' + (n === 3 ? "#F9A8D4" : "#F472B6") + '">' + petals + '</g>' + (n > 1 ? '<circle class="r" cx="20" cy="20" r="18" fill="none" stroke="#E9D5FF" stroke-dasharray="3 5"/>' : "") + '<circle class="c" cx="20" cy="20" r="' + (3 + n) + '" fill="#FFF1FA"/></svg><small>' + v + "</small></b>";
+      }).join("") + (n ? '<em>Lv' + n + "</em>" : "");
+    }
+    function saraVfx(evs) {
+      evs.forEach(function(ev){var x=ev.raw,d=x.data||{},me=x.sourceInstanceId,t=x.targetInstanceIds||[];
+        if(x.eventType==="ACTION_USED"&&d.skillId==="sara.basic"&&t[0]) saraPlay("basic",me,t);
+        if(x.eventType==="SARA_SKILL") saraPlay("skill",me,t);
+        if(x.eventType==="SARA_ULT") saraPlay("ult",me,t,d.allies);
+        if(x.eventType==="SARA_STACK") saraPlay("stack",me,d.allies||[],null,d.n);
+        if(x.eventType==="SARA_TRINITY") saraPlay("tri",me,t);
+      });
+    }
+    var saraQ=[],saraCv=null,saraBroke={},saraBuffed={};
+    function saraState(fresh){
+      if(fresh.length>60) return;
+      setTimeout(function(){
+        var sara={},hit={};
+        c.battle.getCharacters().forEach(function(h){if(h.characterId==="genshin.sara")sara[h.instanceId]=1;});
+        if(!Object.keys(sara).length) return;
+        fresh.forEach(function(e){var t=(e.targetInstanceIds||[])[0],s=e.sourceInstanceId,d=e.data||{};
+          if(e.eventType==="DAMAGE_DEALT"){if(sara[t])saraPlay("hurt",t,[t]);if(sara[s])hit[t]=s;}
+          if(e.eventType==="CHARACTER_DEFEATED"&&sara[t])saraPlay("death",t,[t]);
+          if(e.eventType==="CHARACTER_REVIVED"&&sara[t])saraPlay("revive",t,[t]);
+          if(e.eventType==="ACTION_USED"&&/ult/.test(d.skillId||"")&&saraBuffed[s]&&/raiden|yae/.test(d.skillId))saraPlay("syn",s,[s],null,/yae/.test(d.skillId)?1:0);
+        });
+        c.battle.getCharacters().forEach(function(h){var i=h.instanceId,b=!!(cards[i]&&cards[i].card.classList.contains("broken")),f=h.statusEffects.some(function(e){return /^sara_(atk|cd|edmg)/.test(e.effectId);});
+          if(b&&!saraBroke[i]&&hit[i])saraPlay("brk",hit[i],[i]);
+          if(!f&&saraBuffed[i])saraPlay("fade",i,[i]);
+          saraBroke[i]=b;saraBuffed[i]=f;
+        });
+      },30);
+    }
+    function saraPlay(kind,src,ids,allies,n){
+      if(vfxLevel()==="off") return;
+      function at(i){var r=cards[i]&&cards[i].card.getBoundingClientRect();return r?{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}:{x:innerWidth/2,y:innerHeight/2,w:90,h:120};}
+      var calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+      saraQ.push({kind:kind,m:at(src),t:(ids||[]).map(at),a:(allies||[]).map(at),n:n||0,start:performance.now(),calm:calm,
+        dur:calm?700:({basic:1000,skill:2200,ult:5200,tri:1500,stack:1300,brk:900,syn:1400}[kind]||800)});
+      if(saraCv) return;
+      var cv=saraCv=document.createElement("canvas"),g=cv.getContext("2d");
+      cv.className="sara-vfx-layer";cv.setAttribute("aria-hidden","true");
+      cv.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483300";
+      document.body.appendChild(cv);
+      requestAnimationFrame(function frame(now){
+        var W=innerWidth,H=innerHeight,host=document.getElementById("gaBattle");
+        if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+        g.clearRect(0,0,W,H);
+        saraQ=saraQ.filter(function(s){return now-s.start<s.dur;});
+        if(!saraQ.length||!host||!host.getClientRects().length){saraQ=[];cv.remove();saraCv=null;return;}
+        saraQ.forEach(function(s){g.save();saraScene(g,s,Math.max(0,(now-s.start)/s.dur),W,H);g.restore();});
+        requestAnimationFrame(frame);
+      });
+    }
+    function saraScene(g,s,p,W,H){
+      var V="#a855f7",L="#d8b4fe",D="#3b0764",Y="#ffd66b",C="#fbf5ff",R="#7f1d3a",TAU=Math.PI*2,N=W<700?.5:1,m=s.m,t=s.t,T=t[0]||m,cx=W/2,sy=H*.24,i;
+      function q(a,b){return Math.max(0,Math.min(1,(p-a)/(b-a)));}
+      function rnd(k){var v=Math.sin(k*91.7)*43758.5;return v-Math.floor(v);}
+      function al(a){g.globalAlpha=Math.max(0,Math.min(1,a));}
+      function line(P,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();P.forEach(function(v,j){g[j?"lineTo":"moveTo"](v[0],v[1]);});g.stroke();}
+      function zap(x1,y1,x2,y2,w,br){var P=[[x1,y1]],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,j,o;for(j=1;j<10;j++){o=j<9?(Math.random()-.5)*len*.12:0;P.push([x1+dx*j/9-dy/len*o,y1+dy*j/9+dx/len*o]);}
+        line(P,"rgba(168,85,247,.35)",w*2.6);line(P,V,w);line(P,C,w*.3);if(br)[3,6].forEach(function(j){var v=P[j];zap(v[0],v[1],v[0]+(Math.random()-.5)*len*.35,v[1]+Math.random()*len*.2,w*.45);});}
+      function glow(x,y,r,col){if(r<=0)return;var G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,col);G.addColorStop(1,"rgba(59,7,100,0)");g.fillStyle=G;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+      function feather(x,y,a,l,col){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col||V;g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(-l*.2,-l*.42,l,0);g.quadraticCurveTo(-l*.2,l*.28,-l,0);g.fill();line([[-l*1.2,0],[l*.8,0]],L,Math.max(.6,l*.05));g.restore();}
+      function circle(x,y,r,sq,rot,col){if(r<=1)return;g.save();g.translate(x,y);g.scale(1,sq);
+        [1,.82,.55].forEach(function(k,j){g.save();g.rotate(rot*(j%2?-1:1));g.strokeStyle=j===1?Y:col||V;g.lineWidth=j?1.5:3;g.beginPath();g.arc(0,0,r*k,0,TAU);g.stroke();
+          var n=j?6:12,a,z;g.beginPath();for(a=0;a<=n;a++){z=a*TAU/n*(j===2?2:1);g[a?"lineTo":"moveTo"](Math.cos(z)*r*k,Math.sin(z)*r*k);}if(j)g.stroke();
+          if(!j)for(a=0;a<12;a++){z=a*TAU/12;line([[Math.cos(z)*r*.87,Math.sin(z)*r*.87],[Math.cos(z+.08)*r*.97,Math.sin(z+.08)*r*.97]],L,3);}g.restore();});g.restore();}
+      function wings(x,y,span,open,lit){[-1,1].forEach(function(d){for(var row=0;row<3;row++)for(var j=0;j<9;j++){var u=j/8,a=(-.95+u*.9)*open+(1-open)*1.2+row*.12,r=span*(.25+u*.75)*(1-row*.2),x0=x+d*Math.cos(a)*r*.72,y0=y+Math.sin(a)*r*.6+row*span*.07;
+          feather(x0,y0,d>0?a+.9-u*.4:Math.PI-a-.9+u*.4,span*(.09+u*.11)*(1-row*.18),lit*27>row*9+j?[L,V,"#6b21a8"][row]:D);}
+          line([[x,y],[x+d*span*.4*open,y-span*.38*open],[x+d*span*.75*open,y-span*.2*open]],L,3);});}
+      function bow(x,y,a,r,pull){g.save();g.translate(x,y);g.rotate(a);[[9,"rgba(168,85,247,.4)"],[4,V],[1.5,C]].forEach(function(k){g.strokeStyle=k[1];g.lineWidth=k[0];g.beginPath();g.moveTo(-r*.15,-r);g.quadraticCurveTo(r*.75,0,-r*.15,r);g.stroke();});
+          line([[-r*.15,-r],[-r*.15-r*.55*pull,0],[-r*.15,r]],Y,1.5);g.restore();}
+      function arrow(x,y,a,l,hot){g.save();g.translate(x,y);g.rotate(a);glow(0,0,l*.45,"rgba(192,132,252,.7)");line([[-l,0],[0,0]],V,7);line([[-l,0],[6,0]],hot?C:L,2.5);g.fillStyle=C;g.beginPath();g.moveTo(16,0);g.lineTo(-6,-8);g.lineTo(-1,0);g.lineTo(-6,8);g.fill();
+          for(var j=1;j<4;j++){g.strokeStyle=L;g.lineWidth=1.2;g.beginPath();g.ellipse(-l*j/4,0,3,9+j,0,0,TAU);g.stroke();}feather(-l,-5,.3,12);feather(-l,5,-.3,12);
+          zap(-l,-6,0,5,1.5);g.restore();}
+      function burst(x,y,u,r){if(u<=0||u>=1)return;al(1-u);glow(x,y,r*(.4+u),"rgba(233,213,255,.9)");for(var j=0;j<3;j++){g.strokeStyle=[C,V,Y][j];g.lineWidth=(3-j)*2*(1-u)+1;g.beginPath();g.arc(x,y,r*(u*1.4-j*.15>0?u*1.4-j*.15:0),0,TAU);g.stroke();}
+          for(j=0;j<8*N+3;j++){var a=j*2.4,d=r*(.3+u*1.5);zap(x,y,x+Math.cos(a)*r*(.5+u),y+Math.sin(a)*r*(.5+u),1.6);feather(x+Math.cos(a)*d,y+Math.sin(a)*d+u*u*30,a+u*5,9);}al(1);}
+      function rise(x,y,r,u,n){for(var j=0;j<n*N;j++){var v=(u*1.6+rnd(j))%1;feather(x+(rnd(j+7)-.5)*r*2,y+r-v*r*2.2,-1.57+Math.sin(v*6+j),5+rnd(j+3)*6);}}
+      if(s.calm){al(1-p);circle(T.x,T.y,60,.4,0);return;}
+      if(s.kind==="basic"){var an=Math.atan2(T.y-m.y,T.x-m.x),ch=q(.15,.42),f=q(.45,.68);
+        if(p<.5){al(1-q(.45,.5));circle(m.x,m.y,48,.45,p*6);rise(m.x,m.y,45,p,10);bow(m.x,m.y,an,46,ch);glow(m.x,m.y,30+25*ch,"rgba(168,85,247,.6)");al(ch+.2);}
+        if(p>=.2&&p<.68){var x=m.x+(T.x-m.x)*f,y=m.y+(T.y-m.y)*f;al(1);if(f>0){line([[m.x,m.y],[x,y]],"rgba(168,85,247,.45)",9);zap(m.x,m.y,x,y,1.5,N>.7);for(i=1;i<8*N;i++)feather(x-Math.cos(an)*i*18,y-Math.sin(an)*i*18+Math.sin(i*3+p*30)*9,an,8-i*.6);}arrow(x,y,an,55,ch>.7);}
+        burst(T.x,T.y,q(.68,1),55);}
+      else if(s.kind==="skill"){var out=1-q(.88,1);al(out);
+        if(p<.62){circle(m.x,m.y+m.h*.35,90*q(0,.15),.38,p*7);wings(m.x,m.y-10,125,q(.04,.26),q(.2,.42));rise(m.x,m.y,70,p,16);var o=q(.2,.4);
+          for(i=0;i<6*N;i++)if(p<.42)zap(m.x+Math.cos(i*1.1)*260,m.y+Math.sin(i*1.1)*200,m.x,m.y,1.6);
+          glow(m.x,m.y-85,45*o,"rgba(233,213,255,.95)");circle(m.x,m.y-85,34*o,.4,-p*14);circle(m.x,m.y-85,28*o,1,p*11);}
+        var f2=q(.38,.6),kx=(m.x+T.x)/2,ky=Math.min(m.y,T.y)-150,bz=function(u){return[(1-u)*(1-u)*m.x+2*u*(1-u)*kx+u*u*T.x,(1-u)*(1-u)*m.y+2*u*(1-u)*ky+u*u*(T.y-40)];};
+        if(p>=.38&&p<.72){var P=[],j;for(j=0;j<=14;j++)P.push(bz(f2*j/14));line(P,"rgba(168,85,247,.4)",10);line(P,L,2);var h=bz(f2);feather(h[0],h[1],1.57+(1-f2)*6,28,L);glow(h[0],h[1],35+40*q(.6,.72),"rgba(216,180,254,.8)");zap(h[0],h[1],h[0],T.y+T.h*.4,1.4);if(p>.6)circle(T.x,T.y+T.h*.3,75,.38,p*20,R);}
+        var hitp=q(.7,.82);if(p>=.7&&p<.86){al(1-q(.76,.86));zap(T.x,0,T.x,T.y+20,11,true);}
+        burst(T.x,T.y,q(.71,.92),90);al(out);circle(T.x,T.y+T.h*.4,55*hitp,.35,p*5,Y);
+        if(p>.76){var d2=q(.76,.94);feather(T.x,T.y-90+90*d2,1.57,24*(1-d2*.6),Y);for(i=0;i<10*N;i++)feather(T.x+(rnd(i)-.5)*70,T.y-60+((d2+rnd(i+2))%1)*90,1.57,6);}}
+      else if(s.kind==="ult"){var out2=1-q(.9,1),dom=q(0,.08)*out2,drop=q(.49,.54);
+        al(dom*.74);g.fillStyle="#10031f";g.fillRect(0,0,W,H);al(dom);
+        for(i=0;i<14;i++)glow((rnd(i)*W*1.3+p*(i%2?90:-90)),rnd(i+4)*H*.16,W*.11+60,i%3?"rgba(76,29,149,.75)":"rgba(127,29,58,.55)");
+        if(Math.random()<.18)zap(Math.random()*W,0,Math.random()*W,H*.18,2,true);
+        for(i=0;i<34*N;i++)feather((rnd(i)*W+p*220)%W,(rnd(i+9)*H+p*H*.7)%H,p*4+i,6+rnd(i+1)*8,i%4?"#6b21a8":R);
+        if(p<.4){al(dom*(1-q(.34,.4)));circle(m.x,m.y,135*q(.03,.14),1,p*5);wings(m.x,m.y-15,165,q(.12,.26),q(.2,.35));circle(m.x,m.y-25,70*q(.14,.22),1,-p*9,Y);
+          for(i=0;i<5*N;i++)if(p>.18)zap(cx+(i-2)*W*.18,0,m.x+(i-2)*40,m.y-90,2,true);
+          for(i=0;i<26*N;i++){var a=i*.7+p*22,r=40+((i*13+p*300)%150);glow(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r*.45,6,"rgba(233,213,255,.9)");}
+          bow(m.x,m.y,-1.57,70,q(.22,.34));arrow(m.x,m.y-50*q(.3,.4),-1.57,70,true);}
+        var tg=q(.3,.46),span=Math.min(W*.44,H*.42);
+        if(p>=.3&&p<.9){al(q(.3,.36)*(1-q(.76,.9)));var by=sy+Math.sin(p*14)*6;glow(cx,by,span,"rgba(126,34,206,.55)");circle(cx,by,span*.55*tg,1,p*2);circle(cx,by,span*.8*tg,.3,-p*3,Y);
+          wings(cx,by,span,tg,q(.34,.48));
+          g.fillStyle="#1e0538";g.strokeStyle=L;g.lineWidth=2.5;g.beginPath();[[0,-.36],[.07,-.27],[.05,-.16],[.13,0],[.07,.2],[.14,.42],[0,.3],[-.14,.42],[-.07,.2],[-.13,0],[-.05,-.16],[-.07,-.27]].forEach(function(v,j){g[j?"lineTo":"moveTo"](cx+v[0]*span,by+v[1]*span);});g.closePath();g.fill();g.stroke();
+          g.fillStyle=R;g.beginPath();g.moveTo(cx-span*.04,by-span*.22);g.lineTo(cx,by-span*.12);g.lineTo(cx+span*.04,by-span*.22);g.fill();
+          [-1,1].forEach(function(d){glow(cx+d*span*.035,by-span*.26,7+16*q(.43,.47)*(1-q(.47,.53)),"#fff");zap(cx+d*span*.1,by,cx+d*span*.75,by-span*.2,1.8,true);});}
+        if(p>=.49&&p<.68){al(1-q(.6,.68));var w=26*drop*(1-q(.56,.68))+3;glow(T.x,T.y,200,"rgba(192,132,252,.7)");zap(T.x,sy,T.x,sy+(T.y-sy)*drop,w,true);zap(T.x-18,sy,T.x,T.y,w*.3,true);zap(T.x+18,sy,T.x,T.y,w*.3,true);}
+        if(p>=.53){var cr=q(.53,.6);al(out2*(1-q(.75,.9)));for(i=0;i<9;i++){var a3=i*.7;zap(T.x,T.y+T.h*.4,T.x+Math.cos(a3)*160*cr,T.y+T.h*.4+Math.sin(a3)*55*cr,2.5);}}
+        t.forEach(function(v){burst(v.x,v.y,q(.53,.68),95);});
+        for(var k=0;k<4&&t.length;k++){var st=.62+k*.04,u=q(st,st+.09);if(p>=st-.03&&p<st+.09){al(1);var pts=[];t.forEach(function(v){var x=v.x+(k-1.5)*24,y=v.y+(k%2?14:-8);pts.push([x,y]);circle(x,y+20,34,.4,p*25,k%2?Y:R);if(p>=st){al(1-u);zap(x,sy*.4,x,y,7,true);burst(x,y,u,38);al(1);}feather(x,y-55,1.57,11,Y);});if(pts.length>1)line(pts,L,1);}}
+        var sw=q(.74,.9);if(sw>0&&sw<1){al((1-sw)*out2);[[0,V,14],[22,C,4],[40,Y,3]].forEach(function(k){var r=Math.max(0,sw*Math.max(W,H)*.75-k[0]);g.strokeStyle=k[1];g.lineWidth=k[2];g.beginPath();g.ellipse(cx,H*.55,r,r*.6,0,0,TAU);g.stroke();});
+          for(i=0;i<22*N;i++){var a4=i*TAU/(22*N),r4=sw*Math.max(W,H)*.75;feather(cx+Math.cos(a4)*r4,H*.55+Math.sin(a4)*r4*.6,a4,12);if(i%3===0)zap(cx+Math.cos(a4)*r4,H*.55+Math.sin(a4)*r4*.6,cx+Math.cos(a4+.3)*r4,H*.55+Math.sin(a4+.3)*r4*.6,2);}}
+        if(p>.76){al(out2);var h2=q(.76,.94);s.a.forEach(function(v,j){for(var n=0;n<3;n++){var u=q(.76+n*.02,.88+n*.02);feather(cx+(v.x-cx)*u,sy+(v.y-sy)*u-Math.sin(u*3.14)*60,u*9+j,13,n===1?Y:V);}if(h2>.6)circle(v.x,v.y+v.h*.4,50,.35,p*6,Y);});
+          for(i=0;i<40*N;i++)glow(cx+(rnd(i)-.5)*span*1.8,sy+(rnd(i+5)-.5)*span*.7+h2*120,7,"rgba(192,132,252,.9)");}}
+      else if(s.kind==="stack"){al(1-q(.75,1));circle(m.x,m.y+m.h*.4,60*q(0,.2),.38,p*6,Y);for(i=0;i<s.n*5;i++){var a5=i*TAU/(s.n*5)+p*5;feather(m.x+Math.cos(a5)*55,m.y+Math.sin(a5)*22,a5+1.57,9);}
+        glow(m.x,m.y,30+22*s.n,"rgba(168,85,247,.55)");for(i=0;i<s.n;i++)feather(m.x+(i-(s.n-1)/2)*26,m.y-m.h*.6,-1.57,15,Y);
+        t.forEach(function(v){var u=q(.2,.6);zap(m.x,m.y,m.x+(v.x-m.x)*u,m.y+(v.y-m.y)*u,1.5);});
+        g.fillStyle=C;g.font="bold 13px sans-serif";g.textAlign="center";g.fillText("Tengu’s Blessing "+s.n+"/3",m.x,m.y-m.h*.6-22);}
+      else if(s.kind==="tri"){al(1-q(.75,1));var P2=t.map(function(v){return[v.x,v.y];});if(P2.length){P2.push(P2[0]);for(i=0;i<P2.length-1;i++)zap(P2[i][0],P2[i][1],P2[i+1][0],P2[i+1][1],4);}circle(cx,H*.5,120*q(0,.4),.45,p*5);g.fillStyle=C;g.font="bold 24px sans-serif";g.textAlign="center";g.fillText("ELECTRO TRINITY",cx,H*.18);}
+      else if(s.kind==="brk"){al(1);var f3=q(0,.35),a6=Math.atan2(T.y-m.y,T.x-m.x);if(p<.35)arrow(m.x+(T.x-m.x)*f3,m.y+(T.y-m.y)*f3,a6,120,true);burst(T.x,T.y,q(.33,.85),70);if(p>.33){al(1-q(.75,1));line([[T.x-45,T.y-8],[T.x-18,T.y+5],[T.x-4,T.y-10],[T.x+14,T.y+9],[T.x+45,T.y-5]],C,3);g.fillStyle=C;g.strokeStyle=D;g.lineWidth=5;g.font="900 26px sans-serif";g.textAlign="center";g.strokeText("BREAK",T.x,T.y-30);g.fillText("BREAK",T.x,T.y-30);}}
+      else if(s.kind==="hurt"){burst(m.x,m.y,p,34);}
+      else if(s.kind==="death"){al(1-p);wings(m.x,m.y,90*(1+p*.3),1-p*.5,1-p);for(i=0;i<22*N;i++)feather(m.x+(rnd(i)-.5)*180*p,m.y+p*p*90*rnd(i+1),p*5+i,8);zap(m.x-40,m.y+40,m.x+40,m.y+40,2*(1-p));}
+      else if(s.kind==="revive"){al(1-q(.7,1));circle(m.x,m.y+m.h*.4,70*q(0,.3),.38,p*6);zap(m.x,0,m.x,m.y,8*(1-p),true);for(i=0;i<18*N;i++){var a7=i*.9,r7=120*(1-q(0,.75));feather(m.x+Math.cos(a7)*r7,m.y+Math.sin(a7)*r7,a7+3.14,9);}}
+      else if(s.kind==="syn"){al(1-q(.7,1));circle(m.x,m.y,75*q(0,.3),1,p*5,s.n?"#f472b6":V);for(i=0;i<20*N;i++){var a8=i*.8+p*6,r8=40+50*p+rnd(i)*20,x8=m.x+Math.cos(a8)*r8,y8=m.y+Math.sin(a8)*r8*.6;feather(x8,y8,a8+1.57,i%2?10:6,s.n&&i%2?"#f9a8d4":i%3?V:Y);if(i%5===0)zap(m.x,m.y,x8,y8,1.2);}}
+      else if(s.kind==="fade"){al(1-p);for(i=0;i<14*N;i++)glow(m.x+(rnd(i)-.5)*m.w,m.y+m.h*.4-p*m.h*rnd(i+3)*1.2,6,"rgba(192,132,252,.95)");}
+    }
+    function yaeVfx(evs) {
+      var F = root.GA_YaeFX; if (!F || vfxLevel() === "off") return;
+      function at(i) { var r = cards[i] && cards[i].card.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 }; }
+      evs.forEach(function (ev) {
+        var x = ev.raw, me = at(x.sourceInstanceId), tg = x.targetInstanceIds || [], d = x.data || {};
+        if (x.eventType === "ACTION_USED" && d.skillId === "yae.basic") tg.forEach(function (i) { F.basic(me, at(i)); });
+        if (x.eventType === "YAE_SKILL") F.summon(me, d.n);
+        if (x.eventType === "YAE_SAKURA") tg.forEach(function (i) { F.strike(me, at(i), d.n); });
+        if (x.eventType === "YAE_ULT") F.ult(me, tg.map(at), Math.min(3, d.n || 0));
+      });
+    }
     function lupaAura(ch, card) {
+      yaeAura(ch, card);
+      var sb = card.saraS; if (!sb || !sb.isConnected) { sb = card.saraS = el("div", "sara-s", card); sb.setAttribute("aria-hidden", "true"); }
+      var sn = ch.characterId === "genshin.sara" && ch.metadata.sara ? ch.metadata.sara.n : 0;
+      sb.textContent = sn ? "🪶".repeat(sn) + " " + sn + "/3" + (sn === 3 ? " 🦅" : "") : "";
+      card.classList.toggle("sara-b", ch.statusEffects.some(function (e) { return /^sara_(atk|cd|edmg)/.test(e.effectId); }));
       var has = function (e) { return !ch.defeated && ch.statusEffects.some(function (s) { return s.effectId === e; }); };
       card.classList.toggle("lpx-buffed", has("lupa_hunt"));
       if (ch.characterId !== "wuwa.lupa") return;
@@ -27232,6 +27640,8 @@ Add this block inside "rules" in Firebase, beside "rooms":
     "hsr.blackswan":  { portrait: "", full: "", color: "#7b3fc4" },
     "hsr.jiaoqiu":    { portrait: "", full: "", color: "#d63d6b" },
     "hsr.silverwolf": { portrait: "", full: "", color: "#7a5cd6" },
+    "genshin.sara":   { portrait: "", full: "", color: "#7c3aed" },
+    "genshin.yae":    { portrait: "", full: "", color: "#b0529f" },
     "wuwa.zhezhi":    { portrait: "", full: "", color: "#2f6f9f" },
     "wuwa.shorekeeper": { portrait: "", full: "", color: "#5a78e8" },
     "wuwa.verina":    { portrait: "", full: "", color: "#6f9f2f" }
@@ -28533,6 +28943,16 @@ html[lang^=vi] #gaBattle .ga-team[data-t=A]::before{content:"ĐỘI TA"}html[lan
 @keyframes vrWave{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(14)}}
 @keyframes vrCine{0%,100%{opacity:0}15%,75%{opacity:1}}
 @keyframes vrGrow{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:translateY(-65vh) rotate(220deg) scale(1.3)}}
+</style>
+<style>.sara-s{font-size:10px;text-align:center;color:#ffd66b;text-shadow:0 0 6px #a855f7;pointer-events:none}.sara-s:empty{display:none}#gaBattle .ga-card.sara-b{box-shadow:0 0 0 1px #ffd66b,0 0 16px #a855f7;transition:box-shadow .6s}</style>
+<style id="yae-fx">
+#gaBattle .ga-card[data-c="genshin.yae"]{--ac:#ff8fd0}
+.yae-s{display:flex;gap:3px;justify-content:center;align-items:flex-end;pointer-events:none}
+.yae-s b{width:28px;text-align:center;font-size:9px;line-height:1;color:#E9D5FF;filter:drop-shadow(0 0 3px #9333EA)}.yae-s.n2 b{filter:drop-shadow(0 0 6px #C084FC)}.yae-s.n3 b{width:32px;filter:drop-shadow(0 0 8px #F472B6)}
+.yae-s svg{width:100%;display:block}.yae-s em{font-size:9px;color:#FFD68A}.yae-s .p,.yae-s .r{transform-origin:20px 20px;animation:yaeSpin 9s linear infinite}.yae-s .r{animation-direction:reverse}.yae-s .c{animation:yaeGlow 1.6s ease-in-out infinite alternate}
+#gaBattle .ga-card.yae-max{box-shadow:0 0 0 1px #C084FC,0 0 16px #F472B6}
+@keyframes yaeSpin{to{transform:rotate(360deg)}}@keyframes yaeGlow{from{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.yae-s *{animation:none!important}}
 </style>
 <style id="zhezhi-fx">
 #gaBattle .ga-card[data-c="wuwa.zhezhi"]{--ac:#6fb8e8}
@@ -31741,6 +32161,180 @@ function next(){if(live||!queue.length)return;var q=queue.shift();if(!document.g
 window.IunoVFX=IunoVFX;
 GA_VFX.register("wuwa.iuno",{name:"IunoVFX",ownUlt:true,calm:true,types:["IU_FX"],run:function(events,api){events.forEach(function(e){queue.push([e,api])});if(queue.length>6)queue=queue.slice(-6);next()}});
 })();
+</script>
+<script id="yae-fx-js">
+(function (root) {
+  "use strict";
+  var TAU = Math.PI * 2, PINK = "#F472B6", PALE = "#E9D5FF", VIO = "#9333EA", BRI = "#C084FC", WHITE = "#FFF1FA", GOLD = "#FFD68A";
+  var cv, g, W, H, raf = 0, list = [], low, calm;
+  function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function seg(t, a, b) { return cl((t - a) / (b - a)); }
+  function env(t, a, b, f) { f = f || 250; return Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b)); }
+  function ease(k) { return 1 - Math.pow(1 - k, 3); }
+  function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; list = []; if (cv) cv.remove(); cv = null; }
+  function ensure() {
+    low = innerWidth < 700; calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (cv) return;
+    cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:2147483300;pointer-events:none";
+    var d = Math.min(devicePixelRatio || 1, low ? 1.25 : 1.6); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d;
+    g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); document.body.appendChild(cv);
+  }
+  function tick(now) {
+    if (!g) return;
+    g.clearRect(0, 0, W, H);
+    list = list.filter(function (s) { var t = now - s.start; if (t >= s.dur) return false; if (t >= 0) { g.save(); try { s.draw(t); } catch (e) { g.restore(); console.warn("YaeFX", e); return false; } g.restore(); } return true; });
+    if (list.length && !document.hidden) raf = requestAnimationFrame(tick); else stop();
+  }
+  function add(dur, draw, delay) { ensure(); list.push({ start: performance.now() + (delay || 0), dur: dur, draw: draw }); if (!raf) raf = requestAnimationFrame(tick); }
+  function glow(x, y, r, col, a) { if (r <= 0 || a <= 0) return; var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, "transparent"); g.save(); g.globalAlpha *= cl(a); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+  function line(pts, col, w, a) { g.save(); g.globalAlpha *= cl(a); g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.beginPath(); pts.forEach(function (p, i) { i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); g.restore(); }
+  function jag(x1, y1, x2, y2, amp, seed) { var p = [[x1, y1]], n = 11, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1; for (var i = 1; i < n; i++) { var k = i / n, o = (rnd(seed + i) - .5) * amp * Math.sin(k * Math.PI) * 2; p.push([x1 + dx * k - dy / L * o, y1 + dy * k + dx / L * o]); } p.push([x2, y2]); return p; }
+  /* sét phân nhánh: glow hồng, viền tím, lõi trắng */
+  function bolt(x1, y1, x2, y2, w, a, seed, br, grow) {
+    var p = jag(x1, y1, x2, y2, Math.hypot(x2 - x1, y2 - y1) * .09, seed); p = p.slice(0, Math.max(2, Math.ceil(p.length * (grow == null ? 1 : grow))));
+    g.save(); g.globalCompositeOperation = "lighter";
+    line(p, PINK, w * 4, a * .22); line(p, VIO, w * 2, a * .75); line(p, WHITE, w * .6, a);
+    for (var i = 0; i < br; i++) { var s = p[1 + (i * 3) % (p.length - 1)]; if (!s) continue; var q = jag(s[0], s[1], s[0] + (rnd(seed + i * 7) - .5) * w * 30, s[1] + rnd(seed + i) * w * 16, w * 4, seed + i * 31); line(q, BRI, w, a * .7); line(q, WHITE, w * .25, a); }
+    g.restore();
+  }
+  function petal(x, y, s, rot, col, a) { g.save(); g.globalAlpha *= cl(a); g.translate(x, y); g.rotate(rot); g.scale(1, .55 + Math.abs(Math.sin(rot * 1.7)) * .45); g.fillStyle = col; g.beginPath(); g.moveTo(0, s); g.bezierCurveTo(-s, s * .2, -s * .7, -s, -s * .15, -s * .72); g.lineTo(0, -s * .48); g.lineTo(s * .15, -s * .72); g.bezierCurveTo(s * .7, -s, s, s * .2, 0, s); g.fill(); g.restore(); }
+  function burst(x, y, k, n, R, seed) { if (calm || k <= 0 || k >= 1) return; n = low ? n >> 1 : n; for (var i = 0; i < n; i++) { var an = rnd(seed + i) * TAU, r = R * ease(k) * (.3 + rnd(i + 9)); petal(x + Math.cos(an) * r + k * k * 40, y + Math.sin(an) * r * .7 + k * k * 70, 3 + rnd(i) * 6, an + k * 7, i % 3 ? PINK : PALE, 1 - k); } }
+  /* gió: 3 lớp xa, giữa, gần */
+  function wind(t, a) { if (calm) return; for (var i = 0, n = low ? 30 : 70; i < n; i++) { var z = i % 3, v = .04 + z * .04, x = (rnd(i) * W + t * v) % (W + 40) - 20, y = (rnd(i + 3) * H + t * v * .4 + Math.sin(t / 500 + i) * 18) % H; petal(x, y, 2.5 + z * 3, t / 400 + i, z === 2 ? PINK : "#F9A8D4", a * (.35 + z * .25)); } }
+  function ring(x, y, r, col, w, a, flat) { if (r <= 0 || a <= 0) return; g.save(); g.globalAlpha *= cl(a); g.globalCompositeOperation = "lighter"; g.strokeStyle = col; g.beginPath(); g.ellipse(x, y, r, r * (flat || 1), 0, 0, TAU); g.lineWidth = w * 3; g.globalAlpha *= .25; g.stroke(); g.globalAlpha *= 4; g.lineWidth = w; g.stroke(); g.restore(); }
+  /* pháp trận hoa anh đào + phù chú xoay ngược chiều */
+  function circle(x, y, r, t, a, flat) {
+    if (r <= 2 || a <= 0) return; g.save(); g.translate(x, y); g.scale(1, flat || 1);
+    ring(0, 0, r, BRI, 2, a); ring(0, 0, r * .78, PINK, 1, a); ring(0, 0, r * .42, GOLD, 1, a * .7);
+    g.globalAlpha *= cl(a); g.font = Math.max(8, r * .11) + "px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = PALE;
+    "狐雷桜神社鳴殺生".split("").concat("八重神子".split("")).forEach(function (c, i) { var an = i / 12 * TAU + t / 1400; g.fillText(c, Math.cos(an) * r * .89, Math.sin(an) * r * .89); });
+    for (var i = 0; i < 5; i++) { var an = i / 5 * TAU - t / 900; petal(Math.cos(an) * r * .28, Math.sin(an) * r * .28, r * .27, an + Math.PI / 2, PINK, .4); }
+    g.restore();
+  }
+  /* linh hồ vector: đuôi, thân, đầu, tai, mắt */
+  function fox(x, y, s, t, tails, a) {
+    if (a <= 0) return; g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha *= cl(a); g.globalCompositeOperation = "lighter";
+    glow(0, -20, 130, VIO, .5);
+    for (var i = 0; i < tails; i++) {
+      var u = tails > 1 ? i / (tails - 1) - .5 : .3, sway = Math.sin(t / 420 + i) * 18, ex = u * 310 + sway, ey = -125 + Math.abs(u) * 130;
+      var q = g.createLinearGradient(0, 40, ex, ey); q.addColorStop(0, VIO); q.addColorStop(.7, PINK); q.addColorStop(1, WHITE);
+      g.fillStyle = q; g.beginPath(); g.moveTo(0, 48); g.bezierCurveTo(u * 120 - 45, 45, ex - 48, ey + 75, ex, ey); g.bezierCurveTo(ex + 35, ey + 70, u * 100 + 35, 65, 0, 62); g.globalAlpha *= .55; g.fill(); g.globalAlpha /= .55;
+      line([[0, 50], [u * 120, 25 + sway * .3], [ex * .8, ey + 40], [ex, ey]], PALE, 1.2, .7); petal(ex + sway, ey - 8, 6, t / 200 + i, PINK, .9);
+    }
+    function shape(d, fill) { var p = new Path2D(d); g.fillStyle = fill; g.globalAlpha *= .6; g.fill(p); g.globalAlpha /= .6; g.strokeStyle = PALE; g.lineWidth = 2; g.stroke(p); }
+    shape("M-30 0C-50 30-48 62-28 82L-16 58 0 84 16 58 28 82C48 62 50 30 30 0Z", VIO);
+    shape("M-24-48L-50-112-10-72Q0-76 10-72L50-112 24-48 46-34 22-24 0 12-22-24-46-34Z", "#a855f7");
+    shape("M-27-60L-40-95-17-70ZM27-60L40-95 17-70Z", PINK);
+    shape("M-26-42L-7-35-22-31ZM26-42L7-35 22-31Z", WHITE);
+    shape("M0-68L6-57 0-46-6-57Z", GOLD);
+    g.restore();
+    if (s > .5) for (var j = 0; j < 3; j++) bolt(x - 40 * s, y + (j * 30 - 20) * s, x + 40 * s, y + (30 - j * 35) * s, 1.4, a * .8, j * 9 + (t / 90 | 0), 1);
+  }
+  function text(str, x, y, size, a) { g.save(); g.globalAlpha *= cl(a); g.font = "700 " + size + "px Georgia,serif"; g.textAlign = "center"; g.shadowColor = VIO; g.shadowBlur = 16; g.fillStyle = WHITE; g.fillText(str, x, y, W * .94); g.restore(); }
+  function cracks(x, y, R, k, a, seed) { for (var i = 0; i < 9; i++) { var an = i / 9 * TAU + rnd(seed + i), r = R * ease(k); bolt(x, y, x + Math.cos(an) * r, y + Math.sin(an) * r * .28, 1.6, a, seed + i * 11, 1); } }
+
+  function basic(m, p) {
+    add(1100, function (t) {
+      circle(m.x, m.y + 36, 52, t, env(t, 0, 700), .38);
+      var ox = m.x + 34, oy = m.y - 8, k = ease(seg(t, 350, 700)), x = ox + (p.x - ox) * k, y = oy + (p.y - oy) * k - Math.sin(k * Math.PI) * 50;
+      glow(ox, oy, 30, PINK, env(t, 50, 500, 150)); for (var i = 0; i < 3; i++) petal(ox + Math.cos(t / 120 + i * 2) * 26, oy + Math.sin(t / 120 + i * 2) * 26, 5, t / 90, PALE, env(t, 0, 450));
+      if (t > 300 && t < 720) { for (var j = 1; j < 6; j++) glow(x - (p.x - ox) * j * .035, y - (p.y - oy) * j * .035, 22 - j * 2, j % 2 ? PINK : VIO, .7 - j * .1); fox(x, y, .36, t, 3, 1); }
+      var h = seg(t, 700, 1100); if (h > 0) { glow(p.x, p.y, 70, BRI, 1 - h); ring(p.x, p.y, 90 * ease(h), PINK, 3, 1 - h); circle(p.x, p.y, 36, t, 1 - h); cracks(p.x, p.y + 34, 90, h, 1 - h, 5); burst(p.x, p.y, h, 24, 90, 2); }
+    });
+  }
+  function summon(m, n) {
+    ensure(); n = n || 1; /* W, H phải có trước khi tính vị trí */
+    var d = { x: Math.min(W - 40, m.x + 70), y: m.y + 26 };
+    add(1900, function (t) {
+      var k = ease(seg(t, 0, 500)), x = m.x + (d.x - m.x) * k;
+      if (t < 600) { fox(x, m.y - 10, .34, t, 3, env(t, 0, 600, 150)); bolt(m.x, m.y, x, d.y, 2, 1 - seg(t, 300, 600), t / 80 | 0, 2); burst(m.x, m.y, t / 600, 14, 60, 4); }
+      circle(d.x, d.y, 62 * ease(seg(t, 250, 800)), t, env(t, 250, 1900), .38);
+      var h = 100 * ease(seg(t, 650, 1100)), a = env(t, 650, 1800);
+      g.globalCompositeOperation = "lighter"; line([[d.x, d.y], [d.x, d.y - h]], VIO, 22, a * .35); line([[d.x, d.y], [d.x, d.y - h]], WHITE, 3, a);
+      var open = ease(seg(t, 950, 1400)); for (var i = 0; i < 8; i++) { var an = i / 8 * TAU + t / 900; petal(d.x + Math.cos(an) * 30 * open, d.y - 70 + Math.sin(an) * 30 * open, 15 * open, an - Math.PI / 2, i % 2 ? PINK : PALE, a); }
+      glow(d.x, d.y - 70, 36, WHITE, a * open);
+      var w = seg(t, 1300, 1900); ring(d.x, d.y - 40, 110 * w, PINK, 3, 1 - w); burst(d.x, d.y - 70, w, 20, 100, 8);
+      text("Sesshou Sakura " + n + "/3", d.x, d.y + 28, 13, env(t, 1200, 1900));
+    });
+    if (n === 3) add(1800, function (t) {
+      var p = [[m.x - 80, m.y + 30], [m.x, m.y - 90], [m.x + 80, m.y + 30]], a = env(t, 0, 1800);
+      p.forEach(function (q, i) { var r = p[(i + 1) % 3]; bolt(q[0], q[1], r[0], r[1], 2.2, a, i * 13 + (t / 100 | 0), 2); circle(q[0], q[1], 30, t, a); ring(q[0], q[1], 80 * seg(t, 100, 900), BRI, 2, 1 - seg(t, 100, 900)); });
+      text("GRAND SACRED SAKURA", W / 2, H * .18, low ? 20 : 30, a);
+    }, 1500);
+  }
+  function strike(m, p, n) {
+    n = n || 1;
+    add(1500, function (t) {
+      var ch = env(t, 0, 600, 200); glow(m.x, m.y - 30, 45 + n * 8, BRI, ch); circle(m.x, m.y - 30, 26 + n * 6, t * 3, ch);
+      var mk = env(t, 250, 1100, 200); circle(p.x, p.y + 30, 45 + n * 12, t, mk, .38); ring(p.x, p.y - 90, 30 + n * 10, VIO, 2, mk, .3); if (n === 3) circle(p.x, H * .09, 90, t, env(t, 250, 1100), .35);
+      if (t > 620 && t < 1100) { var a = 1 - seg(t, 850, 1100); bolt(p.x + 25, -20, p.x, p.y, 1.5 + n * 1.6, a, 3 + (t / 70 | 0), n * 2, seg(t, 620, 720)); if (n > 1) bolt(p.x - 50, -20, p.x, p.y, n, a * .6, 40 + (t / 90 | 0), n); }
+      var h = seg(t, 720, 1500); if (h > 0) { glow(p.x, p.y, 50 + n * 35, PINK, 1 - h); for (var i = 0; i < 5; i++) { var an = i / 5 * TAU; ring(p.x + Math.cos(an) * 40 * ease(h), p.y + Math.sin(an) * 40 * ease(h), (30 + n * 18) * ease(h), PINK, 2, 1 - h); } cracks(p.x, p.y + 34, 50 + n * 40, h, 1 - h, 9); burst(p.x, p.y, h, 12 * n, 60 + n * 30, 6); }
+    });
+    add(700, function (t) { var k = seg(t, 0, 700), x = m.x + 40 * (1 - k), y = m.y - 60 * Math.sin(k * Math.PI); glow(x, y, 16, PINK, 1); line([[m.x + 40, m.y], [x, y]], PALE, 2, 1 - k); burst(x, y, k, 8, 30, 3); }, 900);
+  }
+  /* Ultimate: đền -> linh hồ -> hấp thụ -> hội tụ -> Tenko -> n đợt -> tái sinh */
+  function ult(m, targets, n) {
+    ensure(); n = n || 0;
+    var sp = calm ? .55 : 1, A = 1600, B = 3000, C = 4400, D = 6000, I = 6250, WV = 7300, STEP = 1100, R = WV + n * STEP, END = R + 1900;
+    var cx = W / 2, base = H * .82, foot = H * .68, fs = Math.min(W / 420, H / 520, 1.7), my = H * .22, mr = Math.min(W, H) * .17;
+    var pts = targets.length ? targets : [{ x: cx, y: H * .4 }];
+    function torii(x, y, s, a) { g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(s, s); g.fillStyle = "#3b0d45"; g.strokeStyle = BRI; g.lineWidth = 1.5; [[-62, -130, 14, 130], [48, -130, 14, 130], [-78, -108, 156, 11]].forEach(function (r) { g.fillRect.apply(g, r); g.strokeRect.apply(g, r); }); var p = new Path2D("M-100-148Q0-128 100-148L92-130Q0-114-92-130Z"); g.fill(p); g.stroke(p); g.restore(); }
+    function impact(k, x, y, big) { if (k <= 0 || k >= 1) return; glow(x, y, 120 + big * 220, BRI, 1 - k); [WHITE, VIO, PINK].forEach(function (c, i) { var q = seg(k, i * .13, .7 + i * .15); ring(x, y, (90 + big * W * .5) * ease(q), c, 5 - i, 1 - q, .45); }); cracks(x, y + 20, 80 + big * 260, k, 1 - k, 21); burst(x, y, k, 20 + big * 50, 140 + big * 260, 12); }
+    add(END * sp, function (raw) {
+      var t = raw / sp, a = env(t, 0, END, 600), z = 1 + .08 * ease(seg(t, 0, B));
+      g.globalAlpha = a; var sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#0d0318"); sky.addColorStop(.55, "#4C1D70"); sky.addColorStop(1, "#240B38"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      g.translate(cx, H / 2); g.scale(z, z); g.translate(-cx, -H / 2);
+      var moon = 1 + .4 * env(t, WV + 2 * STEP, R, 200) * (n === 3 ? 1 : 0); glow(cx, my, mr * 2.6 * moon, PINK, .55); g.fillStyle = "#f9cfee"; g.beginPath(); g.arc(cx, my, mr, 0, TAU); g.fill();
+      for (var c = 0; c < 10; c++) glow(cx + Math.cos(c / 10 * TAU + t / 2600) * mr * 2.1, my + Math.sin(c / 10 * TAU + t / 2600) * mr * .9, mr * .9, "#240B38", .8);
+      if ((t / 130 | 0) % 7 === 0) bolt(cx - mr * 2, my, cx - mr * .4, my + mr * .7, 1.2, .9, t / 130 | 0, 2);
+      for (var i = 0; i < 4; i++) torii(cx, H * (.52 + i * .1), (.45 + i * .38) * Math.min(1, W / 700 + .25), .3 + i * .18);
+      [-1, 1].forEach(function (s) { var x = cx + s * W * .38; g.fillStyle = "#1a0826"; g.fillRect(x - 6, base - 50, 12, 50); g.fillRect(x - 20, base - 74, 40, 24); glow(x, base - 62, 44, BRI, .9); });
+      wind(t, a);
+      circle(cx, foot, W * (low ? .42 : .24) * ease(seg(t, A, A + 800)), t, seg(t, A, A + 300), .3);
+      var fa = seg(t, A + 200, A + 1100) * (1 - seg(t, R, R + 1200)), max = n === 3 ? 1 + .18 * seg(t, B, C) : 1;
+      var roar = env(t, I - 200, I + 500, 150);
+      fox(cx, H * .46 - 20 * seg(t, C, D) - 14 * roar, fs * max * (.8 + .2 * ease(fa)), t, 9, fa);
+      var sh = seg(t, A + 700, A + 1500); ring(cx, H * .5, W * .6 * sh, PINK, 4, 1 - sh); burst(cx, H * .5, sh, 40, W * .4, 30);
+      /* dáng Yae: ấn chú giữa hai tay */
+      glow(cx, foot - 45, 40 + 20 * seg(t, B, C), WHITE, env(t, A, R));
+      for (var j = 0; j < n; j++) {
+        var sx = cx + (j - (n - 1) / 2) * W * .27, sy = H * .7, k = seg(t, B + j * 250, B + 700 + j * 250);
+        if (t < C && k < 1) { circle(sx, sy, 34, t * 3, 1, .4); line([[sx, sy], [sx, sy - 60]], VIO, 9, 1 - k); for (var q = 0; q < 6; q++) petal(sx + Math.cos(q) * 20, sy - 60 + Math.sin(q) * 20, 11 * (1 - k), q, PINK, 1); }
+        if (k > 0 && t < C + 300) for (var e = 0; e < 14; e++) { var u = cl(k * 1.6 - e * .045); if (u > 0 && u < 1) glow(sx + (cx - sx) * u + Math.sin(u * 9 + j * 2) * 45 * (1 - u), sy - 60 + (foot - 45 - sy + 60) * u, 14, e % 2 ? PINK : BRI, 1); }
+      }
+      if (n === 3) text("MAXIMUM KITSUNE POWER", cx, H * .9, low ? 18 : 28, env(t, B + 500, C + 300));
+      var sa = env(t, C, R + 400), grow = ease(seg(t, C, D - 200));
+      circle(cx, my, mr * 1.7 * grow, -t, sa, .55); circle(cx, my, mr * 1.2 * grow, t * 2, sa, .55);
+      if (t > C && t < I) { for (var s = 0; s < 6; s++) bolt(cx + Math.cos(s) * W * .6, my + Math.sin(s) * H * .5, cx, my, 1.6, grow * .8, s * 17 + (t / 90 | 0), 2); var orb = mr * .7 * grow * (t > D ? 1 - seg(t, D, I) * .4 : 1); glow(cx, my, orb * 2.4, VIO, 1); glow(cx, my, orb, WHITE, 1); for (var h = 0; h < 3; h++) ring(cx, my, orb * 1.5, PALE, 1.5, .8, Math.abs(Math.sin(t / 250 + h))); if (!calm) for (var f = 0; f < 20; f++) glow(rnd(f) * W, H - (t * .15 + rnd(f + 1) * H) % (H * .6), 5, BRI, .9); }
+      g.globalAlpha = a * (1 - .35 * env(t, D, I, 100)); text(t < A ? "Đền Narukami" : "Great Secret Art: Tenko Kenshin", cx, H * .07, low ? 17 : 26, env(t, 200, WV)); g.globalAlpha = a;
+      if (t > I && t < WV) { var l = 1 - seg(t, I + 600, WV), w = Math.min(W * .05, 34); g.globalCompositeOperation = "lighter"; bolt(cx, -40, cx, base, w * (.8 + .2 * Math.sin(t / 30)), l, t / 60 | 0, 7, seg(t, I, I + 160)); g.globalCompositeOperation = "source-over"; line([[cx, my - mr], [cx - 14, my], [cx + 10, my + mr * .4], [cx, my + mr]], WHITE, 4, l); }
+      impact(seg(t, I + 160, WV + 200), cx, foot, 1);
+      for (var v = 0; v < n; v++) {
+        var t0 = WV + v * STEP, lk = env(t, t0, t0 + STEP, 150); if (lk <= 0) continue; var hit = seg(t, t0 + 350, t0 + STEP);
+        if (v === 0) { fox(cx, H * .13, .5, t, 0, lk); }
+        if (v === 1) circle(cx, H * .17, Math.min(W * .4, 210) * ease(seg(t, t0, t0 + 350)), t * 3, lk, .4);
+        if (v === 2) { circle(cx, my, mr * 2.4, t * 6, lk, .55); fox(cx, H * .46, fs * 1.25, t * 2, 9, lk * .8); }
+        pts.forEach(function (p, i) {
+          if (t < t0 + 250 || hit >= .7) return; var al = 1 - hit / .7, sd = v * 97 + i * 13 + (t / 70 | 0);
+          if (v === 0) bolt(p.x - W * .12, -20, p.x, p.y, 5, al, sd, 3);
+          if (v === 1) for (var b = -1; b < 2; b++) bolt(p.x + b * 90, -20, p.x, p.y, 3.5, al, sd + b * 5, 4);
+          if (v === 2 && !i) bolt(cx, -40, cx, base, 30, al, sd, 8);
+          if (v === 2) bolt(cx, my, p.x, p.y, 7, al, sd + 3, 5);
+          if (v === 1) for (var o = 0; o < 8; o++) petal(p.x + Math.cos(o + t / 90) * 55, p.y + Math.sin(o + t / 90) * 25, 8, t / 80 + o, PINK, al);
+          impact(hit, p.x, p.y, 0);
+        });
+        if (v === 2) { impact(hit, cx, foot, 1); circle(cx, H * .5, Math.min(W, H) * .42 * ease(hit), t, 1 - seg(t, t0 + 850, t0 + STEP)); }
+        text(["Kitsune Thunder", "Sakura Lightning", "Divine Thunder Judgment"][v], cx, H * .93, low ? 18 : 28, lk);
+      }
+      if (t > R) { var rb = seg(t, R, R + 1400); burst(cx, H * .4, rb, 80, W * .55, 50); for (var y = 0; y < n; y++) { var x = cx + (y - (n - 1) / 2) * W * .27, up = ease(seg(t, R + y * 200, R + 800 + y * 200)); circle(x, H * .7, 45, t, up, .4); line([[x, H * .7], [x, H * .7 - 70 * up]], BRI, 8, up); glow(x, H * .7 - 70, 40, WHITE, up); for (var o = 0; o < 7; o++) petal(x + Math.cos(o * .9 + t / 500) * 24 * up, H * .7 - 70 + Math.sin(o * .9 + t / 500) * 24 * up, 12 * up, o, PINK, 1); if (y) bolt(x - W * .27, H * .7 - 70, x, H * .7 - 70, 2, seg(t, R + 1100, R + 1400), y * 8 + (t / 100 | 0), 1); } if (n) text("SACRED SAKURA REBIRTH", cx, H * .2, low ? 20 : 30, env(t, R + 300, END)); }
+    });
+    cv.style.pointerEvents = "auto"; cv.title = "Chạm để bỏ qua"; cv.onclick = stop;
+    setTimeout(function () { if (cv) cv.style.pointerEvents = "none"; }, END * sp);
+  }
+  root.GA_YaeFX = { basic: basic, summon: summon, strike: strike, ult: ult, stop: stop };
+})(window);
 </script>
 </body>
 </html>
