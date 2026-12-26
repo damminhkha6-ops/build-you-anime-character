@@ -29054,7 +29054,8 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
 
   R.online = { open: open, find: find, leave: leave, accept: accept, state: function () { return s; }, pair: pair };
   var play = doc.querySelector("#nvGachaHub .ga-play");
-  if (play) el("button", play.parentNode, "Ranked Online", open).className = "ga-rank";
+  var card = doc.querySelector("#nvGachaHub .gh-card.online"); /* right under Online PvP */
+  if (card) el("button", card, "Ranked Online", open).className = "ga-rank";
 })(window);
 </script>
 <style>
