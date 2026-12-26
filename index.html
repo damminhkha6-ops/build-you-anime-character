@@ -5329,8 +5329,9 @@ function ensureFirebase(){
     }
     if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
     db=firebase.database();
-    const cred=await firebase.auth().signInAnonymously();
-    O.uid=cred.user.uid;
+    await new Promise(r=>{const off=firebase.auth().onAuthStateChanged(()=>{setTimeout(()=>off(),0);r()})}); /* restore a saved session first */
+    const user=firebase.auth().currentUser||(await firebase.auth().signInAnonymously()).user;
+    O.uid=user.uid;
     db.ref(".info/connected").on("value",s=>setConn(!!s.val()));
   })().catch(e=>{fbReady=null;throw e});
   return fbReady;
@@ -22919,7 +22920,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     var db = o.characterDB || base.CharacterDB;
     var local = !!o.local, enc = o.encounter || null, rules = (enc && enc.rules) || {};
     function team(id, name, ids, sp) { return { teamId: id, teamName: name, characters: (ids || IDS).map(function (c, i) { var spec = { characterId: c, instanceId: id + (i + 1) }; if (sp != null) spec.startSP = sp; return spec; }) }; }
-    var made = base.BattleState.create({ mode: enc || local ? "team_battle" : "test", characterDB: db, teams: [team("A", local ? "Player 1" : "Your team", local ? o.teams.A : enc && enc.playerTeam, rules.playerStartSP), team("B", local ? "Player 2" : "Enemy team", local ? o.teams.B : enc && enc.enemyTeam, rules.enemyStartSP)], logLimit: 500 });
+    var made = base.BattleState.create({ mode: enc || local ? "team_battle" : "test", characterDB: db, teams: [team("A", o.names ? o.names.A : local ? "Player 1" : "Your team", local ? o.teams.A : enc && enc.playerTeam, rules.playerStartSP), team("B", o.names ? o.names.B : local ? "Player 2" : "Enemy team", local ? o.teams.B : enc && enc.enemyTeam, rules.enemyStartSP)], logLimit: 500 });
     if (!made.ok) throw new Error(err(made));
     var battle = made.battle;
     /* Encounter modifiers change only this battle's enemy instances, before the engine attaches. */
@@ -22936,7 +22937,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
     var clk = o.clock || { set: function (f, ms) { return setTimeout(f, ms); }, clear: function (id) { clearTimeout(id); } };
     /* Phase 4B: view.animating = a combat presentation is running (input locked, AI waiting); view.display = per-character HP/shield/defeated shown while it runs */
     var view = { turn: null, selected: null, message: "", disposed: false, animating: false, display: null };
-    var c = { encounter: enc, battle: battle, db: db, view: view, onChange: null, onPaint: null, clock: clk, vfx: o.vfx !== false, fxSeq: 0 };
+    var c = { ranked: !!o.ranked, online: o.online || null, names: o.names || null, encounter: enc, battle: battle, db: db, view: view, onChange: null, onPaint: null, clock: clk, vfx: o.vfx !== false, fxSeq: 0 };
     /* Phase 5B: optional result hook. The provider runs at most once per battle (its answer is cached), so repeated renders can never settle twice. */
     c.resultView = typeof o.resultView === "function" ? function () {
       if (c._rv === undefined) { c._rv = null; try { c._rv = o.resultView(c) || null; } catch (e) { c._rv = null; } }
@@ -23159,6 +23160,18 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
       return commit(view.selected, targetId);
     };
     c.dev = { battle: battle, engine: engine };
+    /* Ranked online turn timeout. Deterministic: first legal ability (Basic first), lowest-HP target, then instance id. */
+    c.autoAct = function () {
+      if (view.disposed || view.animating || busy || held || c.finished() || !c.actor()) return null;
+      var order = ["basic", "skill", "ultimate", "special"];
+      for (var i = 0; i < order.length; i++) {
+        var op = c.option(order[i]); if (op.reason) continue;
+        var t = op.targets.slice().sort(function (x, y) { return battle.getCharacter(x).currentHP - battle.getCharacter(y).currentHP || (x < y ? -1 : 1); })[0];
+        if (commit(order[i], t).ok) return true;
+      }
+      var k = engine.skipTurn(); if (!k.ok) return false;
+      advance(); changed(); settle(); return true;
+    };
     globalThis.gaTest = {
       skills: function () {
         var a = c.actor(); if (!a || c.finished() || view.disposed || !c.can(a)) return [];
@@ -23313,7 +23326,7 @@ function stop(){timers.forEach(clearTimeout);svg.remove();if(!box.querySelector(
   function mount(host, c, onExit, onRetry, onTeams) {
     var box = el("div", "", host); box.id = "gaBattle"; box.setAttribute("data-nv-keep", ""); box.setAttribute("data-noi18n", ""); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Gacha Arena battle");
     if (c.local) box.className = "ga-local";
-    var seatName = function (t) { return t === "A" ? "Player 1" : "Player 2"; };
+    var seatName = function (t) { return c.names ? c.names[t] : t === "A" ? "Player 1" : "Player 2"; };
     var top = el("div", "ga-top", box), exit = el("button", "", top, "Exit battle"), line = el("div", "ga-line", top);
     var skip = el("button", "ga-skip", top, "Skip"), fxBtn = el("button", "ga-fxbtn", top), VFX = base.CombatVFX; skip.type = "button"; fxBtn.type = "button"; skip.hidden = true; fxBtn.hidden = !VFX || !c.vfx;
     var abil = el("button", "ga-abil", top, "Abilities"); abil.type = "button"; abil.onclick = function () { var S = window.GachaArena.SkillInfo, a = c.actor(); if (!S) return; c.infoOpen = true; c.hold(true); S.open(a ? a.instanceId : "A1", { controller: c, host: box, onClose: function () { c.infoOpen = false; render(); } }); };
@@ -24378,7 +24391,7 @@ function clArt() {
       });
       if (!anim) { c.battle.getLog({ sinceSequence: seen }).forEach(function (x) { if (x.sequenceNumber <= seen) return; seen = x.sequenceNumber; if (/^MAHO_(?!SUMMON)/.test(x.eventType) && window.gaJjkFx && !(VFX && VFX.Settings.get() === "off")) window.gaJjkFx(x.eventType, box); log.insertBefore(el("li", "", null, x.message || x.eventType), log.firstChild); });
         while (log.childNodes.length > 80) log.removeChild(log.lastChild); }
-      set(info, anim ? "Resolving action…" : a ? (c.local ? seatName(a.teamId) + "’s turn: " : mine ? "Your turn: " : "Enemy turn: ") + a.characterName + " · Skill Points " + a.currentSP : "Battle over");
+      set(info, anim ? "Resolving action…" : a ? (c.online ? c.online.turn(seatName(a.teamId)) + ": " : c.local ? seatName(a.teamId) + "’s turn: " : mine ? "Your turn: " : "Enemy turn: ") + a.characterName + " · Skill Points " + a.currentSP : "Battle over");
       skip.hidden = !anim; if (VFX && c.vfx) set(fxBtn, "FX: " + VFX.Settings.get());
       var why = [];
       TYPES.forEach(function (t) {
@@ -24395,7 +24408,7 @@ function clArt() {
       if (!spBtn) { spBtn = el("button", "ga-maho", dock); spBtn.type = "button"; spBtn.style.cssText = "width:100%;min-height:40px;margin-top:4px;padding:6px;border:2px solid #d9b76a;border-radius:8px;background:#1b1030;color:#f7e3a8"; spBtn.onclick = function () { c.select("special"); }; }
       spBtn.hidden = !sp; if (sp) { spBtn.disabled = !!sp.reason; set(spBtn, a.characterId === "genshin.mavuika" ? "Flamestrider · 1 SP — " + (sp.reason || (c.view.selected === "special" ? "chọn mục tiêu / pick target" : "150% ATK")) : isPh ? (a.uniqueState.state.values.state === "absolution" ? "✠ Absolution → Confession" : "❂ Confession → Absolution") + " — " + (sp.reason || (c.view.selected === "special" ? "tap Phoebe" : "Turn of Faith")) : "☸ Mahoraga [" + sp.cost + " Energy] — " + (sp.reason || (c.view.selected === "special" ? "tap Megumi to confirm the sacrifice" : "READY (sacrifices the whole team)"))); }
       set(msg, anim ? "" : c.view.message || (op ? "Choose a target for " + (op.skill ? op.skill.name : "this action") + ": click, tap or press Enter on a highlighted character. Esc cancels." : why.join(" · ") || (mine ? "Choose an action." : "")));
-      var bn = anim ? (c.view.lastSkill ? c.view.lastActor + " — " + c.view.lastSkill : "") : a ? (a.metadata.jhExtra ? "⚡ Extra Action · " : "") + (c.local ? seatName(a.teamId) + "’s turn · " : mine ? "Your turn · " : "Enemy turn · ") + a.characterName : "";
+      var bn = anim ? (c.view.lastSkill ? c.view.lastActor + " — " + c.view.lastSkill : "") : a ? (a.metadata.jhExtra ? "⚡ Extra Action · " : "") + (c.online ? c.online.turn(seatName(a.teamId)) + " · " : c.local ? seatName(a.teamId) + "’s turn · " : mine ? "Your turn · " : "Enemy turn · ") + a.characterName : "";
       if (banner.textContent !== bn) { banner.textContent = bn; banner.classList.remove("on"); if (bn) { void banner.offsetWidth; banner.classList.add("on"); } }
       cancel.hidden = !(mine && c.view.selected);
       var over = c.over(), closed = modal.hidden; modal.hidden = !over && !asking; no.hidden = over; c.hold((asking || c.infoOpen) && !over);
@@ -24403,9 +24416,9 @@ function clArt() {
       var inf = c.battle.getInfo(), alive = function (tm) { return c.battle.getCharacters().filter(function (x) { return x.teamId === tm && !x.defeated; }).length; };
       set(stats, over ? "Actions taken: " + inf.actionNumber + " · Allies standing: " + alive("A") + "/4 · Enemies standing: " + alive("B") + "/4" : "");
       set(yes, over ? "Return to hub" : "Leave battle");
-      if (over && c.encounter && c.resultView) { var rn = c.resultView(); if (rn && rv.firstChild !== rn) { rv.textContent = ""; rv.appendChild(rn); } } else if (rv.firstChild) rv.textContent = "";
-      retry.hidden = !(c.encounter || c.local) || !onRetry; set(retry, c.local ? (over ? "Rematch" : "Restart match") : over ? "Retry" : "Restart encounter");
-      swap.hidden = !(c.local && over && onTeams);
+      if (over && (c.encounter || c.ranked) && c.resultView) { var rn = c.resultView(); if (rn && rv.firstChild !== rn) { rv.textContent = ""; rv.appendChild(rn); } } else if (rv.firstChild) rv.textContent = "";
+      retry.hidden = c.ranked || !(c.encounter || c.local) || !onRetry; set(retry, c.local ? (over ? "Rematch" : "Restart match") : over ? "Retry" : "Restart encounter");
+      swap.hidden = c.ranked || !(c.local && over && onTeams);
       if (c.local) {
         if (over) { set(title, c.winner() ? seatName(c.winner()) + " Victory" : "Draw"); set(stats, "Actions taken: " + inf.actionNumber + "\nPlayer 1 standing: " + alive("A") + "/4\nPlayer 2 standing: " + alive("B") + "/4"); set(yes, "Return to Arena"); }
         var next = over || asking ? null : c.handover(), was = hand.hidden;
@@ -24418,6 +24431,7 @@ function clArt() {
       }
       var blocked = !modal.hidden || !hand.hidden;
       [top, mid, dock].forEach(function (n) { if (blocked) n.setAttribute("inert", ""); else n.removeAttribute("inert"); });
+      if (c.online) c.online.paint({ over: over, title: title, stats: stats, yes: yes, no: no, leave: exit });
       if (closed && !modal.hidden && hand.hidden) (over ? yes : no).focus();
     }
     c.onChange = render; render();
@@ -24436,7 +24450,7 @@ function clArt() {
     if (live) return live.controller;
     root.GA_TEST = !!(opts && opts.testMode);
     var doc = root.document, nav = doc.getElementById("navRoot"), back = doc.activeElement;
-    var c = createController(opts), ui = mount(doc.body, c, close, function () { close(); if (opts && opts.onRetry) opts.onRetry(); else open(opts); },
+    var c = createController(opts), ui = mount(doc.body, c, opts && opts.onExit || close, function () { close(); if (opts && opts.onRetry) opts.onRetry(); else open(opts); },
       opts && opts.onChangeTeams ? function () { close(); opts.onChangeTeams(); } : null);
     live = { controller: c, ui: ui, nav: nav, back: back };
     if (nav) nav.setAttribute("inert", "");
@@ -24833,8 +24847,12 @@ function clArt() {
       if (token) results[token] = Object.assign({}, out);
       return out;
     }
+    function adjust(delta) {
+      var d = load(); if (d.coins + delta < 0) return { ok: false, balance: d.coins };
+      d.coins = Math.min(MAX_COINS, d.coins + delta); save(d); return { ok: true, balance: d.coins };
+    }
     function reset() { mem = blank(); unsaved = false; try { if (storage) storage.removeItem(key); } catch (e) { /* storage unavailable */ } return true; }
-    return Object.freeze({ key: key, load: function () { return copy(load()); }, snapshot: snapshot, isUnlocked: isUnlocked, record: record, reset: reset });
+    return Object.freeze({ key: key, load: function () { return copy(load()); }, snapshot: snapshot, isUnlocked: isUnlocked, record: record, adjust: adjust, reset: reset });
   }
   function browserStorage() { try { var s = root.localStorage; return s && typeof s.getItem === "function" ? s : null; } catch (e) { return null; } }
   var liveProgress = createProgress(browserStorage(), KEY), active = liveProgress, seq = 0;
@@ -25291,7 +25309,7 @@ function clArt() {
   var ns = {}, prevAll = base.DevTests.runAll;
   Object.keys(base).forEach(function (k) { ns[k] = base[k]; });
   ns.PvE = Object.freeze({ version: "5B", list: function () { return copy(registry); }, validate: validate, register: register, openSelect: openSelect, closeSelect: closeSelect, start: start,
-    progress: function () { return active.snapshot(); }, isUnlocked: function (id) { return active.isUnlocked(id); }, requirement: requirement, createProgress: createProgress, storageKey: KEY, resetProgress: function () { return liveProgress.reset(); } });
+    progress: function () { return active.snapshot(); }, adjust: function (d) { return active.adjust(d); }, isUnlocked: function (id) { return active.isUnlocked(id); }, requirement: requirement, createProgress: createProgress, storageKey: KEY, resetProgress: function () { return liveProgress.reset(); } });
   ns.DevTests = Object.freeze(Object.assign({}, base.DevTests, { runPvE: runTests, runPvEProgression: runProgression, runAll: function () {
     var p = prevAll(), u = runTests(), v = runProgression(); return Object.assign({}, p, { passed: p.passed + u.passed + v.passed, failed: p.failed + u.failed + v.failed, total: p.total + u.total + v.total, phase5A: u, phase5B: v });
   } }));
@@ -28707,6 +28725,1164 @@ function paint(card,ch,on){
     c.animate([{transform:"translateY(12px) rotate(-25deg)",opacity:0},{opacity:1,offset:.3},{transform:"translateY(-10px) rotate(10deg)",opacity:0}],{duration:1100});setTimeout(function(){c.remove()},1150)}
 }
 W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
+})(window);
+</script>
+<style id="ga-ranked-style">
+#gaRank{position:fixed;inset:0;z-index:2147483200;overflow-y:auto;background:#0d0a1c;color:#f4effc;font:14px/1.4 "Trebuchet MS",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#gaRank *{box-sizing:border-box;min-width:0}#gaRank .rk-wrap{max-width:900px;margin:auto;padding:14px}
+#gaRank button{font:inherit;color:inherit;cursor:pointer;border:2px solid #4b3d80;border-radius:10px;background:#17102e;padding:8px 10px;margin:0;min-height:44px;width:auto;box-shadow:none;text-transform:none;letter-spacing:0}
+#gaRank button:disabled{opacity:.35;cursor:not-allowed}#gaRank button:focus-visible{outline:3px solid #fff}
+#gaRank .rk-now{font-size:20px;font-weight:700;color:var(--c);margin:12px 0}
+#gaRank .rk-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}#gaRank .rk-teams div{border-top:4px solid var(--c);background:#17102e;padding:8px;border-radius:8px}
+#gaRank .rk-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}#gaRank .rk-roster button{display:flex;flex-direction:column;align-items:center;gap:4px}
+#nvGachaHub .ga-rank{cursor:pointer;font:800 15px/1 inherit;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #ffd34d;background:#2b2008;color:#ffe59a}
+</style>
+<script id="gacha-arena-ranked">
+(function (root) {
+  "use strict";
+  var doc = root.document, base = root.GachaArena, box = null, st = null, timer = 0;
+  if (!base || !base.PvE || !base.PvE.adjust) return;
+  var DB = base.CharacterDB, UI = base.BattleUI, FEE = 500, PRIZE = 1000;
+  var ORDER = "ban:A ban:B pick:A pick:B ban:A ban:B pick:A pick:B pick:A pick:B pick:A pick:B".split(" ");
+  // Phase 1: local provisional rank profile; online settlement is a later phase.
+  var RKEY = "GachaArena:Ranked:profile:v1";
+  var memory = null;
+  var tiers = ["Bronze","Silver","Gold","Platinum","Diamond","Master","Grandmaster","Challenger"];
+  function number(x) { return typeof x === "number" && isFinite(x) ? Math.max(0, Math.floor(x)) : 0; }
+  function profile() {
+    var raw = memory;
+    try { var saved = localStorage.getItem(RKEY); if (saved) raw = JSON.parse(saved); } catch(e) {}
+    raw = raw && typeof raw === "object" ? raw : {};
+    return { rp:number(raw.rp), wins:number(raw.wins), losses:number(raw.losses), draws:number(raw.draws), streak:number(raw.streak), peak:number(raw.peak) };
+  }
+  function saveProfile(p) { memory = p; try { localStorage.setItem(RKEY, JSON.stringify(p)); } catch(e) {} }
+  function tier(p) { var i = Math.min(7, Math.floor(p.rp / 400)); return tiers[i] + (i < 5 ? " " + ["IV","III","II","I"][Math.min(3, Math.floor((p.rp % 400)/100))] : ""); }
+  function settle(outcome) {
+    var p = profile(), old = p.rp;
+    if (outcome === "win") { p.wins++; p.streak++; p.rp += 25; }
+    else if (outcome === "loss") { p.losses++; p.streak = 0; p.rp = Math.max(0,p.rp-20); }
+    else { p.draws++; p.streak = 0; }
+    p.peak = Math.max(p.peak,p.rp); saveProfile(p); return {profile:p, delta:p.rp-old};
+  }
+  var COL = { A: "#34c8ff", B: "#ff5a7a" };
+  function el(tag, cls, parent, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (parent) parent.appendChild(n); if (tag === "button") n.type = "button"; return n; }
+  function coins() { return base.PvE.progress().coins; }
+  function name(t) { return t === "A" ? (st.bot ? "You" : "Player 1") : (st.bot ? "Bot" : "Player 2"); }
+  function close() { clearTimeout(timer); if (box) box.remove(); box = null; st = null; var nav = doc.getElementById("navRoot"); if (nav) nav.removeAttribute("inert"); }
+  function shell() {
+    if (box) box.remove();
+    box = el("div", "", doc.body); box.id = "gaRank"; box.setAttribute("data-nv-keep", ""); box.setAttribute("data-noi18n", ""); box.setAttribute("role", "dialog");
+    box.onkeydown = function (e) { e.stopPropagation(); };
+    var nav = doc.getElementById("navRoot"); if (nav) nav.setAttribute("inert", "");
+    return el("div", "rk-wrap", box);
+  }
+  function lobby() {
+    if (UI.isOpen()) return;
+    var w = shell(), have = coins();
+    el("button", "", w, "Back").onclick = close;
+    el("h2", "", w, "Ranked"); if (root.GachaArena.Ranked.p5) root.GachaArena.Ranked.p5.menu(w);
+    var p = profile(), total = p.wins + p.losses + p.draws;
+    el("p", "", w, tier(p) + " · " + p.rp + " RP");
+    el("p", "", w, "Wins: " + p.wins + " · Losses: " + p.losses + " · Draws: " + p.draws + " · Win rate: " + (total ? Math.round(100*p.wins/total) : 0) + "% · Streak: " + p.streak + " · Peak: " + p.peak + " RP");
+    el("p", "", w, "Local provisional rank (this browser only). Win +25 RP · Loss −20 RP · Draw 0 RP. Online matchmaking and live PvP battles are under Ranked Online. / Ghép trận và đấu PvP trực tiếp nằm ở Ranked Online.");
+    el("p", "", w, "Entry " + FEE + " Arena Coins. The winner takes " + PRIZE + ". A draw refunds your entry. Leaving after you enter is a forfeit.");
+    el("p", "", w, "Your balance: " + have + " Arena Coins");
+    el("button", "", el("p", "", w), "Ranked Online").onclick = function () { root.GachaArena.Ranked.online.open(); };
+    [["Play against the bot", true], ["Play against a friend (you are Player 1)", false]].forEach(function (m) {
+      var b = el("button", "", el("p", "", w), m[0] + " (" + FEE + " coins)"); b.disabled = have < FEE; b.onclick = function () { enter(m[1]); };
+    });
+    if (have < FEE) el("p", "", w, "You need " + (FEE - have) + " more coins. Win PvE battles to earn them.");
+  }
+  function enter(bot) {
+    if (!base.PvE.adjust(-FEE).ok) return lobby();
+    st = { bot: bot, step: 0, bans: [], team: { A: [], B: [] }, sure: false };
+    draft();
+  }
+  function free() { return DB.getAll().filter(function (c) { return st.bans.indexOf(c.id) < 0 && st.team.A.indexOf(c.id) < 0 && st.team.B.indexOf(c.id) < 0; }); }
+  function choose(id) {
+    if (!st || st.step >= ORDER.length || !free().some(function (c) { return c.id === id; })) return;
+    var a = ORDER[st.step].split(":");
+    if (a[0] === "ban") st.bans.push(id); else st.team[a[1]].push(id);
+    st.step++; draft();
+  }
+  function draft() {
+    clearTimeout(timer);
+    var w = shell(), done = st.step >= ORDER.length, a = done ? ["", "A"] : ORDER[st.step].split(":"), botTurn = !done && st.bot && a[1] === "B";
+    var quit = el("button", "", w, st.sure ? "Tap again to forfeit " + FEE + " coins" : "Forfeit");
+    quit.onclick = function () { if (st.sure) { settle("loss"); close(); lobby(); } else { st.sure = true; draft(); } };
+    var now = el("p", "rk-now", w, done ? "Draft complete" : name(a[1]) + (botTurn ? " is choosing a " + a[0] + "…" : ": " + a[0] + " a character")); now.style.setProperty("--c", COL[a[1]]);
+    el("p", "", w, "Banned: " + (st.bans.map(function (id) { return DB.get(id).name; }).join(", ") || "none yet"));
+    var teams = el("div", "rk-teams", w);
+    ["A", "B"].forEach(function (t) {
+      var d = el("div", "", teams); d.style.setProperty("--c", COL[t]); el("b", "", d, name(t));
+      for (var i = 0; i < 4; i++) el("p", "", d, st.team[t][i] ? DB.get(st.team[t][i]).name : "—");
+    });
+    if (done) { el("button", "", el("p", "", w), "Start match").onclick = fight; return; }
+    var roster = el("div", "rk-roster", w);
+    free().forEach(function (c) {
+      var b = el("button", "", roster);
+      if (base.Images) base.Images.mount(el("span", "", b), c.id, "portrait");
+      el("span", "", b, c.name); b.disabled = botTurn; b.onclick = function () { st.sure = false; choose(c.id); };
+    });
+    if (root.GachaArena.SkillInfo) root.GachaArena.SkillInfo.bar(w, box);
+    if (botTurn) timer = setTimeout(function () { var f = free(); choose(f[Math.floor(Math.random() * f.length)].id); }, 700);
+  }
+  function fight() {
+    var bot = st.bot, teams = { A: st.team.A.slice(), B: st.team.B.slice() }, names = { A: name("A"), B: name("B") };
+    close();
+    var settled = null, resultNode = null;
+    var o = { ranked: true, resultView: function (c) {
+      if (resultNode) return resultNode;
+      var w = c.winner(), gain = w === "A" ? PRIZE : w === "B" ? 0 : FEE, res = base.PvE.adjust(gain), d = el("div", "pr-box", null);
+      settled = settle(w === "A" ? "win" : w === "B" ? "loss" : "draw");
+      resultNode = d;
+      el("p", "", d, (settled.delta >= 0 ? "+" : "") + settled.delta + " RP · " + tier(settled.profile) + " · " + settled.profile.rp + " RP");
+      el("p", "", d, w === "A" ? "Ranked win: +" + PRIZE + " Arena Coins" : w === "B" ? names.B + " wins. Your " + FEE + " coin entry is lost." : "Draw: " + FEE + " coins refunded.");
+      el("p", "", d, "Arena Coin balance: " + res.balance);
+      return d;
+    } };
+    if (bot) o.encounter = { id: "ranked", name: "Ranked Match", playerTeam: teams.A, enemyTeam: teams.B };
+    else { o.local = true; o.teams = teams; }
+    UI.open(o);
+  }
+  root.GachaArena = Object.freeze(Object.assign({}, base, { Ranked: { shell: shell, close: close, settle: settle, lobby: lobby, profile: profile, saveProfile: saveProfile, tier: tier } }));
+  var play = doc.querySelector("#nvGachaHub .ga-play");
+  if (play) el("button", "ga-rank", play.parentNode, "Ranked").onclick = lobby;
+})(window);
+</script>
+<script id="gacha-arena-ranked-online">
+(function (root) {
+  "use strict";
+  var base = root.GachaArena, R = base && base.Ranked;
+  if (!R) return;
+  var doc = root.document, FEE = 500, ACCEPT = 20000, STALE = 15000, MAXWAIT = 300000;
+  var db, uid, off = 0, s = null, note = "", mem = {};
+  var now = function () { return Date.now() + off; };
+  var ref = function (p) { return db.ref("gachaRanked/" + p); };
+  var noop = function () {};
+  function store(k, v) { try { if (v === undefined) return root.localStorage.getItem(k) || mem[k]; root.localStorage.setItem(k, v); } catch (e) {} if (v !== undefined) mem[k] = v; return mem[k]; }
+  function ledger(id, v) { var k = "GachaArena:Ranked:fee:" + uid + ":" + id; return v ? store(k, v) : store(k); }
+  function el(tag, parent, text, click) { var n = doc.createElement(tag); if (text != null) n.textContent = text; if (tag === "button") { n.type = "button"; n.onclick = click; } parent.appendChild(n); return n; }
+  function myName() { return (store("GachaArena:Ranked:name") || "Player-" + String(uid || "").slice(0, 4)).slice(0, 16); }
+
+  function connect() {
+    return root.AycFirebase.ensure().then(function () {
+      db = root.firebase.database(); uid = root.firebase.auth().currentUser.uid;
+      return db.ref(".info/serverTimeOffset").once("value");
+    }).then(function (v) { off = v.val() || 0; });
+  }
+  function syncProfile() {
+    return ref("players/" + uid).once("value").then(function (v) {
+      var r = v.val() || {}, p = R.profile();
+      var games = function (x) { return (x.wins || 0) + (x.losses || 0) + (x.draws || 0); };
+      if (games(r) > games(p)) { p = { rp: r.rp || 0, wins: r.wins || 0, losses: r.losses || 0, draws: r.draws || 0, streak: r.streak || 0, peak: r.peak || 0 }; R.saveProfile(p); }
+      return ref("players/" + uid).update(Object.assign({ name: myName() }, p)).then(function () { return r.activeMatch; });
+    });
+  }
+
+  function stop() {
+    if (!s) return;
+    var x = s; s = null;
+    clearInterval(x.timer);
+    x.off.forEach(function (f) { f(); });
+  }
+  function leave() {
+    var x = s; stop();
+    if (!x || !db) return;
+    if (x.queued) { ref("matchmaking/" + uid).onDisconnect().cancel(); ref("matchmaking/" + uid).remove().catch(noop); }
+    if (x.match && x.match.status === "pending") setStatus(x.id, "pending", "cancelled");
+  }
+  function setStatus(id, from, to) {
+    return ref("matches/" + id + "/status").transaction(function (c) { return c === null ? null : c === from ? to : undefined; }, undefined, false).catch(noop);
+  }
+  function fresh() { leave(); s = { off: [], sid: Math.random().toString(36).slice(2), view: "menu", tick: 0 }; return s; }
+  function listen(x, r, fn, fail) { var h = r.on("value", function (v) { if (s === x) fn(v.val()); }, fail); x.off.push(function () { r.off("value", h); }); }
+
+  function open() {
+    if (base.BattleUI.isOpen()) return;
+    var x = fresh(); note = "Connecting…"; draw();
+    connect().then(syncProfile).then(function (active) {
+      if (s !== x) return;
+      note = ""; draw();
+      if (active) return ref("matches/" + active).once("value").then(function (v) {
+        var m = v.val();
+        if (s !== x || !m) return;
+        if (ledger(active) === "settled") return ref("players/" + uid + "/activeMatch").remove().catch(noop);
+        if (m.status === "confirmed" || (m.status === "pending" && now() < m.createdAt + ACCEPT) || ledger(active) === "paid") watch(x, active);
+      }, noop);
+    }).catch(function (e) { if (s === x) { note = "Cannot connect: " + e.message; draw(); } });
+  }
+
+  function find(checked) {
+    if (!db || !uid) return open();
+    if (base.PvE.progress().coins < FEE) { note = "You need " + FEE + " Arena Coins to search."; return draw(); }
+    if (!checked) return ref("players/" + uid + "/activeMatch").once("value").then(function (v) {
+      var id = v.val();
+      if (!id) return find(true);
+      return Promise.all([ref("matches/" + id + "/status").once("value"), ref("drafts/" + id + "/status").once("value"), ref("battles/" + id + "/at").once("value").then(function (b) { return !!b.val(); }, function () { return false; })]).then(function (r) {
+        if (ledger(id) !== "settled" && (r[2] || r[0].val() === "confirmed" && r[1].val() !== "abandoned" && r[1].val() !== "void")) watch(fresh(), id); else find(true);
+      });
+    }).catch(function (e) { note = "Search failed: " + e.message; draw(); });
+    var x = fresh(), q = ref("matchmaking/" + uid);
+    x.view = "search"; x.start = now(); x.rp = R.profile().rp; note = ""; draw();
+    var mine = { uid: uid, sid: x.sid, name: myName(), rp: x.rp, joinedAt: x.start, ts: x.start, state: "searching" };
+    q.transaction(function (c) { return c && c.sid !== x.sid && now() - c.ts < STALE ? undefined : mine; }, undefined, false).then(function (res) {
+      if (s !== x) { if (res.committed) q.remove().catch(noop); return; }
+      if (!res.committed) { fresh(); note = "This account is already searching in another tab."; return draw(); }
+      x.queued = true; q.onDisconnect().remove();
+      listen(x, q, function (e) {
+        if (x.id) return; // already in a match: removing our own queue entry is expected
+        if (!e || e.sid !== x.sid) { fresh(); note = "You left the queue (connection lost or opened elsewhere)."; return draw(); }
+        if (e.state === "matched" && !x.id) watch(x, e.matchId);
+      });
+      x.timer = setInterval(function () { searchTick(x); }, 1000);
+    }).catch(function (err) { if (s === x) { fresh(); note = "Search failed: " + err.message; draw(); } });
+  }
+  function range(joined) { return 100 + Math.floor(Math.max(0, now() - joined) / 10000) * 100; }
+  function searchTick(x) {
+    if (s !== x || x.id) return;
+    draw();
+    if (now() - x.start > MAXWAIT) { fresh(); note = "Search expired. Try again."; return draw(); }
+    if (++x.tick % 3) return;
+    ref("matchmaking/" + uid).update({ ts: now() }).catch(noop);
+    if (!x.busy) pair(x);
+  }
+  /* Only the smaller UID claims the larger one, so two players never claim each other. */
+  function pair(x) {
+    var q = ref("matchmaking/" + uid), id, locked = false, opp;
+    x.busy = true;
+    return ref("matchmaking").once("value").then(function (v) {
+      var all = v.val() || {};
+      opp = Object.keys(all).map(function (k) { return all[k]; }).filter(function (o) {
+        if (o.uid === uid) return false;
+        if (now() - o.ts > 60000) { ref("matchmaking/" + o.uid).remove().catch(noop); return false; }
+        return o.uid > uid && o.state === "searching" && now() - o.ts < STALE && Math.abs(o.rp - x.rp) <= Math.max(range(x.start), range(o.joinedAt));
+      }).sort(function (a, b) { return Math.abs(a.rp - x.rp) - Math.abs(b.rp - x.rp); })[0];
+      if (!opp || s !== x || x.id) return;
+      return q.transaction(function (c) { if (c === null) return null; if (c.sid !== x.sid || c.state !== "searching") return; c.state = "claiming"; return c; }, undefined, false).then(function (r) {
+        if (!r.committed || !r.snapshot.val() || s !== x) return;
+        locked = true; id = ref("matches").push().key;
+        return ref("matches/" + id).set({ a: { uid: uid, name: myName(), rp: x.rp }, b: { uid: opp.uid, name: opp.name, rp: opp.rp }, status: "pending", createdAt: root.firebase.database.ServerValue.TIMESTAMP }).then(function () {
+          return ref("matchmaking/" + opp.uid).transaction(function (c) { if (c === null) return null; if (c.sid !== opp.sid || c.state !== "searching") return; c.state = "matched"; c.matchId = id; c.by = uid; return c; }, undefined, false);
+        }).then(function (r2) {
+          var ok = r2.committed && r2.snapshot.val() && r2.snapshot.val().matchId === id;
+          if (ok && s === x) { locked = false; return q.update({ state: "matched", matchId: id }); }
+          return setStatus(id, "pending", "cancelled");
+        });
+      });
+    }).catch(noop).then(function () {
+      x.busy = false;
+      if (locked && s === x) return q.update({ state: "searching" }).catch(noop);
+    });
+  }
+
+  function watch(x, id) {
+    var path = ref("matches/" + id);
+    x.id = id; x.view = "match"; clearInterval(x.timer);
+    ref("players/" + uid).update({ activeMatch: id }).catch(noop);
+    x.timer = setInterval(function () {
+      if (s !== x || !x.match || x.match.status !== "pending") return;
+      if (now() >= x.match.createdAt + ACCEPT) setStatus(id, "pending", "cancelled");
+      draw();
+    }, 500);
+    listen(x, path, function (m) {
+      if (!m) return;
+      var first = !x.match; x.match = m;
+      var st = path.child("status");
+      if (first) {
+        if (x.queued) { x.queued = false; ref("matchmaking/" + uid).onDisconnect().cancel(); ref("matchmaking/" + uid).remove().catch(noop); }
+        if (m.status === "pending") st.onDisconnect().set("cancelled");
+      }
+      if (m.status === "pending" && m.accept && m.accept[m.a.uid] && m.accept[m.b.uid]) setStatus(id, "pending", "confirmed");
+      if (m.status !== "pending") st.onDisconnect().cancel();
+      if (m.status === "confirmed" && !ledger(id)) {
+        ref("drafts/" + id + "/paid/" + uid).once("value").then(function (v) {
+          if (s !== x || ledger(id)) return;
+          if (v.val() || base.PvE.adjust(-FEE).ok) { ledger(id, "paid"); draw(); } else setStatus(id, "confirmed", "void");
+        }).catch(noop);
+      }
+      if ((m.status === "void" || m.status === "cancelled") && ledger(id) === "paid") {
+        var refund = function () { if (ledger(id) === "paid") { ledger(id, "refunded"); base.PvE.adjust(FEE); draw(); } };
+        ref("battles/" + id + "/at").once("value").then(function (v) { if (!v.val()) return refund(); if (s === x) { x.hasBattle = true; draw(); } }, refund);
+      }
+      draw();
+    }, function () { fresh(); note = "Match is no longer available."; draw(); });
+  }
+  function accept() { if (base.PvE.progress().coins >= FEE) ref("matches/" + s.id + "/accept/" + uid).set(true).catch(noop); }
+
+  function draw() {
+    if (!s) return;
+    var m = s.match;
+    if (R.battle && R.battle.owns(s.id)) return;
+    var api = { ref: ref, uid: uid, now: now, ledger: ledger, leave: function () { leave(); R.lobby(); }, voidMatch: function () { setStatus(s.id, "confirmed", "void"); } };
+    if (m && s.hasBattle && ledger(s.id) === "paid" && R.battle) return R.battle.enter(s, api);
+    if (m && m.status === "confirmed" && ledger(s.id) === "paid" && R.draft) return R.draft.enter(s, api);
+    var w = R.shell(), p = R.profile(), coins = base.PvE.progress().coins;
+    el("button", w, "Back", function () {
+      if (m && m.status === "confirmed") setStatus(s.id, "confirmed", "void").then(function () { fresh(); R.lobby(); });
+      else { leave(); R.lobby(); }
+    });
+    el("h2", w, "Ranked Online");
+    el("p", w, R.tier(p) + " · " + p.rp + " RP · " + coins + " Arena Coins");
+    if (note) el("p", w, note);
+    if (s.view === "menu") {
+      if (R.p5) R.p5.menu(w);
+      var input = el("input", w); input.value = myName(); input.maxLength = 16; input.setAttribute("aria-label", "Player name");
+      input.onchange = function () { if (input.value.trim()) store("GachaArena:Ranked:name", input.value.trim()); };
+      el("button", el("p", w), "Find Match", function () { find(); }).disabled = !uid || coins < FEE;
+      if (coins < FEE) el("p", w, "You need " + FEE + " Arena Coins to search.");
+    } else if (s.view === "search" || !m) {
+      var t = Math.floor((now() - (s.start || now())) / 1000);
+      el("p", w, "Searching " + Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + " · ±" + range(s.start || now()) + " RP");
+      el("button", w, "Cancel", function () { fresh(); draw(); });
+    } else {
+      [m.a, m.b].forEach(function (u) { el("p", w, u.name + (u.uid === uid ? " (you)" : "") + " · " + R.tier(u) + " · " + u.rp + " RP" + (m.accept && m.accept[u.uid] ? " · Accepted" : "")); });
+      if (m.status === "pending") {
+        el("p", w, "Match found. " + Math.max(0, Math.ceil((m.createdAt + ACCEPT - now()) / 1000)) + "s");
+        el("button", w, "Accept", accept).disabled = coins < FEE || !!(m.accept && m.accept[uid]);
+        el("button", w, "Decline", function () { setStatus(s.id, "pending", "cancelled"); });
+      } else if (m.status === "confirmed") {
+        el("p", w, "Waiting for Draft (Phase 3). Entry of " + FEE + " coins paid.");
+        el("p", w, "Draft is not available yet. Leaving cancels the match and refunds both players.");
+        el("button", w, "Leave and refund", function () { setStatus(s.id, "confirmed", "void"); });
+      } else {
+        el("p", w, m.status === "void" ? "Match closed. Any entry fee you paid was refunded." : "Match cancelled: declined, timed out or disconnected. No coins were taken.");
+        el("button", w, "Find Match", function () { find(); }).disabled = coins < FEE;
+      }
+    }
+  }
+
+  R.online = { open: open, find: find, leave: leave, accept: accept, state: function () { return s; }, pair: pair };
+  var play = doc.querySelector("#nvGachaHub .ga-play");
+  if (play) el("button", play.parentNode, "Ranked Online", open).className = "ga-rank";
+})(window);
+</script>
+<style>
+#gaRank .bp-top{text-align:center;font:800 20px/1.4 inherit}#gaRank .bp-clock{font-size:40px;color:#ffd34d}
+#gaRank .bp-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+#gaRank .bp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;min-width:0;padding:4px;border:3px solid #443a66;border-radius:10px;font-size:12px;text-align:center;overflow-wrap:anywhere}
+#gaRank .bp-card.A{border-color:#34c8ff}#gaRank .bp-card.B{border-color:#ff5a7a}
+#gaRank button.bp-card:disabled{opacity:.55}#gaRank .bp-card.X::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#ff2038;font-size:52px}
+#gaRank .bp-new{animation:bpIn .6s ease-out}@keyframes bpIn{from{transform:scale(1.5);filter:brightness(2.5)}}
+@media(prefers-reduced-motion:reduce){#gaRank .bp-new{animation:none}}
+</style>
+<script id="gacha-arena-ranked-draft">
+(function (root) {
+  "use strict";
+  var base = root.GachaArena, R = base && base.Ranked;
+  if (!R) return;
+  var DB = base.CharacterDB, GRACE = 60000, cur = null;
+  var BAN = [0, 1, 4, 5]; /* same order as local Ranked: even step = A, odd step = B */
+  function limit(i) { return BAN.indexOf(i) >= 0 ? 20000 : 30000; }
+  function free(d) { return DB.getAll().map(function (c) { return c.id; }).filter(function (id) { var u = d.log || {}; return !Object.keys(u).some(function (k) { return u[k] === id; }); }).sort(); }
+  /* Timeout choice depends only on match and step, so every client gets the same one. */
+  function autoId(d, mid) { var h = 0, f = free(d), k = mid + ":" + d.step, i; for (i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return f[h % f.length]; }
+  function apply(d, who, id, step, t, mid, stamp) {
+    if (!d || d.status !== "drafting" || d.step !== step) return;
+    if (id === null) { if (t < d.turnAt + limit(step)) return; id = autoId(d, mid); }
+    else if (who !== (step % 2 ? d.b : d.a) || t >= d.turnAt + limit(step)) return;
+    if (free(d).indexOf(id) < 0) return;
+    d.log = d.log || {}; d.log["s" + step] = id; d.step++; d.turnAt = stamp;
+    if (d.step === 12) { d.status = "ready"; d.phase = "READY_FOR_BATTLE"; d.teams = { a: [2, 6, 8, 10].map(function (i) { return d.log["s" + i]; }), b: [3, 7, 9, 11].map(function (i) { return d.log["s" + i]; }) }; }
+    return d;
+  }
+  function T(en, vi) { var l; try { l = root.localStorage.getItem("ayc_lang"); } catch (e) {} return l === "en" ? en : vi; }
+  function tx(c, fn) { return c.node.transaction(function (d) { return d === null ? null : fn(d); }, undefined, false).catch(function (e) { c.error = e.message; render(c); }); }
+  function act(c, id) { var step = c.d.step; tx(c, function (d) { return apply(d, c.api.uid, id, step, c.api.now(), c.x.id, root.firebase.database.ServerValue.TIMESTAMP); }); }
+
+  function enter(x, api) {
+    if (cur && cur.x === x) return render(cur);
+    var c = cur = { x: x, api: api, node: api.ref("drafts/" + x.id), d: null, shown: 0 }, m = x.match, me = api.uid;
+    var mine = c.node.child("online/" + me), info = root.firebase.database().ref(".info/connected"), stamp = root.firebase.database.ServerValue.TIMESTAMP;
+    function fail(e) { c.error = e.message; render(c); }
+    c.node.transaction(function (d) { return d || { a: m.a.uid, b: m.b.uid, step: 0, turnAt: 0, status: "waiting" }; }, undefined, false).then(function () {
+      if (x !== api.current && cur !== c) return;
+      var onValue = c.node.on("value", function (v) { c.d = v.val(); render(c); }, fail);
+      var onNet = info.on("value", function (v) {
+        if (!v.val()) return;
+        /* Both players gone past the grace period: void, nobody is punished. */
+        c.node.once("value").then(function (s) {
+          var o = (s.val() || {}).online || {}, old = function (u) { return typeof o[u] === "number" && api.now() - o[u] >= GRACE; };
+          if (old(m.a.uid) && old(m.b.uid)) return tx(c, function (d) { if (d.status === "waiting" || d.status === "drafting") { d.status = "void"; return d; } });
+        }).then(function () {
+          return mine.onDisconnect().set(stamp).then(function () { mine.set(true); c.node.child("paid/" + me).set(true); });
+        }).catch(fail);
+      });
+      var timer = setInterval(function () { tick(c); }, 500);
+      x.off.push(function () { clearInterval(timer); c.node.off("value", onValue); info.off("value", onNet); mine.set(stamp).catch(function () {}); if (cur === c) cur = null; });
+    }).catch(fail);
+    render(c);
+  }
+  function tick(c) {
+    var d = c.d; if (!d || cur !== c) return;
+    var t = c.api.now(), other = d.a === c.api.uid ? d.b : d.a, gone = (d.online || {})[other];
+    if (d.status === "waiting" && d.paid && d.paid[d.a] && d.paid[d.b]) return tx(c, function (v) { if (v.status === "waiting") { v.status = "drafting"; v.turnAt = root.firebase.database.ServerValue.TIMESTAMP; return v; } });
+    if ((d.status === "waiting" || d.status === "drafting") && typeof gone === "number" && t - gone >= GRACE && (d.online || {})[c.api.uid] === true)
+      return tx(c, function (v) { if ((v.status === "waiting" || v.status === "drafting") && typeof (v.online || {})[other] === "number") { v.status = "abandoned"; v.loser = other; return v; } });
+    if (d.status !== "drafting") return;
+    if (c.clock) c.clock.textContent = Math.max(0, Math.ceil((d.turnAt + limit(d.step) - t) / 1000)) + "s";
+    if (c.net) c.net.textContent = typeof gone === "number" ? T("Opponent disconnected: ", "Đối thủ mất kết nối: ") + Math.max(0, Math.ceil((gone + GRACE - t) / 1000)) + "s" : "";
+    if (t >= d.turnAt + limit(d.step) + 300) act(c, null);
+  }
+  function el(tag, cls, parent, text) { var n = document.createElement(tag); n.className = cls || ""; if (text != null) n.textContent = text; if (tag === "button") n.type = "button"; parent.appendChild(n); return n; }
+  function card(parent, id, cls, tag) { var n = el(tag || "div", "bp-card " + cls, parent); if (id) { if (base.Images) base.Images.mount(el("span", "", n), id, "portrait"); el("span", "", n, DB.get(id).name); } return n; }
+  function render(c) {
+    if (cur !== c) return;
+    var d = c.d, m = c.x.match, me = c.api.uid;
+    if (d && d.status === "ready" && R.battle) return R.battle.enter(c.x, c.api);
+    var w = R.shell();
+    el("button", "", w, T("Back", "Quay lại")).onclick = c.api.leave;
+    if (c.error) el("p", "", w, T("Firebase error (check Rules): ", "Lỗi Firebase (kiểm tra Rules): ") + c.error);
+    if (!d) return el("p", "bp-top", w, T("WAITING…", "ĐANG CHỜ…"));
+    var over = d.status === "abandoned" || d.status === "void";
+    if (over) {
+      if (d.loser !== me && c.api.ledger(c.x.id) === "paid") { c.api.ledger(c.x.id, "refunded"); base.PvE.adjust(500); }
+      c.api.ref("players/" + me + "/activeMatch").transaction(function (v) { return v === c.x.id ? null : v; });
+      return el("p", "bp-top", w, d.status === "void" ? T("Draft voided. Entry refunded.", "Trận bị hủy. Đã hoàn phí.") : d.loser === me ? T("You abandoned the match. Forfeit.", "Bạn đã bỏ trận. Xử thua.") : T("Opponent abandoned. Your entry is refunded.", "Đối thủ bỏ trận. Bạn được hoàn phí."));
+    }
+    var turn = d.step % 2 ? d.b : d.a, ban = BAN.indexOf(d.step) >= 0, ready = d.status === "ready", live = d.status === "drafting";
+    el("p", "bp-top", w, ready ? T("COMPLETED · VS · READY_FOR_BATTLE", "HOÀN TẤT · VS · SẴN SÀNG CHIẾN ĐẤU") : !live ? T("WAITING for both players", "ĐANG CHỜ cả hai người chơi") : (ban ? "BAN" : "PICK") + " · " + (turn === me ? T("YOUR TURN", "LƯỢT CỦA BẠN") : T("WAITING for opponent", "ĐANG CHỜ đối thủ")));
+    c.clock = live ? el("div", "bp-top bp-clock", w) : null; c.net = el("p", "bp-top", w);
+    var log = d.log || {}, fresh = d.step > c.shown ? log["s" + (d.step - 1)] : null; c.shown = d.step;
+    [["a", "A", [2, 6, 8, 10]], ["b", "B", [3, 7, 9, 11]]].forEach(function (t) {
+      el("b", "", w, m[t[0]].name + (m[t[0]].uid === me ? T(" (you)", " (bạn)") : ""));
+      var row = el("div", "bp-slots", w);
+      t[2].forEach(function (i) { var id = log["s" + i]; card(row, id, t[1] + (id && id === fresh ? " bp-new" : "")); });
+    });
+    var grid = el("div", "rk-roster", w), used = {};
+    Object.keys(log).forEach(function (k) { var i = +k.slice(1); used[log[k]] = BAN.indexOf(i) >= 0 ? "X" : i % 2 ? "B" : "A"; });
+    DB.getAll().forEach(function (ch) {
+      var b = card(grid, ch.id, (used[ch.id] || "") + (ch.id === fresh ? " bp-new" : ""), "button");
+      b.disabled = !live || turn !== me || !!used[ch.id]; b.onclick = function () { act(c, ch.id); };
+    });
+    if (base.SkillInfo) base.SkillInfo.bar(w, w.parentNode);
+    tick(c);
+  }
+  R.draft = { enter: enter, apply: apply, autoId: autoId };
+})(window);
+</script>
+<style id="ga-rank-battle-style">
+#gaRkBar{position:fixed;left:6px;top:calc(4px + env(safe-area-inset-top,0px));max-width:calc(100vw - 118px);z-index:2147483300;display:flex;gap:8px;align-items:center;padding:3px 10px;border-radius:10px;background:#21164af2;border:1px solid #7a5cff;color:#fff;font:700 12px/1.25 system-ui,sans-serif;pointer-events:none}
+#gaRkBar b{font-size:19px;color:#ffd34d;font-variant-numeric:tabular-nums;min-width:2.2em}#gaRkBar b.low{color:#ff5a7a}
+#gaBattle.rk-side-b .ga-team[data-t=A]::before{content:"ENEMIES"}#gaBattle.rk-side-b .ga-team[data-t=B]::before{content:"ALLIES"}
+</style>
+<script id="gacha-arena-ranked-battle">
+/* PHASE 4 — Ranked online battle. Lockstep: both clients run the same seeded engine over one shared, ordered action log
+   at gachaRanked/battles/{matchId}. No combat rules live here. This is NOT server-authoritative: see GA_RANKED_RULES notes. */
+(function (root) {
+  "use strict";
+  var base = root.GachaArena, R = base && base.Ranked;
+  if (!R || !base.BattleUI) return;
+  var doc = root.document, UI = base.BattleUI, FEE = 500, PRIZE = 1000, TURN = 45000, GRACE = 60000, SLACK = 15000, B = null;
+  var RESUME = "GachaArena:Ranked:resume", KINDS = ["basic", "skill", "ultimate", "special", "auto"];
+  function T(en, vi) { var l; try { l = root.localStorage.getItem("ayc_lang"); } catch (e) {} return l === "en" ? en : vi; }
+  function get(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { if (v === null) root.localStorage.removeItem(k); else root.localStorage.setItem(k, v); } catch (e) {} }
+  function el(tag, parent, text, fn) { var n = doc.createElement(tag); if (text != null) n.textContent = text; if (tag === "button") { n.type = "button"; n.onclick = fn; } parent.appendChild(n); return n; }
+  function TS() { return root.firebase.database.ServerValue.TIMESTAMP; }
+  function hashText(s) { var h = 2166136261, i; for (i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+  function me() { return B.api.uid; }
+  function foe() { return B.side === "A" ? B.m.b.uid : B.m.a.uid; }
+  function now() { return B.api.now(); }
+
+  function enter(x, api) {
+    if (B && B.id === x.id) return;
+    if (B) detach();
+    var m = x.match;
+    var b = B = { id: x.id, x: x, api: api, m: m, side: m.a.uid === api.uid ? "A" : "B", node: api.ref("battles/" + x.id), data: null, ctl: null, n: 0, pending: 0, ready: false, connected: false, end: null, bad: false, result: null, off: [], error: "" };
+    put(RESUME, "1");
+    x.off.push(function () { if (B === b) detach(); });
+    waiting();
+    var draft = api.ref("drafts/" + x.id);
+    /* Create once. A second creator is rejected by the Rules, which is harmless. */
+    b.node.child("at").once("value").then(function (v) {
+      if (v.val()) return;
+      return draft.child("teams").once("value").then(function (t) {
+        var teams = t.val();
+        if (!teams) throw new Error("draft teams missing");
+        return b.node.set({ a: m.a.uid, b: m.b.uid, ta: teams.a, tb: teams.b, at: TS() }).catch(function (e) {
+          return b.node.child("at").once("value").then(function (w) { if (!w.val()) throw e; });
+        });
+      });
+    }).then(function () {
+      if (B !== b) return;
+      var h = b.node.on("value", function (v) { if (B !== b) return; b.data = v.val(); tick(); }, fail);
+      b.off.push(function () { b.node.off("value", h); });
+      var seed = b.node.child("seeds/" + me());
+      seed.once("value").then(function (v) { if (v.val() == null) return seed.set(Math.floor(Math.random() * 2147483647)); }).catch(fail);
+      var info = root.firebase.database().ref(".info/connected"), hi = info.on("value", function (v) { if (B === b) presence(!!v.val()); });
+      b.off.push(function () { info.off("value", hi); });
+      var timer = setInterval(tick, 300);
+      b.off.push(function () { clearInterval(timer); });
+    }).catch(fail);
+    function fail(e) { if (B !== b) return; b.error = String(e && e.message || e); if (!b.ctl) waiting(); }
+  }
+
+  function waiting() {
+    var b = B; if (!b || b.ctl) return;
+    var w = R.shell();
+    el("h2", w, "Ranked");
+    if (!b.error) { el("p", w, T("Starting the online battle…", "Đang vào trận online…")); }
+    else {
+      el("p", w, T("Could not open the battle. Check that the Phase 4 Firebase Rules are published: ", "Không mở được trận. Hãy kiểm tra đã publish Firebase Rules Phase 4: ") + b.error);
+      el("button", w, T("Retry", "Thử lại"), function () { var x = b.x, api = b.api; detach(); enter(x, api); });
+      el("button", w, T("Cancel match and refund both", "Hủy trận và hoàn phí cả hai"), function () { var v = b.api.voidMatch; detach(); v(); });
+    }
+    el("button", el("p", w), T("Back", "Quay lại"), function () { b.api.leave(); });
+  }
+
+  function detach() {
+    var b = B; if (!b) return;
+    B = null;
+    b.off.forEach(function (f) { try { f(); } catch (e) {} });
+    if (b.ready) {
+      var on = b.node.child("online/" + b.api.uid);
+      on.onDisconnect().cancel();
+      if (!b.result && !b.end) on.set(TS()).catch(function () {});
+    }
+    var bar = doc.getElementById("gaRkBar"); if (bar) bar.remove();
+    if (b.ctl && UI.isOpen()) UI.close();
+  }
+
+  /* Reconnect: decide a missed 60s grace period BEFORE marking ourselves online again. */
+  function presence(up) {
+    var b = B; b.connected = up; b.ready = false;
+    if (!up) return;
+    var mine = b.node.child("online/" + me());
+    setTimeout(function () { /* let the listener resync first */
+      if (B !== b || !b.connected) return;
+      b.node.once("value").then(function (v) {
+        var d = v.val(); if (!d || B !== b) return;
+        var o = d.online || {}, a = o[me()], c = o[foe()];
+        if (!d.result && typeof a === "number" && now() - a >= GRACE) {
+          var both = c !== true && (typeof c !== "number" || c - a < GRACE);
+          return send(both ? "void" : "forfeit", both ? "draw" : b.side === "A" ? "B" : "A");
+        }
+      }).then(function () {
+        if (B !== b) return;
+        return mine.onDisconnect().set(TS()).then(function () { return mine.set(true); }).then(function () { b.ready = true; });
+      }).catch(function (e) { b.error = e.message; });
+    }, 1200);
+  }
+
+  function send(type, w, h) {
+    var b = B, res = { type: type, w: w, u: me(), at: TS() };
+    if (h) res.h = h;
+    b.pending++;
+    return b.node.child("result").set(res).catch(function () { /* someone else decided first */ }).then(function () { b.pending--; });
+  }
+
+  function start() {
+    var b = B, d = b.data, s = d.seeds || {};
+    if (b.ctl || d.result && d.result.type !== "combat" && !d.head) return;
+    if (s[b.m.a.uid] == null || s[b.m.b.uid] == null) return;
+    if (UI.isOpen()) return;
+    R.close();
+    var seed = hashText([b.id, d.at, s[b.m.a.uid], s[b.m.b.uid]].join("|"));
+    var view = {
+      paint: paint,
+      turn: function (name) { return T(name + "’s turn", "Lượt của " + name); },
+      title: function () { var e = b.end; if (!e) return T("Saving result…", "Đang lưu kết quả…"); return e.o === "win" ? T("Victory", "Chiến thắng") : e.o === "loss" ? T("Defeat", "Thất bại") : e.o === "draw" ? T("Draw", "Hòa") : T("Match voided", "Trận bị hủy"); }
+    };
+    b.node_result = doc.createElement("div"); b.node_result.setAttribute("data-noi18n", "");
+    b.ctl = UI.open({ local: true, side: b.side, ranked: true, seed: seed, teams: { A: d.ta, B: d.tb }, names: { A: b.m.a.name, B: b.m.b.name }, online: view,
+      resultView: function () { return b.node_result; }, onExit: exit });
+    var c = b.ctl, choose = c.choose;
+    b.raw = choose; b.finished = c.finished; b.winner = c.winner;
+    c.finished = function () { return !!b.end || b.finished(); };
+    c.winner = function () { return b.end ? (b.end.side || null) : b.winner(); };
+    c.hold = function () { return false; }; /* opening a popup must never stall the shared battle */
+    c.choose = function (target) {
+      var k = c.view.selected;
+      if (!k || !canAct() || !c.can(c.actor())) return { ok: false, error: "Busy" };
+      var o = c.option(k);
+      if (o.reason || o.targets.indexOf(target) < 0) return { ok: false, error: o.reason || "Invalid target" };
+      c.view.selected = null;
+      act(k, target);
+      c.onChange();
+      return { ok: true };
+    };
+    var box = doc.getElementById("gaBattle"); if (box && b.side === "B") box.classList.add("rk-side-b");
+    c.onChange();
+  }
+
+  function canAct() {
+    var b = B, d = b.data, ck = d && d.clock;
+    return !!(b.ready && b.connected && !b.pending && !b.end && !b.bad && !d.result && !b.ctl.view.animating && (d.head ? d.head.n : 0) === b.n && ck && ck.n === b.n && ck.nx === me() && now() < ck.at + TURN);
+  }
+
+  /* One log entry and the head move together; the Rules accept exactly one writer per sequence number. */
+  function act(k, t) {
+    var b = B, key = "s" + b.n, up = {};
+    up["log/" + key] = { i: b.n, u: me(), c: b.ctl.actor().instanceId, k: k, t: t, h: root.GA_pvpHash(b.ctl.battle), at: TS() };
+    up.head = { n: b.n + 1, k: key, at: TS() };
+    b.pending++;
+    b.node.update(up).catch(function () {}).then(function () { b.pending--; });
+  }
+
+  /* true = applied, null = try again shortly, false = the two games disagree */
+  function apply(e) {
+    var b = B, c = b.ctl, a = c.actor();
+    if (!a || e.i !== b.n || e.c !== a.instanceId || KINDS.indexOf(e.k) < 0) return false;
+    var owner = a.teamId === "A" ? b.m.a.uid : b.m.b.uid;
+    if (e.k !== "auto" && e.u !== owner) return false;
+    if (e.h !== root.GA_pvpHash(c.battle)) return false;
+    var seat = c.seat, ok;
+    c.seat = a.teamId;
+    if (e.k === "auto") ok = c.autoAct();
+    else ok = c.select(e.k) ? b.raw(e.t).ok : false;
+    c.seat = seat;
+    if (c.onChange) c.onChange();
+    return ok;
+  }
+
+  function desync() {
+    var b = B; if (b.bad) return;
+    b.bad = true;
+    if (!b.data.result) send("desync", "draw");
+  }
+
+  function tick() {
+    var b = B; if (!b || !b.data) return;
+    var d = b.data;
+    if (!b.ctl) {
+      start();
+      if (B !== b) return;
+      if (!b.ctl) {
+        if (d.result) return finish(d.result.type === "combat" ? { type: "desync", w: "draw" } : d.result);
+        claim();
+        return;
+      }
+    }
+    if (!UI.isOpen()) return detach();
+    if (b.end) return bar();
+    var c = b.ctl;
+    if (b.pending) return bar();
+    /* 1. apply every confirmed action, in order. Older ones (reload) are applied without replaying their animation. */
+    var total = d.head ? d.head.n : 0;
+    while (!b.bad && b.n < total && !b.finished()) {
+      if (c.view.animating) { if (total - b.n < 2) break; c.skip(); }
+      var e = (d.log || {})["s" + b.n], ok = e ? apply(e) : false;
+      if (ok === null) break;
+      if (!ok) { desync(); break; }
+      b.n++;
+      if (b.n < total && c.view.animating) c.skip();
+    }
+    if (b.bad) return d.result ? finish(d.result) : bar();
+    var caught = b.n >= total || b.finished();
+    /* 2. results */
+    if (d.result) {
+      if (!caught || c.view.animating) return bar();
+      return finish(d.result);
+    }
+    bar();
+    if (!caught || c.view.animating) return;
+    if (b.finished()) {
+      if (b.ready) send("combat", b.winner() || "draw", root.GA_pvpHash(c.battle));
+      return;
+    }
+    if (claim()) return;
+    if (!b.ready || !b.connected) return;
+    /* 3. turn clock: starts only when the actor has finished watching the animation (15s fallback by the opponent). */
+    var a = c.actor(); if (!a) return;
+    var owner = a.teamId === "A" ? b.m.a.uid : b.m.b.uid, ck = d.clock, last = d.head ? d.head.at : d.at;
+    if (!ck || ck.n < b.n) {
+      if (owner === me() || now() >= last + SLACK + 500) {
+        b.pending++;
+        b.node.child("clock").set({ n: b.n, nx: owner, at: TS() }).catch(function () {}).then(function () { b.pending--; });
+      }
+      return;
+    }
+    if (ck.nx !== owner) return desync();
+    /* 4. timeout: the owner sends the automatic action; the opponent backs it up if the owner is away. */
+    if (now() >= ck.at + TURN + (owner === me() ? 300 : 2500)) act("auto", "");
+  }
+
+  function claim() {
+    var b = B, d = b.data, o = d.online || {}, c = o[foe()];
+    if (!b.ready || !b.connected || b.pending || d.result || o[me()] !== true) { if (b.ready && b.connected && o[me()] !== true && !d.result) b.node.child("online/" + me()).set(true).catch(function () {}); return false; }
+    var since = typeof c === "number" ? c : c === undefined ? d.at : null;
+    if (since === null || now() - since < GRACE + 500) return false;
+    send("timeout", b.side);
+    return true;
+  }
+
+  function finish(res) {
+    var b = B; if (b.end || b.settling) return;
+    var o, side = null, type = res.type, c = b.ctl;
+    /* A battle that the log already decided stays decided, whatever was written afterwards. */
+    if (!b.bad && c && b.finished() && type !== "desync") {
+      side = b.winner();
+      if (type === "combat" && (res.w !== (side || "draw") || res.h !== root.GA_pvpHash(c.battle))) type = "desync";
+      o = type === "desync" ? "void" : !side ? "draw" : side === b.side ? "win" : "loss";
+    } else if (b.bad || type === "desync" || type === "void" || type === "combat") o = "void";
+    else { side = res.w; o = side === b.side ? "win" : "loss"; }
+    if (o === "void") side = null;
+    b.settling = true;
+    settle(o, type).then(function (info) {
+      if (B !== b) return;
+      b.end = { o: info.o, side: side, type: type, info: info }; b.result = res;
+      put(RESUME, null);
+      b.node.child("online/" + me()).onDisconnect().cancel();
+      if (c) { c.skip(); renderResult(); c.onChange(); bar(); }
+      else finishedScreen();
+      if (R.p5) R.p5.record(b, info, res);
+    }).catch(function (e) { b.error = e.message; setTimeout(function () { b.settling = false; }, 3000); });
+  }
+
+  /* Exactly once: local ledger + one write-once server claim per player. */
+  function settle(o, type) {
+    var b = B, id = b.id, uid = me(), api = b.api, KEY = "GachaArena:Ranked:settle:" + uid + ":" + id, saved;
+    try { saved = JSON.parse(get(KEY)); } catch (e) {}
+    saved = saved || { t: Math.random().toString(36).slice(2) + Date.now().toString(36) };
+    put(KEY, JSON.stringify(saved));
+    var flag = b.node.child("settled/" + uid);
+    return flag.transaction(function (c) { return c ? undefined : saved.t; }, undefined, false).then(function (r) {
+      var mine = r.snapshot.val() === saved.t;
+      try { saved = JSON.parse(get(KEY)) || saved; } catch (e) {}
+      if (api.ledger(id) === "paid") {
+        api.ledger(id, "settled");
+        var info = { o: o, coins: 0, delta: 0, paid: mine };
+        if (mine) {
+          var gain = o === "win" ? PRIZE : o === "loss" ? 0 : FEE, res = base.PvE.adjust(gain);
+          var rank = o === "void" ? null : R.settle(o);
+          info.coins = gain; info.delta = rank ? rank.delta : 0;
+        }
+        saved.info = info; put(KEY, JSON.stringify(saved));
+      }
+      var p = R.profile();
+      api.ref("players/" + uid).update(p).catch(function () {});
+      api.ref("players/" + uid + "/activeMatch").transaction(function (v) { return v === id ? null : v; });
+      return saved.info || { o: o, coins: 0, delta: 0, paid: false };
+    });
+  }
+
+  function lines(parent) {
+    var e = B.end, i = e.info, p = R.profile(), why = {
+      surrender: T("Surrender", "Đầu hàng"), timeout: T("A player was disconnected for more than 60s", "Một người chơi mất kết nối quá 60 giây"),
+      forfeit: T("A player was disconnected for more than 60s", "Một người chơi mất kết nối quá 60 giây"),
+      void: T("Both players were disconnected", "Cả hai người chơi mất kết nối"), desync: T("The two games went out of sync", "Hai máy bị lệch trạng thái"),
+      combat: T("Battle finished", "Trận đấu kết thúc") };
+    el("p", parent, why[e.type] || why.combat);
+    el("p", parent, "RP: " + (i.delta >= 0 ? "+" : "") + i.delta + " · " + R.tier(p) + " · " + p.rp + " RP");
+    el("p", parent, (i.o === "draw" || i.o === "void" ? T("Entry refunded: +", "Hoàn phí: +") : T("Coins received: +", "Coins nhận được: +")) + i.coins + " Arena Coins");
+    el("p", parent, T("Balance: ", "Số dư: ") + base.PvE.progress().coins + " Arena Coins");
+    if (!i.paid) el("p", parent, T("This result was already settled.", "Kết quả này đã được thanh toán trước đó."));
+  }
+  function renderResult() { var n = B.node_result; n.textContent = ""; n.className = "pr-box"; lines(n); }
+  function finishedScreen() {
+    var w = R.shell(), o = B.end.o;
+    el("h2", w, o === "win" ? T("Victory", "Chiến thắng") : o === "loss" ? T("Defeat", "Thất bại") : o === "draw" ? T("Draw", "Hòa") : T("Match voided", "Trận bị hủy"));
+    lines(w);
+    el("button", w, T("Return to Ranked Lobby", "Về sảnh Ranked"), toLobby);
+  }
+  function toLobby() { var api = B.api; detach(); api.leave(); }
+
+  function exit() {
+    var b = B; if (!b) { UI.close(); return; }
+    if (b.end) return toLobby();
+    if (b.ctl.finished() || b.data.result) return;
+    if (!b.connected) { b.error = T("You are offline.", "Bạn đang mất mạng."); return; }
+    send("surrender", b.side === "A" ? "B" : "A");
+  }
+
+  /* Text owned by the online battle, painted on top of the shared battle UI. */
+  function paint(ui) {
+    var b = B; if (!b || !b.ctl) return;
+    function set(n, v) { if (n.textContent !== v) n.textContent = v; }
+    set(ui.leave, b.end ? T("Exit", "Thoát") : T("Surrender", "Đầu hàng"));
+    if (ui.over) { set(ui.title, b.ctl.online.title()); set(ui.stats, ""); set(ui.yes, T("Return to Ranked Lobby", "Về sảnh Ranked")); ui.yes.disabled = !b.end; }
+    else {
+      ui.yes.disabled = false;
+      set(ui.title, T("Surrender this Ranked match? You lose RP and the entry fee.", "Đầu hàng trận Ranked này? Bạn mất RP và phí vào trận."));
+      set(ui.yes, T("Surrender", "Đầu hàng")); set(ui.no, T("Keep fighting", "Tiếp tục đánh"));
+    }
+  }
+
+  function bar() {
+    var b = B; if (!b || !b.ctl) return;
+    var n = doc.getElementById("gaRkBar");
+    if (b.end) { if (n) n.remove(); return; }
+    if (!n) { n = el("div", doc.body); n.id = "gaRkBar"; n.setAttribute("data-noi18n", ""); n.setAttribute("data-nv-keep", ""); n.setAttribute("role", "status"); el("b", n); el("span", n); }
+    var d = b.data, ck = d.clock, a = b.ctl.actor(), o = (d.online || {})[foe()], left = ck && ck.n === b.n ? Math.max(0, Math.ceil((ck.at + TURN - now()) / 1000)) : null, msg;
+    var since = typeof o === "number" ? o : o === undefined ? d.at : null;
+    if (!b.connected) msg = T("Connection lost. Reconnecting (60s limit)…", "Mất mạng. Đang kết nối lại (tối đa 60 giây)…");
+    else if (since !== null) msg = T("Opponent disconnected: ", "Đối thủ mất kết nối: ") + Math.max(0, Math.ceil((since + GRACE - now()) / 1000)) + "s";
+    else if (b.error) msg = b.error;
+    else if (b.ctl.view.animating || left === null) msg = T("Resolving…", "Đang xử lý…");
+    else msg = a && b.ctl.can(a) ? T("Your turn", "Lượt của bạn") : T("Opponent’s turn", "Lượt đối thủ");
+    var num = n.firstChild; num.textContent = left === null ? "–" : left + "s"; num.className = left !== null && left <= 10 ? "low" : "";
+    if (n.lastChild.textContent !== msg) n.lastChild.textContent = msg;
+  }
+
+  var lang = doc.getElementById("langBtn");
+  if (lang) lang.addEventListener("click", function () { setTimeout(function () { if (B && B.ctl && B.ctl.onChange) { if (B.end) renderResult(); B.ctl.onChange(); bar(); } }, 0); });
+  root.addEventListener("load", function () { if (get(RESUME) && R.online) R.online.open(); });
+  R.battle = { done: function () { if (B && B.end) toLobby(); }, enter: enter, owns: function (id) { return !!B && B.id === id; }, state: function () { return B; } };
+})(window);
+</script>
+<style>
+#gaP5{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:linear-gradient(160deg,#140f2b,#2a1847);color:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#gaP5 .p5-wrap{max-width:560px;margin:0 auto;padding:16px;text-align:center;overflow-wrap:anywhere}
+#gaP5 button{margin:4px;padding:10px 16px;border:1px solid #ffd34d;border-radius:10px;background:#35265c;color:#fff;font:700 14px inherit}#gaP5 button:disabled{opacity:.45}
+#gaP5 .up{color:#5dff9b}#gaP5 .down{color:#ff6275}#gaP5.p5-win h2{color:#ffd34d}#gaP5.p5-loss h2,#gaP5.p5-surrender h2{color:#ff6275}#gaP5.p5-draw h2{color:#8fc4ff}
+#gaP5 .p5-icon{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border:2px solid var(--c);border-radius:50%;color:var(--c);font-weight:900;box-shadow:0 0 10px var(--c)}
+#gaP5 .p5-icon.big{width:96px;height:96px;font-size:42px;margin:14px}
+#gaP5 .promo{animation:p5up .9s ease-out}#gaP5 .demo{animation:p5down .9s ease-out}@keyframes p5up{from{transform:scale(.2) rotate(-90deg);filter:brightness(3)}}@keyframes p5down{from{transform:translateY(-30px) scale(1.4);filter:grayscale(1)}}
+#gaP5 .p5-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:0;animation:p5sp 1.2s ease-out}@keyframes p5sp{from{opacity:1;transform:rotate(var(--a)) translateY(-40px)}to{opacity:0;transform:rotate(var(--a)) translateY(-95px)}}
+#gaP5 .p5-bar{height:12px;margin:8px 0;border-radius:8px;background:#0008;overflow:hidden}#gaP5 .p5-bar i{display:block;height:100%;background:linear-gradient(90deg,#34c8ff,#ffd34d);transition:width 1s}
+#gaP5 details{margin:6px 0;padding:8px;text-align:left;border-left:5px solid #8fc4ff;border-radius:8px;background:#0005}#gaP5 details.p5-win{border-color:#5dff9b}#gaP5 details.p5-loss,#gaP5 details.p5-surrender{border-color:#ff6275}
+#gaP5 .p5-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0;padding:6px 8px;border:2px solid #443a66;border-radius:10px;text-align:left}#gaP5 .p5-row small{margin-left:auto}
+#gaP5 .top1{border-color:#ffd34d;box-shadow:0 0 14px #ffd34d}#gaP5 .top2{border-color:#dfe8f5;box-shadow:0 0 9px #dfe8f5}#gaP5 .top3{border-color:#d88a4a;box-shadow:0 0 9px #d88a4a}#gaP5 .me{background:#34c8ff33}
+@media(prefers-reduced-motion:reduce){#gaP5 *{animation:none!important;transition:none!important}}
+</style>
+<script id="gacha-arena-ranked-phase5">
+/* PHASE 5: profile, history, leaderboard, result screen. Client-side only, NOT server-authoritative. */
+(function (root) {
+  "use strict";
+  var base = root.GachaArena, R = base && base.Ranked;
+  if (!R) return;
+  var doc = root.document, FEE = 500, QK = "GachaArena:Ranked:p5q";
+  var TIERS = "Bronze Silver Gold Platinum Diamond Master Grandmaster Challenger".split(" ");
+  var COL = "#c9824a #c7d0dc #ffd34d #4fe0c0 #6ab8ff #c07bff #ff5a7a #fff2a8".split(" ");
+  function T(en, vi) { var l; try { l = root.localStorage.getItem("ayc_lang"); } catch (e) {} return l === "en" ? en : vi; }
+  function get(k) { try { return JSON.parse(root.localStorage.getItem(k)); } catch (e) { return null; } }
+  function put(k, v) { try { root.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function el(tag, parent, text, cls, fn) { var n = doc.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; if (fn) { n.type = "button"; n.onclick = fn; } parent.appendChild(n); return n; }
+  function tix(rp) { return Math.min(7, Math.floor(rp / 400)); }
+  function label(rp) { return R.tier({ rp: rp }); }
+  function icon(p, rp, cls) { var n = el("span", p, TIERS[tix(rp)].slice(0, rp >= 2400 && rp < 2800 ? 2 : 1), "p5-icon " + (cls || "")); n.style.setProperty("--c", COL[tix(rp)]); return n; }
+  /* Next step: each division is 100 RP below Master, then 400 RP per tier. */
+  function step(rp) { if (rp >= 2800) return null; var s = rp < 2000 ? 100 : 400, lo = Math.floor(rp / s) * s; return { lo: lo, hi: lo + s }; }
+  function bar(parent, from, to) {
+    var s = step(to), i = el("i", el("div", parent, null, "p5-bar"));
+    var pct = function (v) { return s ? Math.max(0, Math.min(100, (v - s.lo) / (s.hi - s.lo) * 100)) + "%" : "100%"; };
+    i.style.width = pct(from); setTimeout(function () { i.style.width = pct(to); }, 80);
+    el("small", parent, s ? to + " / " + s.hi + " RP · " + T("need ", "còn ") + (s.hi - to) : to + " RP · MAX");
+  }
+  function sdk() { return root.AycFirebase.ensure().then(function () { return { db: root.firebase.database(), uid: root.firebase.auth().currentUser.uid }; }); }
+  function myName() { try { return (root.localStorage.getItem("GachaArena:Ranked:name") || "Player").slice(0, 16); } catch (e) { return "Player"; } }
+  function rate(w, n) { return (n ? Math.round(100 * w / n) : 0) + "%"; }
+  function publish(c) {
+    var p = R.profile(), n = p.wins + p.losses + p.draws;
+    if (!n) return Promise.resolve();
+    return c.db.ref("gachaRanked/leaderboard/" + c.uid).set({ name: myName(), rp: p.rp, wins: p.wins, games: n, at: root.firebase.database.ServerValue.TIMESTAMP });
+  }
+  /* One transaction on the player's own node: a match ID already stored is never counted again (tabs, reloads, retries). */
+  function flush() {
+    return sdk().then(function (c) {
+      var q = get(QK) || {};
+      return Promise.all(Object.keys(q).filter(function (k) { return q[k].uid === c.uid; }).map(function (k) {
+        var e = q[k], id = e.id;
+        return c.db.ref("gachaRanked/p5/" + c.uid).transaction(function (v) {
+          v = v || {}; var h = v.h || {};
+          if (h[id]) return;
+          h[id] = e.rec;
+          v.best = Math.max(v.best || 0, e.streak); v.peak = Math.max(v.peak || 0, e.peak);
+          v.coins = (v.coins || 0) + (e.rec.o === "win" ? e.rec.coins : 0);
+          Object.keys(h).sort(function (a, b) { return h[b].at - h[a].at; }).slice(30).forEach(function (old) { delete h[old]; });
+          v.h = h; return v;
+        }, undefined, false).then(function () { var now = get(QK) || {}; delete now[k]; put(QK, now); });
+      })).then(function () { return publish(c); }).then(function () { return c; });
+    });
+  }
+
+  var box;
+  function close() { if (box) box.remove(); box = null; }
+  function panel(title) {
+    close();
+    box = el("div", doc.body); box.id = "gaP5"; box.setAttribute("data-noi18n", ""); box.setAttribute("data-nv-keep", ""); box.setAttribute("role", "dialog");
+    var w = el("div", box, null, "p5-wrap"); el("h2", w, title); return w;
+  }
+  var NAMES = { win: ["Victory", "Chiến thắng"], loss: ["Defeat", "Thất bại"], draw: ["Draw", "Hòa"], surrender: ["Surrender", "Đầu hàng"], void: ["Voided", "Trận bị hủy"] };
+  function word(o) { return T(NAMES[o][0], NAMES[o][1]); }
+  function signed(n) { return (n > 0 ? "+" : "") + n; }
+  function team(parent, title, ids) { el("p", parent, title + ": " + (ids || []).map(function (id) { var c = base.CharacterDB.get(id); return c ? c.name : id; }).join(" · ")); }
+  function details(w, r) {
+    el("p", w, "RP " + r.before + " → " + r.after + " (" + signed(r.after - r.before) + ")", r.after < r.before ? "down" : "up");
+    el("p", w, "Arena Coins: " + T("received ", "nhận ") + r.coins + " · " + T("net ", "ròng ") + signed(r.coins - FEE));
+    team(w, T("Your team", "Đội bạn"), r.mine); team(w, T("Opponent", "Đối thủ"), r.theirs);
+    el("small", w, T("Duration ", "Thời lượng ") + Math.floor(r.dur / 60) + "m " + r.dur % 60 + "s · " + new Date(r.at).toLocaleString() + " · ID " + r.id);
+  }
+
+  function result(r) {
+    var w = panel(word(r.o)); box.classList.add("p5-" + r.o);
+    var a = tix(r.before), b = tix(r.after), moved = label(r.before) !== label(r.after), up = r.after > r.before;
+    if (moved) el("h3", w, up ? T("RANK PROMOTION", "THĂNG HẠNG") : T("RANK DEMOTION", "TỤT HẠNG"), up ? "up" : "down");
+    var big = icon(w, r.after, "big " + (moved && up ? "promo" : moved ? "demo" : ""));
+    if (moved && up) for (var i = 0; i < 12; i++) { var s = el("b", big, null, "p5-spark"); s.style.setProperty("--a", i * 30 + "deg"); }
+    el("p", w, moved || a !== b ? label(r.before) + " → " + label(r.after) : label(r.after));
+    bar(w, r.before, r.after);
+    details(w, r);
+    var go = function (next) { close(); if (R.battle && R.battle.done) R.battle.done(); if (next) next(); };
+    el("button", w, T("Back to Ranked", "Về Ranked"), null, function () { go(); });
+    el("button", w, T("Match History", "Lịch sử đấu"), null, history);
+    el("button", w, T("Find Next Match", "Tìm trận tiếp"), null, function () {
+      if (base.PvE.progress().coins < FEE) return;
+      go(function () { R.online.open(); R.online.find(); });
+    }).disabled = base.PvE.progress().coins < FEE;
+    if (base.PvE.progress().coins < FEE) el("p", w, T("You need 500 Arena Coins.", "Bạn cần 500 Arena Coins."));
+  }
+
+  function record(b, info, res) {
+    var d = b.data, o = info.o, p = R.profile(), foe = b.side === "A" ? b.m.b : b.m.a, at = res.at || b.api.now();
+    if (!info.paid && !info.coins) return;
+    if (o === "loss" && res.type === "surrender") o = "surrender";
+    var rec = { id: b.id, at: at, o: o, foe: foe.name, foeRp: foe.rp, mine: b.side === "A" ? d.ta : d.tb, theirs: b.side === "A" ? d.tb : d.ta,
+      before: Math.max(0, p.rp - info.delta), after: p.rp, coins: info.coins, dur: Math.max(0, Math.round((at - d.at) / 1000)) };
+    var k = b.api.uid + ":" + b.id, seen = "GachaArena:Ranked:p5seen:" + k;
+    if (get(seen)) return;
+    put(seen, 1);
+    var q = get(QK) || {}; q[k] = { uid: b.api.uid, id: b.id, rec: rec, streak: p.streak, peak: p.peak }; put(QK, q);
+    result(rec);
+    flush().catch(function () {}); /* stays queued and is retried the next time a panel opens */
+  }
+
+  function load(title, fn) {
+    var w = panel(title); el("button", w, T("Back", "Quay lại"), null, close);
+    var body = el("div", w), me = box;
+    var run = function () {
+      body.textContent = T("Loading…", "Đang tải…");
+      flush().then(function (c) { return fn(c, function () { body.textContent = ""; return box === me ? body : doc.createElement("div"); }); })
+        .catch(function (e) { body.textContent = T("Could not load: ", "Không tải được: ") + e.message; el("button", body, T("Retry", "Thử lại"), null, run); });
+    };
+    run(); return { run: run, w: w };
+  }
+  function history() {
+    load(T("Match History", "Lịch sử đấu"), function (c, clear) {
+      return c.db.ref("gachaRanked/p5/" + c.uid + "/h").once("value").then(function (v) {
+        var h = v.val() || {}, body = clear(), ids = Object.keys(h).sort(function (a, b) { return h[b].at - h[a].at; }).slice(0, 30);
+        if (!ids.length) el("p", body, T("No Ranked matches yet.", "Chưa có trận Ranked nào."));
+        ids.forEach(function (id) {
+          var r = h[id], d = el("details", body, null, "p5-" + r.o);
+          var s = el("summary", d, word(r.o) + " · " + r.foe + " (" + label(r.foeRp) + ") · ");
+          el("span", s, signed(r.after - r.before) + " RP", r.after < r.before ? "down" : "up");
+          details(d, r);
+        });
+      });
+    });
+  }
+  function leaderboard() {
+    var x = load(T("Leaderboard · Top 100", "Bảng xếp hạng · Top 100"), function (c, clear) {
+      var ref = c.db.ref("gachaRanked/leaderboard"), rp = R.profile().rp;
+      var rows = function (snap) { var v = snap.val() || {}; return Object.keys(v).map(function (k) { var o = v[k]; o.uid = k; return o; })
+        .sort(function (a, b) { return b.rp - a.rp || b.wins - a.wins || (a.uid < b.uid ? -1 : 1); }); };
+      return ref.orderByChild("rp").limitToLast(100).once("value").then(function (snap) {
+        var top = rows(snap), mine = top.map(function (o) { return o.uid; }).indexOf(c.uid);
+        var draw = function (body, o, pos) {
+          var d = el("div", body, null, "p5-row top" + pos + (o.uid === c.uid ? " me" : ""));
+          el("b", d, "#" + pos); icon(d, o.rp); el("span", d, o.name);
+          el("small", d, label(o.rp) + " · " + o.rp + " RP · " + rate(o.wins, o.games) + " · " + o.games + T(" games", " trận"));
+        };
+        var show = function (pos, self) {
+          var body = clear();
+          if (!top.length) el("p", body, T("No ranked players yet.", "Chưa có người chơi xếp hạng."));
+          top.forEach(function (o, i) { draw(body, o, i + 1); });
+          el("h3", body, T("Your position", "Vị trí của bạn"));
+          if (self) draw(body, self, pos); else el("p", body, T("Play a match to be ranked.", "Hãy đấu một trận để được xếp hạng."));
+        };
+        if (mine >= 0) return show(mine + 1, top[mine]);
+        return ref.child(c.uid).once("value").then(function (me) {
+          if (!me.val()) return show(0, null);
+          /* reads only the players at or above your RP */
+          return ref.orderByChild("rp").startAt(me.val().rp).once("value").then(function (s) {
+            var all = rows(s), i = all.map(function (o) { return o.uid; }).indexOf(c.uid);
+            show(i + 1, all[i]);
+          });
+        });
+      });
+    });
+    el("button", x.w, "⟳ Refresh", null, x.run);
+  }
+  function profile() {
+    load(T("Ranked Profile", "Hồ sơ Rank"), function (c, clear) {
+      return c.db.ref("gachaRanked/p5/" + c.uid).once("value").then(function (v) {
+        var x = v.val() || {}, p = R.profile(), n = p.wins + p.losses + p.draws, body = clear(), peak = Math.max(p.peak, x.peak || 0);
+        icon(body, p.rp, "big"); el("h3", body, myName() + " · " + label(p.rp)); bar(body, p.rp, p.rp);
+        [[T("Matches", "Tổng trận"), n], [T("Wins", "Thắng"), p.wins], [T("Losses", "Thua"), p.losses], [T("Draws", "Hòa"), p.draws],
+          [T("Win rate", "Tỉ lệ thắng"), rate(p.wins, n)], [T("Win streak", "Chuỗi thắng"), p.streak], [T("Best streak", "Chuỗi cao nhất"), Math.max(x.best || 0, p.streak)],
+          [T("Highest rank", "Rank cao nhất"), label(peak)], [T("Arena Coins from wins", "Coins thắng Ranked"), x.coins || 0]
+        ].forEach(function (r) { el("p", body, r[0] + ": " + r[1]); });
+      });
+    });
+  }
+  function menu(w) {
+    var d = el("div", w); d.setAttribute("data-noi18n", "");
+    el("button", d, T("Profile", "Hồ sơ"), null, profile);
+    el("button", d, T("Match History", "Lịch sử đấu"), null, history);
+    el("button", d, T("Leaderboard", "Bảng xếp hạng"), null, leaderboard);
+  }
+  R.p5 = { menu: menu, record: record };
+})(window);
+</script>
+<script>
+/* Phase 6: account (Firebase Auth) + cloud save at /gachaAccounts/{uid}. Passwords are never stored. */
+(function (W) {
+  "use strict";
+  var D = W.document, LS, META = "ayc_acc_meta", GUEST = "ayc_acc_guest";
+  try { LS = W.localStorage; LS.getItem(META); } catch (e) { return; }
+  var BASE = ["GachaArena:PvE:progress", "GachaArena:Ranked:profile:v1", "GachaArena:Ranked:name", "GachaArena:Ranked:p5q", "GachaArena:Ranked:resume", "ayc_gacha_pity2", "ayc_online_name"];
+  var user = null, ready = false, busy = false, note = "", box = null, fab;
+  function T(en, vi) { return LS.getItem("ayc_lang") === "en" ? en : vi; }
+  function meta() { try { return JSON.parse(LS.getItem(META)) || {}; } catch (e) { return {}; } }
+  function setMeta(m) { LS.setItem(META, JSON.stringify(m)); }
+  function keys(uid) {
+    var out = BASE.slice(), pre = ["GachaArena:Ranked:fee:" + uid + ":", "GachaArena:Ranked:settle:" + uid + ":"];
+    for (var i = 0; uid && i < LS.length; i++) { var k = LS.key(i); if (pre.some(function (p) { return k.indexOf(p) === 0; })) out.push(k); }
+    return out.sort();
+  }
+  function snap(uid) { var o = {}; keys(uid).forEach(function (k) { var v = LS.getItem(k); if (v !== null) o[k] = v; }); return JSON.stringify(o); }
+  function apply(uid, data) {
+    var o = JSON.parse(data);
+    keys(uid).forEach(function (k) { LS.removeItem(k); });
+    Object.keys(o).forEach(function (k) { if (/^(GachaArena:|ayc_)/.test(k)) LS.setItem(k, o[k]); });
+  }
+  function inGame() { return !!D.querySelector("#gaBattle,#gaPvp,#gaPve,#gaRank"); }
+  function limit(p) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no({ code: "network-timeout" }); }, 10000); })]); }
+  function ref() { return W.firebase.database().ref("gachaAccounts/" + user.uid); }
+  function official() { return !!user && !user.isAnonymous; }
+  function say(t) { note = t; draw(); }
+  function fail(e) {
+    var c = String((e && (e.code || e.message)) || "").toLowerCase();
+    var M = [["email-already", "Email already registered. Use Log in.", "Email đã được đăng ký. Hãy bấm Đăng nhập."],
+      ["credential-already", "Email already registered. Use Log in.", "Email đã được đăng ký. Hãy bấm Đăng nhập."],
+      ["invalid-email", "Invalid email.", "Email không hợp lệ."], ["weak-password", "Password needs at least 6 characters.", "Mật khẩu cần ít nhất 6 ký tự."],
+      ["wrong-password", "Wrong email or password.", "Sai email hoặc mật khẩu."], ["invalid-credential", "Wrong email or password.", "Sai email hoặc mật khẩu."], ["user-not-found", "Wrong email or password.", "Sai email hoặc mật khẩu."],
+      ["too-many", "Too many attempts. Try again later.", "Thử quá nhiều lần. Hãy đợi một lát."],
+      ["operation-not-allowed", "Email/Password sign-in is not enabled in Firebase.", "Chưa bật Email/Password trong Firebase."],
+      ["permission", "Cloud Save denied. Add the Firebase Rules.", "Cloud Save bị từ chối. Cần thêm Firebase Rules."],
+      ["network", "No connection. Try again.", "Mất mạng. Hãy thử lại."]];
+    var m = M.filter(function (x) { return c.indexOf(x[0]) >= 0; })[0];
+    say("⚠ " + (m ? T(m[1], m[2]) : T("Failed: ", "Lỗi: ") + c));
+  }
+  function connect() {
+    return W.AycFirebase.ensure().then(function () {
+      var a = W.firebase.auth();
+      user = a.currentUser; return a;
+    });
+  }
+  /* Download first. Nothing is ever uploaded before the cloud copy has been read. */
+  function pull() {
+    if (!official()) return Promise.resolve();
+    var uid = user.uid;
+    return limit(ref().once("value")).then(function (s) {
+      if (user.uid !== uid) return;
+      var r = s.val(), m = meta(), cur = snap(uid), mine = m.owner === uid;
+      if (r && r.data === cur) { setMeta({ on: true, owner: uid, rev: r.rev, last: cur }); ready = true; say(""); return; }
+      if (r && !(mine && r.rev === m.rev)) {
+        if (inGame()) return;                              /* retried by the timer */
+        if (!m.owner) LS.setItem(GUEST, cur);              /* keep the guest save for after logout */
+        apply(uid, r.data);
+        setMeta({ on: true, owner: uid, rev: r.rev, last: snap(uid) });
+        W.location.reload(); return;
+      }
+      if (!r) {                                            /* new account: adopt guest or own data, never another account's */
+        if (m.owner && !mine) { apply(uid, "{}"); setMeta({ on: true, owner: uid, rev: 0, last: "" }); W.location.reload(); return; }
+        setMeta({ on: true, owner: uid, rev: 0, last: "" }); LS.removeItem(GUEST);
+      }
+      ready = true; return push();
+    });
+  }
+  function push() {
+    var m = meta();
+    if (!ready || busy || !official() || m.owner !== user.uid) return Promise.resolve();
+    var data = snap(user.uid);
+    if (data === m.last) return Promise.resolve();
+    busy = true;
+    return ref().transaction(function (c) {
+      if (c && c.rev !== m.rev) return;                    /* another device saved first */
+      return { rev: m.rev + 1, data: data, name: user.displayName || "Player", updated: W.firebase.database.ServerValue.TIMESTAMP };
+    }, undefined, false).then(function (r) {
+      busy = false;
+      if (!r.committed) { ready = false; return pull(); }
+      setMeta({ on: true, owner: user.uid, rev: m.rev + 1, last: data }); say("");
+    }, function (e) { busy = false; throw e; });
+  }
+  function sync() { return (ready ? push() : pull()).catch(fail); }
+
+  function submit(kind, name, email, pass) {
+    if (busy) return;
+    if (!email || (kind !== "reset" && !pass) || (kind === "register" && !name)) return say("⚠ " + T("Fill in all fields.", "Hãy điền đủ thông tin."));
+    say("…");
+    connect().then(function (a) {
+      if (kind === "reset") return a.sendPasswordResetEmail(email).then(function () { say("✓ " + T("Reset email sent (check spam).", "Đã gửi email đặt lại mật khẩu (xem cả thư rác).")); });
+      if (kind === "login") return a.signInWithEmailAndPassword(email, pass).then(done);
+      var cred = W.firebase.auth.EmailAuthProvider.credential(email, pass), u = a.currentUser;
+      var made = u && u.isAnonymous ? u.linkWithCredential(cred) : a.createUserWithEmailAndPassword(email, pass);   /* linking keeps the UID */
+      return made.then(function (r) {
+        LS.setItem("GachaArena:Ranked:name", name); LS.setItem("ayc_online_name", name);
+        return r.user.updateProfile({ displayName: name }).then(function () { return r.user.getIdToken(true); }).then(done);
+      });
+    }).catch(fail);
+    function done() { var m = meta(); m.on = true; setMeta(m); W.location.reload(); }
+  }
+  function logout() {
+    if (busy) return say(T("Still syncing, try again.", "Đang đồng bộ, hãy thử lại."));
+    say("…");
+    limit(ready ? push() : pull()).then(function () {
+      var m = meta();
+      if (m.owner !== user.uid || snap(user.uid) !== m.last) throw { code: "network-unsaved" };
+      var guest = LS.getItem(GUEST) || "{}";
+      return W.firebase.auth().signOut().then(function () {
+        ready = false; apply(user.uid, guest); LS.removeItem(GUEST); LS.removeItem(META); W.location.reload();
+      });
+    }).catch(fail);
+  }
+
+  function el(tag, parent, text, fn) { var n = D.createElement(tag); if (text) n.textContent = text; if (fn) { n.type = "button"; n.onclick = fn; } parent.appendChild(n); return n; }
+  function field(w, label, type, auto) { var l = el("label", w, label), i = el("input", l); i.type = type; i.autocomplete = auto; return i; }
+  var mode = "login";
+  function label() { return "👤 " + (official() ? (user.displayName || user.email) + (ready && snap(user.uid) === meta().last ? " ✓" : " …") : T("Account", "Tài khoản")); }
+  function draw() {
+    if (fab) fab.textContent = label();
+    if (!box) return;
+    var old = [].map.call(box.querySelectorAll("input"), function (i) { return i.value; });
+    box.textContent = "";
+    var w = el("div", box);
+    el("button", w, "✕", function () { box.remove(); box = null; });
+    if (official()) {
+      el("h2", w, user.displayName || "Player");
+      el("p", w, user.email);
+      el("p", w, ready && snap(user.uid) === meta().last ? T("Logged in. Cloud save is up to date.", "Đã đăng nhập. Dữ liệu đã lưu lên cloud.") : T("Logged in. Not synced yet.", "Đã đăng nhập. Chưa đồng bộ."));
+      el("button", w, T("Sync now", "Đồng bộ ngay"), function () { pull().catch(fail); });
+      el("button", w, T("Log out", "Đăng xuất"), logout);
+    } else {
+      var reg = mode === "register";
+      el("h2", w, reg ? T("Create account", "Đăng ký") : T("Log in", "Đăng nhập"));
+      el("p", w, T("Not logged in. Playing as guest.", "Chưa đăng nhập. Đang chơi với tư cách khách."));
+      var n = reg ? field(w, T("Player name", "Tên người chơi"), "text", "nickname") : null;
+      if (n) n.maxLength = 16;
+      var e = field(w, "Email", "email", "email"), p = field(w, T("Password", "Mật khẩu"), "password", reg ? "new-password" : "current-password");
+      var all = w.querySelectorAll("input"); if (old.length === all.length) old.forEach(function (v, i) { all[i].value = v; });
+      var go = function () { submit(mode, n ? n.value.replace(/[<>&"'`]/g, "").trim() : "", e.value.trim(), p.value); };
+      p.onkeydown = function (ev) { if (ev.key === "Enter") go(); };
+      el("button", w, reg ? T("Create account", "Đăng ký") : T("Log in", "Đăng nhập"), go);
+      el("button", w, reg ? T("I have an account", "Đã có tài khoản") : T("Create account", "Tạo tài khoản mới"), function () { mode = reg ? "login" : "register"; note = ""; draw(); });
+      if (!reg) el("button", w, T("Forgot password", "Quên mật khẩu"), function () { submit("reset", "", e.value.trim(), ""); });
+    }
+    el("p", w, note).setAttribute("role", "status");
+  }
+  function open() {
+    if (box) return;
+    box = el("div", D.body); box.id = "gaAcc"; box.setAttribute("data-noi18n", ""); box.setAttribute("data-nv-keep", ""); box.setAttribute("role", "dialog");
+    box.onkeydown = function (e) { e.stopPropagation(); };
+    note = ""; draw();
+    connect().then(draw).catch(fail);
+  }
+  function boot() {
+    el("style", D.head, "#gaAccBtn,#gaAcc button{font:700 14px/1.3 'Trebuchet MS',sans-serif;color:#f4effc;background:#17102e;border:2px solid #4b3d80;border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer}" +
+      "#gaAccBtn{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483150;max-width:60vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}" +
+      "#gaAcc{position:fixed;inset:0;z-index:2147483300;overflow:auto;background:rgba(7,5,15,.94);color:#f4effc;font:14px/1.4 'Trebuchet MS',sans-serif;padding:max(16px,env(safe-area-inset-top,0px)) 12px}" +
+      "#gaAcc>div{max-width:360px;margin:auto;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}#gaAcc>div>button:first-child{align-self:flex-end}#gaAcc h2,#gaAcc p{margin:0}" +
+      "#gaAcc input{display:block;box-sizing:border-box;width:100%;margin-top:4px;font-size:16px;padding:10px;border-radius:10px;border:2px solid #4b3d80;background:#0d0a1c;color:#fff}#gaAcc :focus-visible{outline:3px solid #ffd34d}");
+    fab = el("button", D.body, " ", open); fab.id = "gaAccBtn"; fab.setAttribute("data-noi18n", ""); fab.setAttribute("data-nv-keep", "");
+    draw();
+    if (meta().on) connect().then(function () { draw(); return pull(); }).catch(fail);
+    setInterval(function () { fab.hidden = inGame(); fab.textContent = label(); if (official() && meta().on) sync(); }, 3000);
+    W.addEventListener("online", function () { if (official()) sync(); });
+    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") { if (ready) push().catch(fail); } else if (official() && meta().on) pull().catch(fail); });
+  }
+  if (D.readyState === "complete") boot(); else W.addEventListener("load", boot);
 })(window);
 </script>
 </body>
