@@ -1388,6 +1388,569 @@ html.nv-locked{overflow:hidden}
 <textarea id="mj" placeholder='Dán JSON dạng {"Goku":"https://..."} rồi bấm Nhập JSON'></textarea>
 <p class="mm" id="mm"></p></details>
 </main>
+<script id="ga-account-sync">
+/* ===== CROSS-DEVICE ACCOUNT SYNC =====
+   Firebase (gachaUsers/{uid}/save) là nguồn dữ liệu chính của tài khoản; localStorage chỉ là cache.
+   Mọi tính năng vẫn đọc/ghi localStorage như cũ. Lớp này bắt các lần ghi dữ liệu tài khoản, đổi thành "thao tác"
+   (trước -> sau), rồi áp dụng thao tác đó lên bản trên server bằng transaction (cộng dồn, chống nhận trùng).
+   Khách (chưa đăng nhập) không bị ảnh hưởng. Logic chạy phía client: đây KHÔNG phải chống gian lận. */
+(function (W) {
+  "use strict";
+  var LS;
+  try { LS = W.localStorage; LS.getItem("ayc_acc_meta"); } catch (e) { return; }
+  var SP = W.Storage.prototype, rawSet = SP.setItem, rawRemove = SP.removeItem;
+  var META = "ayc_acc_meta", GUEST = "ayc_acc_guest", FLAG = "ayc_acc_v2:", BOX = "ayc_acc_outbox:", BACK = "ayc_acc_backup:";
+  var FEE = "GachaArena:Ranked:fee:";
+  var K = { pve: "GachaArena:PvE:progress", rank: "GachaArena:Ranked:profile:v1", name: "GachaArena:Ranked:name", online: "ayc_online_name", pity: "ayc_gacha_pity2",
+    shop: "GachaArena:shop", adv: "GachaArena:Adventure", login: "GachaArena:login", weekly: "GachaArena:weekly", boss: "GachaArena:bossDamage" };
+  var KEYS = Object.keys(K).map(function (k) { return K[k]; });
+
+  function set(k, v) { rawSet.call(LS, k, v); }
+  function del(k) { rawRemove.call(LS, k); }
+  function J(s, d) { try { var v = JSON.parse(s); return v && typeof v === "object" ? v : d || {}; } catch (e) { return d || {}; } }
+  function T(en, vi) { return LS.getItem("ayc_lang") === "en" ? en : vi; }
+  function n(v) { v = Number(v); return isFinite(v) ? v : 0; }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function meta() { return J(LS.getItem(META)); }
+  /* Chủ của cache trên máy này, chỉ khi máy đã đối chiếu xong với server. */
+  function owner() { var m = meta(); return m.owner && LS.getItem(FLAG + m.owner) ? m.owner : ""; }
+  function accountMode() { var m = meta(); return !!(m.on || m.owner); }
+
+  /* ---------- đọc / ghi cache ---------- */
+  function localMap(uid) {
+    var o = {};
+    KEYS.forEach(function (k) { var v = LS.getItem(k); if (v !== null) o[k] = v; });
+    var pre = FEE + uid + ":";
+    for (var i = 0; uid && i < LS.length; i++) { var k = LS.key(i); if (k.indexOf(pre) === 0) o["fee:" + k.slice(pre.length)] = LS.getItem(k); }
+    return o;
+  }
+  function materialize(uid, data) {
+    var changed = false, pre = FEE + uid + ":", want = {};
+    Object.keys(data).forEach(function (k) { if (k.indexOf("fee:") === 0) want[pre + k.slice(4)] = data[k]; else if (KEYS.indexOf(k) >= 0) want[k] = data[k]; });
+    var have = KEYS.slice();
+    for (var i = 0; i < LS.length; i++) if (LS.key(i).indexOf(pre) === 0) have.push(LS.key(i));
+    have.forEach(function (k) { if (!(k in want) && LS.getItem(k) !== null) { del(k); changed = true; } });
+    Object.keys(want).forEach(function (k) { if (LS.getItem(k) !== want[k]) { set(k, want[k]); changed = true; } });
+    return changed;
+  }
+
+  /* ---------- gộp một thao tác vào dữ liệu server. Trả null = từ chối cả thao tác ---------- */
+  function sum(out, b, a, key, min) { var d = n(a[key]) - n(b[key]); if (!d) return true; var v = n(out[key]) + d; if (v < (min || 0)) return false; out[key] = v; return true; }
+  function streak(out, b, a) { var x = n(a.streak), y = n(b.streak); if (x !== y) out.streak = x > y ? n(out.streak) + x - y : x; }
+  /* mức nâng cấp: chỉ hợp lệ nếu server vẫn đang ở mức mà máy này nhìn thấy (chống mua trùng) */
+  function levels(out, b, a, field) {
+    var A = a[field] || {}, B = b[field] || {};
+    return Object.keys(A).every(function (k) {
+      if (n(A[k]) === n(B[k])) return true;
+      var o = out[field] || (out[field] = {}); if (n(o[k]) !== n(B[k])) return false; o[k] = A[k]; return true;
+    });
+  }
+  function fields(out, b, a, field) {
+    var A = a[field] || {}, B = b[field] || {}, keys = Object.keys(Object.assign({}, A, B));
+    keys.forEach(function (k) { if (same(A[k], B[k])) return; var o = out[field] || (out[field] = {}); if (A[k] === undefined) delete o[k]; else o[k] = A[k]; });
+  }
+  function firstClearBonus(id) {
+    var G = W.GachaArena, e = G && G.PvE && G.PvE.list().filter(function (x) { return x.id === id; })[0];
+    return e && e.rewards ? n(e.rewards.firstClear) : 0;
+  }
+  var MERGE = {
+    pve: function (s, b, a) {
+      var out = copy(s), extra = 0;
+      var A = a.enc || {}, B = b.enc || {};
+      Object.keys(A).forEach(function (id) {
+        var x = A[id], y = B[id] || {}; if (same(x, y)) return;
+        var enc = out.enc || (out.enc = {}), r = enc[id] || (enc[id] = { wins: 0, losses: 0, bestTurns: null, stars: 0, firstClear: false });
+        r.wins = n(r.wins) + n(x.wins) - n(y.wins); r.losses = n(r.losses) + n(x.losses) - n(y.losses);
+        r.stars = Math.max(n(r.stars), n(x.stars));
+        if (x.bestTurns && (!r.bestTurns || x.bestTurns < r.bestTurns)) r.bestTurns = x.bestTurns;
+        if (x.firstClear && !y.firstClear) { if (r.firstClear) extra += firstClearBonus(id); r.firstClear = true; }
+      });
+      var ok = ["claim"].every(function () {
+        var c = a.claim || {}, p = b.claim || {};
+        return ["daily", "weekly"].every(function (k) {
+          if (n(c[k]) <= n(p[k])) return true;
+          var o = out.claim || (out.claim = { daily: 0, weekly: 0 }); if (n(o[k]) >= n(c[k])) return false; o[k] = c[k]; return true;
+        });
+      });
+      if (!ok) return null;
+      var coins = n(a.coins) - n(b.coins), earned = n(a.earned) - n(b.earned);
+      if (extra) { coins -= extra; earned -= extra; }
+      if (coins) { if (n(out.coins) + coins < 0) return null; out.coins = Math.min(1e9, n(out.coins) + coins); }
+      if (earned) out.earned = Math.min(1e9, Math.max(0, n(out.earned) + earned));
+      sum(out, b, a, "victories"); sum(out, b, a, "defeats"); streak(out, b, a);
+      var add = (a.settled || []).filter(function (t) { return (b.settled || []).indexOf(t) < 0 && (out.settled || []).indexOf(t) < 0; });
+      if (add.length) out.settled = (out.settled || []).concat(add).slice(-20);
+      out.v = a.v || out.v || 1;
+      return out;
+    },
+    rank: function (s, b, a) {
+      var out = copy(s);
+      ["wins", "losses", "draws"].forEach(function (k) { sum(out, b, a, k); });
+      var d = n(a.rp) - n(b.rp); if (d) out.rp = Math.max(0, n(out.rp) + d);
+      streak(out, b, a); out.peak = Math.max(n(out.peak), n(a.peak), n(out.rp));
+      return out;
+    },
+    shop: function (s, b, a) {
+      var out = copy(s), add = (a.own || []).filter(function (i) { return (b.own || []).indexOf(i) < 0; });
+      if (add.some(function (i) { return (out.own || []).indexOf(i) >= 0; })) return null;   /* đã mua ở máy khác: không trừ tiền lần hai */
+      out.own = (out.own || []).concat(add);
+      if (!levels(out, b, a, "up")) return null;
+      fields(out, b, a, "eq"); fields(out, b, a, "chars");
+      if ((a.img || "") !== (b.img || "")) out.img = a.img || "";
+      return out;
+    },
+    adv: function (s, b, a) {
+      var out = copy(s);
+      if (n(a.cleared) > n(b.cleared)) { if (n(out.cleared) !== n(b.cleared)) return null; out.cleared = a.cleared; }
+      if (!sum(out, b, a, "credits") || !levels(out, b, a, "up")) return null;
+      sum(out, b, a, "earned");
+      if (n(a.day) > n(out.day)) { out.day = a.day; out.used = n(a.used); }
+      else if (n(a.day) === n(out.day)) {
+        var d = n(a.used) - (n(b.day) === n(a.day) ? n(b.used) : 0);
+        if (d > 0 && n(out.used) + d > 2) return null;
+        out.used = Math.max(0, n(out.used) + d);
+      }
+      if (!same(a.team, b.team)) out.team = a.team;
+      return out;
+    },
+    login: function (s, b, a) {
+      if (same(a, b)) return s;
+      if (s.month === a.month && (n(s.count) >= n(a.count) || s.last === a.last)) return null;   /* ngày này đã nhận rồi */
+      return copy(a);
+    },
+    weekly: function (s, b, a) {
+      if (same(a, b) || n(a.n) < n(s.n)) return s;
+      if (n(a.n) > n(s.n)) return copy(a);
+      var d = n(a.used) - (n(b.n) === n(a.n) ? n(b.used) : 0);
+      if (d > 0 && n(s.used) + d > 3) return null;
+      return { n: a.n, used: Math.max(0, n(s.used) + d) };
+    },
+    boss: function (s, b, a) {
+      if (same(a, b) || n(a.n) < n(s.n)) return s;
+      var ok = Object.keys(a.d || {}).every(function (id) {
+        var cur = n(s.n) === n(a.n) ? n((s.d || {})[id]) : 0, was = n(b.n) === n(a.n) ? n((b.d || {})[id]) : 0;
+        return n(a.d[id]) === was || cur === was;
+      });
+      return ok ? { n: a.n, d: Object.assign({}, n(s.n) === n(a.n) ? s.d : {}, a.d) } : null;
+    },
+    pity: function (s, b, a) {
+      var out = copy(s);
+      Object.keys(a).forEach(function (k) { if (n(a[k]) !== n(b[k])) out[k] = n(a[k]) === 0 ? 0 : Math.max(0, n(out[k]) + n(a[k]) - n(b[k])); });
+      return out;
+    }
+  };
+  var TYPE = {}; Object.keys(K).forEach(function (t) { TYPE[K[t]] = t; });
+  function applyOp(data, op) {
+    var out = Object.assign({}, data);
+    var keys = Object.keys(op.c);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], b = op.c[k][0], a = op.c[k][1];
+      if (k.indexOf("fee:") === 0) {   /* phí Rank: none -> paid -> refunded | settled, mỗi bước đúng một lần */
+        if (a === "paid") { if (out[k]) return null; } else if (out[k] !== "paid") return null;
+        out[k] = a; continue;
+      }
+      var type = TYPE[k]; if (!type || a === null) continue;
+      if (!MERGE[type]) { out[k] = a; continue; }   /* tên người chơi */
+      var cur = J(out[k]), m = MERGE[type](cur, J(b), J(a));
+      if (!m) return null;
+      out[k] = JSON.stringify(m);
+    }
+    return out;
+  }
+
+  /* ---------- hàng đợi thao tác (được lưu lại để không mất khi tải lại trang) ---------- */
+  var pending = null;
+  function outbox(uid) { try { return JSON.parse(LS.getItem(BOX + uid)) || []; } catch (e) { return []; } }
+  function saveBox(uid, list) { if (list.length) set(BOX + uid, JSON.stringify(list)); else del(BOX + uid); }
+  function newId() { return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); }
+  function capture(k, before, after) {
+    var uid = owner(); if (!uid) return;
+    var key = KEYS.indexOf(k) >= 0 ? k : k.indexOf(FEE + uid + ":") === 0 ? "fee:" + k.slice((FEE + uid + ":").length) : "";
+    if (!key || before === after) return;
+    /* các lần ghi trong cùng một lượt chạy đồng bộ (vd. trừ Coins + thêm vật phẩm) là MỘT thao tác nguyên tử */
+    if (!pending) { pending = { uid: uid, id: newId(), c: {} }; Promise.resolve().then(commit); }
+    if (!pending.c[key]) pending.c[key] = [before, after]; else pending.c[key][1] = after;
+  }
+  function commit() {
+    var p = pending; pending = null; if (!p) return;
+    var list = outbox(p.uid); list.push({ id: p.id, c: p.c }); saveBox(p.uid, list);
+    status(); flush();
+  }
+  SP.setItem = function (k, v) {
+    if (this !== LS) return rawSet.call(this, k, v);
+    var before = LS.getItem(k); rawSet.call(this, k, v);
+    capture(String(k), before, String(v));
+  };
+
+  /* ---------- kết nối, listener, transaction ---------- */
+  var S = { uid: "", ref: null, lockRef: null, server: null, connected: false, ready: false, error: "", conflict: false, flushing: false, offset: 0, offs: [], starting: null };
+  var dev = newId();
+  function db() { return W.firebase.database(); }
+  function TS() { return W.firebase.database.ServerValue.TIMESTAMP; }
+  function limit(p) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no({ code: "network-timeout" }); }, 10000); })]); }
+  function read(path) { return limit(db().ref(path).once("value")).then(function (s) { return s.val(); }); }
+  function parseSave(v) {
+    if (!v) return null;
+    var data = JSON.parse(v.data);   /* lỗi JSON => ném lỗi, KHÔNG coi là tài khoản mới */
+    if (!data || typeof data !== "object") throw new Error("bad-save");
+    return data;
+  }
+  function state() {
+    if (!accountMode()) return "guest";
+    if (W.navigator.onLine === false || (S.ref && !S.connected)) return "offline";
+    if (S.error) return "error";
+    if (S.conflict || !S.ready || pending || S.flushing || (S.uid && outbox(S.uid).length)) return "syncing";
+    return "synced";
+  }
+  function canWrite() { return !accountMode() || (S.ready && S.connected && !S.error && !S.conflict && W.navigator.onLine !== false); }
+  var LABEL = { synced: ["Synced", "Đã đồng bộ", "#5dff9b"], syncing: ["Syncing", "Đang đồng bộ", "#ffd34d"], offline: ["Offline", "Mất mạng", "#aaa"], error: ["Sync Error", "Lỗi đồng bộ", "#ff6275"] };
+  var badge = null;
+  function flushed() { try { W.dispatchEvent(new W.Event("ga-sync-flushed")); } catch (e) {} }
+  function unconfirmed() { var u = owner(); return !!u && (!!pending || outbox(u).length > 0); }
+  function whenReady() {
+    return new Promise(function (ok, no) {
+      var t = 0, i;
+      if (!accountMode() || canWrite()) return ok();
+      i = setInterval(function () { if (canWrite()) { clearInterval(i); ok(); } else if (++t > 60) { clearInterval(i); no(new Error(T("Account data is not synced yet.", "Dữ liệu tài khoản chưa đồng bộ xong."))); } }, 250);
+    });
+  }
+  function status() {
+    var D = W.document; if (!D.body) return;
+    var st = state();
+    if (st === "guest") { if (badge) badge.hidden = true; return; }
+    if (!badge) {
+      badge = D.createElement("button"); badge.id = "gaSyncBadge"; badge.type = "button"; badge.setAttribute("data-noi18n", ""); badge.setAttribute("data-nv-keep", "");
+      badge.style.cssText = "position:fixed;left:8px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:2147483150;font:700 11px/1.2 'Segoe UI',sans-serif;background:#17102ee8;border:1px solid #4b3d80;border-radius:20px;padding:4px 9px;cursor:pointer";
+      badge.onclick = function () { if (state() === "error") retry(); else if (S.conflict) resolveDialog(); };
+      D.body.appendChild(badge);
+    }
+    var l = LABEL[st], text = "● " + T(l[0], l[1]) + (st === "error" ? T(" · tap to retry", " · bấm để thử lại") : "");
+    badge.hidden = !!D.querySelector("#gaBattle") && st === "synced";
+    badge.style.color = l[2];
+    if (badge.textContent !== text) badge.textContent = text;
+    badge.title = S.error;
+  }
+  function toast(t) {
+    var D = W.document; if (!D.body) return;
+    var el = D.createElement("div"); el.setAttribute("role", "alert"); el.setAttribute("data-noi18n", ""); el.textContent = t;
+    el.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483640;max-width:90vw;background:#3a1420;color:#fff;border:2px solid #ff6275;border-radius:12px;padding:10px 16px;font:700 14px system-ui";
+    D.body.appendChild(el); setTimeout(function () { el.remove(); }, 4200);
+  }
+  function guard() {
+    if (canWrite()) return true;
+    toast(T("Cannot confirm with the server yet. Try again when Synced.", "Chưa xác nhận được với server. Hãy thử lại khi trạng thái là Đã đồng bộ."));
+    return false;
+  }
+  function changed() { try { W.dispatchEvent(new W.Event("ga-sync")); } catch (e) { console.warn(e); } }
+  function failed(e) { S.error = String((e && (e.code || e.message)) || e); console.warn("[sync]", S.error); status(); changed(); }
+
+  function render() {
+    if (!S.ready || !S.uid || !S.server || owner() !== S.uid) return;
+    commit();
+    var data = parseSave(S.server);
+    outbox(S.uid).forEach(function (op) { if (!(S.server.ops && S.server.ops[op.id])) data = applyOp(data, op) || data; });
+    if (materialize(S.uid, data)) changed();
+  }
+  function onServer(snap) {
+    var v = snap.val();
+    if (!v) { if (S.ready) failed({ code: "save-missing" }); return; }   /* không bao giờ ghi mặc định đè lên */
+    S.server = v;
+    try { render(); S.error = ""; } catch (e) { return failed(e); }
+    status();
+  }
+
+  function flush() {
+    if (S.flushing || !S.ready || !S.connected || !S.uid || owner() !== S.uid) return Promise.resolve();
+    var uid = S.uid, op = outbox(uid)[0], ref = S.ref;
+    if (!op) { status(); return Promise.resolve(); }
+    S.flushing = true; status();
+    var rejected = false;
+    return ref.transaction(function (cur) {
+      rejected = false;
+      if (cur === null) return cur;
+      if (cur.ops && cur.ops[op.id]) return;                      /* đã áp dụng (retry) */
+      var data = applyOp(parseSave(cur), op);
+      if (!data) { rejected = true; return; }
+      var ops = Object.assign({}, cur.ops); ops[op.id] = Date.now();
+      Object.keys(ops).sort(function (a, b) { return ops[b] - ops[a]; }).slice(200).forEach(function (k) { delete ops[k]; });
+      return { v: 2, rev: n(cur.rev) + 1, data: JSON.stringify(data), ops: ops, updated: TS(), device: dev };
+    }, undefined, false).then(function (r) {
+      S.flushing = false;
+      if (S.uid !== uid) return;
+      var v = r.snapshot.val();
+      if (!v) throw { code: "save-missing" };
+      saveBox(uid, outbox(uid).filter(function (x) { return x.id !== op.id; }));
+      S.server = v; S.error = "";
+      if (rejected) toast(T("Already done on another device, or not enough balance. Latest data loaded.", "Thao tác đã được thực hiện ở thiết bị khác hoặc không đủ số dư. Đã tải dữ liệu mới nhất."));
+      render(); status();
+      if (!outbox(uid).length) flushed();
+      return flush();
+    }).catch(function (e) { S.flushing = false; failed(e); });
+  }
+
+  /* ---------- sao lưu + đối chiếu dữ liệu cũ ---------- */
+  function backup(uid, data) {
+    if (!Object.keys(data).length) return;
+    var pre = BACK + uid + ":", list = [];
+    for (var i = 0; i < LS.length; i++) if (LS.key(i).indexOf(pre) === 0) list.push(LS.key(i));
+    list.sort();
+    if (list.length && J(LS.getItem(list[list.length - 1])).data === JSON.stringify(data)) return;
+    set(pre + Date.now(), JSON.stringify({ at: Date.now(), data: JSON.stringify(data) }));
+    list.slice(1, -1).forEach(del);   /* giữ bản đầu tiên + 2 bản mới nhất */
+  }
+  function backups(uid) {
+    var pre = BACK + uid + ":", list = [];
+    for (var i = 0; i < LS.length; i++) if (LS.key(i).indexOf(pre) === 0) list.push(LS.key(i));
+    return list.sort().map(function (k) { var v = J(LS.getItem(k)); return { at: v.at, data: J(v.data) }; });
+  }
+  function summary(d) {
+    var p = J(d[K.pve]), r = J(d[K.rank]), s = J(d[K.shop]), a = J(d[K.adv]), l = J(d[K.login]);
+    function total(o) { return Object.keys(o || {}).reduce(function (t, k) { return t + n(o[k]); }, 0); }
+    return [
+      ["Arena Coins", n(p.coins)], [T("PvE wins", "Trận PvE thắng"), n(p.victories)],
+      ["Rank RP", n(r.rp)], [T("Ranked W/L/D", "Rank Thắng/Thua/Hòa"), n(r.wins) + "/" + n(r.losses) + "/" + n(r.draws)],
+      [T("Cosmetics owned", "Cosmetic đã mua"), (s.own || []).length], [T("Challenge upgrade levels", "Cấp nâng cấp Challenge"), total(s.up)],
+      [T("Adventure level", "Ải Adventure"), n(a.cleared)], ["Upgrade Credits", n(a.credits)], [T("Adventure upgrades", "Cấp nâng cấp Adventure"), total(a.up)],
+      [T("Daily login days", "Ngày điểm danh"), l.month ? l.month + ": " + n(l.count) : "0"]
+    ];
+  }
+  function meaningful(d) { return summary(d).some(function (x) { return String(x[1]) !== "0" && x[1] !== "0/0/0"; }); }
+  /* Khác nhau ở những mục server đang có; mục server chưa từng lưu (bản cũ không đồng bộ Shop/Adventure) lấy từ máy. */
+  function differs(server, local) {
+    var a = summary(server), b = summary(Object.assign({}, server, local));
+    return a.some(function (x, i) { return String(x[1]) !== String(b[i][1]); }) && meaningful(local);
+  }
+  /* Lấy "win" làm chính; chỉ hợp nhất những thứ an toàn (sở hữu, cờ đã nhận) - không bao giờ cộng tiền hai bản. */
+  function union(win, other) {
+    var out = Object.assign({}, other, win);
+    function both(key, fn) { if (win[key] === undefined || other[key] === undefined) return; var w = J(win[key]); fn(w, J(other[key])); out[key] = JSON.stringify(w); }
+    both(K.shop, function (w, o) {
+      w.own = (w.own || []).concat((o.own || []).filter(function (i) { return (w.own || []).indexOf(i) < 0; }));
+      Object.keys(o.up || {}).forEach(function (k) { (w.up || (w.up = {}))[k] = Math.max(n(w.up[k]), n(o.up[k])); });
+      if (!w.img && o.img) w.img = o.img;
+    });
+    both(K.pve, function (w, o) {
+      ["daily", "weekly"].forEach(function (k) { if (o.claim && n(o.claim[k])) (w.claim || (w.claim = {}))[k] = Math.max(n(w.claim[k]), n(o.claim[k])); });
+      Object.keys(o.enc || {}).forEach(function (id) { var x = o.enc[id], r = (w.enc || (w.enc = {}))[id]; if (!r) return; r.firstClear = r.firstClear || x.firstClear; r.stars = Math.max(n(r.stars), n(x.stars)); });
+    });
+    Object.keys(other).forEach(function (k) { if (k.indexOf("fee:") === 0 && other[k] !== "paid") out[k] = other[k]; });
+    return out;
+  }
+  function createSave(data) {
+    return limit(S.ref.transaction(function (cur) { return cur ? undefined : { v: 2, rev: 1, data: JSON.stringify(data), updated: TS(), device: dev }; }, undefined, false));
+  }
+  function adopt(uid, data) {
+    var m = meta(); m.on = true; m.owner = uid; delete m.last; delete m.rev; set(META, JSON.stringify(m));
+    materialize(uid, data);
+    set(FLAG + uid, "1");
+    S.conflict = false; S.ready = true;
+  }
+  function attach() {
+    var fn = function (s) { onServer(s); };
+    S.ref.on("value", fn, failed);
+    var ref = S.ref; S.offs.push(function () { ref.off("value", fn); });
+  }
+  var choose = null;
+  function reconcile(uid) {
+    var m = meta(), mine = !m.owner || m.owner === uid;
+    var local = mine ? localMap(uid) : {};
+    return read("gachaUsers/" + uid + "/save").then(function (v) {
+      if (S.uid !== uid) return;
+      if (v && LS.getItem(FLAG + uid) && m.owner === uid) {   /* máy đã đối chiếu: server luôn thắng + phát lại thao tác đang chờ */
+        S.server = v; S.ready = true; render(); attach(); return flush();
+      }
+      var legacy = v ? Promise.resolve(null) : read("gachaAccounts/" + uid);
+      return legacy.then(function (old) {
+        if (S.uid !== uid) return;
+        var server = v ? parseSave(v) : old ? parseSave(old) : null;   /* dữ liệu hỏng => ném lỗi */
+        if (server) delete server["GachaArena:Ranked:p5q"], delete server["GachaArena:Ranked:resume"];
+        if (!m.owner && mine) set(GUEST, JSON.stringify(local));       /* giữ save khách cho lúc đăng xuất */
+        if (mine) backup(uid, local);
+        var cached = !!LS.getItem(FLAG + uid);                          /* đăng nhập lại: dữ liệu khách không được đè tài khoản */
+        var finish = function (data, rev) {
+          var write = v
+            ? (same(data, parseSave(v)) ? Promise.resolve(null) : replace(data, rev))
+            : createSave(data);
+          return write.then(function (r) {
+            if (r && !r.committed) { S.conflict = false; S.starting = null; return restart(); }   /* server vừa đổi: tải lại và so sánh lại */
+            return read("gachaUsers/" + uid + "/save").then(function (now) {
+              if (S.uid !== uid || !now) throw { code: "save-missing" };
+              S.server = now; adopt(uid, parseSave(now)); attach(); changed(); status(); return flush();
+            });
+          });
+        };
+        if (!server) return finish(mine ? local : {}, 0);              /* server xác nhận chưa có gì */
+        if (!mine || (cached && !m.owner)) return finish(server, v && v.rev);
+        if (!differs(server, local)) return finish(union(server, local), v && v.rev);
+        S.conflict = true; status();
+        choose = { uid: uid, server: server, local: local, at: (v || old || {}).updated, localAt: n(m.localAt),
+          done: function (useLocal) {
+            choose = null; var now = localMap(uid); backup(uid, now);   /* gồm cả phần chơi thêm khi "Để sau" */
+            return finish(useLocal ? union(now, server) : union(server, now), v && v.rev).catch(failed); } };
+        resolveDialog();
+      });
+    });
+  }
+  /* ghi đè có kiểm tra revision: nếu server đã đổi thì hủy */
+  function replace(data, rev) {
+    return limit(S.ref.transaction(function (cur) {
+      if (cur === null) return cur;
+      if (n(cur.rev) !== n(rev)) return;
+      return { v: 2, rev: n(rev) + 1, data: JSON.stringify(data), ops: cur.ops || null, updated: TS(), device: dev };
+    }, undefined, false));
+  }
+  function resolveDialog() {
+    var c = choose, D = W.document; if (!c || !D.body) return;
+    var old = D.getElementById("gaSyncDlg"); if (old) old.remove();
+    var box = D.createElement("div"); box.id = "gaSyncDlg"; box.setAttribute("role", "dialog"); box.setAttribute("data-noi18n", ""); box.setAttribute("data-nv-keep", "");
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483630;overflow:auto;background:#0b0818;color:#f4effc;font:14px/1.5 'Segoe UI',sans-serif;padding:16px";
+    var w = D.createElement("div"); w.style.cssText = "max-width:520px;margin:auto"; box.appendChild(w);
+    function el(tag, parent, text, css) { var e = D.createElement(tag); if (text != null) e.textContent = text; if (css) e.style.cssText = css; parent.appendChild(e); return e; }
+    el("h2", w, T("Two different saves found", "Phát hiện hai bản lưu khác nhau"));
+    el("p", w, T("Choose which one is the official account save. Coins are never added together. Owned cosmetics from both are kept. A backup of this device stays on this device.",
+      "Hãy chọn bản chính thức của tài khoản. Coins không bị cộng dồn. Cosmetic đã mua ở cả hai bản đều được giữ. Bản sao lưu của thiết bị này vẫn nằm trên máy."));
+    var tb = el("table", w, null, "width:100%;border-collapse:collapse;text-align:center");
+    function row(cells, hi) { var tr = el("tr", tb, null, hi ? "background:#ffd34d26" : ""); cells.forEach(function (x, i) { el(i ? "td" : "th", tr, String(x), "border:1px solid #4b3d80;padding:4px 6px"); }); }
+    function when(t) { return t ? new Date(t).toLocaleString() : T("unknown", "không rõ"); }
+    row(["", "Firebase", T("This device", "Thiết bị này")]);
+    row([T("Last updated", "Cập nhật lúc"), when(c.at), when(c.localAt)]);
+    var a = summary(c.server), b = summary(Object.assign({}, c.server, c.local));
+    a.forEach(function (x, i) { row([x[0], x[1], b[i][1]], String(x[1]) !== String(b[i][1])); });
+    var btn = "display:block;width:100%;margin-top:10px;min-height:46px;border-radius:10px;border:2px solid #ffd34d;background:#2a1c4d;color:#fff;font:700 14px system-ui;cursor:pointer";
+    var armed = "";
+    function pick(label, useLocal) {
+      var x = el("button", w, label, btn); x.type = "button"; x.setAttribute("data-pick", useLocal ? "local" : "server");
+      x.onclick = function () {
+        if (armed !== label) { armed = label; [].forEach.call(w.querySelectorAll("[data-pick]"), function (y) { y.textContent = y.dataset.label; }); x.textContent = T("Tap again to confirm: ", "Bấm lần nữa để xác nhận: ") + label; return; }
+        if (!S.connected) return toast(T("You are offline.", "Bạn đang mất mạng."));
+        box.remove(); c.done(useLocal);
+      };
+      x.dataset.label = label;
+    }
+    pick(T("Use the Firebase save", "Dùng bản trên Firebase"), false);
+    pick(T("Use this device's save", "Dùng bản trên thiết bị này"), true);
+    var dl = el("button", w, T("Download both saves (backup file)", "Tải file sao lưu cả hai bản"), btn); dl.type = "button";
+    dl.onclick = function () {
+      var a2 = D.createElement("a"); a2.href = W.URL.createObjectURL(new W.Blob([JSON.stringify({ firebase: c.server, device: c.local })], { type: "application/json" }));
+      a2.download = "gacha-backup.json"; a2.click();
+    };
+    var later = el("button", w, T("Decide later (spending stays locked)", "Để sau (tạm khóa tiêu Coins / nhận thưởng)"), btn); later.type = "button"; later.onclick = function () { box.remove(); };
+    D.body.appendChild(box);
+  }
+  /* Khôi phục từ bản sao lưu nằm trên CHÍNH thiết bị này */
+  function restore() {
+    var uid = S.uid, list = uid ? backups(uid) : [];
+    if (!list.length) return toast(T("No backup on this device.", "Thiết bị này không có bản sao lưu."));
+    if (!guard()) return;
+    var b = list[0], cur = parseSave(S.server), rev = S.server.rev;
+    choose = { uid: uid, server: cur, local: b.data, at: S.server.updated, localAt: b.at, done: function (useLocal) {
+      choose = null; if (!useLocal) return Promise.resolve();
+      backup(uid, cur);
+      return replace(union(b.data, cur), rev).then(function (r) { if (!r.committed) toast(T("Data changed meanwhile. Try again.", "Dữ liệu vừa thay đổi. Hãy thử lại.")); }).catch(failed);
+    } };
+    resolveDialog();
+  }
+
+  /* ---------- khóa Rank: một tài khoản chỉ một trận tại một thời điểm ---------- */
+  var LOCK_TTL = 45000, held = false, beat = 0;
+  function takeLock() {
+    var ref = S.lockRef, now = Date.now() + S.offset;
+    return limit(ref.transaction(function (c) { return c && c.dev !== dev && now - c.ts < LOCK_TTL ? undefined : { dev: dev, ts: now }; }, undefined, false))
+      .then(function (r) { return r.committed; });
+  }
+  function release() {
+    clearInterval(beat); beat = 0;
+    if (!held || !S.lockRef) return Promise.resolve();
+    held = false; var ref = S.lockRef;
+    ref.onDisconnect().cancel();
+    return ref.transaction(function (c) { return c === null ? c : c.dev === dev ? null : undefined; }, undefined, false).catch(function () {});
+  }
+  function rankLock() {
+    if (!accountMode()) return Promise.resolve(true);
+    if (!guard()) return Promise.resolve(false);
+    return takeLock().then(function (ok) {
+      if (!ok) { toast(T("This account is already in a Ranked match on another device.", "Tài khoản này đang ở trong trận Rank trên thiết bị khác.")); return false; }
+      held = true; S.lockRef.onDisconnect().remove();
+      clearInterval(beat);
+      var idle = 0;
+      beat = setInterval(function () {
+        if (W.gaRankBusy && !W.gaRankBusy()) { if (++idle >= 2) release(); return; }
+        idle = 0;
+        if (!S.connected) return;
+        takeLock().then(function (still) { if (!still) { held = false; clearInterval(beat); if (W.gaRankYield) W.gaRankYield(); toast(T("Ranked continues on another device.", "Trận Rank đã được tiếp tục trên thiết bị khác.")); } }, function () {});
+      }, 5000);
+      return true;
+    }, function (e) { failed(e); return false; });
+  }
+
+  /* ---------- vòng đời ---------- */
+  function stop() {
+    release();
+    S.offs.splice(0).forEach(function (f) { f(); });
+    S.uid = ""; S.ref = S.lockRef = S.server = null; S.ready = false; S.error = ""; S.conflict = false; S.flushing = false; S.starting = null; choose = null;
+    var d = W.document.getElementById("gaSyncDlg"); if (d) d.remove();
+    status();
+  }
+  function start(user) {
+    if (!user || user.isAnonymous) return Promise.resolve();
+    if (S.uid === user.uid && S.starting) return S.starting;
+    if (S.uid) stop();
+    var uid = S.uid = user.uid;
+    S.ref = db().ref("gachaUsers/" + uid + "/save"); S.lockRef = db().ref("gachaUsers/" + uid + "/lock");
+    var info = db().ref(".info/connected"), off = db().ref(".info/serverTimeOffset");
+    var onNet = function (s) { S.connected = !!s.val(); status(); if (S.connected) { if (S.ready) flush(); else if (S.error) retry(); } };
+    var onOff = function (s) { S.offset = s.val() || 0; };
+    info.on("value", onNet); off.on("value", onOff);
+    S.offs.push(function () { info.off("value", onNet); off.off("value", onOff); });
+    var timer = setInterval(function () { status(); if (S.ready && !S.flushing && S.connected && outbox(uid).length) { S.error = ""; flush(); } }, 3000);
+    S.offs.push(function () { clearInterval(timer); });
+    status();
+    return (S.starting = reconcile(uid).catch(failed));
+  }
+  function retry() {
+    var u = W.firebase && W.firebase.auth().currentUser;
+    if (!u || u.isAnonymous) return Promise.resolve();
+    stop(); return start(u);
+  }
+  var restarts = 0;
+  function restart() { return ++restarts > 5 ? Promise.resolve(failed({ code: "busy" })) : retry(); }
+  /* Đổi người đăng nhập (kể cả từ tab khác): hủy listener, không để dữ liệu tài khoản cũ lọt sang. */
+  function authChanged(user) {
+    var m = meta();
+    if (user && !user.isAnonymous) {
+      if (m.owner && m.owner !== user.uid) { stop(); backup(m.owner, localMap(m.owner)); leaveCache(m.owner); set(META, JSON.stringify({ on: true })); W.location.reload(); return Promise.resolve(); }
+      m.on = true; set(META, JSON.stringify(m)); return start(user);
+    }
+    if (S.uid || m.owner) { stop(); if (m.owner) { backup(m.owner, localMap(m.owner)); leaveCache(m.owner); } W.location.reload(); }
+    else if (m.on) { del(META); status(); }
+  }
+  function leaveCache(uid) {
+    materialize(uid, J(LS.getItem(GUEST)));
+    del(GUEST); del(META);
+  }
+  function logout() {
+    commit();
+    return flush().then(function () {
+      if (S.uid && (outbox(S.uid).length || S.flushing)) throw { code: "network-unsaved" };
+      var uid = meta().owner; if (uid) backup(uid, localMap(uid));
+      stop();
+      if (uid) leaveCache(uid); else del(META);
+      return W.firebase.auth().signOut().then(function () { W.location.reload(); });
+    });
+  }
+
+  W.addEventListener("online", function () { status(); if (S.ready) flush(); });
+  W.addEventListener("offline", status);
+  W.addEventListener("pagehide", function () { commit(); var uid = meta().owner; if (uid) { var m = meta(); m.localAt = Date.now(); set(META, JSON.stringify(m)); } });
+  /* tab khác trên cùng máy ghi thêm thao tác / đăng xuất */
+  W.addEventListener("storage", function (e) { if (e.key === BOX + S.uid) flush(); else if (e.key && KEYS.indexOf(e.key) >= 0) changed(); });
+
+  W.GASync = { authChanged: authChanged, logout: logout, retry: retry, state: state, canWrite: canWrite, guard: guard, accountMode: accountMode,
+    rankLock: rankLock, whenReady: whenReady, unconfirmed: unconfirmed, hasConflict: function () { return !!S.conflict; }, rankRelease: release, restore: restore, resolve: resolveDialog, hasBackup: function () { return !!S.uid && backups(S.uid).length > 0; },
+    label: function () { var l = LABEL[state()]; return l ? T(l[0], l[1]) : ""; }, error: function () { return S.error; }, _apply: applyOp };
+})(window);
+</script>
 <script id="characters-data">
 /* KHO DỮ LIỆU MỞ RỘNG. Mỗi nhân vật: Tên|Emoji|Series|Str,Spd,Hax,Dura,IQ (thang 0-100). Cách nhau bằng dấu ;
    Muốn thêm: nối thêm một chuỗi mới vào mảng. Tên trùng nhân vật đã có sẽ tự bị bỏ qua. */
@@ -3799,6 +4362,7 @@ window.G=window.AyC_Gacha={
   resetPity(){P={A:0,B:0,C:0,D:0};savePity();showPity()},
   setPity(o){Object.assign(P,o||{});showPity()}
 };
+window.addEventListener("ga-sync",()=>{if(!CFG.pity.persist)return;try{P=Object.assign({A:0,B:0,C:0,D:0},JSON.parse(localStorage.getItem(KEY)||"{}"));showPity()}catch(e){}});
 showPity();
 {const b=$("legMode");if(b){
   // Dropdown chọn mode. onclick giữ vai trò "khóa": khi Online, code online thay onclick bằng thông báo
@@ -28722,8 +29286,9 @@ function clArt() {
 
   var ns = {}, prevAll = base.DevTests.runAll;
   Object.keys(base).forEach(function (k) { ns[k] = base[k]; });
+  root.addEventListener("ga-sync", function () { var n = doc.querySelector("#gaPve:not(.ch):not(.adv-d) .pv-coins"); if (n) n.textContent = "◆ " + active.snapshot().coins + " Arena Coins"; });
   ns.PvE = Object.freeze({ version: "5B", list: function () { return copy(registry); }, validate: validate, register: register, openSelect: openSelect, closeSelect: closeSelect, start: start,
-    progress: function () { return active.snapshot(); }, adjust: function (d) { return active.adjust(d); }, claim: function (k, p, a) { return active.claim(k, p, a); }, isUnlocked: function (id) { return active.isUnlocked(id); }, requirement: requirement, createProgress: createProgress, storageKey: KEY, resetProgress: function () { return liveProgress.reset(); } });
+    progress: function () { return active.snapshot(); }, adjust: function (d) { if (d < 0 && root.GASync && !root.GASync.guard()) return { ok: false, balance: active.snapshot().coins }; return active.adjust(d); }, claim: function (k, p, a) { return active.claim(k, p, a); }, isUnlocked: function (id) { return active.isUnlocked(id); }, requirement: requirement, createProgress: createProgress, storageKey: KEY, resetProgress: function () { return liveProgress.reset(); } });
   ns.DevTests = Object.freeze(Object.assign({}, base.DevTests, { runPvE: runTests, runPvEProgression: runProgression, runAll: function () {
     var p = prevAll(), u = runTests(), v = runProgression(); return Object.assign({}, p, { passed: p.passed + u.passed + v.passed, failed: p.failed + u.failed + v.failed, total: p.total + u.total + v.total, phase5A: u, phase5B: v });
   } }));
@@ -32279,7 +32844,14 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     el("p", "", rules, "Win +25 RP · Loss −20 RP · Draw 0 RP. A draw refunds your entry. Leaving after you enter is a forfeit.");
     el("p", "", rules, "Local provisional rank (this browser only). Online matchmaking and live PvP battles are under Ranked Online. / Ghép trận và đấu PvP trực tiếp nằm ở Ranked Online.");
   }
+  var entering = false, playing = false;
   function enter(bot) {
+    if (entering) return;
+    if (!root.GASync || !root.GASync.accountMode()) return pay(bot);
+    entering = true;
+    root.GASync.rankLock().then(function (ok) { entering = false; if (ok && box) pay(bot); }, function () { entering = false; });
+  }
+  function pay(bot) {
     if (!base.PvE.adjust(-FEE).ok) return lobby();
     st = { bot: bot, step: 0, bans: [], team: { A: [], B: [] }, sure: false };
     draft();
@@ -32316,11 +32888,13 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   function fight() {
     var bot = st.bot, teams = { A: st.team.A.slice(), B: st.team.B.slice() }, names = { A: name("A"), B: name("B") };
     close();
+    playing = true;
     var settled = null, resultNode = null;
     var o = { ranked: true, resultView: function (c) {
       if (resultNode) return resultNode;
       var w = c.winner(), gain = w === "A" ? PRIZE : w === "B" ? 0 : FEE, res = base.PvE.adjust(gain), d = el("div", "pr-box", null);
       settled = settle(w === "A" ? "win" : w === "B" ? "loss" : "draw");
+      playing = false;
       resultNode = d;
       el("p", "", d, (settled.delta >= 0 ? "+" : "") + settled.delta + " RP · " + tier(settled.profile) + " · " + settled.profile.rp + " RP");
       el("p", "", d, w === "A" ? "Ranked win: +" + PRIZE + " Arena Coins" : w === "B" ? names.B + " wins. Your " + FEE + " coin entry is lost." : "Draw: " + FEE + " coins refunded.");
@@ -32331,7 +32905,8 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     else { o.local = true; o.teams = teams; }
     UI.open(o);
   }
-  root.GachaArena = Object.freeze(Object.assign({}, base, { Ranked: { shell: shell, close: close, settle: settle, lobby: lobby, profile: profile, saveProfile: saveProfile, tier: tier } }));
+  root.GachaArena = Object.freeze(Object.assign({}, base, { Ranked: { shell: shell, close: close, settle: settle, lobby: lobby, profile: profile, saveProfile: saveProfile, tier: tier, localBusy: function () { if (playing && !UI.isOpen()) playing = false; return entering || playing || !!st; } } }));
+  root.addEventListener("ga-sync", function () { if (box && !st && box.querySelector(".rk-purse")) lobby(); });
   var play = doc.querySelector("#nvGachaHub .ga-play");
   if (play) el("button", "ga-rank", play.parentNode, "Ranked").onclick = lobby;
 })(window);
@@ -32346,7 +32921,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   var now = function () { return Date.now() + off; };
   var ref = function (p) { return db.ref("gachaRanked/" + p); };
   var noop = function () {};
-  function store(k, v) { try { if (v === undefined) return root.localStorage.getItem(k) || mem[k]; root.localStorage.setItem(k, v); } catch (e) {} if (v !== undefined) mem[k] = v; return mem[k]; }
+  function store(k, v) { try { if (v === undefined) return root.localStorage.getItem(k) || (root.GASync && root.GASync.accountMode() ? null : mem[k]); root.localStorage.setItem(k, v); } catch (e) {} if (v !== undefined) mem[k] = v; return mem[k]; }
   function ledger(id, v) { var k = "GachaArena:Ranked:fee:" + uid + ":" + id; return v ? store(k, v) : store(k); }
   function el(tag, parent, text, click) { var n = doc.createElement(tag); if (text != null) n.textContent = text; if (tag === "button") { n.type = "button"; n.onclick = click; } parent.appendChild(n); return n; }
   function myName() { return (store("GachaArena:Ranked:name") || "Player-" + String(uid || "").slice(0, 4)).slice(0, 16); }
@@ -32361,7 +32936,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     return ref("players/" + uid).once("value").then(function (v) {
       var r = v.val() || {}, p = R.profile();
       var games = function (x) { return (x.wins || 0) + (x.losses || 0) + (x.draws || 0); };
-      if (games(r) > games(p)) { p = { rp: r.rp || 0, wins: r.wins || 0, losses: r.losses || 0, draws: r.draws || 0, streak: r.streak || 0, peak: r.peak || 0 }; R.saveProfile(p); }
+      if (!(root.GASync && root.GASync.accountMode()) && games(r) > games(p)) {   /* tài khoản: bản đồng bộ là chính */ p = { rp: r.rp || 0, wins: r.wins || 0, losses: r.losses || 0, draws: r.draws || 0, streak: r.streak || 0, peak: r.peak || 0 }; R.saveProfile(p); }
       return ref("players/" + uid).update(Object.assign({ name: myName() }, p)).then(function () { return r.activeMatch; });
     });
   }
@@ -32387,7 +32962,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   function open() {
     if (base.BattleUI.isOpen()) return;
     var x = fresh(); note = "Connecting…"; draw();
-    connect().then(syncProfile).then(function (active) {
+    connect().then(function () { return root.GASync && root.GASync.whenReady(); }).then(syncProfile).then(function (active) {
       if (s !== x) return;
       note = ""; draw();
       if (active) return ref("matches/" + active).once("value").then(function (v) {
@@ -32399,14 +32974,15 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     }).catch(function (e) { if (s === x) { note = "Cannot connect: " + e.message; draw(); } });
   }
 
-  function find(checked) {
+  function find(checked, locked) {
     if (!db || !uid) return open();
+    if (!locked && root.GASync && root.GASync.accountMode()) return root.GASync.rankLock().then(function (ok) { if (ok) find(checked, true); });
     if (base.PvE.progress().coins < FEE) { note = "You need " + FEE + " Arena Coins to search."; return draw(); }
     if (!checked) return ref("players/" + uid + "/activeMatch").once("value").then(function (v) {
       var id = v.val();
-      if (!id) return find(true);
+      if (!id) return find(true, true);
       return Promise.all([ref("matches/" + id + "/status").once("value"), ref("drafts/" + id + "/status").once("value"), ref("battles/" + id + "/at").once("value").then(function (b) { return !!b.val(); }, function () { return false; })]).then(function (r) {
-        if (ledger(id) !== "settled" && (r[2] || r[0].val() === "confirmed" && r[1].val() !== "abandoned" && r[1].val() !== "void")) watch(fresh(), id); else find(true);
+        if (ledger(id) !== "settled" && (r[2] || r[0].val() === "confirmed" && r[1].val() !== "abandoned" && r[1].val() !== "void")) watch(fresh(), id); else find(true, true);
       });
     }).catch(function (e) { note = "Search failed: " + e.message; draw(); });
     var x = fresh(), q = ref("matchmaking/" + uid);
@@ -32463,8 +33039,16 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   }
 
   function watch(x, id) {
-    var path = ref("matches/" + id);
     x.id = id; x.view = "match"; clearInterval(x.timer);
+    if (!root.GASync || !root.GASync.accountMode()) return follow(x, id);
+    root.GASync.rankLock().then(function (ok) {
+      if (s !== x) return;
+      if (ok) return follow(x, id);
+      fresh(); note = "This account is already in a Ranked match on another device."; draw();
+    });
+  }
+  function follow(x, id) {
+    var path = ref("matches/" + id);
     ref("players/" + uid).update({ activeMatch: id }).catch(noop);
     x.timer = setInterval(function () {
       if (s !== x || !x.match || x.match.status !== "pending") return;
@@ -32484,7 +33068,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       if (m.status === "confirmed" && !ledger(id)) {
         ref("drafts/" + id + "/paid/" + uid).once("value").then(function (v) {
           if (s !== x || ledger(id)) return;
-          if (v.val() || base.PvE.adjust(-FEE).ok) { ledger(id, "paid"); draw(); } else setStatus(id, "confirmed", "void");
+          if (v.val() || base.PvE.adjust(-FEE).ok) { ledger(id, "paid"); draw(); } else if (!root.GASync || root.GASync.canWrite()) setStatus(id, "confirmed", "void");
         }).catch(noop);
       }
       if ((m.status === "void" || m.status === "cancelled") && ledger(id) === "paid") {
@@ -32502,7 +33086,8 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     if (R.battle && R.battle.owns(s.id)) return;
     var api = { ref: ref, uid: uid, now: now, ledger: ledger, leave: function () { leave(); R.lobby(); }, voidMatch: function () { setStatus(s.id, "confirmed", "void"); } };
     if (m && s.hasBattle && ledger(s.id) === "paid" && R.battle) return R.battle.enter(s, api);
-    if (m && m.status === "confirmed" && ledger(s.id) === "paid" && R.draft) return R.draft.enter(s, api);
+    /* chỉ vào Draft khi server đã xác nhận việc trừ phí */
+    if (m && m.status === "confirmed" && ledger(s.id) === "paid" && R.draft && !(root.GASync && root.GASync.unconfirmed())) return R.draft.enter(s, api);
     var w = R.shell(), p = R.profile(), coins = base.PvE.progress().coins; w.classList.add("rk-online");
     el("button", w, "Back", function () {
       if (m && m.status === "confirmed") setStatus(s.id, "confirmed", "void").then(function () { fresh(); R.lobby(); });
@@ -32538,6 +33123,16 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     }
   }
 
+  root.gaRankBusy = function () {
+    var m = s && s.match, b = R.battle && R.battle.state();
+    return !!(R.localBusy && R.localBusy()) || !!(b && !b.end) || !!(s && (s.view === "search" || (s.view === "match" && (!m || m.status === "pending" || m.status === "confirmed"))));
+  };
+  root.gaRankYield = function () {
+    if (R.battle && R.battle.drop) R.battle.drop();
+    if (s) { stop(); if (R.lobby) R.lobby(); }
+  };
+  root.addEventListener("ga-sync-flushed", function () { if (s && s.match && s.match.status === "confirmed") draw(); });
+  root.addEventListener("ga-sync", function () { if (s && doc.querySelector("#gaRank .rk-online") && doc.activeElement.tagName !== "INPUT") draw(); });
   R.online = { open: open, find: find, leave: leave, accept: accept, state: function () { return s; }, pair: pair };
   var play = doc.querySelector("#nvGachaHub .ga-play");
   var card = doc.querySelector("#nvGachaHub .gh-card.online"); /* right under Online PvP */
@@ -32922,7 +33517,8 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   function settle(o, type) {
     var b = B, id = b.id, uid = me(), api = b.api, KEY = "GachaArena:Ranked:settle:" + uid + ":" + id, saved;
     try { saved = JSON.parse(get(KEY)); } catch (e) {}
-    saved = saved || { t: Math.random().toString(36).slice(2) + Date.now().toString(36) };
+    /* tài khoản: mọi thiết bị dùng chung token; server chỉ nhận một lần chuyển phí paid -> settled */
+    saved = saved || { t: root.GASync && root.GASync.accountMode() ? "acc-" + String(id).slice(-16) : Math.random().toString(36).slice(2) + Date.now().toString(36) };
     put(KEY, JSON.stringify(saved));
     var flag = b.node.child("settled/" + uid);
     return flag.transaction(function (c) { return c ? undefined : saved.t; }, undefined, false).then(function (r) {
@@ -33007,7 +33603,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   var lang = doc.getElementById("langBtn");
   if (lang) lang.addEventListener("click", function () { setTimeout(function () { if (B && B.ctl && B.ctl.onChange) { if (B.end) renderResult(); B.ctl.onChange(); bar(); } }, 0); });
   root.addEventListener("load", function () { if (get(RESUME) && R.online) R.online.open(); });
-  R.battle = { done: function () { if (B && B.end) toLobby(); }, enter: enter, owns: function (id) { return !!B && B.id === id; }, state: function () { return B; } };
+  R.battle = { drop: function () { if (B) { detach(); if (UI.isOpen()) UI.close(); } }, done: function () { if (B && B.end) toLobby(); }, enter: enter, owns: function (id) { return !!B && B.id === id; }, state: function () { return B; } };
 })(window);
 </script>
 <style>
@@ -33205,30 +33801,15 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
 })(window);
 </script>
 <script>
-/* Phase 6: account (Firebase Auth) + cloud save at /gachaAccounts/{uid}. Passwords are never stored. */
+/* Phase 6: account (Firebase Auth). Dữ liệu đồng bộ: xem GASync (gachaUsers/{uid}); /gachaAccounts chỉ còn được đọc để chuyển đổi. Passwords are never stored. */
 (function (W) {
   "use strict";
-  var D = W.document, LS, META = "ayc_acc_meta", GUEST = "ayc_acc_guest";
+  var D = W.document, LS, META = "ayc_acc_meta";
   try { LS = W.localStorage; LS.getItem(META); } catch (e) { return; }
-  var BASE = ["GachaArena:PvE:progress", "GachaArena:Ranked:profile:v1", "GachaArena:Ranked:name", "GachaArena:Ranked:p5q", "GachaArena:Ranked:resume", "ayc_gacha_pity2", "ayc_online_name"];
-  var user = null, ready = false, busy = false, note = "", box = null, fab;
+  var user = null, busy = false, note = "", box = null, fab, submitting = false, watching = false;
   function T(en, vi) { return LS.getItem("ayc_lang") === "en" ? en : vi; }
   function meta() { try { return JSON.parse(LS.getItem(META)) || {}; } catch (e) { return {}; } }
-  function setMeta(m) { LS.setItem(META, JSON.stringify(m)); }
-  function keys(uid) {
-    var out = BASE.slice(), pre = ["GachaArena:Ranked:fee:" + uid + ":", "GachaArena:Ranked:settle:" + uid + ":"];
-    for (var i = 0; uid && i < LS.length; i++) { var k = LS.key(i); if (pre.some(function (p) { return k.indexOf(p) === 0; })) out.push(k); }
-    return out.sort();
-  }
-  function snap(uid) { var o = {}; keys(uid).forEach(function (k) { var v = LS.getItem(k); if (v !== null) o[k] = v; }); return JSON.stringify(o); }
-  function apply(uid, data) {
-    var o = JSON.parse(data);
-    keys(uid).forEach(function (k) { LS.removeItem(k); });
-    Object.keys(o).forEach(function (k) { if (/^(GachaArena:|ayc_)/.test(k)) LS.setItem(k, o[k]); });
-  }
   function inGame() { return !!D.querySelector("#gaBattle,#gaPvp,#gaPve,#gaRank"); }
-  function limit(p) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no({ code: "network-timeout" }); }, 10000); })]); }
-  function ref() { return W.firebase.database().ref("gachaAccounts/" + user.uid); }
   function official() { return !!user && !user.isAnonymous; }
   function say(t) { note = t; draw(); }
   function fail(e) {
@@ -33240,6 +33821,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       ["too-many", "Too many attempts. Try again later.", "Thử quá nhiều lần. Hãy đợi một lát."],
       ["operation-not-allowed", "Email/Password sign-in is not enabled in Firebase.", "Chưa bật Email/Password trong Firebase."],
       ["permission", "Cloud Save denied. Add the Firebase Rules.", "Cloud Save bị từ chối. Cần thêm Firebase Rules."],
+      ["unsaved", "Some changes are not on the server yet. Reconnect before logging out.", "Còn thay đổi chưa lên server. Hãy kết nối mạng rồi mới đăng xuất."],
       ["network", "No connection. Try again.", "Mất mạng. Hãy thử lại."]];
     var m = M.filter(function (x) { return c.indexOf(x[0]) >= 0; })[0];
     say("⚠ " + (m ? T(m[1], m[2]) : T("Failed: ", "Lỗi: ") + c));
@@ -33250,49 +33832,20 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       user = a.currentUser; return a;
     });
   }
-  /* Download first. Nothing is ever uploaded before the cloud copy has been read. */
-  function pull() {
-    if (!official()) return Promise.resolve();
-    var uid = user.uid;
-    return limit(ref().once("value")).then(function (s) {
-      if (user.uid !== uid) return;
-      var r = s.val(), m = meta(), cur = snap(uid), mine = m.owner === uid;
-      if (r && r.data === cur) { setMeta({ on: true, owner: uid, rev: r.rev, last: cur }); ready = true; say(""); return; }
-      if (r && !(mine && r.rev === m.rev)) {
-        if (inGame()) return;                              /* retried by the timer */
-        if (!m.owner) LS.setItem(GUEST, cur);              /* keep the guest save for after logout */
-        apply(uid, r.data);
-        setMeta({ on: true, owner: uid, rev: r.rev, last: snap(uid) });
-        W.location.reload(); return;
-      }
-      if (!r) {                                            /* new account: adopt guest or own data, never another account's */
-        if (m.owner && !mine) { apply(uid, "{}"); setMeta({ on: true, owner: uid, rev: 0, last: "" }); W.location.reload(); return; }
-        setMeta({ on: true, owner: uid, rev: 0, last: "" }); LS.removeItem(GUEST);
-      }
-      ready = true; return push();
+  /* Một listener đăng nhập duy nhất; việc đồng bộ dữ liệu nằm trong GASync. */
+  function follow() {
+    return connect().then(function (auth) {
+      if (watching) return;
+      watching = true;
+      auth.onAuthStateChanged(function (u) { user = u; if (!submitting) W.GASync.authChanged(u); draw(); });
     });
   }
-  function push() {
-    var m = meta();
-    if (!ready || busy || !official() || m.owner !== user.uid) return Promise.resolve();
-    var data = snap(user.uid);
-    if (data === m.last) return Promise.resolve();
-    busy = true;
-    return ref().transaction(function (c) {
-      if (c && c.rev !== m.rev) return;                    /* another device saved first */
-      return { rev: m.rev + 1, data: data, name: user.displayName || "Player", updated: W.firebase.database.ServerValue.TIMESTAMP };
-    }, undefined, false).then(function (r) {
-      busy = false;
-      if (!r.committed) { ready = false; return pull(); }
-      setMeta({ on: true, owner: user.uid, rev: m.rev + 1, last: data }); say("");
-    }, function (e) { busy = false; throw e; });
-  }
-  function sync() { return (ready ? push() : pull()).catch(fail); }
 
   function submit(kind, name, email, pass) {
     if (busy) return;
     if (!email || (kind !== "reset" && !pass) || (kind === "register" && !name)) return say("⚠ " + T("Fill in all fields.", "Hãy điền đủ thông tin."));
     say("…");
+    submitting = kind !== "reset";
     connect().then(function (a) {
       if (kind === "reset") return a.sendPasswordResetEmail(email).then(function () { say("✓ " + T("Reset email sent (check spam).", "Đã gửi email đặt lại mật khẩu (xem cả thư rác).")); });
       if (kind === "login") return a.signInWithEmailAndPassword(email, pass).then(done);
@@ -33302,20 +33855,13 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
         LS.setItem("GachaArena:Ranked:name", name); LS.setItem("ayc_online_name", name);
         return r.user.updateProfile({ displayName: name }).then(function () { return r.user.getIdToken(true); }).then(done);
       });
-    }).catch(fail);
-    function done() { var m = meta(); m.on = true; setMeta(m); W.location.reload(); }
+    }).catch(function (e) { submitting = false; fail(e); });
+    function done() { var m = meta(); m.on = true; LS.setItem(META, JSON.stringify(m)); W.location.reload(); }
   }
   function logout() {
-    if (busy) return say(T("Still syncing, try again.", "Đang đồng bộ, hãy thử lại."));
-    say("…");
-    limit(ready ? push() : pull()).then(function () {
-      var m = meta();
-      if (m.owner !== user.uid || snap(user.uid) !== m.last) throw { code: "network-unsaved" };
-      var guest = LS.getItem(GUEST) || "{}";
-      return W.firebase.auth().signOut().then(function () {
-        ready = false; apply(user.uid, guest); LS.removeItem(GUEST); LS.removeItem(META); W.location.reload();
-      });
-    }).catch(fail);
+    if (busy) return;
+    busy = true; say("…");
+    W.GASync.logout().then(function () { busy = false; }, function (e) { busy = false; fail(e); });
   }
 
   function el(tag, parent, text, fn) { var n = D.createElement(tag); if (text) n.textContent = text; if (fn) { n.type = "button"; n.onclick = fn; } parent.appendChild(n); return n; }
@@ -33328,7 +33874,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     if (a) { el("p", w, "⬢ " + a.credits + " Upgrade Credits"); el("p", w, "Adventure: " + a.cleared + "/20"); el("p", w, T("Adventure upgrade levels: ", "Tổng cấp nâng cấp Adventure: ") + Object.keys(a.up).reduce(function (n, k) { return n + a.up[k]; }, 0)); }
   }
   W.gaAccount = { open: function () { open(); }, official: function () { return official(); } };
-  function label() { return "👤 " + (official() ? (user.displayName || user.email) + (ready && snap(user.uid) === meta().last ? " ✓" : " …") : T("Account", "Tài khoản")); }
+  function label() { return "👤 " + (official() ? (user.displayName || user.email) + (W.GASync.state() === "synced" ? " ✓" : " …") : T("Account", "Tài khoản")); }
   function draw() {
     if (fab) fab.textContent = label();
     if (!box) return;
@@ -33342,8 +33888,10 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       el("button", w, "👤 Profile", function () { view = view ? "" : "p"; draw(); });
       el("button", w, "🛒 Shop", function () { if (!W.GachaShop) return; box.remove(); box = null; W.GachaShop.open("all", open); });
       if (view) profile(w);
-      el("p", w, ready && snap(user.uid) === meta().last ? T("Logged in. Cloud save is up to date.", "Đã đăng nhập. Dữ liệu đã lưu lên cloud.") : T("Logged in. Not synced yet.", "Đã đăng nhập. Chưa đồng bộ."));
-      el("button", w, T("Sync now", "Đồng bộ ngay"), function () { pull().catch(fail); });
+      el("p", w, T("Logged in. Sync status: ", "Đã đăng nhập. Đồng bộ: ") + W.GASync.label() + (W.GASync.error() ? " (" + W.GASync.error() + ")" : ""));
+      el("button", w, T("Sync now", "Đồng bộ ngay"), function () { W.GASync.retry().then(draw).catch(fail); });
+      if (W.GASync.hasConflict()) el("button", w, T("Resolve data conflict", "Xử lý khác biệt dữ liệu"), W.GASync.resolve);
+      if (W.GASync.hasBackup()) el("button", w, T("Restore this device's old backup", "Khôi phục bản sao lưu cũ của máy này"), function () { W.GASync.restore(); });
       el("button", w, T("Log out", "Đăng xuất"), logout);
     } else {
       var reg = mode === "register";
@@ -33376,10 +33924,12 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       "#gaAcc input{display:block;box-sizing:border-box;width:100%;margin-top:4px;font-size:16px;padding:10px;border-radius:10px;border:2px solid #4b3d80;background:#0d0a1c;color:#fff}#gaAcc :focus-visible{outline:3px solid #ffd34d}");
     fab = el("button", D.body, " ", open); fab.id = "gaAccBtn"; fab.setAttribute("data-noi18n", ""); fab.setAttribute("data-nv-keep", "");
     draw();
-    if (meta().on) connect().then(function () { draw(); return pull(); }).catch(fail);
-    setInterval(function () { fab.hidden = inGame(); fab.textContent = label(); if (official() && meta().on) sync(); }, 3000);
-    W.addEventListener("online", function () { if (official()) sync(); });
-    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") { if (ready) push().catch(fail); } else if (official() && meta().on) pull().catch(fail); });
+    if (meta().on) follow().then(draw).catch(fail);
+    setInterval(function () {
+      fab.hidden = inGame(); fab.textContent = label();
+      if (meta().on && !watching) follow().catch(function () {});          /* Firebase chưa tải được: thử lại */
+    }, 3000);
+    W.addEventListener("ga-sync", function () { if (box && official()) draw(); });
   }
   if (D.readyState === "complete") boot(); else W.addEventListener("load", boot);
 })(window);
@@ -35751,6 +36301,7 @@ function spend(n){mem={n:n,used:used(n)+1};try{localStorage.setItem(TKEY,JSON.st
 function start(kind,practice){
   var p=period(kind),wb=kind==="weekly"?BOSSES[practice&&pick!=null?pick:p.i]:null,real=!!wb&&!practice,before=0,mine=team.slice(),enemy=kind==="daily"?TEAMS[p.i].slice():[wb.id].concat(wb.adds||[]);
   if(real&&(isClaimed(kind,p.n)||used(p.n)>=TICKETS))return;
+  if(real&&W.GASync&&!W.GASync.guard())return;
   var bt=null,paid=null;
   /* weekly: coins follow the damage done to the boss; runs once per ticket, however the battle ends */
   function settle(){
@@ -35827,6 +36378,7 @@ function open(k){
 }
 var play=D.querySelector("#nvGachaHub .ga-play");
 if(play){var btn=el("button","ga-pvp ga-ch",play.parentNode,"Challenges");btn.type="button";btn.onclick=function(){open();};}
+W.addEventListener("ga-sync",function(){if(box){var y=box.scrollTop;render();box.scrollTop=y;}});
 W.GachaChallenges={open:open,period:period,teams:TEAMS,db:db,start:function(k,t){team=t;start(k);}};
 })();
 </script>
@@ -36361,7 +36913,7 @@ function fontPanel(w,id){var d=load(),f=find("font",id||d.eq.font||"default"),p=
  return p;}
 var box,tab="all",msg="",target="";
 var picked="";
-function buy(key,price,apply){var d=load();if(!save(d))return "Storage is unavailable, so nothing was bought.";
+function buy(key,price,apply){if(W.GASync&&!W.GASync.guard())return "";var d=load();if(!save(d))return "Storage is unavailable, so nothing was bought.";
  if(price>=1000&&!confirm("Spend "+price+" Arena Coins?"))return "";
  if(!G.PvE.adjust(-price).ok)return "Not enough Arena Coins.";
  apply(d);if(!save(d)){G.PvE.adjust(price);return "Save failed. Coins refunded.";}return "Purchase successful!";}
@@ -36392,6 +36944,7 @@ function render(){var y=box.scrollTop,d=load();box.innerHTML="";var w=el("div","
  cosUI(w,g);box.scrollTop=y;}
 var back=null;
 function open(t,f){if(box||G.BattleUI.isOpen())return;tab=typeof t==="string"?t:"all";back=typeof f==="function"?f:null;box=el("div","",D.body);box.id="gaShop";box.setAttribute("data-nv-keep","");box.setAttribute("data-noi18n","");msg="";render();}
+W.addEventListener("ga-sync",function(){if(box)render();});
 W.GachaShop={open:open,load:load,chip:chip};
 })();
 </script>
@@ -37471,10 +38024,12 @@ W.GA_SERAPH={cast:cast,impact:impact,enter:enter,death:death,pillar:pillarFx};
     var d = new Date(), month = d.getFullYear() + "-" + (d.getMonth() + 1), today = d.getDate(), days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     var s = load("GachaArena:login", {}); if (s.month !== month) s = { month: month, count: 0, last: 0 };
     var w = screen("Daily login: " + d.toLocaleString("en-US", { month: "long", year: "numeric" })), g = grid(w, 82);
+    box.setAttribute("data-cal", "1");
     el("p", w, "Log in once a day to claim the next reward. The calendar resets each month.");
     for (var i = 1; i <= days; i++) (function (i) {
       var pay = i === days ? 4500 : i % 7 === 0 ? 1500 : 300 + i * 30, done = i <= s.count, ready = i === s.count + 1 && s.last !== today;
       var b = btn(g, "Day " + i + " · " + (done ? "✓ Claimed" : pay + " 🪙"), function () {
+        if (W.GASync && !W.GASync.guard()) return;
         var f = load("GachaArena:login", {}); if (f.month === month && f.last === today) return calendar();
         if (!save("GachaArena:login", { month: month, count: i, last: today })) return toast("Could not save. Nothing claimed.");
         G.PvE.adjust(pay); toast("Day " + i + ": +" + pay + " Arena Coins"); calendar();
@@ -37490,6 +38045,7 @@ W.GA_SERAPH={cast:cast,impact:impact,enter:enter,death:death,pillar:pillarFx};
     open.type = "button"; open.className = "ga-pvp"; open.setAttribute("data-th", "daily"); open.onclick = calendar;
     el("style", D.head, '#nvGachaHub{position:relative}@media(max-width:760px){#nvGachaHub{padding-top:100px!important}}#nvGachaHub button[data-th=daily]{position:absolute;right:12px;top:12px;z-index:50;width:auto;margin:0;padding:10px 14px;min-height:44px;cursor:pointer;font:800 14px/1 system-ui,sans-serif;box-shadow:0 4px 14px #0008;color:#2b1b00;border:2px solid #fff1b8;border-radius:12px;background:linear-gradient(135deg,#ffd34d,#ff9f43)}#nvGachaHub button[data-th=daily]::before{content:"📅 "}');
   }
+  W.addEventListener("ga-sync", function () { if (box && box.getAttribute("data-cal")) calendar(); });
   W.gaDaily = { calendar: calendar };
 })(window, document);
 </script>
@@ -37556,7 +38112,7 @@ function settle(n,won){var d=load();if(!won)return["Defeat. No rewards, and no r
  G.PvE.adjust(coins+bc);
  var out=["+"+coins+" Arena Coins · +"+cr+" Upgrade Credits"];if(bc)out.push("First-clear bonus: +"+bc+" Coins · +"+bu+" Credits");
  out.push(replay?"Daily Replays left: "+(CFG.replays-d.used)+"/"+CFG.replays:n<20?"Level "+(n+1)+" unlocked!":"Adventure complete!");return out;}
-function buy(k){var d=load(),l=d.up[k],c=CFG.costs[l];if(c===undefined)return"Already at max level.";if(d.credits<c)return"Not enough Upgrade Credits: need "+c+", you have "+d.credits+".";
+function buy(k){if(W.GASync&&!W.GASync.guard())return "";var d=load(),l=d.up[k],c=CFG.costs[l];if(c===undefined)return"Already at max level.";if(d.credits<c)return"Not enough Upgrade Credits: need "+c+", you have "+d.credits+".";
  d.credits-=c;d.up[k]++;return save(d)?CFG.up[k][0]+" upgraded to level "+d.up[k]+".":"Could not save the purchase.";}
 function canPlay(n,d){return n>=1&&n<=d.cleared+1&&n<=20&&(n>d.cleared||d.used<CFG.replays);}
 /* ---- UI (reuses the PvE screen styles) ---- */
@@ -37609,6 +38165,7 @@ function render(){var d=load(),y=box.scrollTop,old=box.querySelector(".ad-map"),
 el("style","",D.head,"#gaPve.adv-d{background:repeating-linear-gradient(0deg,#0000 0 39px,#0007 39px 41px),repeating-linear-gradient(90deg,#0000 0 79px,#0005 79px 81px),radial-gradient(circle at 50% 0,#3b2358,#121015 65%);color:#eee6d6;font-family:Georgia,serif}#gaPve.adv-d .pv-wrap{max-width:1000px}#gaPve.adv-d button,#gaPve.adv-d input{font:inherit;color:#eee6d6;background:linear-gradient(#34303a,#19171d);border:2px solid #8a6a32;border-radius:6px;min-height:44px;box-shadow:inset 0 0 0 1px #000,0 3px 8px #0008}#gaPve.adv-d button:enabled:hover{filter:brightness(1.25)}#gaPve.adv-d button:enabled:active{transform:translateY(2px)}#gaPve.adv-d button:disabled{opacity:.5}#gaPve .ad-title{color:#e9c46a;text-align:center;letter-spacing:2px;text-shadow:0 0 14px #9b5cff}#gaPve .ad-stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}#gaPve .ad-stats span{border:1px solid #8a6a32;background:#0008;padding:6px 10px}#gaPve .ad-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}#gaPve .ad-cols>*{min-width:0}#gaPve .ad-map{max-height:75vh;overflow:auto;border:3px double #8a6a32;border-radius:8px}#gaPve .z{padding:10px;display:flex;flex-direction:column;--c:#9b978c;background:linear-gradient(#35332fdd,#1b1a18dd)}#gaPve .z1{--c:#78c69a;background:linear-gradient(#19281f,#101512)}#gaPve .z2{--c:#9b7cff;background:linear-gradient(#1d163b,#0b0a1c)}#gaPve .z3{--c:#ff4f8b;background:linear-gradient(#34101f,#150710)}#gaPve .z h3{color:var(--c);text-align:center;border-bottom:1px solid var(--c);padding-bottom:6px}#gaPve.adv-d .nd{position:relative;display:flex;gap:10px;align-items:center;text-align:left;width:74%;margin:10px 0;border-color:var(--c)}#gaPve .nd.p1,#gaPve .nd.p3{align-self:center}#gaPve .nd.p2{align-self:flex-end}#gaPve .nd:after{content:\"\";position:absolute;left:50%;top:100%;height:20px;border-left:4px dotted #555}#gaPve .nd.done:after{border-color:#ffd36a;filter:drop-shadow(0 0 5px #ffb52e)}#gaPve .nd.p4:after{display:none}#gaPve .ic{font-size:30px;flex:none}#gaPve .tx{display:flex;flex-direction:column;min-width:0}#gaPve.adv-d .lock{filter:grayscale(1);background:repeating-linear-gradient(90deg,#0000 0 14px,#777 14px 17px),#111}#gaPve .lock .tx{background:#111d}#gaPve.adv-d .now:before{content:\"\";position:absolute;inset:-6px;border:2px solid #c79bff;border-radius:9px;box-shadow:0 0 14px #9b5cff;animation:adP 1.6s ease-in-out infinite;pointer-events:none}#gaPve.adv-d [aria-pressed=true]{outline:3px solid #ffd36a;outline-offset:2px;box-shadow:0 0 16px #ffd36a88}#gaPve.adv-d .boss{width:90%;min-height:84px;border-width:4px;align-self:center}#gaPve .boss .ic{font-size:44px;z-index:1}#gaPve .boss .tx{z-index:1}#gaPve.adv-d .b5{border-color:#b377ff;background:#24113f}#gaPve .b5 .ic{border:3px dashed #c79bff;border-radius:50%;padding:4px}#gaPve .b5 .tx:before{content:\"\u16b1 \u16df \u16a6 \u16c9\";color:#c79bff;animation:adP 2s infinite}#gaPve.adv-d .b10{border-style:ridge;border-color:#d92b1c;background:radial-gradient(ellipse at 20% 120%,#ff6a00aa,#0000 55%),radial-gradient(ellipse at 80% 120%,#d0140faa,#0000 60%),#180605}#gaPve .b10 .ic{animation:adF .7s ease-in-out infinite alternate}#gaPve.adv-d .b15{border-style:double;border-width:7px;border-color:#d8ac45;background:radial-gradient(circle at 50% 0,#0000 9px,#c9982f66 10px 11px,#0000 12px) 0 0/22px 14px,#2b2008}#gaPve .b15 .ic{filter:drop-shadow(0 0 10px #ffd36a);animation:adF 2.4s ease-in-out infinite alternate}#gaPve.adv-d .b20{border-color:#ff2f7d;background:radial-gradient(circle at 14% 50%,#8d2cff,#3a0618 45%,#100208)}#gaPve .b20 .ic{position:relative}#gaPve .b20 .ic:after{content:\"\";position:absolute;inset:0;border:3px solid #ff3b6b;border-radius:50%;animation:adW 1.8s ease-out infinite}#gaPve.adv-d .lock.boss{filter:grayscale(.55) brightness(.65)}#gaPve .ad-panel{border:4px double #c9a14a;background:linear-gradient(#2b251d,#151216);padding:12px;border-radius:4px}#gaPve .ad-panel h4{margin:10px 0 4px;color:#e9c46a;border-bottom:1px solid #8a6a32}#gaPve .ad-panel p{margin:4px 0}#gaPve .bp.b5{border-color:#b377ff}#gaPve .bp.b10{border-color:#e0321f}#gaPve .bp.b20{border-color:#ff2f7d}#gaPve .ad-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}#gaPve .ad-grid b{display:block;color:#ffd36a}#gaPve .ad-slots,#gaPve .ad-roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#gaPve .ad-roster{max-height:250px;overflow:auto;padding:5px;margin-top:6px}#gaPve.adv-d .ad-slots button,#gaPve.adv-d .ad-roster button{display:flex;flex-direction:column;align-items:center;padding:5px 2px;min-width:0;overflow-wrap:anywhere;font-size:12px}#gaPve .ad-roster button[hidden]{display:none!important}#gaPve.adv-d .ad-slots .on{border-color:#c79bff;box-shadow:0 0 12px #9b5cff}#gaPve .plus{font-size:30px;line-height:80px;color:#c79bff}#gaPve small{font-size:11px}#gaPve .pv-art{display:grid;place-items:center;width:100%;max-width:64px;aspect-ratio:1;overflow:hidden;background:#251a48}#gaPve .pv-art img{width:100%;height:100%;object-fit:cover}#gaPve.adv-d input{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font-size:16px}#gaPve.adv-d .pv-go{width:100%;position:sticky;bottom:8px;margin-top:10px;min-height:60px;font-size:18px;font-weight:bold;background:linear-gradient(#5a2d91,#24103f);border:4px double #ffd36a;box-shadow:0 0 18px #9b5cff}@keyframes adP{50%{opacity:.35}}@keyframes adF{to{transform:translateY(-4px) scale(1.08)}}@keyframes adW{from{opacity:1}to{transform:scale(2);opacity:0}}@media(max-width:700px){#gaPve .ad-cols{grid-template-columns:1fr}#gaPve .ad-map{max-height:52vh}#gaPve .ad-slots,#gaPve .ad-roster{gap:4px}}@media(prefers-reduced-motion:reduce){#gaPve.adv-d *,#gaPve.adv-d *:before,#gaPve.adv-d *:after{animation:none!important}}");
 var hub=D.querySelector("#nvGachaHub .ga-play");if(hub)btn(hub.parentNode,"ga-pvp ga-adv","Adventure Mode",open);
 var lb=D.getElementById("langBtn");if(lb)lb.addEventListener("click",function(){setTimeout(function(){if(box)render();},0);});
+W.addEventListener("ga-sync",function(){if(box)render();});
 W.GAAdventure={shopView:shopView,cfg:CFG,open:open,load:load,save:save,buy:buy,settle:settle,canPlay:canPlay,options:options};
 })(window);
 </script>
