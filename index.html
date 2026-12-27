@@ -13943,6 +13943,16 @@ function applyEffectCore(spec, tc) {
       }
       if (!def.positive && t.statusEffects.some(function (e) { return e.effectId === "tm_spd" || e.effectId === "tm_uspd"; }) && rng() < 0.1) { tc.touched = true; log("EFFECT_BLOCKED", sid, [tid], t.characterName + " resisted " + def.effectId + " (Kairos)", { effectId: def.effectId, kind: def.kind, reason: "effect_res" }); return { ok: true, applied: false, action: "blocked", reason: "effect_res", effectInstanceId: null }; }
       if (!def.positive && t.statusEffects.some(function (e) { return e.effectId === "nb_res"; }) && rng() < 0.2) { tc.touched = true; log("EFFECT_BLOCKED", sid, [tid], t.characterName + " resisted " + def.effectId + " (Genesis)", { effectId: def.effectId, kind: def.kind, reason: "effect_res" }); return { ok: true, applied: false, action: "blocked", reason: "effect_res", effectInstanceId: null }; }
+      if (!def.positive && src && src.teamId !== t.teamId) {
+        var gSer = t.characterId === "boss.hourglass-seraph", gLev = t.characterId === "boss.tarpit-leviathan";
+        if (gSer || (gLev && def.kind !== DOT_KIND)) {
+          tc.touched = true;
+          if (gSer && def.kind !== DOT_KIND) M(battle.setMeta(tid, { gawR: (t.metadata.gawR || 0) + 1 }));
+          log("EFFECT_BLOCKED", sid, [tid], t.characterName + " is immune — " + def.effectId + " was blocked" + (gSer && def.kind !== DOT_KIND ? " (Reversal " + Math.min(3, (t.metadata.gawR || 0) + 1) + "/3)" : ""), { effectId: def.effectId, kind: def.kind, reason: "status_immunity" });
+          return { ok: true, applied: false, action: "blocked", reason: "status_immunity", effectInstanceId: null };
+        }
+        if (/^boss\.ooze/.test(t.characterId) && (def.kind === "stun" || def.kind === "freeze")) M(battle.setMeta(tid, { gawW: Math.min(5, (t.metadata.gawW || 0) + 1) }));
+      }
       if (def.kind === DOT_KIND && def.value.atkSnapshot === null) def.value.atkSnapshot = src ? src.currentStats.atk : 0;
       var meta = def.metadata; meta.appliedTurn = info.turnNumber; meta.appliedAction = info.actionNumber;
       if (info.currentActorId === tid) meta.skipTickTurn = info.turnNumber; /* an effect put on the acting unit during its own turn does not lose a turn immediately */
@@ -14171,6 +14181,29 @@ if (globalThis.gaMgMad(getC(tid))) M(battle.setResource(tid, "energy", 0));
         logPetCounter(zid, oid, h);
       });
     }
+    /* ---- weekly bosses ---- */
+    function gawUp(c) { return !!c && c.alive && !c.defeated; }
+    function gawAdds(boss) { return battle.getCharacters().filter(function (c) { return c.teamId === boss.teamId && c.instanceId !== boss.instanceId && gawUp(c); }); }
+    function gawMod(cur, dmg) {
+      if (cur.characterId === "boss.tarpit-leviathan" && gawAdds(cur).length) return Math.round(dmg * 0.6);
+      if (cur.characterId === "boss.hourglass-seraph") return Math.round(dmg * 1.45 * (1 - 0.15 * Math.min(3, cur.metadata.gawR || 0)));
+      if (/^boss\.fate-pillar/.test(cur.characterId)) return Math.ceil(cur.maxHP / 6);
+      if (/^boss\.ooze/.test(cur.characterId)) return Math.round(dmg * (1 + 0.06 * (cur.metadata.gawW || 0)));
+      return dmg;
+    }
+    function gawAfter(cur, hpDamage, dead, srcId, tc) {
+      if (/^boss\.ooze/.test(cur.characterId)) {
+        var b = battle.getCharacters().filter(function (c) { return c.characterId === "boss.tarpit-leviathan" && gawUp(c); })[0];
+        if (!b || !hpDamage) return;
+        var share = Math.min(b.currentHP, Math.round(hpDamage * 0.2));
+        M(battle.setResource(b.instanceId, "hp", b.currentHP - share));
+        log("DAMAGE_DEALT", srcId, [b.instanceId], "Ooze link dealt " + share + " damage to " + b.characterName, { damage: share, label: "Ooze link" });
+        if (share >= b.currentHP) { processDefeat(b.instanceId, srcId, 0, tc); gawCollapse(b, srcId, tc); }
+      } else if (dead && (cur.characterId === "boss.tarpit-leviathan" || cur.characterId === "boss.hourglass-seraph")) gawCollapse(cur, srcId, tc);
+    }
+    function gawCollapse(boss, srcId, tc) {
+      gawAdds(boss).forEach(function (a) { M(battle.setResource(a.instanceId, "hp", 0)); processDefeat(a.instanceId, srcId, 0, tc); });
+    }
     function applyDamage(srcId, tid, dmg, meta, tc) {
       var cur = getC(tid), src = srcId ? getC(srcId) : null, immune = !meta.pierce && Effects.hasKind(cur.statusEffects, "damage_immunity");
       if (immune) dmg = 0; else if (src && metaSum(src, "resPen")) dmg = Math.round(dmg * (1 + metaSum(src, "resPen") / 100));
@@ -14205,6 +14238,7 @@ if (dmg > 0 && src) dmg = asAmp(src, cur, dmg, meta);
       var gb = root.gaBoost && root.gaBoost.get(battle); if (gb && dmg > 0 && src && src.teamId !== cur.teamId) dmg = Math.round(dmg * (src.teamId === "A" ? 1 + gb.dmg : cur.teamId === "A" ? 1 - gb.def : 1));
       var sbHit = dmg > 0 && isSuperBreak(src, cur); if (sbHit) dmg = Math.round(dmg * 1.75); /* Firefly Super Break: +75%, applied once per damage instance */
 if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /* Break hits already got the Ruan Mei bonus in breakHit */
+      if (dmg > 0 && src && !immune && src.teamId !== cur.teamId) dmg = gawMod(cur, dmg);
       tc.touched = true;
       if (petHits && meta.summonId && src && src.teamId !== cur.teamId) petHits[tid] = 1;
       var dodged = false, adapted = false;
@@ -14273,6 +14307,7 @@ if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /*
       if (dead && graceSave(tid, tc)) { dead = false; hit.defeated = false; hit.hpAfter = getC(tid).currentHP; }
       if (dead && skSave(tid, tc)) { dead = false; hit.defeated = false; hit.hpAfter = getC(tid).currentHP; }
       if (dead) processDefeat(tid, srcId, overkill, tc);
+      gawAfter(cur, hpDamage, dead, srcId, tc);
       if (dead && getC(tid).characterId === "wuwa.shorekeeper") skSync(tc);
       if (adapted && alive(getC(tid))) { log("MAHO_ADAPT", tid, [tid], "☸ Mahoraga adapted", {}); healCore(tid, tid, Math.round(getC(tid).maxHP * 0.05), "adaptation", tc); }
       if (lastStand && alive(getC(tid))) healCore(tid, tid, Math.round(getC(tid).maxHP * 0.02), "last stand", tc);
@@ -15232,8 +15267,40 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
       }
       M(battle.setMeta(actorId,{xlNS:ns,xlB:on,xlT:t,xlR:r,xlS:S.list,xlSup:sup}));
     }
+    function gawTurn(actorId, skill, tids, ctx) {
+      var me = getC(actorId), id = me.characterId;
+      if (id !== "boss.tarpit-leviathan" && id !== "boss.hourglass-seraph") return;
+      function foes() { return battle.getActiveCharacters().filter(function (c) { return c.teamId !== me.teamId && gawUp(c); }); }
+      function pct(t, p, label) { if (!gawUp(getC(t.instanceId))) return; var v = Math.round(t.maxHP * p); applyDamage(actorId, t.instanceId, v, { baseDamage: v, skillId: skill.id, label: label }, ctx); }
+      function put(t, spec) { if (gawUp(getC(t.instanceId))) { var a = applyEffectCore(Object.assign({ targetId: t.instanceId, sourceId: actorId }, spec), ctx); if (!a.ok) bail(a); } }
+      function say(text) { log("GAW_SKILL", actorId, foes().map(function (f) { return f.instanceId; }), me.characterName + ": " + text, {}); }
+      var n = me.metadata.gawN || 0; M(battle.setMeta(actorId, { gawN: n + 1 }));
+      var target = getC(tids[0]), others = foes().filter(function (f) { return f.instanceId !== tids[0]; });
+      if (id === "boss.tarpit-leviathan") {
+        var step = n % 5;
+        if (step === 0) { say("Tar Claws"); others.forEach(function (f) { pct(f, 0.1, "Tar Claws"); }); }
+        if (step === 1) { say("Sludge Volley"); [target].concat(others.slice(0, 2)).forEach(function (f) { put(f, { kind: "damage_over_time", flat: Math.round(f.maxHP * 0.06), duration: 2, effectId: "gaw_sludge" }); put(f, { kind: "spd", amount: -30, duration: 2, effectId: "gaw_slow" }); }); }
+        if (step === 2) { say("Sticky Venom"); [target].concat(others.slice(0, 1)).forEach(function (f) { put(f, { kind: "stun", duration: 1, effectId: "gaw_stun" }); }); }
+        if (step === 3) { var big = foes().sort(function (a, b) { return b.maxHP - a.maxHP; })[0]; if (big) { say("Devour " + big.characterName); pct(big, 0.3, "Devour"); put(big, { kind: "stun", duration: 1, effectId: "gaw_devour" }); } }
+        if (step === 4) { say("Miasma Breath"); foes().forEach(function (f) { pct(f, 0.1, "Miasma Breath"); put(f, { kind: "damage_over_time", flat: Math.round(f.maxHP * 0.05), duration: 2, effectId: "gaw_rot" }); put(f, { kind: "healing_received", amount: -30, duration: 2, effectId: "gaw_noheal" }); }); }
+        return;
+      }
+      if ((me.metadata.gawR || 0) >= 3) { say("REVERSAL!"); foes().forEach(function (f) { pct(f, 0.5, "Reversal"); put(f, { kind: "stun", duration: 1, effectId: "gaw_reversal" }); }); M(battle.setMeta(actorId, { gawR: 0 })); }
+      var doomed = me.metadata.gawD;
+      if (doomed) { var d = getC(doomed); M(battle.setMeta(actorId, { gawD: null })); if (gawUp(d)) { say("Doom falls on " + d.characterName); pct(d, 1, "Doom"); } }
+      var k = n % 4;
+      if (k === 0) { say("Judgement"); [target].concat(others.slice(0, 1)).forEach(function (f) { pct(f, 0.2, "Judgement"); }); put(target, { kind: "stun", duration: 1, effectId: "gaw_judge" }); }
+      if (k === 1) { say("Wings of Silence"); foes().forEach(function (f) { pct(f, 0.2, "Wings of Silence"); put(f, { kind: "silence", duration: 1, effectId: "gaw_silence" }); }); }
+      if (k === 2) {
+        var pillars = gawAdds(me).length; if (pillars) { say("Pillarfall x" + pillars); foes().forEach(function (f) { pct(f, 0.06 * pillars, "Pillarfall"); }); }
+        var mark = foes().sort(function (a, b) { return a.slot - b.slot; })[0];
+        if (mark) { M(battle.setMeta(actorId, { gawD: mark.instanceId })); say("⚠ " + mark.characterName + " is marked for Doom — shield them!"); }
+      }
+      if (k === 3) { say("Column of Light"); foes().forEach(function (f) { put(f, { kind: "damage_over_time", flat: Math.round(f.maxHP * 0.1), duration: 2, effectId: "gaw_burn" }); put(f, { kind: "spd", amount: -50, duration: 1, effectId: "gaw_light" }); }); }
+    }
     function teamChain(actorId, skill, tids, ctx, onlyHyacine) {
       var K = root.GA_CL_CFG, actor = getC(actorId); if (!actor) return;
+if (/^gaw\./.test(skill.id)) { gawTurn(actorId, skill, tids, ctx); return; }
 if (actor.characterId === "boss.ultimate-dummy") {
   var foeList = battle.getActiveCharacters().filter(function (c) { return c.teamId !== actor.teamId && c.alive && !c.defeated; });
   if (skill.id === "dummy.skill") { var at = getC(tids[0]).slot; foeList.forEach(function (f) { if (Math.abs(f.slot - at) === 1) strike(actorId, f.instanceId, 1, 0, 0, "Shockwave"); }); }
@@ -15626,7 +15693,7 @@ if (actor.characterId === "boss.ultimate-dummy") {
           var info = battle.getInfo();
           if (info.currentActorId === null) return fail("NO_ACTIVE_TURN", "currentActorId", "no turn is in progress; call startTurn() first");
           var actor = getC(info.currentActorId), rs = Effects.restrictions(actor.statusEffects);
-          if (!rs.disabled && actor.characterId !== "test.dummy") return fail("TURN_NOT_SKIPPABLE", "currentActorId", "'" + actor.instanceId + "' can act; only stunned or frozen characters skip their turn");
+          if (!rs.disabled && actor.characterId !== "test.dummy" && !actor.metadata.outOfActions) return fail("TURN_NOT_SKIPPABLE", "currentActorId", "'" + actor.instanceId + "' can act; only stunned or frozen characters skip their turn");
           ctx.touched = true;
           var extra = battle.getTimelineEntry(actor.instanceId).actionType === "extra_turn";
           log("TURN_SKIPPED", actor.instanceId, [], actor.characterName + "'s turn was skipped (" + (rs.disabledBy || "dummy") + ")", { reason: rs.disabledBy || "dummy", extraTurn: extra });
@@ -24635,6 +24702,11 @@ window.gaMegumiFx=function(o){
   w.GA_CIFX.spirit = spirit;
 })(window);
 </script>
+<style>.wb-tally{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:30;max-width:96%;padding:4px 10px;border-radius:8px;background:#12040ae6;color:#fff;font:600 12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}
+.wb-timeup{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0208d9;color:#ffd35a;font:900 clamp(44px,12vw,120px)/1.1 system-ui,sans-serif;animation:wbFade 2.6s both}
+.wb-timeup span{animation:wbFlip .7s .2s 2 ease-in-out}.wb-timeup b{animation:wbSlam .5s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes wbFade{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}@keyframes wbSlam{from{transform:scale(3);opacity:0}}@keyframes wbFlip{to{transform:rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){.wb-timeup *{animation:none!important}}</style>
 <script id="gacha-arena-battle-ui">
 /* PHASE 4A — GachaArena.BattleUI. Reads BattleState, acts only through BattleEngine; no combat rules live here. */
 (function (root) {
@@ -24677,19 +24749,27 @@ window.gaMegumiFx=function(o){
     } : null;
     function changed() { if (c.onChange) c.onChange(); }
     /* Phase 5C: in local PvP both teams are human. "seat" is the team whose player confirmed the device; handover is derived, so it needs no timers. */
-    c.local = local; c.seat = o.side || null;
+    c.local = local; c.seat = o.side || null; c.uids = o.uids || null;
     c.can = function (a) { return !!a && a.teamId === (local ? c.seat : "A"); };
     c.handover = function () { if (o.side || !local || view.disposed || view.animating || c.finished()) return null; var a = c.actor(); return a && a.teamId !== c.seat ? a.teamId : null; };
     c.confirmHandover = function () { var t = c.handover(); if (!t) return false; c.seat = t; view.message = ""; changed(); return true; };
-    c.finished = function () { return !view.disposed && battle.getInfo().status === "finished"; };
+    c.finished = function () { return !view.disposed && (c.timeUp || battle.getInfo().status === "finished"); };
+    /* Optional per-character action limit (weekly boss). Every turn a player character gets counts, extra turns included. */
+    c.limit = o.limit || 0; c.used = {}; c.timeUp = false;
+    function spent() { return battle.getCharacters().every(function (x) { return x.teamId !== "A" || x.defeated || !/^A[1-4]$/.test(x.instanceId) || (c.used[x.instanceId] || 0) >= c.limit; }); }
     c.actor = function () { if (view.disposed) return null; var id = battle.getInfo().currentActorId; return id ? battle.getCharacter(id) : null; };
     function advance() {
       view.selected = null; view.turn = null;
-      for (var i = 0; i < 50 && !c.finished(); i++) {
+      for (var i = 0; i < 100 && !c.finished(); i++) {
+        if (c.limit && spent()) { c.timeUp = true; break; }
         var s = engine.startTurn();
         if (!s.ok) { view.message = err(s); break; }
         if (s.battleFinished) break;
         if (s.defeatedAtTurnStart) continue;
+        if (c.limit && /^A[1-4]$/.test(s.actorId)) {
+          if ((c.used[s.actorId] || 0) >= c.limit) { battle.setMeta(s.actorId, { outOfActions: true }); var w = engine.skipTurn(); if (!w.ok) { view.message = err(w); break; } continue; }
+          c.used[s.actorId] = (c.used[s.actorId] || 0) + 1;
+        }
         if (s.mustSkip) { var k = engine.skipTurn(); if (!k.ok) { view.message = err(k); break; } continue; }
         view.turn = s; if (s.extraTurn && battle.getCharacter(s.actorId).metadata.jhExtra) view.message = "⚡ Extra Action! " + battle.getCharacter(s.actorId).characterName + ": choose Basic Attack or Skill."; break;
       }
@@ -27471,10 +27551,19 @@ function clArt() {
       if (banner.textContent !== bn) { banner.textContent = bn; banner.classList.remove("on"); if (bn) { void banner.offsetWidth; banner.classList.add("on"); } }
       cancel.hidden = !(mine && c.view.selected);
       if (root.gaHud) root.gaHud(c, box, cards);
-      var over = c.over(), closed = modal.hidden; modal.hidden = !over && !asking; no.hidden = over; c.hold((asking || c.infoOpen) && !over);
-      set(title, over ? (c.winner() === "A" ? "Victory" : c.winner() === "B" ? "Defeat" : "Draw") : "Leave this battle? Progress will be lost.");
+      var over = c.over(), closed = modal.hidden;
+      if (c.limit) {
+        var tally = box.querySelector(".wb-tally") || box.appendChild(root.document.createElement("div")); tally.className = "wb-tally";
+        set(tally, "Actions left: " + c.battle.getCharacters().filter(function (x) { return /^A[1-4]$/.test(x.instanceId); }).map(function (x) { return x.characterName + " " + (x.defeated ? "–" : c.limit - (c.used[x.instanceId] || 0)); }).join("  |  "));
+        if (over && c.timeUp && !c.shownTimeUp) {
+          c.shownTimeUp = true; var tu = root.document.createElement("div"); tu.className = "wb-timeup"; tu.setAttribute("role", "status"); tu.innerHTML = "<span>⏳</span><b>Time’s up!</b>";
+          root.document.body.appendChild(tu); setTimeout(function () { tu.remove(); }, 2600);
+        }
+      }
+      modal.hidden = !over && !asking; no.hidden = over; c.hold((asking || c.infoOpen) && !over);
+      set(title, over ? (c.timeUp ? "Time’s up" : c.winner() === "A" ? "Victory" : c.winner() === "B" ? "Defeat" : "Draw") : "Leave this battle? Progress will be lost.");
       var inf = c.battle.getInfo(), alive = function (tm) { return c.battle.getCharacters().filter(function (x) { return x.teamId === tm && !x.defeated; }).length; };
-      set(stats, over ? "Actions taken: " + inf.actionNumber + " · Allies standing: " + alive("A") + "/4 · Enemies standing: " + alive("B") + "/4" : "");
+      set(stats, over ? "Actions taken: " + inf.actionNumber + " · Allies standing: " + alive("A") + "/4 · Enemies standing: " + alive("B") + "/" + c.battle.getCharacters().filter(function (x) { return x.teamId === "B"; }).length : "");
       set(yes, over ? "Return to hub" : "Leave battle");
       if (over && (c.encounter || c.ranked) && c.resultView) { var rn = c.resultView(); if (rn && rv.firstChild !== rn) { rv.textContent = ""; rv.appendChild(rn); } } else if (rv.firstChild) rv.textContent = "";
       retry.hidden = c.ranked || !(c.encounter || c.local) || !onRetry; set(retry, c.local ? (over ? "Rematch" : "Restart match") : over ? "Retry" : "Restart encounter");
@@ -27487,7 +27576,7 @@ function clArt() {
       }
       if (over && c.encounter) {
         var names = function (tm, down) { return c.battle.getCharacters().filter(function (x) { return x.teamId === tm && !!x.defeated === down; }).map(function (x) { return x.characterName; }).join(", ") || "none"; };
-        set(stats, c.encounter.name + "\nTurns: " + inf.turnNumber + ", Actions: " + inf.actionNumber + "\nAllies remaining (" + alive("A") + "/4): " + names("A", false) + "\nEnemies defeated (" + (4 - alive("B")) + "/4): " + names("B", true));
+        set(stats, c.encounter.name + "\nTurns: " + inf.turnNumber + ", Actions: " + inf.actionNumber + "\nAllies remaining (" + alive("A") + "/4): " + names("A", false) + "\nEnemies defeated (" + (c.battle.getCharacters().filter(function (x) { return x.teamId === "B" && x.defeated; }).length) + "/" + c.battle.getCharacters().filter(function (x) { return x.teamId === "B"; }).length + "): " + names("B", true));
       }
       var blocked = !modal.hidden || !hand.hidden;
       [top, mid, dock].forEach(function (n) { if (blocked) n.setAttribute("inert", ""); else n.removeAttribute("inert"); });
@@ -28781,7 +28870,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
   function begin() {
     var p = R.players, m = me();
     n = 0; gone = 0; note = ""; sending = false; asked = ""; backlog = Object.keys(R.actions || {}).length; box.hidden = true; D.body.classList.add("ga-online");
-    ctl = UI.open({ local: true, side: m === "p0" ? "A" : "B", seed: R.seed, teams: { A: p.p0.team.split(","), B: p.p1.team.split(",") } });
+    ctl = UI.open({ local: true, side: m === "p0" ? "A" : "B", uids: { A: p.p0.uid, B: p.p1.uid }, seed: R.seed, teams: { A: p.p0.team.split(","), B: p.p1.team.split(",") } });
     var apply = ctl.choose;
     ctl.apply = function (a) { var keep = ctl.seat; ctl.seat = ctl.actor().teamId; var ok = !ctl.select(a.k) ? null : apply(a.t).ok; ctl.seat = keep; if (ctl.onChange) ctl.onChange(); return ok; };
     ctl.choose = function (target) {
@@ -28838,6 +28927,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
     else {
       var h = el("p", box, "Room " + code + " · " + Object.keys(p).length + "/2 players ");
       el("button", h, "Copy code", function () { navigator.clipboard.writeText(code); });
+      if (window.gaCosVs) window.gaCosVs(box, [p.p0 && p.p0.uid, p.p1 && p.p1.uid]);
       ["p0", "p1"].forEach(function (k) {
         var x = p[k], row = el("div", box, x ? (k === "p0" ? "★ Host " : "") + x.name + (k === m ? " (you)" : "") + " · " + (!x.online ? "offline" : x.ready ? "ready" : "choosing") : "Waiting for a player…");
         if (x && k === "p1" && m === "p0") el("button", row, "Kick", function () { var u = x.uid; ref.child("banned/" + u).set(true).then(function () { return ref.child("players/p1").remove(); }).catch(fail); });
@@ -31836,7 +31926,36 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
 #gaRank .rk-now{font-size:20px;font-weight:700;color:var(--c);margin:12px 0}
 #gaRank .rk-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}#gaRank .rk-teams div{border-top:4px solid var(--c);background:#17102e;padding:8px;border-radius:8px}
 #gaRank .rk-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}#gaRank .rk-roster button{display:flex;flex-direction:column;align-items:center;gap:4px}
+#gaRank{background:radial-gradient(ellipse 90% 45% at 50% 0,#6b2a1c,transparent 70%),repeating-linear-gradient(90deg,#0000 0 70px,#ffffff08 70px 72px),#140b10}
+#gaRank .rk-wrap{max-width:960px;padding:20px 16px 48px}#gaRank button{border-color:#8a6a33;background:#24151a}
+#gaRank button:not(:disabled):hover{border-color:#ffd36a}
+#gaRank .rk-hero{text-align:center;margin:18px auto;padding:26px 16px 40px;max-width:520px;background:linear-gradient(#8f1d24,#4d0d16);border-top:6px solid #e0ac45;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+#gaRank .rk-hero h2{margin:0;font:800 clamp(28px,7vw,46px)/1.1 Georgia,serif;color:#ffe3a1}#gaRank .rk-tier{font-size:20px;margin-top:10px}#gaRank .rk-rp{font:700 34px/1.3 Georgia,serif}
+#gaRank .rk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin:20px 0}
+#gaRank .rk-stats div{text-align:center;padding:14px 6px;background:#24151a;border-bottom:3px solid #8a6a33}#gaRank .rk-stats b{display:block;font-size:24px;color:#ffd36a}
+#gaRank .rk-gates{margin:28px 0;padding:22px 18px;text-align:center;border:3px double #e0ac45;border-radius:120px 120px 12px 12px;background:#1b0f14d9}
+#gaRank .rk-gates h3{font:700 24px Georgia,serif;margin:14px 0 4px;color:#ffe3a1}#gaRank .rk-purse{margin:0 0 18px}
+#gaRank button.rk-main{width:100%;min-height:60px;font-size:20px;font-weight:800;background:#a3242c;border-color:#ffd36a}
+#gaRank .rk-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}#gaRank .rk-duo button{min-height:56px}
+#gaRank .rk-rules{font-size:13px;color:#cdbfae;text-align:center;line-height:1.6}
+#gaRank .rk-now{text-align:center;font:700 24px/1.3 Georgia,serif;margin:22px 0 12px}
+#gaRank .rk-teams{gap:18px;margin:18px 0}#gaRank .rk-teams .rk-side{padding:14px;border-radius:4px 4px 18px 18px;background:#1b0f14;text-align:center}
+#gaRank .rk-teams p.rk-slot{display:flex;align-items:center;gap:10px;min-height:52px;margin:10px 0 0;padding:6px 10px;border:1px dashed #6d5a4a;border-radius:8px}#gaRank .rk-teams p.full{border:1px solid var(--c)}
+#gaRank .rk-face{width:40px;height:40px;flex:none;overflow:hidden;border-radius:50%}#gaRank .rk-face img,#gaRank .rk-roster img{max-width:100%;max-height:100%;object-fit:cover}
+#gaRank .rk-roster{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin-top:22px}#gaRank .rk-roster button{gap:8px;padding:12px 8px}
 #nvGachaHub .ga-rank{cursor:pointer;font:800 15px/1 inherit;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #ffd34d;background:#2b2008;color:#ffe59a}
+#nvGachaHub button.ga-rank{position:relative;overflow:hidden;align-self:flex-start;width:fit-content;min-height:48px;padding:14px 26px;font:900 17px/1 Georgia,serif;color:#3b2200;border:3px double #7a4b00;border-radius:6px 6px 22px 22px;background:linear-gradient(#fff0a8,#f4bd32 55%,#c98a12);box-shadow:0 0 16px #ffcc4499}
+#nvGachaHub button.ga-rank::before{content:"🏆 ";}#nvGachaHub button.ga-rank::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 40%,#fffc 50%,#0000 60%);translate:-100% 0;animation:rkShine 3s infinite;pointer-events:none}
+#nvGachaHub button.ga-rank:hover{filter:brightness(1.1)}#nvGachaHub button.ga-rank:focus-visible{outline:3px solid #fff}
+@keyframes rkShine{60%,100%{translate:100% 0}}@media(prefers-reduced-motion:reduce){#nvGachaHub button.ga-rank::after{animation:none}}
+#gaRank button.rk-main{color:#3b2200;font:900 21px/1 Georgia,serif;border:3px double #7a4b00;background:linear-gradient(#fff0a8,#f4bd32 55%,#c98a12);box-shadow:0 0 18px #ffcc4499}
+#gaRank button.rk-main::before,#gaRank button.rk-main::after{content:" 🏆 "}#gaRank button.rk-main:hover{filter:brightness(1.1)}
+#gaRank .rk-online{max-width:620px;text-align:center}
+#gaRank .rk-online>h2{margin:18px 0;padding:24px 12px;font:800 32px/1.2 Georgia,serif;color:#3b2200;background:linear-gradient(#fff0a8,#f4bd32 60%,#c98a12);border-radius:8px 8px 50% 50%/8px 8px 24px 24px}
+#gaRank .rk-online>h2::before,#gaRank .rk-online>h2::after{content:" 🏆 "}
+#gaRank .rk-online>p{margin:14px 0}#gaRank .rk-online>button{margin:6px}
+#gaRank .rk-online input{font:inherit;text-align:center;width:100%;max-width:320px;min-height:46px;margin:14px auto;display:block;color:#fff;background:#24151a;border:2px solid #e0ac45;border-radius:8px}
+#gaRank .rk-online p button{min-width:240px;min-height:54px;border-color:#ffd36a;background:#a3242c;font-weight:800}
 </style>
 <script id="gacha-arena-ranked">
 (function (root) {
@@ -31880,19 +31999,23 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   function lobby() {
     if (UI.isOpen()) return;
     var w = shell(), have = coins();
-    el("button", "", w, "Back").onclick = close;
-    el("h2", "", w, "Ranked"); if (root.GachaArena.Ranked.p5) root.GachaArena.Ranked.p5.menu(w);
+    el("button", "rk-back", w, "Back").onclick = close;
     var p = profile(), total = p.wins + p.losses + p.draws;
-    el("p", "", w, tier(p) + " · " + p.rp + " RP");
-    el("p", "", w, "Wins: " + p.wins + " · Losses: " + p.losses + " · Draws: " + p.draws + " · Win rate: " + (total ? Math.round(100*p.wins/total) : 0) + "% · Streak: " + p.streak + " · Peak: " + p.peak + " RP");
-    el("p", "", w, "Local provisional rank (this browser only). Win +25 RP · Loss −20 RP · Draw 0 RP. Online matchmaking and live PvP battles are under Ranked Online. / Ghép trận và đấu PvP trực tiếp nằm ở Ranked Online.");
-    el("p", "", w, "Entry " + FEE + " Arena Coins. The winner takes " + PRIZE + ". A draw refunds your entry. Leaving after you enter is a forfeit.");
-    el("p", "", w, "Your balance: " + have + " Arena Coins");
-    el("button", "", el("p", "", w), "Ranked Online").onclick = function () { root.GachaArena.Ranked.online.open(); };
+    var hero = el("header", "rk-hero", w); el("h2", "", hero, "Ranked Arena"); el("div", "rk-tier", hero, tier(p)); el("div", "rk-rp", hero, p.rp + " RP");
+    var stats = el("div", "rk-stats", w);
+    [["Wins", p.wins], ["Losses", p.losses], ["Draws", p.draws], ["Win rate", (total ? Math.round(100 * p.wins / total) : 0) + "%"], ["Streak", p.streak], ["Peak RP", p.peak]].forEach(function (x) { var d = el("div", "", stats); el("b", "", d, String(x[1])); el("span", "", d, x[0]); });
+    if (root.GachaArena.Ranked.p5) root.GachaArena.Ranked.p5.menu(w);
+    var gates = el("section", "rk-gates", w); el("h3", "", gates, "Enter the arena");
+    el("p", "rk-purse", gates, "Entry " + FEE + " coins · Winner takes " + PRIZE + " · Your balance: " + have);
+    el("button", "rk-main", gates, "Ranked Online").onclick = function () { root.GachaArena.Ranked.online.open(); };
+    var duo = el("div", "rk-duo", gates);
     [["Play against the bot", true], ["Play against a friend (you are Player 1)", false]].forEach(function (m) {
-      var b = el("button", "", el("p", "", w), m[0] + " (" + FEE + " coins)"); b.disabled = have < FEE; b.onclick = function () { enter(m[1]); };
+      var b = el("button", "", duo, m[0]); b.disabled = have < FEE; b.onclick = function () { enter(m[1]); };
     });
-    if (have < FEE) el("p", "", w, "You need " + (FEE - have) + " more coins. Win PvE battles to earn them.");
+    if (have < FEE) el("p", "", gates, "You need " + (FEE - have) + " more coins. Win PvE battles to earn them.");
+    var rules = el("div", "rk-rules", w);
+    el("p", "", rules, "Win +25 RP · Loss −20 RP · Draw 0 RP. A draw refunds your entry. Leaving after you enter is a forfeit.");
+    el("p", "", rules, "Local provisional rank (this browser only). Online matchmaking and live PvP battles are under Ranked Online. / Ghép trận và đấu PvP trực tiếp nằm ở Ranked Online.");
   }
   function enter(bot) {
     if (!base.PvE.adjust(-FEE).ok) return lobby();
@@ -31915,8 +32038,8 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     el("p", "", w, "Banned: " + (st.bans.map(function (id) { return DB.get(id).name; }).join(", ") || "none yet"));
     var teams = el("div", "rk-teams", w);
     ["A", "B"].forEach(function (t) {
-      var d = el("div", "", teams); d.style.setProperty("--c", COL[t]); el("b", "", d, name(t));
-      for (var i = 0; i < 4; i++) el("p", "", d, st.team[t][i] ? DB.get(st.team[t][i]).name : "—");
+      var d = el("div", "rk-side", teams); d.style.setProperty("--c", COL[t]); el("b", "", d, name(t));
+      for (var i = 0; i < 4; i++) { var id = st.team[t][i], slot = el("p", id ? "rk-slot full" : "rk-slot", d); if (id && base.Images) base.Images.mount(el("span", "rk-face", slot), id, "portrait"); el("span", "", slot, id ? DB.get(id).name : "Empty slot"); }
     });
     if (done) { el("button", "", el("p", "", w), "Start match").onclick = fight; return; }
     var roster = el("div", "rk-roster", w);
@@ -32118,7 +32241,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     var api = { ref: ref, uid: uid, now: now, ledger: ledger, leave: function () { leave(); R.lobby(); }, voidMatch: function () { setStatus(s.id, "confirmed", "void"); } };
     if (m && s.hasBattle && ledger(s.id) === "paid" && R.battle) return R.battle.enter(s, api);
     if (m && m.status === "confirmed" && ledger(s.id) === "paid" && R.draft) return R.draft.enter(s, api);
-    var w = R.shell(), p = R.profile(), coins = base.PvE.progress().coins;
+    var w = R.shell(), p = R.profile(), coins = base.PvE.progress().coins; w.classList.add("rk-online");
     el("button", w, "Back", function () {
       if (m && m.status === "confirmed") setStatus(s.id, "confirmed", "void").then(function () { fresh(); R.lobby(); });
       else { leave(); R.lobby(); }
@@ -32242,6 +32365,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       c.api.ref("players/" + me + "/activeMatch").transaction(function (v) { return v === c.x.id ? null : v; });
       return el("p", "bp-top", w, d.status === "void" ? T("Draft voided. Entry refunded.", "Trận bị hủy. Đã hoàn phí.") : d.loser === me ? T("You abandoned the match. Forfeit.", "Bạn đã bỏ trận. Xử thua.") : T("Opponent abandoned. Your entry is refunded.", "Đối thủ bỏ trận. Bạn được hoàn phí."));
     }
+    if (window.gaCosVs) window.gaCosVs(w, [d.a, d.b]);
     var turn = d.step % 2 ? d.b : d.a, ban = BAN.indexOf(d.step) >= 0, ready = d.status === "ready", live = d.status === "drafting";
     el("p", "bp-top", w, ready ? T("COMPLETED · VS · READY_FOR_BATTLE", "HOÀN TẤT · VS · SẴN SÀNG CHIẾN ĐẤU") : !live ? T("WAITING for both players", "ĐANG CHỜ cả hai người chơi") : (ban ? "BAN" : "PICK") + " · " + (turn === me ? T("YOUR TURN", "LƯỢT CỦA BẠN") : T("WAITING for opponent", "ĐANG CHỜ đối thủ")));
     c.clock = live ? el("div", "bp-top bp-clock", w) : null; c.net = el("p", "bp-top", w);
@@ -32324,7 +32448,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     var b = B; if (!b || b.ctl) return;
     var w = R.shell();
     el("h2", w, "Ranked");
-    if (!b.error) { el("p", w, T("Starting the online battle…", "Đang vào trận online…")); }
+    if (!b.error) { if (window.gaCosVs) window.gaCosVs(w, [b.m.a.uid, b.m.b.uid]); el("p", w, T("Starting the online battle…", "Đang vào trận online…")); }
     else {
       el("p", w, T("Could not open the battle. Check that the Phase 4 Firebase Rules are published: ", "Không mở được trận. Hãy kiểm tra đã publish Firebase Rules Phase 4: ") + b.error);
       el("button", w, T("Retry", "Thử lại"), function () { var x = b.x, api = b.api; detach(); enter(x, api); });
@@ -32387,7 +32511,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
       title: function () { var e = b.end; if (!e) return T("Saving result…", "Đang lưu kết quả…"); return e.o === "win" ? T("Victory", "Chiến thắng") : e.o === "loss" ? T("Defeat", "Thất bại") : e.o === "draw" ? T("Draw", "Hòa") : T("Match voided", "Trận bị hủy"); }
     };
     b.node_result = doc.createElement("div"); b.node_result.setAttribute("data-noi18n", "");
-    b.ctl = UI.open({ local: true, side: b.side, ranked: true, seed: seed, teams: { A: d.ta, B: d.tb }, names: { A: b.m.a.name, B: b.m.b.name }, online: view,
+    b.ctl = UI.open({ local: true, side: b.side, ranked: true, uids: { A: b.m.a.uid, B: b.m.b.uid }, seed: seed, teams: { A: d.ta, B: d.tb }, names: { A: b.m.a.name, B: b.m.b.name }, online: view,
       resultView: function () { return b.node_result; }, onExit: exit });
     var c = b.ctl, choose = c.choose;
     b.raw = choose; b.finished = c.finished; b.winner = c.winner;
@@ -32560,6 +32684,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
   }
 
   function lines(parent) {
+    if (window.gaCosVs && B.m) window.gaCosVs(parent, [B.m.a.uid, B.m.b.uid]);
     var e = B.end, i = e.info, p = R.profile(), why = {
       surrender: T("Surrender", "Đầu hàng"), timeout: T("A player was disconnected for more than 60s", "Một người chơi mất kết nối quá 60 giây"),
       forfeit: T("A player was disconnected for more than 60s", "Một người chơi mất kết nối quá 60 giây"),
@@ -35288,7 +35413,7 @@ W.gaHud=function(c,box,cards){
   paint();
 };
 if(!G||!G.PvE||!G.BattleUI)return;
-var DB=G.CharacterDB,REWARD={daily:500,weekly:2000},H7=252e5,DAY=864e5;
+var DB=G.CharacterDB,REWARD={daily:500,weekly:2500},DMG_COINS=1500,KILL_COINS=1000,TICKETS=3,TKEY="GachaArena:weekly",H7=252e5,DAY=864e5;
 var TEAMS=[ /* Monday → Sunday */
 ["wuwa.changli","wuwa.lupa","wuwa.brant","wuwa.verina"],
 ["wuwa.jinhsi","hsr.sunday","wuwa.zhezhi","wuwa.verina"],
@@ -35306,27 +35431,79 @@ var BOSSES=[ /* add more bosses here; they rotate weekly */
  skills:[sk("basic","Dummy Strike","basic","single_enemy","200% ATK to one target. +20 Energy.",[dmg(2)]),
   sk("skill","Shockwave","skill","single_enemy","200% ATK to one target, 100% ATK to adjacent targets. +40 Energy. Cooldown 3 turns.",[dmg(2),{id:"en",type:"energy_mod",value:10,target:"self"}],{cooldown:3}),
   sk("ult","Ultimate Impact","ultimate","self","First turn: charges, no damage. Next turn: 300% ATK to all enemies and DMG -15% for 2 turns.",[{id:"mark",type:"buff",value:0.001,duration:1,target:"self",config:{kind:"healing_received",effectId:"dum_cast"}}])]}];
-function boss(id){return BOSSES.filter(function(b){return b.id===id;})[0];}
+function minion(id,name,hp,spd,desc,power){return{id:id,name:name,gameId:"original",rarity:4,element:"physical",primaryRole:"main_dps",description:desc,
+ baseStats:{hp:hp,atk:500,def:100,spd:spd,critRate:5,critDmg:50,critRateCap:100},energy:{start:0,max:100,ultCost:100},uniqueMechanics:[],
+ skills:[sk("gaw-minion-"+id.slice(5),"Lash","basic","single_enemy",desc,[dmg(power)])]};}
+function raid(id,name,el_,hp,desc,adds,moves){var b={id:id,name:name,gameId:"original",rarity:5,element:el_,primaryRole:"main_dps",description:desc,adds:adds,moves:moves,
+ baseStats:{hp:hp,atk:800,def:100,spd:100,critRate:5,critDmg:50,critRateCap:100},energy:{start:0,max:100,ultCost:100},uniqueMechanics:[],
+ skills:[sk("basic","Onslaught","basic","single_enemy","Attacks one target and uses the next move in its rotation.",[dmg(1)])]};
+ b.skills[0].id="gaw."+id.slice(5);return b;}
+BOSSES.push(raid("boss.tarpit-leviathan","Tarpit Leviathan","physical",30000,"A mountain of living tar that feeds through its oozes.",["boss.ooze-a","boss.ooze-b","boss.ooze-c"],[
+ ["Cold Hide (passive)","Immune to debuffs except damage over time. Takes 40% less damage while any ooze is alive."],
+ ["Ooze Link (passive)","The boss also loses HP equal to 20% of damage dealt to its oozes. Stunning or freezing an ooze makes it take 6% more damage (max 5 stacks)."],
+ ["Rotation","Tar Claws (hits everyone) → Sludge Volley (poison + slow) → Sticky Venom (stuns 2) → Devour (highest max HP: 30% max HP + stun) → Miasma Breath (team damage, rot, -30% healing)."]]));
+BOSSES.push(raid("boss.hourglass-seraph","Hourglass Seraph","light",26000,"A faceless judge of time, guarded by three fate pillars.",["boss.fate-pillar","boss.fate-pillar-b","boss.fate-pillar-c"],[
+ ["Reversal (passive)","Immune to all debuffs. Each blocked debuff (not damage over time) adds a stack and 15% damage resistance. At 3 stacks its next attack hits everyone for 50% max HP and stuns them."],
+ ["Cracked Halo (passive)","Takes 45% more damage."],
+ ["Fate Pillars","Each breaks after 6 hits. Standing pillars make Pillarfall deal 6% max HP each to your team."],
+ ["Rotation","Judgement → Wings of Silence → Pillarfall + Doom mark → Column of Light. Doom hits the marked ally for 100% max HP on the boss's next attack: a shield can save them."]]));
+var MINIONS={};
+var BOSS_HP=35000,ACTIONS=6,HPKEY="GachaArena:bossDamage";
+BOSSES.forEach(function(b){b.baseStats.hp=BOSS_HP;});
+var TIPS={
+ "boss.ultimate-dummy":{ids:["wuwa.jinhsi","hsr.sunday","wuwa.zhezhi","wuwa.verina"],why:"One target only, so power up Jinhsi as your main attacker. Sunday and Zhezhi support her; Verina keeps everyone alive."},
+ "boss.tarpit-leviathan":{ids:["wuwa.changli","wuwa.lupa","wuwa.brant","wuwa.verina"],why:"Hit everything at once: clearing the oozes removes the boss’s 40% damage reduction."},
+ "boss.hourglass-seraph":{ids:["hsr.jing-yuan","hsr.sunday","hsr.aventurine","wuwa.verina"],why:"Extra hits break the pillars, Aventurine’s shields can save the Doom target, and the team does not rely on debuffs."}};
+/* damage already dealt to each boss this week */
+var dmgMem=null;
+function carried(n,id){var v=dmgMem;try{v=JSON.parse(localStorage.getItem(HPKEY))||dmgMem;}catch(e){}return v&&v.n===n?Math.max(0,Math.min(BOSS_HP-1,Math.floor(v.d[id])||0)):0;}
+function carry(n,id,total){var d={};d[id]=total;dmgMem={n:n,d:d};try{localStorage.setItem(HPKEY,JSON.stringify(dmgMem));}catch(e){}}
+["a","b","c"].forEach(function(x){MINIONS["boss.ooze-"+x]=minion("boss.ooze-"+x,"Tar Ooze "+x.toUpperCase(),4000,75,"A small attack that splashes tar.",0.35);});
+["","-b","-c"].forEach(function(x){MINIONS["boss.fate-pillar"+x]=minion("boss.fate-pillar"+x,"Fate Pillar",600,60,"A faint pulse of light.",0.1);});
+function boss(id){return BOSSES.filter(function(b){return b.id===id;})[0]||MINIONS[id];}
 var db=Object.assign({},DB,{get:function(id){var b=boss(id);return b?JSON.parse(JSON.stringify(b)):DB.get(id);},has:function(id){return !!boss(id)||DB.has(id);}});
 function period(kind){
   var local=Date.now()+H7,day=Math.floor(local/DAY),week=Math.floor((day+3)/7);
   return kind==="daily"?{n:day,i:(day+3)%7,end:(day+1)*DAY-local}:{n:week,i:week%BOSSES.length,end:((week+1)*7-3)*DAY-local};
 }
 function left(ms){var s=Math.ceil(ms/1000),d=Math.floor(s/86400),p=function(n){return String(n).padStart(2,"0");};return(d?d+"d ":"")+p(Math.floor(s/3600)%24)+":"+p(Math.floor(s/60)%60)+":"+p(s%60);}
-var box=null,tab="daily",team=[],shown=0,timer=0;
+var box=null,tab="daily",team=[],shown=0,timer=0,pick=null;
 function el(tag,cls,par,text){var n=D.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;if(par)par.appendChild(n);return n;}
 function fig(par,id){var f=el("figure","",par),a=el("span","",f,DB.get(id).name.slice(0,2));if(G.Images)G.Images.mount(a,id,"portrait");el("figcaption","",f,DB.get(id).name);}
 function close(){clearInterval(timer);if(box)box.remove();box=null;}
 function claimed(kind,n){return(G.PvE.progress().claim||{})[kind]>=n;}
 function isClaimed(kind,n){try{return claimed(kind,n);}catch(e){return false;}}
-function start(kind){
-  var p=period(kind),mine=team.slice(),enemy=kind==="daily"?TEAMS[p.i].slice():[BOSSES[p.i].id];
+function used(n){var v=mem;try{v=JSON.parse(localStorage.getItem(TKEY))||mem;}catch(e){}return v&&v.n===n?Math.max(0,Math.min(TICKETS,Math.floor(v.used)||0)):0;}
+var mem=null;
+function spend(n){mem={n:n,used:used(n)+1};try{localStorage.setItem(TKEY,JSON.stringify(mem));}catch(e){}}
+function start(kind,practice){
+  var p=period(kind),wb=kind==="weekly"?BOSSES[practice&&pick!=null?pick:p.i]:null,real=!!wb&&!practice,before=0,mine=team.slice(),enemy=kind==="daily"?TEAMS[p.i].slice():[wb.id].concat(wb.adds||[]);
+  if(real&&(isClaimed(kind,p.n)||used(p.n)>=TICKETS))return;
+  var bt=null,paid=null;
+  /* weekly: coins follow the damage done to the boss; runs once per ticket, however the battle ends */
+  function settle(){
+    if(paid||!bt)return paid;
+    var b=bt.getCharacter("B1");if(!b)return null;
+    var dead=!!b.defeated,dealt=dead?before:Math.max(0,before-b.currentHP);
+    if(!dead)carry(p.n,wb.id,Math.max(0,b.maxHP-b.currentHP));
+    var pay=Math.round((DMG_COINS*dealt/b.maxHP+(dead?KILL_COINS:0))*(1+(W.gaShopCoin?W.gaShopCoin():0)));
+    var r=G.PvE.adjust(pay);if(dead)G.PvE.claim("weekly",p.n,0);
+    W.removeEventListener("pagehide",settle);
+    return paid={pay:pay,dealt:dealt,dead:dead,ok:r.ok,left:dead?0:b.currentHP};
+  }
   close();
-  G.BattleUI.open({characterDB:db,boost:W.gaShopBoost,
-    encounter:{id:"challenge-"+kind,name:kind==="daily"?"Daily Challenge":"Weekly Challenge",difficulty:"Hard",playerTeam:mine,enemyTeam:enemy},
+  G.BattleUI.open({characterDB:db,limit:wb?ACTIONS:0,boost:function(b){bt=b;if(W.gaShopBoost)W.gaShopBoost(b);
+      if(wb){if(real)b.setResource("B1","hp",b.getCharacter("B1").maxHP-carried(p.n,wb.id));before=b.getCharacter("B1").currentHP;}},
+    onExit:function(){if(real)settle();G.BattleUI.close();},
+    encounter:{id:"challenge-"+kind,name:kind==="daily"?"Daily Challenge":real?"Weekly Challenge":"Boss Practice",difficulty:"Hard",playerTeam:mine,enemyTeam:enemy},
     resultView:function(c){
       var out=el("div","pr-box");
-      if(c.winner()==="A"){
+      if(wb&&!real){var bb=bt.getCharacter("B1");el("p","pr-note",out,"Practice damage: "+Math.max(0,before-(bb.defeated?0:bb.currentHP)).toLocaleString("en-US")+". No tickets used, nothing saved.");}
+      else if(real){
+        var s=settle();
+        if(s){el("p","pr-note",out,"Boss damage: "+s.dealt.toLocaleString("en-US")+" · +"+s.pay+" Arena Coins");
+          el("p","pr-note",out,s.dead?"Boss defeated! It is locked until the weekly reset.":"Boss HP left: "+s.left.toLocaleString("en-US")+" · Tickets left: "+(TICKETS-used(p.n))+"/"+TICKETS);}
+      }else if(c.winner()==="A"){
         var pay=Math.round(REWARD[kind]*(1+(W.gaShopCoin?W.gaShopCoin():0))),r=G.PvE.claim(kind,p.n,pay);
         el("p","pr-note",out,r.ok?"Reward claimed: +"+pay+" Arena Coins":"Reward already claimed for this period.");
         if(r.persisted===false)el("p","pr-note",out,"Progress could not be saved in this browser.");
@@ -35334,24 +35511,30 @@ function start(kind){
       el("p","pr-note",out,"Balance: "+G.PvE.progress().coins+" Arena Coins");
       return out;
     },
-    onRetry:function(){open(kind);}});
+    onRetry:function(){if(real)settle();open(kind);}});
+  if(real&&bt){spend(p.n);W.addEventListener("pagehide",settle);}
 }
 function render(){
-  var p=period(tab),b=BOSSES[p.i],done=isClaimed(tab,p.n);shown=p.n;
+  var p=period(tab),sel=pick!=null?pick:period("weekly").i,b=BOSSES[tab==="weekly"?sel:p.i],live=tab==="weekly"&&sel===p.i,done=isClaimed(tab,p.n);shown=p.n;
   box.innerHTML="";var w=el("div","pv-wrap",box),back=el("button","",w,"Back");back.onclick=close;
   var top=el("div","pv-top",w);el("h2","",top,"Challenges");el("div","pv-coins",top,"◆ "+G.PvE.progress().coins+" Arena Coins");
   var tabs=el("div","ch-tabs",w);["daily","weekly"].forEach(function(k){var t=el("button","ch-tab",tabs,k==="daily"?"Daily Challenge":"Weekly Challenge");t.setAttribute("aria-pressed",k===tab);t.onclick=function(){tab=k;render();};});
   if(W.gaShopBanner)W.gaShopBanner(w);
   var panel=el("section","ch-panel",w);
+  if(tab==="weekly"){var bs=el("div","ch-tabs",panel);BOSSES.forEach(function(x,i){var t=el("button","ch-tab",bs,x.name+(i===p.i?" (this week)":""));t.setAttribute("aria-pressed",i===sel);t.onclick=function(){var y=box.scrollTop;pick=i;render();box.scrollTop=y;};});}
   el("h3","",panel,tab==="daily"?["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][p.i]+" – Enemy Team "+(p.i+1):b.name);
   el("p","",panel,tab==="daily"?"Defeat all 4 AI-controlled enemies with your own team.":b.description);
-  var chips=el("div","ch-chips",panel);el("span","",chips,"◆ "+REWARD[tab]+" Arena Coins");el("span","",chips,done?"✔ Reward claimed":"Not completed");
+  var tk=TICKETS-used(p.n);
+  var chips=el("div","ch-chips",panel);el("span","",chips,tab==="daily"?"◆ "+REWARD.daily+" Arena Coins":"◆ Up to "+DMG_COINS+" for damage + "+KILL_COINS+" for the kill, per ticket");el("span","",chips,tab==="daily"?(done?"✔ Reward claimed":"Not completed"):done?"✔ Boss defeated":"Tickets "+tk+"/"+TICKETS);
   var cd=el("span","",chips,"");cd.id="chCd";cd.textContent="Resets in "+left(p.end);
   if(tab==="daily"){var row=el("div","pv-team",panel);TEAMS[p.i].forEach(function(id){fig(row,id);});}
   else{
-    var art=el("div","",panel);art.innerHTML='<svg class="ch-boss" viewBox="0 0 100 120" role="img" aria-label="Ultimate Dummy"><path d="M45 80h10v34H45zM20 114h60v6H20zM10 48h80v9H10z" fill="#7a5230"/><ellipse cx="50" cy="62" rx="24" ry="30" fill="#d8ad6a"/><circle cx="50" cy="22" r="18" fill="#e8c384"/><circle cx="50" cy="62" r="15" fill="none" stroke="#e23b4e" stroke-width="5"/><circle cx="50" cy="62" r="4" fill="#e23b4e"/><path d="M39 17l8 8m0-8l-8 8M53 17l8 8m0-8l-8 8" stroke="#3a2410" stroke-width="3"/></svg>';
-    var s=b.baseStats;el("p","",panel,"HP "+s.hp+" · ATK "+s.atk+" · DEF "+s.def+" · SPD "+s.spd);
-    b.skills.forEach(function(k){var q=el("div","ch-move",panel);el("b","",q,k.name+": ");q.append(k.description);});
+    var art=el("div","",panel);art.innerHTML='<svg class="ch-boss" viewBox="0 0 100 120" role="img" aria-label="Boss"><path d="M45 80h10v34H45zM20 114h60v6H20zM10 48h80v9H10z" fill="#7a5230"/><ellipse cx="50" cy="62" rx="24" ry="30" fill="#d8ad6a"/><circle cx="50" cy="22" r="18" fill="#e8c384"/><circle cx="50" cy="62" r="15" fill="none" stroke="#e23b4e" stroke-width="5"/><circle cx="50" cy="62" r="4" fill="#e23b4e"/><path d="M39 17l8 8m0-8l-8 8M53 17l8 8m0-8l-8 8" stroke="#3a2410" stroke-width="3"/></svg>';
+    var s=b.baseStats;el("p","",panel,"HP "+(live?(done?0:s.hp-carried(p.n,b.id))+" / "+s.hp:s.hp)+" · ATK "+s.atk+" · DEF "+s.def+" · SPD "+s.spd);
+    el("p","",panel,"Each of your characters gets "+ACTIONS+" actions per battle. "+(live?"Damage you deal stays until the weekly reset.":"Practice only until this boss’s week."));
+    var tip=TIPS[b.id],box2=el("div","ch-move",panel);el("b","",box2,"Recommended team");el("p","",box2,tip.why);var tr=el("div","pv-team",box2);tip.ids.forEach(function(id){fig(tr,id);});
+    var use=el("button","ch-tab",box2,"Use this team");use.onclick=function(){var y=box.scrollTop;team=tip.ids.slice();render();box.scrollTop=y;};
+    (b.moves||b.skills.map(function(k){return[k.name,k.description];})).forEach(function(k){var q=el("div","ch-move",panel);el("b","",q,k[0]+": ");q.append(k[1]);});
   }
   el("h3","ch-yours",w,"Your team ("+team.length+"/4)");
   var roster=el("div","pv-roster",w);
@@ -35361,7 +35544,8 @@ function render(){
     btn.setAttribute("aria-pressed",at>=0);
     btn.onclick=function(){var y=box.scrollTop;if(at>=0)team.splice(at,1);else if(team.length<4)team.push(ch.id);render();box.scrollTop=y;};
   });
-  var go=el("button","pv-go",w,tab==="daily"?"Start Challenge":"Start Battle");go.disabled=team.length!==4;go.onclick=function(){start(tab);};
+  var go=el("button","pv-go",w,tab==="daily"?"Start Challenge":"Start Battle");go.disabled=team.length!==4||(tab==="weekly"&&(!live||done||tk<=0));if(tab==="weekly"&&!live)go.textContent="Not this week’s boss";else if(tab==="weekly"&&done)go.textContent="Defeated this week";else if(tab==="weekly"&&tk<=0)go.textContent="No tickets left";go.onclick=function(){start(tab);};
+  if(tab==="weekly"){var pr=el("button","pv-go",w,"Practice "+b.name);pr.disabled=team.length!==4;pr.onclick=function(){start("weekly",true);};}
 }
 function open(k){
   if(box||G.BattleUI.isOpen())return;
@@ -35386,6 +35570,30 @@ W.GachaChallenges={open:open,period:period,teams:TEAMS,db:db,start:function(k,t)
 [data-sk=holo]{--k:#fff;--k2:#f8f5;animation:gsH 5s linear infinite}
 .gs-demo{width:90px;height:64px;margin:auto;border-radius:10px;background:#20183c}
 @media (prefers-reduced-motion:reduce){.gs-av,[data-sk]{animation:none!important}}
+
+.gt{position:relative;display:inline-block;padding:3px 16px;margin:3px;font-weight:800;isolation:isolate;animation:gtIn .6s both}
+.gt b{background:linear-gradient(105deg,var(--a) 30%,#fff 45%,var(--b) 60%,var(--a));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gsS 3s linear infinite}
+.gt i,.gt:before,.gt:after{position:absolute;pointer-events:none;font-style:normal;font-size:9px;color:var(--b)}
+.gt i{left:calc(var(--n)*19%);bottom:0;z-index:-1;animation:gtUp 2.4s calc(var(--n)*-.5s) infinite}
+.gt[data-g=beginner]{--a:#bbc;--b:#eef}
+.gt[data-g=arena]{--a:#3dc;--b:#bfe}.gt[data-g=arena]:before{content:"⚔";left:0}.gt[data-g=arena]:after{content:"⚔";right:0}.gt[data-g=arena] b{border-block:1px dashed #3dc;animation:gsS 2s linear infinite,gsP 1.4s 2;color:transparent}
+.gt[data-g=rising]{--a:#48f;--b:#dff}.gt[data-g=rising]:before{content:"";left:-20%;top:50%;width:50%;height:2px;background:linear-gradient(90deg,transparent,#8cf);animation:gtRun 2s infinite}
+.gt[data-g=gacha]{--a:#0ee;--b:#b6f}.gt[data-g=gacha] i{left:50%;bottom:40%;z-index:0;animation:gtOrb 4s calc(var(--n)*-1s) linear infinite}.gt[data-g=gacha]:after{content:"";inset:0 8px;border:1px solid #0ee8;border-radius:50%;transform:rotate(-7deg)}
+.gt[data-g=hunter]{--a:#b5f;--b:#fc4}.gt[data-g=hunter]:before,.gt[data-g=hunter]:after{content:"";z-index:-1;left:0;width:100%;height:2px;top:50%;background:linear-gradient(90deg,transparent,#fc4,#b5f,transparent);animation:gtSl 2.2s infinite}.gt[data-g=hunter]:after{animation-delay:1.1s;scale:1 -1}
+.gt[data-g=abyss]{--a:#94f;--b:#d9f;background:#12001f99;border-radius:40%;animation:gtIn .6s both,gsP 2s .6s infinite;color:#72c}.gt[data-g=abyss]:before{content:"";z-index:-1;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:repeating-conic-gradient(#000 0 30deg,#60c9 50deg,transparent 80deg);animation:gtRot 3s linear infinite}.gt[data-g=abyss]:after{content:"ϟ ⟋　　　⟍ ϟ";inset:-4px 0;white-space:nowrap}
+.gt[data-g=eternal]{--a:#c80;--b:#ffd;border-block:2px double #fc4;animation:gtWin .9s both}.gt[data-g=eternal] b{filter:drop-shadow(0 2px 0 #630)}.gt[data-g=eternal]:before{content:"♛";left:calc(50% - 6px);top:-11px;font-size:13px;color:#fd5}.gt[data-g=eternal]:after{content:"❖";right:2px;box-shadow:0 0 12px 5px #fc46;border-radius:50%}
+.gt[data-g=unbreakable]{--a:#f4a;--b:#4ef;padding:7px 24px;animation:gtBurst 1.2s both}.gt[data-g=unbreakable] b{background-image:linear-gradient(105deg,#f4a,#fd5,#fff,#4ef,#a6f,#f4a);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #d4f)}.gt[data-g=unbreakable]:before,.gt[data-g=unbreakable]:after{content:"";z-index:-1;inset:0 6px;border:2px solid transparent;border-top-color:#f6c;border-bottom-color:#4ef;border-radius:50%;animation:gtRot 5s linear infinite}.gt[data-g=unbreakable]:after{inset:4px -2px;border-style:dashed;animation-direction:reverse;animation-duration:8s}
+@keyframes gtIn{from{opacity:0;transform:translateY(6px)}}@keyframes gtUp{0%{opacity:0;transform:translateY(0)}40%{opacity:1}to{opacity:0;transform:translateY(-22px) rotate(90deg)}}@keyframes gtRun{to{transform:translateX(220%)}}@keyframes gtOrb{from{transform:rotate(0) translateX(48px)}to{transform:rotate(360deg) translateX(48px)}}@keyframes gtSl{0%,50%{opacity:0;transform:translateX(-60%) rotate(-12deg)}65%{opacity:1}90%,to{opacity:0;transform:translateX(60%) rotate(-12deg)}}@keyframes gtRot{to{transform:rotate(360deg)}}@keyframes gtWin{0%{opacity:0;transform:scale(1.6)}60%{transform:scale(.95)}}@keyframes gtBurst{0%{opacity:0;transform:scale(2.2);letter-spacing:.5em}60%{filter:brightness(1.5);transform:scale(.92)}}
+.gk{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;opacity:.4;background-size:200% 200%}.gs-demo{position:relative}
+[data-sk=cyber]>.gk{background:repeating-linear-gradient(0deg,#0ff3 0 1px,transparent 1px 7px),linear-gradient(90deg,transparent 8%,#f0f 8% 9%,transparent 9% 90%,#0ff 90% 91%,transparent 91%);animation:gsS 3s steps(12) infinite}
+[data-sk=frost]>.gk{background:conic-gradient(from 135deg at 0 0,#dff,transparent 25deg),conic-gradient(from -45deg at 100% 100%,#bef,transparent 30deg),linear-gradient(#cff5,transparent 30%)}
+[data-sk=flame]>.gk{background:radial-gradient(ellipse at 20% 100%,#fd3,#f500 40%),radial-gradient(ellipse at 75% 100%,#f50,#f000 50%);transform-origin:bottom;animation:gkF .7s ease-in-out infinite alternate}
+[data-sk=void]>.gk{background:repeating-conic-gradient(from 0deg,#000 0 25deg,#82f8 45deg,transparent 70deg);border-radius:50%;animation:gtRot 8s linear infinite}
+[data-sk=star]>.gk{background:radial-gradient(circle,#fe9 1px,transparent 2px) 0 0/23px 19px,repeating-radial-gradient(ellipse at 50% 40%,transparent 0 20px,#8cf7 21px,transparent 22px);animation:gsP 2s infinite;color:#7ee}
+[data-sk=divine]>.gk{background:repeating-conic-gradient(at 50% 0,#fe96 0 8deg,transparent 8deg 24deg),radial-gradient(circle at 50% 35%,transparent 25%,#fff8 27%,transparent 30% 38%,#fd5 40%,transparent 43%)}
+[data-sk=holo]>.gk{background:linear-gradient(115deg,#f0f6,#0ff6,#ff06,#f0f6),repeating-linear-gradient(60deg,#fff5 0 1px,transparent 1px 14px);animation:gsS 4s linear infinite;mix-blend-mode:screen}
+@keyframes gkF{to{transform:scaleY(.8)}}
+@media (prefers-reduced-motion:reduce){.gt,.gt *,.gt:before,.gt:after,.gk{animation:none!important}}
 </style>
 <script id="ga-shop">
 (function(){"use strict";
@@ -35411,7 +35619,7 @@ function owns(d,t,i){return !i.p||d.own.indexOf(t+":"+i.id)>=0;}
 function avatar(p,d,aid,fid){var a=find("avatar",aid||d.eq.avatar)||C.avatar[0],v=el("span","gs-av",p);
  if(!aid&&d.eq.avatar==="custom"&&d.img)v.style.backgroundImage='url("'+d.img+'")';else{v.textContent=a.x[0];v.style.backgroundColor=a.x[1];}
  var f=find("frame",fid||d.eq.frame);if(f)v.classList.add("gs-f-"+f.x);return v;}
-function chip(p){var d=load(),c=el("div","gs-chip",p);avatar(c,d);var b=el("div","",c),n="Player";try{n=localStorage.getItem("ayc_online_name")||n;}catch(e){}el("b","",b,n);var t=find("title",d.eq.title);if(t){var s=el("div","",b,t.name);s.style.color=t.x;}return c;}
+function chip(p,o){var d=o||load(),c=el("div","gs-chip",p);avatar(c,d);var b=el("div","",c),n="Player";try{n=o?o.n:localStorage.getItem("ayc_online_name")||n;}catch(e){}el("b","",b,n);var t=find("title",d.eq.title);if(t)ttl(el("div","",b),t.id);return c;}
 function bonus(k,l){var u=UP.filter(function(u){return u[0]===k;})[0];return "+"+l*u[2]+u[3];}
 W.gaShopCoin=function(){return load().up.coin*.05;};
 W.gaShopBanner=function(p){var d=load(),a=UP.filter(function(u){return d.up[u[0]];}).map(function(u){return u[1]+" "+bonus(u[0],d.up[u[0]]);});chip(p);el("p","",p,"Active challenge bonuses: "+(a.join(" · ")||"none"));};
@@ -35422,8 +35630,24 @@ W.gaShopBoost=function(b){var u=load().up,m=W.gaBoost||(W.gaBoost=new WeakMap())
   if(u.spd)b.setCurrentStat(id,"spd",c.currentStats.spd*(1+u.spd*.05));
   if(u.en)b.setResource(id,"energy",Math.min(c.maxEnergy,c.currentEnergy+u.en*10));
   if(u.sp&&first)b.setResource(id,"sp",Math.min(c.maxSP,c.currentSP+u.sp));first=false;});};
-W.gaSkin=function(card,ch,c){if(c.local||ch.teamId!==(c.seat||"A"))return;var d=load(),s=d.chars[ch.characterId]||d.eq.skin;if(s&&s!=="none")card.dataset.sk=s;
- var team=card.parentNode&&card.parentNode.parentNode;if(team&&!team.querySelector(".gs-chip"))chip(team);};
+var TK=["beginner","arena","rising","gacha","hunter","abyss","eternal","unbreakable"],NI=[0,0,4,4,4,0,5,6],IC=["","","★","◆","▰","","•","⬖"];
+function ttl(p,id){var x=C.title.findIndex(function(i){return i.id===id;});if(x<0)return;var s=el("span","gt",p);s.dataset.g=TK[x];el("b","",s,id);for(var n=0;n<NI[x];n++)el("i","",s,IC[x]).style.setProperty("--n",n);return s;}
+function skin(card,s){var o=card.querySelector(":scope>.gk");if(o)o.remove();delete card.dataset.sk;if(find("skin",s)){card.dataset.sk=s;el("span","gk",card);}}
+/* Online sync: gaCos/{uid} */
+var subs={},order=[];
+function fb(){var f=W.firebase;return f&&f.apps.length&&f.auth().currentUser?{db:f.database(),uid:f.auth().currentUser.uid}:null;}
+function myName(){try{return localStorage.getItem("ayc_online_name")||"Player";}catch(e){return "Player";}}
+function publish(){var f=fb();if(!f)return;var d=load();f.db.ref("gaCos/"+f.uid).set({n:myName().slice(0,24),a:d.eq.avatar||"a1",f:d.eq.frame||"",t:d.eq.title||"",s:d.eq.skin||"",c:JSON.stringify(d.chars),i:d.eq.avatar==="custom"&&d.img.length<=60000?d.img:""}).catch(function(e){console.warn("gaCos write (check Rules)",e.message);});}
+function parse(v){v=v||{};var c={};try{c=JSON.parse(v.c)||{};}catch(e){}return {n:String(v.n||"Player").slice(0,24),chars:c,img:/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.i)?v.i:"",eq:{avatar:v.a,frame:v.f,title:v.t,skin:v.s}};}
+function watch(uid,node,fn){var f=fb();if(!f||!uid)return;if(uid===f.uid){var m=load();m.n=myName();return fn(m);}
+ var s=subs[uid];if(!s){s=subs[uid]={l:[],d:null,r:f.db.ref("gaCos/"+uid)};order.push(uid);if(order.length>4){var old=order.shift();subs[old].r.off("value",subs[old].h);delete subs[old];}
+  s.h=s.r.on("value",function(x){s.d=parse(x.val());s.l=s.l.filter(function(q){if(q.node.isConnected)q.seen=1;else if(q.seen)return false;q.fn(s.d);return true;});},function(e){console.warn("gaCos read",e.message);});}
+ s.l=s.l.filter(function(q){return q.node.isConnected||!q.seen;});s.l.push({node:node,fn:fn});if(s.d)fn(s.d);}
+function live(parent,uid){var h=el("div","gs-chip",parent);watch(uid,h,function(d){h.textContent="";var c=chip(h,d);c.style.margin=0;});}
+W.gaCosVs=function(parent,uids){if(!fb())return;publish();var r=el("div","",parent);r.style.cssText="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center";uids.forEach(function(u){if(u)live(r,u);});};
+W.gaSkin=function(card,ch,c){var team=card.parentNode&&card.parentNode.parentNode,need=team&&!team.querySelector(".gs-chip");
+ if(c.uids){var u=c.uids[ch.teamId];if(need){publish();live(team,u);}watch(u,card,function(d){skin(card,d.chars[ch.characterId]||d.eq.skin);});return;}
+ if(c.local||ch.teamId!==(c.seat||"A"))return;var d=load();skin(card,d.chars[ch.characterId]||d.eq.skin);if(need)chip(team);};
 var box,tab="all",msg="",target="";
 function buy(key,price,apply){var d=load();if(!save(d))return "Storage is unavailable, so nothing was bought.";
  if(price>=1000&&!confirm("Spend "+price+" Arena Coins?"))return "";
@@ -35444,8 +35668,8 @@ function render(){var y=box.scrollTop,d=load();box.innerHTML="";var w=el("div","
  if(tab==="skin"){var sel=el("select","",el("p","",w,"Equip skins on: "));[{id:"",name:"All characters"}].concat(G.CharacterDB.getAll()).forEach(function(c){el("option","",sel,c.name).value=c.id;});sel.value=target;sel.onchange=function(){target=sel.value;render();};}
  var g=el("div","g",w);
  if(tab!=="up")Object.keys(C).forEach(function(t){if(tab!=="all"&&tab!==t)return;C[t].forEach(function(i){var c=el("div","i",g),per=t==="skin"&&target,on=(per?d.chars[target]:d.eq[t])===i.id,has=owns(d,t,i);
-   if(t==="avatar")avatar(c,d,i.id);else if(t==="frame")avatar(c,d,null,i.id);else if(t==="skin")el("div","gs-demo",c).dataset.sk=i.x;
-   var n=el("div","",c,i.name);if(t==="title")n.style.color=i.x;el("small","",c,i.r+" · "+(has?"Owned":"◆ "+i.p));el("br","",c);
+   if(t==="avatar")avatar(c,d,i.id);else if(t==="frame")avatar(c,d,null,i.id);else if(t==="skin")skin(el("div","gs-demo",c),i.x);
+   if(t==="title")ttl(el("div","",c),i.id);else el("div","",c,i.name);el("small","",c,i.r+" · "+(has?"Owned":"◆ "+i.p));el("br","",c);
    el("button","",c,!has?"Buy":on?(t==="avatar"?"Equipped":"Unequip"):"Equip").onclick=function(){
     if(!has)msg=buy(t,i.p,function(s){s.own.push(t+":"+i.id);});else{var v=on&&t!=="avatar"?"":i.id;if(per){if(v)d.chars[target]=v;else delete d.chars[target];}else d.eq[t]=v;save(d);msg="";}render();};});});
  if(tab==="up"||tab==="all")UP.forEach(function(u){var k=u[0],l=d.up[k],m=max(k),price=(m===3?SHORT:COST)[l],c=el("div","i",g);el("b","",c,u[1]);el("div","",c,"●".repeat(l)+"○".repeat(m-l)+" Lv "+l+"/"+m);el("div","",c,"Now: "+bonus(k,l));
@@ -35456,6 +35680,21 @@ function open(){if(box||G.BattleUI.isOpen())return;box=el("div","",D.body);box.i
 var play=D.querySelector("#nvGachaHub .ga-play");if(play){var b=el("button","ga-pvp",play.parentNode,"Shop & Profile");b.type="button";b.onclick=open;}
 W.GachaShop={open:open,load:load};
 })();
+</script>
+<style>
+#nvGachaHub button[data-th]{align-self:flex-start;width:fit-content;min-height:48px;margin-top:10px;padding:13px 22px;font:900 16px/1.1 Georgia,serif;cursor:pointer}
+#nvGachaHub button[data-th]:hover{filter:brightness(1.2)}#nvGachaHub button[data-th]:focus-visible{outline:3px solid #fff}
+#nvGachaHub button[data-th=pve]{color:#fff;border:2px solid #cfd6e0;border-radius:4px;background:linear-gradient(135deg,#8b1e1e,#3b0b0b);box-shadow:inset 0 0 0 3px #00000055}#nvGachaHub button[data-th=pve]::before{content:"⚔️ "}
+#nvGachaHub button[data-th=pvp]{color:#fff;border:2px solid #fff8;border-radius:22px 4px;background:linear-gradient(105deg,#1261b0 49%,#fff 49% 51%,#b31f3d 51%);text-shadow:0 1px 3px #000}#nvGachaHub button[data-th=pvp]::before{content:"🤜 "}#nvGachaHub button[data-th=pvp]::after{content:" 🤛"}
+#nvGachaHub button[data-th=online]{color:#dffcff;border:2px solid #35e6ff;border-radius:999px;background:radial-gradient(circle at 20% 30%,#1d6f8f,#061a2e 70%);box-shadow:0 0 14px #35e6ff88}#nvGachaHub button[data-th=online]::before{content:"🌐 "}
+#nvGachaHub button[data-th=shop]{color:#eafff0;border:2px dashed #ffd34d;border-radius:10px;background:linear-gradient(#1f7a4d,#0d3b26)}#nvGachaHub button[data-th=shop]::before{content:"🛒 "}#nvGachaHub button[data-th=shop]::after{content:" 🪙"}
+#nvGachaHub button[data-th=coll]{color:#f6ecff;border:2px solid #b48cff;border-left-width:10px;border-radius:4px 12px 12px 4px;background:#2c1a4d}#nvGachaHub button[data-th=coll]::before{content:"📚 "}
+</style>
+<script>
+(function(){var I=window.I18N;document.querySelectorAll("#nvGachaHub button:not(.ga-rank):not(.ga-ch):not(.nv-back):not([data-nv-resume])").forEach(function(b){
+var t=(I&&I.source?I.source(b):b).textContent;
+var k=/pve|start battle/i.test(t)?"pve":/local/i.test(t)?"pvp":/shop/i.test(t)?"shop":/collection/i.test(t)?"coll":/online|match/i.test(t)?"online":"";
+if(k)b.setAttribute("data-th",k);});})();
 </script>
 </body>
 </html>
