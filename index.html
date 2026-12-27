@@ -14320,7 +14320,7 @@ if (globalThis.gaMgMad(getC(tid))) M(battle.setResource(tid, "energy", 0));
       /* Balance: one multiplier per damage instance (crit already included). */
 if (dmg > 0 && src) {
 if (meta.label === "team-fua") dmg = Math.round(dmg * 0.75); /* Changli / Lupa / Brant follow-ups */
-if (src.characterId === "hsr.castorice" && meta.skillId !== "castorice.basic") dmg = Math.round(dmg * 0.96); /* 0.8 base x 1.2 buff */
+if (src.characterId === "hsr.castorice") dmg = Math.round(dmg * (meta.skillId === "castorice.basic" ? 0.8 : 0.768)); /* -20% nerf on all DMG (non-basic was 0.96) */
 if (src.characterId === "hsr.evernight" && meta.skillId !== "evernight.basic") dmg = Math.round(dmg * 0.64); /* 0.8 base x 0.8 nerf */
 if (src.characterId === "wuwa.zani") dmg = Math.round(dmg * 1.2);
 /* Elation trio balance: one multiplier per hit (Break excluded). Tune here. */
@@ -28156,7 +28156,7 @@ function clArt() {
   }
   [{ id: "training", name: "Training Battle", difficulty: "Easy", description: "Weakened opponents. Learn each character’s kit; you start with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 0.6, atk: 0.6 }, rules: { playerStartSP: 3, enemyStartSP: 1 }, rewards: { coins: 150, firstClear: 100 } },
    { id: "standard", name: "Standard Battle", difficulty: "Normal", description: "An even 4v4 match with unmodified stats.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], rewards: { coins: 250, firstClear: 200 } },
-   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "A reinforced bot squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 1.35, atk: 1.2, def: 1.15 }, rules: { enemyStartSP: 3 }, rewards: { coins: 450, firstClear: 400 } }
+   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "A reinforced bot squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 1.7, atk: 1.5, def: 1.3 }, rules: { enemyStartSP: 3 }, rewards: { coins: 450, firstClear: 400 } }
   ].forEach(register);
 
   /* ---- Phase 5B: persistent PvE progression (localStorage, namespaced; Firebase is never touched) ---- */
