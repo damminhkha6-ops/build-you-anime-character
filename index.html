@@ -28154,9 +28154,9 @@ function clArt() {
     var v = validate(e); if (v.ok && find(e.id)) v = { ok: false, errors: ["duplicate id " + e.id] };
     if (v.ok) registry.push(copy(e)); return v;
   }
-  [{ id: "training", name: "Training Battle", difficulty: "Easy", description: "Weakened opponents. Learn each character’s kit; you start with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 0.6, atk: 0.6 }, rules: { playerStartSP: 3, enemyStartSP: 1 }, rewards: { coins: 150, firstClear: 100 } },
-   { id: "standard", name: "Standard Battle", difficulty: "Normal", description: "An even 4v4 match with unmodified stats.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], rewards: { coins: 250, firstClear: 200 } },
-   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "A reinforced bot squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 1.7, atk: 1.5, def: 1.3 }, rules: { enemyStartSP: 3 }, rewards: { coins: 450, firstClear: 400 } }
+  [{ id: "training", name: "Training Battle", difficulty: "Easy", description: "Weakened opponents. Learn each character’s kit; you start with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 0.6, atk: 0.6 }, rules: { playerStartSP: 3, enemyStartSP: 1 }, rewards: { coins: 50, firstClear: 100 } },
+   { id: "standard", name: "Standard Battle", difficulty: "Normal", description: "An even 4v4 match with unmodified stats.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], rewards: { coins: 100, firstClear: 200 } },
+   { id: "elite", name: "Elite Battle", difficulty: "Hard", description: "A reinforced bot squad that starts with full Skill Points.", playerTeam: [A, F, J, S], enemyTeam: [A, F, J, S], enemyModifiers: { hp: 1.5, atk: 1.3, def: 1.2 }, rules: { enemyStartSP: 3 }, rewards: { coins: 200, firstClear: 400 } }
   ].forEach(register);
 
   /* ---- Phase 5B: persistent PvE progression (localStorage, namespaced; Firebase is never touched) ---- */
