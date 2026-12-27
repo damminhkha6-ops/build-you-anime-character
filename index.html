@@ -14273,12 +14273,27 @@ if (globalThis.gaMgMad(getC(tid))) M(battle.setResource(tid, "energy", 0));
     function gawAfter(cur, hpDamage, dead, srcId, tc) {
       if (/^boss\.ooze/.test(cur.characterId)) {
         var b = battle.getCharacters().filter(function (c) { return c.characterId === "boss.tarpit-leviathan" && gawUp(c); })[0];
-        if (!b || !hpDamage) return;
-        var share = Math.min(b.currentHP, Math.round(hpDamage * 0.2));
+        if (dead) M(battle.setMeta(cur.instanceId, { gawDown: battle.getInfo().turnNumber }));
+        if (!b || (!hpDamage && !dead)) return;
+        var share = Math.min(b.currentHP, Math.round(hpDamage * 0.8) + (dead ? 5000 : 0));
         M(battle.setResource(b.instanceId, "hp", b.currentHP - share));
-        log("DAMAGE_DEALT", srcId, [b.instanceId], "Ooze link dealt " + share + " damage to " + b.characterName, { damage: share, label: "Ooze link" });
+        log("DAMAGE_DEALT", srcId, [b.instanceId], (dead ? "Ooze destroyed! " : "") + "Ooze link dealt " + share + " damage to " + b.characterName, { damage: share, label: "Ooze link" });
         if (share >= b.currentHP) { processDefeat(b.instanceId, srcId, 0, tc); gawCollapse(b, srcId, tc); }
       } else if (dead && (cur.characterId === "boss.tarpit-leviathan" || cur.characterId === "boss.hourglass-seraph")) gawCollapse(cur, srcId, tc);
+    }
+    /* Leviathan re-summons every ooze that died on an earlier turn, at full HP */
+    function gawResummon(boss, tc) {
+      var now = battle.getInfo().turnNumber;
+      battle.getCharacters().filter(function (c) { return c.teamId === boss.teamId && /^boss\.ooze/.test(c.characterId) && c.defeated && c.metadata.gawDown < now; }).forEach(function (c) {
+        var id = c.instanceId;
+        M(battle.markAlive(id, { hp: c.maxHP }));
+        M(battle.setMeta(id, { gawW: 0 }));
+        M(battle.resetTimelineEntry(id));
+        var spd = getC(id).currentStats.spd, bav = Timeline.baseActionValue(spd);
+        M(battle.setTimelineEntry(id, { speed: spd, baseActionValue: bav, currentActionValue: bav }));
+        tc.touched = true;
+        log("CHARACTER_REVIVED", boss.instanceId, [id], boss.characterName + " summoned " + c.characterName + " back", { hp: c.maxHP });
+      });
     }
     function gawCollapse(boss, srcId, tc) {
       gawAdds(boss).forEach(function (a) { M(battle.setResource(a.instanceId, "hp", 0)); processDefeat(a.instanceId, srcId, 0, tc); });
@@ -14333,6 +14348,12 @@ if (dmg > 0 && (sbHit || meta.label === "Break") && fgHas(getC(cur.instanceId), 
 if (sbHit && src && battle.getActiveCharacters(src.teamId).some(function (x) { return x.characterId === "hsr.lingsha" && alive(x); })) M(battle.setMeta(cur.instanceId, { lsSB: (getC(cur.instanceId).metadata.lsSB || 0) + 1, lsSBby: src.characterId }));
 if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /* Break hits already got the Ruan Mei bonus in breakHit */
       if (dmg > 0 && src && !immune && src.teamId !== cur.teamId) dmg = gawMod(cur, dmg);
+      /* Boss balance: bosses deal 20% less damage and take 35% more (applies to direct hits and DoT) */
+      if (dmg > 0 && src && src.teamId !== cur.teamId) {
+        var bossRe = /^boss\.(tarpit-leviathan|hourglass-seraph|ultimate-dummy)$/;
+        if (bossRe.test(src.characterId)) dmg = Math.round(dmg * 0.8);
+        if (bossRe.test(cur.characterId)) dmg = Math.round(dmg * 1.35);
+      }
       tc.touched = true;
       if (petHits && meta.summonId && src && src.teamId !== cur.teamId) petHits[tid] = 1;
       var dodged = false, adapted = false;
@@ -15395,6 +15416,7 @@ var now = getC(id), a = alive(now) && now.statusEffects.filter(function (e) { re
       var n = me.metadata.gawN || 0; M(battle.setMeta(actorId, { gawN: n + 1 }));
       var target = getC(tids[0]), others = foes().filter(function (f) { return f.instanceId !== tids[0]; });
       if (id === "boss.tarpit-leviathan") {
+        gawResummon(me, ctx);
         var step = n % 5;
         if (step === 0) { say("Tar Claws"); others.forEach(function (f) { pct(f, 0.1, "Tar Claws"); }); }
         if (step === 1) { say("Sludge Volley"); [target].concat(others.slice(0, 2)).forEach(function (f) { put(f, { kind: "damage_over_time", flat: Math.round(f.maxHP * 0.06), duration: 2, effectId: "gaw_sludge" }); put(f, { kind: "spd", amount: -30, duration: 2, effectId: "gaw_slow" }); }); }
@@ -35655,16 +35677,16 @@ function raid(id,name,el_,hp,desc,adds,moves){var b={id:id,name:name,gameId:"ori
  b.skills[0].id="gaw."+id.slice(5);return b;}
 BOSSES.push(raid("boss.tarpit-leviathan","Tarpit Leviathan","physical",30000,"A mountain of living tar that feeds through its oozes.",["boss.ooze-a","boss.ooze-b","boss.ooze-c"],[
  ["Cold Hide (passive)","Immune to debuffs except damage over time. Takes 40% less damage while any ooze is alive."],
- ["Ooze Link (passive)","The boss also loses HP equal to 20% of damage dealt to its oozes. Stunning or freezing an ooze makes it take 6% more damage (max 5 stacks)."],
- ["Rotation","Tar Claws (hits everyone) → Sludge Volley (poison + slow) → Sticky Venom (stuns 2) → Devour (highest max HP: 30% max HP + stun) → Miasma Breath (team damage, rot, -30% healing)."]]));
+ ["Ooze Link (passive)","The boss also loses HP equal to 80% of damage dealt to its oozes, plus 5000 HP when an ooze dies. A defeated ooze is summoned back on the boss’s next turn. Stunning or freezing an ooze makes it take 6% more damage (max 5 stacks)."],
+ ["Rotation","Tar Claws (hits everyone) → Sludge Volley (poison + slow) → Sticky Venom (stuns 2) → Devour (highest max HP: 24% max HP + stun) → Miasma Breath (team damage, rot, -30% healing)."]]));
 BOSSES.push(raid("boss.hourglass-seraph","Hourglass Seraph","light",26000,"A faceless judge of time, guarded by three fate pillars.",["boss.fate-pillar","boss.fate-pillar-b","boss.fate-pillar-c"],[
- ["Reversal (passive)","Immune to all debuffs. Each blocked debuff (not damage over time) adds a stack and 15% damage resistance. At 3 stacks its next attack hits everyone for 50% max HP and stuns them."],
+ ["Reversal (passive)","Immune to all debuffs. Each blocked debuff (not damage over time) adds a stack and 15% damage resistance. At 3 stacks its next attack hits everyone for 40% max HP and stuns them."],
  ["Cracked Halo (passive)","Takes 45% more damage."],
- ["Fate Pillars","Each breaks after 6 hits. Standing pillars make Pillarfall deal 6% max HP each to your team."],
- ["Rotation","Judgement → Wings of Silence → Pillarfall + Doom mark → Column of Light. Doom hits the marked ally for 100% max HP on the boss's next attack: a shield can save them."]]));
+ ["Fate Pillars","Each breaks after 6 hits. Standing pillars make Pillarfall deal 4.8% max HP each to your team."],
+ ["Rotation","Judgement → Wings of Silence → Pillarfall + Doom mark → Column of Light. Doom hits the marked ally for 80% max HP on the boss's next attack: a shield can save them."]]));
 var MINIONS={};
 var BOSS_HP=35000,ACTIONS=6,HPKEY="GachaArena:bossDamage";
-BOSSES.forEach(function(b){b.baseStats.hp=BOSS_HP;});
+BOSSES.forEach(function(b){b.baseStats.hp=b.id==="boss.tarpit-leviathan"?BOSS_HP:BOSS_HP-10000;});
 var TIPS={
  "boss.ultimate-dummy":{ids:["wuwa.jinhsi","hsr.sunday","wuwa.zhezhi","wuwa.verina"],why:"One target only, so power up Jinhsi as your main attacker. Sunday and Zhezhi support her; Verina keeps everyone alive."},
  "boss.tarpit-leviathan":{ids:["wuwa.changli","wuwa.lupa","wuwa.brant","wuwa.verina"],why:"Hit everything at once: clearing the oozes removes the boss’s 40% damage reduction."},
@@ -35708,7 +35730,7 @@ function start(kind,practice){
   }
   close();
   G.BattleUI.open({characterDB:db,limit:wb?ACTIONS:0,boost:function(b){bt=b;if(W.gaShopBoost)W.gaShopBoost(b);
-      if(wb){if(real)b.setResource("B1","hp",b.getCharacter("B1").maxHP-carried(p.n,wb.id));before=b.getCharacter("B1").currentHP;}},
+      if(wb){if(real)b.setResource("B1","hp",Math.max(1,b.getCharacter("B1").maxHP-carried(p.n,wb.id)));before=b.getCharacter("B1").currentHP;}},
     onExit:function(){if(real)settle();G.BattleUI.close();},
     encounter:{id:"challenge-"+kind,name:kind==="daily"?"Daily Challenge":real?"Weekly Challenge":"Boss Practice",difficulty:"Hard",playerTeam:mine,enemyTeam:enemy},
     resultView:function(c){
@@ -35745,7 +35767,7 @@ function render(){
   if(tab==="daily"){var row=el("div","pv-team",panel);TEAMS[p.i].forEach(function(id){fig(row,id);});}
   else{
     var art=el("div","",panel);art.innerHTML='<svg class="ch-boss" viewBox="0 0 100 120" role="img" aria-label="Boss"><path d="M45 80h10v34H45zM20 114h60v6H20zM10 48h80v9H10z" fill="#7a5230"/><ellipse cx="50" cy="62" rx="24" ry="30" fill="#d8ad6a"/><circle cx="50" cy="22" r="18" fill="#e8c384"/><circle cx="50" cy="62" r="15" fill="none" stroke="#e23b4e" stroke-width="5"/><circle cx="50" cy="62" r="4" fill="#e23b4e"/><path d="M39 17l8 8m0-8l-8 8M53 17l8 8m0-8l-8 8" stroke="#3a2410" stroke-width="3"/></svg>';
-    var s=b.baseStats;el("p","",panel,"HP "+(live?(done?0:s.hp-carried(p.n,b.id))+" / "+s.hp:s.hp)+" · ATK "+s.atk+" · DEF "+s.def+" · SPD "+s.spd);
+    var s=b.baseStats;el("p","",panel,"HP "+(live?(done?0:Math.max(1,s.hp-carried(p.n,b.id)))+" / "+s.hp:s.hp)+" · ATK "+s.atk+" · DEF "+s.def+" · SPD "+s.spd);
     el("p","",panel,"Each of your characters gets "+ACTIONS+" actions per battle. "+(live?"Damage you deal stays until the weekly reset.":"Practice only until this boss’s week."));
     var box2=el("div","ch-move",panel);W.gaSuggest(box2,b,fig,function(ids){var y=box.scrollTop;team=ids.slice();render();box.scrollTop=y;});
     (b.moves||b.skills.map(function(k){return[k.name,k.description];})).forEach(function(k){var q=el("div","ch-move",panel);el("b","",q,k[0]+": ");q.append(k[1]);});
@@ -36930,6 +36952,7 @@ G.register(ID,{name:"TarpitVFX",ownUlt:true,types:["ACTION_USED","GAW_SKILL","EF
  for(var i=0;i<3;i++)add(l,b.x,b.y,22-i*5,22-i*5,"background:radial-gradient("+T+" 15%,"+K+" 55%);border-radius:50%",[f(1,"translate("+(a.x-b.x)+"px,"+(a.y-b.y)+"px)"),f(1,"none",.9),f(0,"none")],420,150+i*60+n*20);pool(l,b,620,650,.7);});}});});
 var s0=V.sync;V.sync=function(ch,el){
  var tl=ch.characterId===ID,oz=/^boss\.ooze/.test(ch.characterId),dead=ch.defeated;
+ if(oz&&!dead)delete el.dataset.dead;
  if((tl||oz)&&dead&&!el.dataset.dead){el.dataset.dead=1;later(function(){if(!box())return;var l=layer(2400),p=at(l,ch.instanceId);if(!p)return;pool(l,p,0,2200,tl?2:1);splash(l,p,oz?0:700);
   if(tl){dim(l,2100,.5);cracks(l,p,0,2.2);ghost(l,p,0,1900);}
   for(var i=0;i<(tl?14:6);i++)add(l,p.x+(i%5-2)*p.w*.2,p.y+(i%3-1)*p.h*.25,12,18,"background:"+(i%3?K:T)+";border-radius:50% 50% 45% 45%",[f(0,"none"),f(1,"none",.2),f(0,"translateY("+p.h+"px) scale(.3,1.8)")],1100,(tl?700:0)+i*50);},0);}
