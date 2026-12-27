@@ -14397,7 +14397,7 @@ if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /*
       var hpAfter = hpBefore - hpDamage, dead = hpAfter <= 0 && !immune;
       if (dead && (cur.characterId === "hsr.yaoguang" || cur.metadata.ygRP || cur.metadata.ygWW)) ahaSet(tid, cur.characterId === "hsr.yaoguang" ? { ygZ: 0, ygRP: 0, ygWW: 0, ahaCB: null } : { ygRP: 0, ygWW: 0 });
       if (src && src.characterId === "hsr.firefly") meta.isCrit = false;
-        var hit = { superBreak: sbHit && !dodged && !immune && dmg > 0, targetId: tid, damage: dmg, baseDamage: meta.baseDamage, isCrit: !!meta.isCrit, critMultiplier: meta.critMultiplier, afterDefense: meta.afterDefense,
+        var hit = { superBreak: sbHit && !dodged && !immune && dmg > 0, targetId: tid, damage: dmg, baseDamage: meta.baseDamage != null ? meta.baseDamage : dmg, isCrit: !!meta.isCrit, critMultiplier: meta.critMultiplier != null ? meta.critMultiplier : 1, afterDefense: meta.afterDefense != null ? meta.afterDefense : dmg,
                   shieldAbsorbed: absorbed, hpDamage: hpDamage, overkill: overkill, shieldBefore: shieldBefore, shieldAfter: shieldBefore - absorbed, hpBefore: hpBefore, hpAfter: dead ? 0 : hpAfter, defeated: dead };
       var data = { skillId: meta.skillId, damage: dmg, shieldAbsorbed: absorbed, hpDamage: hpDamage, overkill: overkill, isCrit: hit.isCrit, hpBefore: hpBefore, hpAfter: hit.hpAfter };
       if (meta.dot) { data.dot = true; data.effectId = meta.effectId; }
@@ -14413,7 +14413,7 @@ if (sbHit && meta.label !== "Break") dmg = Math.round(dmg * rmBreakMul(src)); /*
           var bk = getC(tid).statusEffects.filter(function (e) { return e.effectId === "ga_broken"; })[0];
           if (bk && !(bk.metadata && bk.metadata.superBy)) M(battle.updateEffect(bk.effectInstanceId, { metadata: Object.assign({}, bk.metadata, { superBy: srcId }) }));
         }
-      if (hit.isCrit) log("CRITICAL_HIT", srcId, [tid], "Critical hit on " + cur.characterName, { critMultiplier: hit.critMultiplier, critRate: meta.critRate, critDmg: meta.critDmg });
+      if (hit.isCrit) log("CRITICAL_HIT", srcId, [tid], "Critical hit on " + cur.characterName, { critMultiplier: hit.critMultiplier, critRate: meta.critRate != null ? meta.critRate : (src ? src.currentStats.critRate : 0), critDmg: meta.critDmg != null ? meta.critDmg : (src ? src.currentStats.critDmg : 0) }); /* follow-up hits may omit crit info; undefined here aborted the whole action */
       if (absorbed > 0) log("SHIELD_ABSORBED", srcId, [tid], cur.characterName + "'s shield absorbed " + absorbed + " damage", { absorbed: absorbed, shieldBefore: shieldBefore, shieldAfter: hit.shieldAfter, overflow: remaining });
       if (dmg > 0) {
         var ev = { sourceId: srcId, targetId: tid, damage: dmg, isCrit: hit.isCrit, skillId: meta.skillId === undefined ? null : meta.skillId, dot: !!meta.dot };
