@@ -11753,8 +11753,8 @@ sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id
   var HYACINE_PLAYABLE={id:"hsr.hyacine",name:"Hyacine",gameId:"hsr",rarity:5,element:"wind",primaryRole:"support",description:"HP-scaling Wind healer with Little Ica.",dataStatus:"unverified",sourceNote:"Original Gacha Arena kit.",
     baseStats:{hp:2300,atk:170,def:120,spd:110,critRate:5,critDmg:50},energy:{start:0,max:120,ultCost:120},uniqueMechanics:[],
     skills:[["basic","Rainlight Touch","basic","single_enemy",0,[{id:"dmg",type:"damage",value:0.075,target:"single_enemy"},{id:"energy",type:"energy_mod",value:20,target:"self"},{id:"sp",type:"sp_mod",value:1,target:"self"}],"7.5% Max HP Wind DMG. Heals lowest ally 5% Max HP. +1 SP, +20 Energy."],
-    ["skill","Clouds of Healing Light","skill","self",1,[{id:"energy",type:"energy_mod",value:30,target:"self"}],"Heals team 18% Max HP + 250, lowest ally +8%. Summons Little Ica."],
-    ["ult","Dawn of the Endless Sky","ultimate","self",0,[{id:"energy",type:"energy_mod",value:5,target:"self"}],"Heals team 30% Max HP + 500, lowest +15%. Cleanses 1 debuff each. Summons Little Ica."],
+    ["skill","Clouds of Healing Light","skill","self",1,[{id:"energy",type:"energy_mod",value:30,target:"self"}],"Heals team 15% Max HP + 150, lowest ally +5%. Summons Little Ica."],
+    ["ult","Dawn of the Endless Sky","ultimate","self",0,[{id:"energy",type:"energy_mod",value:5,target:"self"}],"Heals team 20% Max HP + 250, lowest +10%. Cleanses 1 debuff each. Summons Little Ica."],
     ["passive","Heart of the Sky","passive","none",0,[],"Overheal becomes shield (max 15% Max HP). Healing gives +5% healing for 2 turns (max 3)."],
     ["vigor","Blessing of the Clear Sky","passive","none",0,[],"Battle start: Castorice, Evernight and Hyacine on this team gain +500 Max HP for the whole battle. Does not stack."],
     ["ica","Little Ica","passive","none",0,[],"Acts on its own turn (SPD 110): 20% Max HP DMG, heals lowest 10%, +10 Energy. At 3 Charges (ally HP spent or enemy attack), heals team 12% (+8% below 40%), +10 Energy."]
@@ -16093,8 +16093,8 @@ if (actor.characterId === "boss.ultimate-dummy") {
             if (sh > n.shield) M(battle.setResource(n.instanceId, "shield", sh));
           }
           if (id === "basic") heal(low(), 0.05);
-          if (id === "skill") { team().forEach(function (c) { heal(c, 0.18, 250); }); heal(low(), 0.08); }
-          if (id === "ult") { team().forEach(function (c) { cleanseCore(c.instanceId, { count: 1 }, ctx); heal(c, 0.3, 500); }); heal(low(), 0.15); }
+          if (id === "skill") { team().forEach(function (c) { heal(c, 0.15, 150); }); heal(low(), 0.05); }
+          if (id === "ult") { team().forEach(function (c) { cleanseCore(c.instanceId, { count: 1 }, ctx); heal(c, 0.2, 250); }); heal(low(), 0.1); }
           var hurt = ally ? !!(skill.metadata && skill.metadata.hpCost) : (skill.effects || []).some(function (e) { return e.type === "damage"; });
           if (on && hurt && ++ch >= 3) { ch = 0; team().forEach(function (c) { heal(c, c.currentHP < c.maxHP * 0.4 ? 0.2 : 0.12); }); gainCore(oid, "energy", 10, { sourceId: oid, reason: "hyacine.followup" }, ctx); }
           if (healed) { hb = Math.min(3, hb + 1); t = 2; }
