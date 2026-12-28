@@ -9094,9 +9094,10 @@ Object.assign(V,{"Already switched this turn":"Đã đổi dạng trong lượt 
 const VR=[[/^Turn (\d+)$/,"Lượt $1"],[/^(.*)🎼 Resonance (\d+\/\d+)(?: · 🌊 Zone (\d+)t)? · (?:Skill ready|Skill CD (\d+))(.*)$/,(m,a,r,z,cd,b)=>a+"🎼 Cộng Hưởng "+r+(z?" · 🌊 Vùng "+z+" lượt":"")+(cd?" · Hồi kỹ năng "+cd:" · Kỹ năng sẵn sàng")+b],[/^Close$/,"Đóng"],[/^Selected (\d)\/4$/,"Đã chọn $1/4"],[/^Pick your lineup \((\d)\/4\)$/,"Chọn đội hình ($1/4)"],[/^Choosing for (.*)$/,"Đang chọn cho $1"],[/^Best rating: (.*)$/,"Xếp hạng tốt nhất: $1"],[/^Best: (\d+) turns$/,"Tốt nhất: $1 lượt"],[/^🔓 Unlocked: (.*)$/,"🔓 Đã mở: $1"],[/^Now: HP (.*)$/,"Hiện tại: HP $1"],[/^(.*)Adaptation (\d)\/6(.*)$/,"$1Thích nghi $2/6$3"],[/^(.*)Slash unlocked$/,"$1Chém đã mở khóa"],[/^(.*)Slash CD (\d)$/,"$1Chém CD $2"]];
 const t=(v,p)=>{if(p)return t(v).replace(/\{(\w+)\}/g,(m,n)=>n in p?p[n]:m);if(lang!=="en"){const k=v.trim();if(V.hasOwnProperty(k))return v.replace(k,()=>V[k]);for(const[r,x]of VR)if(r.test(k))return v.replace(k,()=>k.replace(r,x));return v}const k=v.trim();if(!k)return v;let o=EN.hasOwnProperty(k)?EN[k]:null;if(o===null)for(const[r,x]of RX)if(r.test(k)){o=k.replace(r,x);break}if(o===null)o=frag(k);return o===null?v:v.replace(k,()=>o)};
 const ATTR=["placeholder","title","aria-label"],SKIP="script,style,textarea,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills,#gaOn),.art,.ol-rid";
-function one(n,key,get,set){const m=n._i||(n._i={}),c=get();let r=m[key];if(!r||c!==r.out)r=m[key]={src:c};r.out=t(r.src);if(r.out!==c)set(r.out)}
+function one(n,key,get,set){const m=n._i||(n._i={}),c=get();let r=m[key];if(!r||c!==r.out)r=m[key]={src:c};else if(r.lang===lang)return;r.lang=lang;r.out=t(r.src);if(r.out!==c)set(r.out)}
+function attr(n,a){if(n.hasAttribute(a)&&!n.matches("script,style,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills,#gaOn)"))one(n,a,()=>n.getAttribute(a),v=>n.setAttribute(a,v))}
 function walk(n){
-  if(n.nodeType===3){if(!n.parentElement||!n.parentElement.closest(SKIP))one(n,"t",()=>n.nodeValue,v=>n.nodeValue=v);return}
+  if(n.nodeType===3){if(!/\p{L}/u.test(n.nodeValue))return;if(!n.parentElement||!n.parentElement.closest(SKIP))one(n,"t",()=>n.nodeValue,v=>n.nodeValue=v);return}
   if(n.nodeType!==1||n.matches("script,style,[data-noi18n]:not(#navRoot,#nvBackToModes,#gaBattle,#gaPve,#gaPvp,#gaColl,#gaSkills,#gaOn)"))return;
   ATTR.forEach(a=>{if(n.hasAttribute(a))one(n,a,()=>n.getAttribute(a),v=>n.setAttribute(a,v))});
   n.childNodes.forEach(walk)}
@@ -9106,7 +9107,7 @@ function source(e){const c=e.cloneNode(true);(function f(a,b){
 const btn=document.getElementById("langBtn");
 function apply(){document.documentElement.lang=lang;btn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));walk(document.body)}
 btn.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem("ayc_lang",lang)}catch(e){}apply()};
-new MutationObserver(L=>{L.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):walk(m.target))}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+new MutationObserver(L=>{L.forEach(m=>m.type==="childList"?m.addedNodes.forEach(walk):m.type==="attributes"?attr(m.target,m.attributeName):walk(m.target))}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
 ["alert","confirm","prompt"].forEach(f=>{const n=window[f].bind(window);window[f]=(m,...r)=>n(String(m??"").split("\n").map(x=>t(x)).join("\n"),...r)});
 apply();return{t,source}})();
 </script>
@@ -28444,7 +28445,7 @@ function clArt() {
       c.battle.getCharacters().forEach(function (ch) {
         var k = cards[ch.instanceId], target = !!op && op.targets.indexOf(ch.instanceId) >= 0;
         k.card.classList.toggle("now", !anim && !!a && a.instanceId === ch.instanceId); k.card.classList.toggle("tg", target);
-        k.card.setAttribute("aria-label", ch.characterName + (ch.defeated ? ", defeated" : "") + (target ? ", valid target" : "")); var bt = ch.defeated ? "DOWN" : target ? "TARGET" : (!anim && a && a.instanceId === ch.instanceId) ? "ACTIVE" : "";
+        var al = ch.characterName + (ch.defeated ? ", defeated" : "") + (target ? ", valid target" : ""); if (k.al !== al) { k.al = al; k.card.setAttribute("aria-label", al); } var bt = ch.defeated ? "DOWN" : target ? "TARGET" : (!anim && a && a.instanceId === ch.instanceId) ? "ACTIVE" : "";
         set(k.badge, bt); k.badge.className = "ga-badge" + (bt === "DOWN" ? " d" : bt === "TARGET" ? " t" : "");
         k.card.classList.toggle("act", anim && actId === ch.instanceId); k.card.classList.toggle("dead", !!ch.defeated);
         paintHP(ch);
