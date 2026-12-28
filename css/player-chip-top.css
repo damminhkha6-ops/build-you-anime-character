@@ -1,4 +1,0 @@
-
-/* Player badge: its own full-width row above the team, never between cards. */
-#gaBattle .ga-field .ga-team>.gs-chip{order:-1;grid-column:1/-1;justify-self:start;align-self:start;margin:0}
-#gaBattle .ga-field .ga-team:has(>.gs-chip){grid-template-rows:auto auto}

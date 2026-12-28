@@ -1,8 +1,0 @@
-
-#gaBattle .ga-card[data-c="genshin.yae"]{--ac:#ff8fd0}
-.yae-s{display:flex;gap:3px;justify-content:center;align-items:flex-end;pointer-events:none}
-.yae-s b{width:28px;text-align:center;font-size:9px;line-height:1;color:#E9D5FF;filter:drop-shadow(0 0 3px #9333EA)}.yae-s.n2 b{filter:drop-shadow(0 0 6px #C084FC)}.yae-s.n3 b{width:32px;filter:drop-shadow(0 0 8px #F472B6)}
-.yae-s svg{width:100%;display:block}.yae-s em{font-size:9px;color:#FFD68A}.yae-s .p,.yae-s .r{transform-origin:20px 20px;animation:yaeSpin 9s linear infinite}.yae-s .r{animation-direction:reverse}.yae-s .c{animation:yaeGlow 1.6s ease-in-out infinite alternate}
-#gaBattle .ga-card.yae-max{box-shadow:0 0 0 1px #C084FC,0 0 16px #F472B6}
-@keyframes yaeSpin{to{transform:rotate(360deg)}}@keyframes yaeGlow{from{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.yae-s *{animation:none!important}}

@@ -1,4 +1,0 @@
-
-#gaRkBar{position:fixed;left:6px;top:calc(4px + env(safe-area-inset-top,0px));max-width:calc(100vw - 118px);z-index:2147483300;display:flex;gap:8px;align-items:center;padding:3px 10px;border-radius:10px;background:#21164af2;border:1px solid #7a5cff;color:#fff;font:700 12px/1.25 system-ui,sans-serif;pointer-events:none}
-#gaRkBar b{font-size:19px;color:#ffd34d;font-variant-numeric:tabular-nums;min-width:2.2em}#gaRkBar b.low{color:#ff5a7a}
-#gaBattle.rk-side-b .ga-team[data-t=A]::before{content:"ENEMIES"}#gaBattle.rk-side-b .ga-team[data-t=B]::before{content:"ALLIES"}

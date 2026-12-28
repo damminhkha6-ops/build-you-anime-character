@@ -1,1 +1,0 @@
-button.ga-enh{border-color:#ffd54a!important;animation:gaEnh 1s ease-in-out infinite alternate}button.ga-enh::after{content:"✨ ENHANCED";display:block;font-size:10px;font-weight:700;color:#ffe27a}@keyframes gaEnh{from{box-shadow:0 0 5px #ffd54a}to{box-shadow:0 0 20px 5px #ffd54a}}

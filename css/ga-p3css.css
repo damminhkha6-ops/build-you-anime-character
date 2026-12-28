@@ -1,5 +1,0 @@
-
-html[data-gfx=low] :is(.cl-v,.cl-aura,.lpx-v,.lpx-aura,.lpu-giant,.lpu-eye),html[data-gfx=low] :is(.cl-v,.cl-aura,.lpx-v,.lpx-aura,.lpu-giant,.lpu-eye) *{filter:none!important;box-shadow:none!important}
-html[data-gfx=low] :is(.cl-arc,.cl-mw){mix-blend-mode:normal!important}
-html[data-gfx=medium] :is(.cl-v,.lpx-v) *{filter:none!important}
-html[data-gfx=low] :is(.ct-idle,.ct-ero) path{animation-timing-function:steps(60)!important}
