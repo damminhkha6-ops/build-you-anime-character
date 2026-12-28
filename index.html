@@ -1,6 +1,51 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>/* GaGfx: chất lượng đồ họa theo từng thiết bị, chỉ tác động hình ảnh */
+(function(W,D){
+var K="gaGfxQuality",M=["auto","low","medium","high"],L=["low","medium","high"],mode="auto",
+ auto=((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)?1:2,dbg=false,raf=0,t0=0,last=0,n=0,bad=0,good=0,changed=0,box=null;
+try{var v=localStorage.getItem(K);if(M.indexOf(v)>=0)mode=v}catch(e){}
+function tier(){return mode==="auto"?L[auto]:mode}
+function battle(){return D.getElementById("gaBattle")}
+var de=Object.getOwnPropertyDescriptor(W,"devicePixelRatio");
+if(de&&de.get&&de.configurable)Object.defineProperty(W,"devicePixelRatio",{configurable:true,get:function(){
+ var r=de.get.call(W),t=tier();if(!battle()||t==="high")return r;return Math.min(r,t==="low"?1:1.25)}});
+function apply(){D.documentElement.setAttribute("data-gfx",tier())}
+function loop(now){
+ raf=0;if(!dbg&&!(mode==="auto"&&battle()))return;
+ if(!t0||now-last>500){t0=now;n=0}else n++;last=now;
+ if(now-t0>=1000){var fps=n*1000/(now-t0);
+  if(mode==="auto"&&battle()){
+   if(fps<40){bad++;good=0}else if(fps>55){good++;bad=0}else bad=good=0;
+   if(now-changed>10000){if(bad>=3&&auto>0){auto--;changed=now;bad=0;apply()}else if(good>=15&&auto<2){auto++;changed=now;good=0;apply()}}}
+  if(box)box.textContent="FPS "+fps.toFixed(0)+" · "+(1000/fps).toFixed(1)+" ms\nParticle DOM "+D.querySelectorAll(".fxe").length+
+   "\nCanvas "+D.getElementsByTagName("canvas").length+"\nAnimation "+(D.getAnimations?D.getAnimations().filter(function(a){return a.playState==="running"}).length:"?")+
+   "\nGfx "+mode+" → "+tier();
+  t0=now;n=0}
+ start()}
+function start(){if(!raf)raf=requestAnimationFrame(loop)}
+setInterval(function(){if(!D.hidden&&!raf&&(dbg||mode==="auto"&&battle())){t0=0;start()}},1000);
+function set(m){if(M.indexOf(m)<0)return;mode=m;bad=good=0;try{localStorage.setItem(K,m)}catch(e){}apply();dispatchEvent(new Event("resize"))}
+function debug(on){dbg=on;if(on&&!box){box=D.createElement("pre");box.style.cssText="position:fixed;left:4px;top:4px;z-index:2147483647;pointer-events:none;margin:0;padding:6px;font:11px monospace;background:#000c;color:#7f7";D.body.appendChild(box);start()}else if(!on&&box){box.remove();box=null}}
+function mount(btn){
+ if(!btn||!btn.parentNode||btn.parentNode.querySelector(".ga-gfx"))return;
+ var s=D.createElement("select");s.className="ga-gfx";s.setAttribute("aria-label","Graphics Quality");
+ M.concat("debug").forEach(function(m){var o=D.createElement("option");o.value=m;o.textContent=m==="debug"?"Debug FPS bật/tắt":"Đồ họa: "+m.toUpperCase();s.appendChild(o)});
+ s.value=mode;s.onchange=function(){if(s.value==="debug"){debug(!dbg);s.value=mode}else set(s.value)};
+ btn.parentNode.insertBefore(s,btn.nextSibling)}
+var hits=[];function allow(cls,count){var t=tier(),now=Date.now();hits.push(now);while(hits.length>60||now-hits[0]>600)hits.shift();
+ if(!/^fx-(flow|gather|circle|petfx|p )/.test(cls))return true;var cap=t==="low"?30:t==="medium"?70:110;if(hits.length>40)cap=Math.round(cap*.6);return count<cap}
+apply();W.GaGfx={set:set,tier:tier,mount:mount,allow:allow,debug:debug};
+})(window,document);</script>
+<style>
+.ga-gfx{font:inherit;font-size:12px;max-width:100%}
+html[data-gfx=low] .znx *,html[data-gfx=medium] .znx *{filter:none!important;mix-blend-mode:normal!important}
+html[data-gfx=low] .znx *{box-shadow:none!important}
+html[data-gfx=low] #gaBattle *,html[data-gfx=medium] #gaBattle *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-gfx=low] .fxe:is(.fx-flow,.fx-gather,.fx-circle,.fx-petfx,.fx-p){filter:none!important;box-shadow:none!important}
+</style>
+
 <meta charset="utf-8">
 <title>Build Your Anime Character</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24242,7 +24287,7 @@ var fin = settle(), now2 = battle.getInfo();
       if (!entry.keep && pool.length < 80) pool.push(n);
     }
     function spawn(cls, x, y, p) {
-      if (destroyed || !layer || active.length >= MAX) return null; p = p || {};
+      if (destroyed || !layer || active.length >= MAX || (window.GaGfx && !window.GaGfx.allow(cls, active.length))) return null; p = p || {};
       var n = pool.pop() || doc.createElement("div"), k;
       n.className = "fxe " + cls; n.style.cssText = ""; n.textContent = "";
       n.style.left = Math.round(x) + "px"; n.style.top = Math.round(y) + "px"; n.style.setProperty("--d", p.dur + "ms");
@@ -28256,6 +28301,7 @@ function clArt() {
     }
     skip.onclick = function () { clClear(); if (window.PhrolovaVFX) window.PhrolovaVFX.cleanup(); if (window.CartVFX) window.CartVFX.cleanup(); c.skip(); };
     fxBtn.onclick = function () { if (VFX) { VFX.Settings.next(); render(); } };
+    if (window.GaGfx) window.GaGfx.mount(fxBtn);
     box.onkeydown = function (e) {
       if (c.local) { if (e.stopPropagation) e.stopPropagation(); if (e.repeat && e.preventDefault) e.preventDefault(); }
       if (e.key === "Escape") { if (e.repeat) return; if (opened) { inspect(null); return; } if (c.view.animating) { clClear(); c.skip(); } else if (asking) { asking = false; render(); } else if (!c.cancel() && !c.over()) { asking = true; render(); } return; }
@@ -28410,6 +28456,13 @@ function clArt() {
       clClear();
       if (presenter) { c.setPresenter(null); presenter.destroy(); presenter = null; }
       if (box.parentNode) box.parentNode.removeChild(box);
+      var sweep = function () {
+        if (root.document.getElementById("gaBattle")) return;
+        try { if (root.SparxieVFX) root.SparxieVFX.cleanup(); } catch (e) { /* cleanup only */ }
+        ["gaTyClear", "gaSuClear", "gaDlClear"].forEach(function (k) { try { if (root[k]) root[k](); } catch (e) { /* cleanup only */ } });
+        Array.prototype.forEach.call(root.document.querySelectorAll(".znx,.hyfx,.slfx-cv,.sara-vfx-layer,.fu-vfx,.bi-vfx,.spkfx,.rn-cv,.yaoguang-vfx-layer,.asmo-fx,.dl-cv"), function (n) { n.remove(); });
+      };
+      sweep(); setTimeout(sweep, 800); setTimeout(sweep, 2600);
     } };
   }
 
@@ -32080,7 +32133,7 @@ ring(a,100,"#a9d8ff",700,0);ring(a,150,"#f2d479",800,150,-90);sigil(a,160,200);b
 <script>
 window.GA_ZFX=function(kind,o){
   /* Zani - Golden Spectro. Visuals only; every node lives in R and is removed when the effect ends. */
-  var a=o.from,T=o.to.length?o.to:[a],b=T[0],W=innerWidth,H=innerHeight,lite=o.lite,N=lite?9:20,S=Math.min(W,H),D=o.delay||0;
+  var a=o.from,T=o.to.length?o.to:[a],b=T[0],W=innerWidth,H=innerHeight,lite=o.lite||!!(window.GaGfx&&window.GaGfx.tier()==="low"),N=lite?9:20,S=Math.min(W,H),D=o.delay||0;
   var MG="#D4AF37",RG="#FFD700",CH="#F7E7CE",PG="#FFF1B8",BG="#FFE066",WG="#FFF9E3",HL="#FFFFE0",DG="#A67C00",BZ="#6B4F12",SH="#241B0A";
   var R=document.createElement("div");R.className="znx";R.setAttribute("aria-hidden","true");document.body.appendChild(R);
   var U="zg"+(window.GA_ZFX.uid=(window.GA_ZFX.uid||0)+1),M="url(#"+U+"m)",K="url(#"+U+"k)",C="url(#"+U+"c)",GLOW="filter:drop-shadow(0 0 4px "+PG+") drop-shadow(0 0 12px "+MG+");";
@@ -35036,12 +35089,12 @@ function cl(v){return v<0?0:v>1?1:v}
 function seg(p,a,b){return cl((p-a)/(b-a))}
 function ease(v){return 1-Math.pow(1-v,3)}
 function rnd(i){var v=Math.sin(i*91.7)*43758.5453;return v-Math.floor(v)}
-function N(n){return low?Math.ceil(n*.5):n}
+function N(n){var t=window.GaGfx&&window.GaGfx.tier();return t==='low'?Math.ceil(n*.35):low?Math.ceil(n*.5):n}
 function find(id){return document.querySelector('[data-spx-id="'+CSS.escape(String(id))+'"]')}
 function pt(e){var r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.42,w:r.width,h:r.height,r:Math.max(26,Math.min(r.width,r.height)*.45)}}
 function al(a){x.globalAlpha=cl(a)}
 function box(X,Y,s,c,a){al(a);x.fillStyle=c;x.fillRect((X-s/2)|0,(Y-s/2)|0,s,s)}
-function glow(X,Y,r,c,a){if(r<=0||a<=0)return;var g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,c);g.addColorStop(1,'transparent');al(a);x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)}
+var GL={};function glow(X,Y,r,c,a){if(r<=0||a<=0)return;var s=GL[c];if(!s){s=GL[c]=document.createElement('canvas');s.width=s.height=128;var q=s.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c);g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,128,128)}al(a);x.drawImage(s,X-r,Y-r,r*2,r*2)}
 function ring(X,Y,r,c,l,a){if(r<=0||a<=0)return;al(a);x.strokeStyle=c;x.lineWidth=l;x.beginPath();x.arc(X,Y,r,0,T);x.stroke()}
 function star(X,Y,r,rot,c,a){if(r<=0||a<=0)return;al(a);x.fillStyle=c;x.beginPath();for(var i=0;i<10;i++){var q=rot+i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x[i?'lineTo':'moveTo'](X+Math.cos(q)*d,Y+Math.sin(q)*d)}x.closePath();x.fill()}
 /* pixel sprites: heart and thumbs-up */
@@ -38169,5 +38222,20 @@ W.addEventListener("ga-sync",function(){if(box)render();});
 W.GAAdventure={shopView:shopView,cfg:CFG,open:open,load:load,save:save,buy:buy,settle:settle,canPlay:canPlay,options:options};
 })(window);
 </script>
+<script>/* GaGfx: tạm dừng animation lặp bị màn hình trận đấu che kín */
+(function(){
+var held=[];
+function covers(b){if(!b||getComputedStyle(b).position!=="fixed")return false;var r=b.getBoundingClientRect();return r.width>=innerWidth-2&&r.height>=innerHeight*.95}
+function fixed(el){for(;el&&el!==document.body;el=el.parentElement)if(getComputedStyle(el).position==="fixed")return true;return false}
+setInterval(function(){
+ if(document.hidden||!document.getAnimations)return;
+ var b=document.getElementById("gaBattle");
+ if(!covers(b)){held.forEach(function(a){if(a.playState==="paused")a.play()});held=[];return}
+ document.getAnimations().forEach(function(a){
+  var t=a.effect&&a.effect.target;
+  if(!t||a.playState!=="running"||a.effect.getTiming().iterations!==Infinity||b.contains(t)||t.contains(b)||fixed(t))return;
+  a.pause();held.push(a)});
+},1000);
+})();</script>
 </body>
 </html>
