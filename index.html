@@ -38107,14 +38107,14 @@ W.GA_SERAPH={cast:cast,impact:impact,enter:enter,death:death,pillar:pillarFx};
 (function(W){"use strict";var D=W.document,G=W.GachaArena;if(!G||!G.PvE)return;
 var CFG={key:"GachaArena:Adventure",replays:2,replayCoinMult:0.1,
  coins:[300,400,500,650,1000,1200,1400,1600,1800,2500,2800,3100,3400,3800,5000,5500,6000,6500,7500,12000],
- credits:[5,5,5,5,15,10,10,10,10,25,15,15,15,15,40,20,20,20,20,75],
- bonus:{5:[500,10],10:[1000,20],15:[2000,30],20:[5000,50]},costs:[5,10,18,28,40],
- up:{atk:["Attack","+7% damage"],hp:["HP","+9% max HP"],critDmg:["Critical Damage","+12% crit damage"],critRate:["Critical Chance","+6% crit chance"],def:["Defense","-6% damage taken"],heal:["Healing","+12% healing"],ls:["Lifesteal","heal 3% of damage dealt"],en:["Ultimate Energy","+10 starting energy, +2 per hit"]},
+ credits:[5,7,9,11,18,16,18,20,22,33,28,30,33,35,50,45,50,55,60,100],
+ bonus:{5:[500,5],10:[1000,10],15:[2000,15],20:[5000,25]},costs:[5,10,18,28,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115],
+ up:{atk:["Attack","+7% damage"],hp:["HP","+9% max HP"],critDmg:["Critical Damage","+12% crit damage"],critRate:["Critical Chance","+6% crit chance"],def:["Defense","-6% damage taken (-3% per level after Lv 5)"],heal:["Healing","+12% healing"],ls:["Lifesteal","heal 3% of damage dealt"],en:["Ultimate Energy","+10 starting energy, +2 per hit"]},
  /* name, icon, HP, ATK, abilities */
- foes:[["Slime","🟢",15000,500,""],["Goblin","👺",18000,600,""],["Skeleton","💀",21000,700,"armor"],["Orc Warrior","👹",25000,820,"berserk"],["Dark Mage","🧙",30000,1080,"ward burst"],
- ["Dark Knight","🛡️",31000,920,"armor"],["Venom Spider","🕷️",33000,940,"drain"],["Shadow Assassin","🥷",32000,1000,"critres burst"],["Ancient Golem","🗿",36000,960,"armor ward"],["Demon Lord","😈",42000,1050,"burst phase drain"],
- ["Cursed Knight","⚔️",40000,980,"armor enrage"],["Vampire Lord","🧛",41000,990,"drain critres"],["Abyssal Beast","🐙",44000,980,"berserk ward"],["Dragon Warden","🐲",45000,1000,"armor burst"],["Ancient Dragon","🐉",48000,1000,"ward burst phase enrage"],
- ["Void Reaper","☠️",46000,1040,"critres enrage"],["Fallen Angel","🪽",47000,1040,"drain ward burst"],["Chaos Overlord","🌀",50000,1040,"berserk armor enrage"],["Abyssal Emperor","👑",52000,1060,"critres drain burst phase"],["World Destroyer","🌋",48000,990,"armor ward burst drain phase enrage"]]};
+ foes:[["Slime","🟢",18000,600,""],["Goblin","👺",21600,720,""],["Skeleton","💀",25200,840,"armor"],["Orc Warrior","👹",30000,984,"berserk"],["Dark Mage","🧙",36000,1296,"ward burst"],
+ ["Dark Knight","🛡️",37200,1104,"armor"],["Venom Spider","🕷️",39600,1128,"drain"],["Shadow Assassin","🥷",38400,1200,"critres burst"],["Ancient Golem","🗿",43200,1152,"armor ward"],["Demon Lord","😈",50400,1260,"burst phase drain"],
+ ["Cursed Knight","⚔️",48000,1176,"armor enrage"],["Vampire Lord","🧛",49200,1188,"drain critres"],["Abyssal Beast","🐙",52800,1176,"berserk ward"],["Dragon Warden","🐲",54000,1200,"armor burst"],["Ancient Dragon","🐉",57600,1200,"ward burst phase enrage"],
+ ["Void Reaper","☠️",55200,1248,"critres enrage"],["Fallen Angel","🪽",56400,1248,"drain ward burst"],["Chaos Overlord","🌀",60000,1248,"berserk armor enrage"],["Abyssal Emperor","👑",62400,1272,"critres drain burst phase"],["World Destroyer","🌋",57600,1188,"armor ward burst drain phase enrage"]]};
 var TXT={armor:"Armored: non-critical hits deal 30% less",ward:"Ward: every 3rd hit on it deals 60% less",berserk:"Berserk: up to +50% damage as HP falls",drain:"Drain: heals from the damage it deals",burst:"Burst: every 4th hit deals +60%",critres:"Crit resistant: critical hits deal 30% less",phase:"Phase 2 below 50% HP: +25% damage, takes 15% less",enrage:"Enrage: +2% damage per hit it lands (max +60%)"};
 var BOSS={5:"Mini Boss",10:"Boss",15:"Elite Boss",20:"Final Boss"};
 function num(v,max){v=Math.floor(Number(v));return v>0?Math.min(v,max):0;}
@@ -38150,7 +38150,7 @@ function boost(n,u){return function(b){var has={},hits=0,taken=0,busy=false;CFG.
    if(u.en){var c=b.getCharacter(src.instanceId);if(c)b.setResource(c.instanceId,"energy",Math.min(c.maxEnergy,c.currentEnergy+u.en*2));}
   }else{hp=src.currentHP/src.maxHP;hits++;
    if(has.berserk)m*=1+0.5*(1-hp);if(has.burst&&hits%4===0)m*=1.6;if(has.phase&&hp<0.5)m*=1.25;if(has.enrage)m*=1+Math.min(0.6,hits*0.02);
-   dmg=Math.round(dmg*m*(1-u.def*0.06));
+   dmg=Math.round(dmg*m*(1-Math.min(u.def,5)*0.06-Math.max(0,u.def-5)*0.03));
    if(has.drain)heal(src.instanceId,dmg*0.5);}
   return dmg;});};}
 function options(n,team,u){return{characterDB:db,boost:boost(n,u),encounter:{id:"adv-"+n,name:"Adventure "+n+": "+CFG.foes[n-1][0],difficulty:"Hard",playerTeam:team.slice(),enemyTeam:["adv.foe"+n]}};}
