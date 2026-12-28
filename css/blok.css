@@ -1,0 +1,10 @@
+
+html.ga-nonum .fx-num,html.ga-nonum #gaBattle [class*="-num"]{display:none!important}
+.ga-gfx{font:inherit;font-size:12px;max-width:100%;min-height:36px}
+html[data-gfx=low] .znx *,html[data-gfx=medium] .znx *{filter:none!important;mix-blend-mode:normal!important}
+html[data-gfx=low] .znx *{box-shadow:none!important}
+html[data-gfx=low] #gaBattle *,html[data-gfx=medium] #gaBattle *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-gfx=low] #gaBattle :is(.fxe,.fxe *,canvas,svg,svg *){filter:none!important;mix-blend-mode:normal!important}
+html[data-gfx=low] #gaBattle .fxe:not(.fx-num){box-shadow:none!important}
+html[data-gfx=low] #gaBattle .fx-num{text-shadow:0 2px 0 #000!important}
+html[data-gfx=low] .fxe:is(.fx-flow,.fx-gather,.fx-circle,.fx-petfx,.fx-p){filter:none!important;box-shadow:none!important}

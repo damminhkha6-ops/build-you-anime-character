@@ -1,0 +1,22 @@
+
+.sx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:99990;overflow:hidden}
+.sx .a{opacity:0;animation:var(--k) var(--d,1s) var(--w,0s) cubic-bezier(.22,.7,.25,1) both}
+.sx .spin{animation:sxSpin var(--s,8s) linear infinite}.sx .rev{animation-direction:reverse}
+.sx .draw{stroke-dasharray:1;animation:sxDraw var(--d,.9s) var(--w,0s) ease-out both}
+.sx text{font-family:Times New Roman,serif;font-weight:700;text-anchor:middle;letter-spacing:.08em;paint-order:stroke;stroke:#5b3b0a;stroke-width:3px}
+@keyframes sxSpin{to{transform:rotate(360deg)}}@keyframes sxDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sxHold{0%{opacity:0;transform:scale(.65)}18%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes sxFade{0%,100%{opacity:0}18%,80%{opacity:1}}
+@keyframes sxBurst{0%{opacity:0;transform:scale(.1) rotate(0)}22%{opacity:1}100%{opacity:0;transform:scale(1.5) rotate(40deg)}}
+@keyframes sxWave{0%{opacity:0;transform:scale(.05)}15%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes sxWing{0%{opacity:0;transform:scale(.12,.6) rotate(35deg)}30%{opacity:1;transform:scale(1.04,1) rotate(-6deg)}55%{opacity:1;transform:scale(1) rotate(2deg)}80%{opacity:.95;transform:scale(1.02) rotate(-3deg)}100%{opacity:0;transform:scale(1.1) rotate(-8deg)}}
+@keyframes sxBeam{0%{opacity:0;transform:scale(.1,0)}25%{opacity:1;transform:scale(1,1)}70%{opacity:.85}100%{opacity:0;transform:scale(.25,1)}}
+@keyframes sxTitle{0%{opacity:0;transform:scale(1.7)}22%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px)}}
+#gaBattle .ga-card>.su-aura{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;overflow:hidden}
+#gaBattle .su-aura::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid #ffe39a;box-shadow:inset 0 0 12px #ffd35acc,inset 0 0 22px #a99bff66;animation:suPulse 3s ease-in-out infinite}
+#gaBattle .su-aura::after{content:"";position:absolute;left:50%;top:2px;width:34px;height:7px;margin-left:-17px;border:2px solid #fff3c0;border-radius:50%;box-shadow:0 0 8px #ffd35a;animation:suPulse 3s ease-in-out infinite}
+#gaBattle .su-aura i{position:absolute;top:0;left:18%;width:4px;height:13px;border-radius:100% 0;background:linear-gradient(#fff,#ffd978);box-shadow:0 0 6px #ffd35a;opacity:0;animation:suDrift 4.5s ease-in infinite}
+#gaBattle .su-aura i+i{left:78%;animation-delay:2.2s}
+@keyframes suPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes suDrift{0%{opacity:0;transform:translate(0,0) rotate(20deg)}20%{opacity:.9}70%{opacity:0;transform:translate(9px,60px) rotate(75deg)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#gaBattle .su-aura::before,#gaBattle .su-aura::after,#gaBattle .su-aura i,.sx .spin{animation:none}}

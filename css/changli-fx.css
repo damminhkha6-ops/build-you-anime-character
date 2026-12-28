@@ -1,0 +1,31 @@
+
+.cl-defs{position:absolute;width:0;height:0}
+.cl-v{position:fixed;pointer-events:none;z-index:9990;opacity:0;will-change:transform,opacity}.cl-v svg{display:block;width:100%;overflow:visible}
+.cl-arc{width:230px;mix-blend-mode:screen}.cl-sword{width:38px;z-index:9992}.cl-fea{width:13px;z-index:9993}.cl-sigil{width:190px;z-index:9988}
+.cl-bird{width:min(88vw,520px);z-index:9991}.cl-wing{width:240px}
+.cl-dim{width:100vw;height:100vh;height:100dvh;z-index:9980;background:radial-gradient(circle at 50% 42%,#7a0d1f33,#2b030899 45%,#080103d9)}
+.cl-sea{width:110vw;height:80vh;z-index:9985;background:radial-gradient(ellipse at 20% 100%,#ffd36acc,#e2321699 25%,#0000 55%),radial-gradient(ellipse at 75% 100%,#ffae33cc,#b80f2399 30%,#0000 62%),repeating-conic-gradient(from 0 at 50% 120%,#ff5a1f30 0 4deg,#0000 4deg 11deg);-webkit-mask:linear-gradient(#0000,#000 60%);mask:linear-gradient(#0000,#000 60%)}
+.cl-core{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe38acc 25%,#ff5a1f88 45%,#0000 70%)}
+.cl-flame{width:130px;height:130px;background:conic-gradient(#ff7a1f,#c4102a,#ffc04d,#e0321a,#ff7a1f);-webkit-mask:repeating-conic-gradient(#000 0 14deg,#0006 22deg,#000 30deg);mask:repeating-conic-gradient(#000 0 14deg,#0006 22deg,#000 30deg);clip-path:polygon(50% 0,61% 28%,85% 15%,76% 40%,100% 50%,74% 61%,85% 85%,59% 74%,50% 100%,39% 73%,15% 85%,26% 60%,0 50%,27% 39%,15% 15%,40% 27%)}
+.cl-ring{width:120px;height:120px;border-radius:50%;border:4px double #ffd36a;box-shadow:0 0 14px #ff4a1a,inset 0 0 14px #c4102a}
+.cl-scar{width:150px;height:5px;border-radius:50%;background:#fff4cf;box-shadow:0 0 8px #ffb02e,0 0 18px #e0243c}
+.cl-ribbon{width:170px;height:60px;border-radius:50%;border-top:5px solid #ffd36a;box-shadow:0 -5px 12px #e0243c}
+.cl-crack{width:170px;height:60px;background:linear-gradient(#fff2b0,#ff5a1f);clip-path:polygon(50% 45%,62% 10%,61% 40%,100% 30%,66% 52%,88% 95%,54% 60%,38% 100%,42% 58%,0 70%,36% 47%,18% 5%)}
+.cl-title{z-index:9995;white-space:nowrap}.cl-title b{display:block;padding:8px 24px;font:italic 800 clamp(24px,6.5vw,54px) serif;color:transparent;background:linear-gradient(100deg,#ffcf5a 40%,#fff 50%,#ffcf5a 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px #a50f22;filter:drop-shadow(0 0 9px #e0243c);animation:cl-sweep 1.4s 1.4s both}
+.cl-title:before,.cl-title:after{content:"❖ ━━━━━ 鳳 ━━━━━ ❖";display:block;text-align:center;color:#e8a640;font:14px serif}
+.cl-bird .cl-tier,.cl-wing .cl-tier{animation:cl-flap .9s ease-in-out infinite alternate}.cl-v .t1{animation-duration:.72s!important}.cl-v .t2{animation-duration:.56s!important}
+.cl-tail{stroke-dasharray:60 8;animation:cl-run .7s linear infinite}.cl-sword .cl-fl{transform-origin:20px 148px;animation:cl-lick .22s ease-in-out infinite alternate}
+@keyframes cl-flap{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}@keyframes cl-run{to{stroke-dashoffset:-68}}@keyframes cl-lick{to{transform:scale(1.18,.95)}}@keyframes cl-sweep{from{background-position:100% 0}to{background-position:0 0}}
+#gaBattle .ga-card[data-cl]{position:relative}
+#gaBattle .cl-aura{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:box-shadow .6s}
+#gaBattle .ga-card[data-cl="1"] .cl-aura{box-shadow:inset 0 0 8px #e0243c}#gaBattle .ga-card[data-cl="2"] .cl-aura{box-shadow:inset 0 0 12px #ff5a1f}#gaBattle .ga-card[data-cl="3"] .cl-aura{box-shadow:inset 0 0 16px #ff8a24,0 0 8px #e0243c}
+#gaBattle .ga-card[data-cl="4"] .cl-aura,#gaBattle .ga-card[data-clb="1"] .cl-aura{box-shadow:inset 0 0 0 2px #ffd36a,inset 0 0 18px #e0243c,0 0 16px #ff6a1f}
+#gaBattle .cl-mw{position:absolute;left:-15%;top:0;width:130%;opacity:0;mix-blend-mode:screen;transition:opacity .6s}#gaBattle .ga-card[data-cl="4"] .cl-mw{opacity:.45}#gaBattle .ga-card[data-clb="1"] .cl-mw{opacity:.3}
+#gaBattle .cl-aura em{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;border:2px dashed #ffd36a;opacity:0;animation:cl-spin 7s linear infinite}#gaBattle .ga-card[data-cl="4"] em{opacity:.45}
+#gaBattle .cl-aura b{position:absolute;right:2px;top:calc(8px + var(--i)*17px);width:8px;height:16px;border-radius:80% 0;background:linear-gradient(#fff3c4,#ff8a24,#c4102a);box-shadow:0 0 7px #ff5a1f;opacity:0;transform:rotate(25deg)}
+#gaBattle .cl-aura b:nth-of-type(1){--i:0}#gaBattle .cl-aura b:nth-of-type(2){--i:1}#gaBattle .cl-aura b:nth-of-type(3){--i:2}#gaBattle .cl-aura b:nth-of-type(4){--i:3}
+#gaBattle .cl-aura b.on{opacity:1}#gaBattle .cl-aura b.burn{animation:cl-burnout .7s calc(var(--i)*.14s) both}
+#gaBattle .cl-flare{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff4cf,#ff6a1f88 40%,#0000 70%)}
+@keyframes cl-spin{to{transform:rotate(360deg)}}@keyframes cl-burnout{0%{opacity:1}40%{opacity:1;transform:scale(1.8);filter:brightness(2)}100%{opacity:0;transform:translateY(-18px) scale(.2)}}
+#gaBattle[data-fxl=off] .cl-aura *,#gaBattle[data-fxl=reduced] .cl-aura *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#gaBattle .cl-aura *{animation:none!important}}

@@ -1,0 +1,4 @@
+
+.p10-marks{position:absolute;top:2px;right:2px;display:flex;gap:2px;z-index:6;pointer-events:none}
+.p10-marks i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:normal 700 11px/1 serif;border:1.5px solid;background:#0b1024e6}
+.p10-rp{color:#ffd978;border-color:#43e6c0}.p10-ww{color:#8fd8ff;border-color:#b795ff;border-style:dashed!important}.p10-cb{border-color:#ff4fc3}

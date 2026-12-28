@@ -1,0 +1,10 @@
+
+#gaBattle .ga-card[data-c="wuwa.shorekeeper"]{--ac:#8fb8ff}
+.sk-realm{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(70,100,230,.14),transparent 70%)}
+.sk-realm i{position:absolute;left:50%;top:55%;width:92vmin;height:92vmin;margin:-46vmin;border-radius:50%;border:2px dashed rgba(150,190,255,.35);animation:skSpin 30s linear infinite}
+.sk-realm i+i{width:64vmin;height:64vmin;margin:-32vmin;border:1px solid rgba(190,150,255,.4);border-top-color:#fff;animation:skSpin 11s linear infinite reverse}
+.sk-realm.evo i{border-color:rgba(214,180,255,.6);box-shadow:0 0 22px rgba(150,120,255,.45),inset 0 0 22px rgba(110,170,255,.35)}
+.sk-time{position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;gap:4px;font:600 12px system-ui,sans-serif;color:#eef2ff}
+.sk-time span{background:rgba(10,16,50,.85);border:1px solid #8fa8ff;border-radius:20px;padding:4px 10px}
+@keyframes skSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sk-realm i{animation:none}}

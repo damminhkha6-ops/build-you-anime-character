@@ -1,0 +1,38 @@
+
+#gaRank{position:fixed;inset:0;z-index:2147483200;overflow-y:auto;background:#0d0a1c;color:#f4effc;font:14px/1.4 "Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#gaRank *{box-sizing:border-box;min-width:0}#gaRank .rk-wrap{max-width:900px;margin:auto;padding:14px}
+#gaRank button{font:inherit;color:inherit;cursor:pointer;border:2px solid #4b3d80;border-radius:10px;background:#17102e;padding:8px 10px;margin:0;min-height:44px;width:auto;box-shadow:none;text-transform:none;letter-spacing:0}
+#gaRank button:disabled{opacity:.35;cursor:not-allowed}#gaRank button:focus-visible{outline:3px solid #fff}
+#gaRank .rk-now{font-size:20px;font-weight:700;color:var(--c);margin:12px 0}
+#gaRank .rk-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}#gaRank .rk-teams div{border-top:4px solid var(--c);background:#17102e;padding:8px;border-radius:8px}
+#gaRank .rk-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}#gaRank .rk-roster button{display:flex;flex-direction:column;align-items:center;gap:4px}
+#gaRank{background:radial-gradient(ellipse 90% 45% at 50% 0,#6b2a1c,transparent 70%),repeating-linear-gradient(90deg,#0000 0 70px,#ffffff08 70px 72px),#140b10}
+#gaRank .rk-wrap{max-width:960px;padding:20px 16px 48px}#gaRank button{border-color:#8a6a33;background:#24151a}
+#gaRank button:not(:disabled):hover{border-color:#ffd36a}
+#gaRank .rk-hero{text-align:center;margin:18px auto;padding:26px 16px 40px;max-width:520px;background:linear-gradient(#8f1d24,#4d0d16);border-top:6px solid #e0ac45;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+#gaRank .rk-hero h2{margin:0;font:800 clamp(28px,7vw,46px)/1.1 Georgia,serif;color:#ffe3a1}#gaRank .rk-tier{font-size:20px;margin-top:10px}#gaRank .rk-rp{font:700 34px/1.3 Georgia,serif}
+#gaRank .rk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin:20px 0}
+#gaRank .rk-stats div{text-align:center;padding:14px 6px;background:#24151a;border-bottom:3px solid #8a6a33}#gaRank .rk-stats b{display:block;font-size:24px;color:#ffd36a}
+#gaRank .rk-gates{margin:28px 0;padding:22px 18px;text-align:center;border:3px double #e0ac45;border-radius:120px 120px 12px 12px;background:#1b0f14d9}
+#gaRank .rk-gates h3{font:700 24px Georgia,serif;margin:14px 0 4px;color:#ffe3a1}#gaRank .rk-purse{margin:0 0 18px}
+#gaRank button.rk-main{width:100%;min-height:60px;font-size:20px;font-weight:800;background:#a3242c;border-color:#ffd36a}
+#gaRank .rk-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}#gaRank .rk-duo button{min-height:56px}
+#gaRank .rk-rules{font-size:13px;color:#cdbfae;text-align:center;line-height:1.6}
+#gaRank .rk-now{text-align:center;font:700 24px/1.3 Georgia,serif;margin:22px 0 12px}
+#gaRank .rk-teams{gap:18px;margin:18px 0}#gaRank .rk-teams .rk-side{padding:14px;border-radius:4px 4px 18px 18px;background:#1b0f14;text-align:center}
+#gaRank .rk-teams p.rk-slot{display:flex;align-items:center;gap:10px;min-height:52px;margin:10px 0 0;padding:6px 10px;border:1px dashed #6d5a4a;border-radius:8px}#gaRank .rk-teams p.full{border:1px solid var(--c)}
+#gaRank .rk-face{width:40px;height:40px;flex:none;overflow:hidden;border-radius:50%}#gaRank .rk-face img,#gaRank .rk-roster img{max-width:100%;max-height:100%;object-fit:cover}
+#gaRank .rk-roster{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin-top:22px}#gaRank .rk-roster button{gap:8px;padding:12px 8px}
+#nvGachaHub .ga-rank{cursor:pointer;font:800 15px/1 inherit;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #ffd34d;background:#2b2008;color:#ffe59a}
+#nvGachaHub button.ga-rank{position:relative;overflow:hidden;align-self:flex-start;width:fit-content;min-height:48px;padding:14px 26px;font:900 17px/1 Georgia,serif;color:#3b2200;border:3px double #7a4b00;border-radius:6px 6px 22px 22px;background:linear-gradient(#fff0a8,#f4bd32 55%,#c98a12);box-shadow:0 0 16px #ffcc4499}
+#nvGachaHub button.ga-rank::before{content:"🏆 ";}#nvGachaHub button.ga-rank::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 40%,#fffc 50%,#0000 60%);translate:-100% 0;animation:rkShine 3s infinite;pointer-events:none}
+#nvGachaHub button.ga-rank:hover{filter:brightness(1.1)}#nvGachaHub button.ga-rank:focus-visible{outline:3px solid #fff}
+@keyframes rkShine{60%,100%{translate:100% 0}}@media(prefers-reduced-motion:reduce){#nvGachaHub button.ga-rank::after{animation:none}}
+#gaRank button.rk-main{color:#3b2200;font:900 21px/1 Georgia,serif;border:3px double #7a4b00;background:linear-gradient(#fff0a8,#f4bd32 55%,#c98a12);box-shadow:0 0 18px #ffcc4499}
+#gaRank button.rk-main::before,#gaRank button.rk-main::after{content:" 🏆 "}#gaRank button.rk-main:hover{filter:brightness(1.1)}
+#gaRank .rk-online{max-width:620px;text-align:center}
+#gaRank .rk-online>h2{margin:18px 0;padding:24px 12px;font:800 32px/1.2 Georgia,serif;color:#3b2200;background:linear-gradient(#fff0a8,#f4bd32 60%,#c98a12);border-radius:8px 8px 50% 50%/8px 8px 24px 24px}
+#gaRank .rk-online>h2::before,#gaRank .rk-online>h2::after{content:" 🏆 "}
+#gaRank .rk-online>p{margin:14px 0}#gaRank .rk-online>button{margin:6px}
+#gaRank .rk-online input{font:inherit;text-align:center;width:100%;max-width:320px;min-height:46px;margin:14px auto;display:block;color:#fff;background:#24151a;border:2px solid #e0ac45;border-radius:8px}
+#gaRank .rk-online p button{min-width:240px;min-height:54px;border-color:#ffd36a;background:#a3242c;font-weight:800}

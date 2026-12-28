@@ -1,0 +1,16 @@
+.hy-hud{display:flex;justify-content:center;align-items:center;gap:5px;height:18px;position:relative;pointer-events:none}.hy-hud i{width:8px;height:14px;background:#33425e;clip-path:polygon(50% 0,100% 30%,80% 100%,20% 100%,0 30%);z-index:1}
+.hy-hud i.on{background:linear-gradient(110deg,#fff 30%,#8fdcff 31% 65%,#4f8fd8 66%);animation:hyon .4s}.hy-hud i.on:nth-child(2){background:repeating-linear-gradient(35deg,#8fdcff 0 3px,#e9eef5 3px 4px)}.hy-hud i.on:nth-child(3){background:linear-gradient(#fff,#ff9fc4,#6fcdf5)}
+.hy-hud.full::before{content:"";position:absolute;width:36px;height:1px;background:#fff;box-shadow:0 0 6px #8fe6ff}.hy-hud i.break{background:#cdf3ff;animation:hybr .6s forwards}
+@keyframes hyon{from{transform:scale(2);opacity:0}}@keyframes hybr{to{clip-path:polygon(0 0,20% 10%,100% 0,70% 30%,90% 100%,60% 80%,10% 90%,30% 50%);transform:translateY(12px) rotate(50deg);opacity:0}}
+.hy-hud span{font-size:9px;min-width:30px}.hy-hud span.max{filter:drop-shadow(0 0 4px #8fe6ff)}.hy-hud.rust{border-bottom:calc(var(--r)*1px) dashed #4a3f86}
+.hy-sig{position:absolute;right:1px;top:22%;width:calc(16px + var(--z,0px));pointer-events:none;fill:#bfeeff;stroke:#fff;stroke-width:.5}.hy-sig .c{fill:none;stroke:#eef3ff}
+.hy-sig[data-n="1"]{--z:3px;}
+.hy-sig[data-n="2"]{--z:6px;}
+.hy-sig[data-n="3"]{--z:9px;}
+.hy-sig[data-n="4"]{--z:12px;filter:drop-shadow(0 0 3px #cfd8ff)}
+.hy-sig[data-n="5"]{--z:15px;filter:drop-shadow(0 0 3px #cfd8ff)}
+.hy-sig[data-n="6"]{--z:18px;filter:drop-shadow(0 0 3px #cfd8ff)}
+.hy-fs::after{content:"";position:absolute;left:5%;right:5%;bottom:-8px;height:16px;border-radius:50%;border:2px dashed #e8fbff;box-shadow:0 0 10px #8fe6ff,inset 0 0 8px #ff9fc4;pointer-events:none}
+.hy-mk{position:absolute;inset:0;pointer-events:none;border-radius:inherit}.hy-mk i{position:absolute;top:2px;left:0;right:0;text-align:center;font:normal calc(8px + var(--n)*.9px)/1 serif;color:#e8fbff;text-shadow:0 0 calc(var(--n)*2px) #4fc8ff}
+.hy-mk.fs{box-shadow:inset 0 0 18px #dff8ffcc,0 0 14px #8fe6ff}.hy-mk.fs::after{content:"";position:absolute;left:5%;right:5%;bottom:-9px;height:18px;border-radius:50%;border:2px dashed #e8fbff;box-shadow:0 0 10px #8fe6ff,inset 0 0 8px #ff9fc4;animation:hyfs 1.8s ease-in-out infinite alternate}
+@keyframes hyfs{to{opacity:.45;transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){.hy-mk.fs::after{animation:none}}

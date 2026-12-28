@@ -1,0 +1,5 @@
+
+.mh-wh{position:absolute;top:-10px;left:50%;width:32px;height:32px;margin-left:-16px;border-radius:50%;pointer-events:none;z-index:5;border:3px solid #e5e7eb;background:radial-gradient(circle,#fff 0 3px,#0000 4px),repeating-conic-gradient(#e5e7eb 0 6deg,#0000 6deg 45deg);box-shadow:0 0 calc(5px + var(--o,0)*3px) calc(var(--o,0)*1px) #c4b5fd;animation:mhSpin 8s linear infinite}
+.mh-wh.rdy{border-color:#fde68a;box-shadow:0 0 18px 6px #fbbf24;animation-duration:2s}
+.mh-wh[hidden]{display:none}@keyframes mhSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mh-wh{animation:none}}

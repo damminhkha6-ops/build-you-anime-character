@@ -1,0 +1,14 @@
+
+#gaP5{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:linear-gradient(160deg,#140f2b,#2a1847);color:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#gaP5 .p5-wrap{max-width:560px;margin:0 auto;padding:16px;text-align:center;overflow-wrap:anywhere}
+#gaP5 button{margin:4px;padding:10px 16px;border:1px solid #ffd34d;border-radius:10px;background:#35265c;color:#fff;font:700 14px inherit}#gaP5 button:disabled{opacity:.45}
+#gaP5 .up{color:#5dff9b}#gaP5 .down{color:#ff6275}#gaP5.p5-win h2{color:#ffd34d}#gaP5.p5-loss h2,#gaP5.p5-surrender h2{color:#ff6275}#gaP5.p5-draw h2{color:#8fc4ff}
+#gaP5 .p5-icon{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border:2px solid var(--c);border-radius:50%;color:var(--c);font-weight:900;box-shadow:0 0 10px var(--c)}
+#gaP5 .p5-icon.big{width:96px;height:96px;font-size:42px;margin:14px}
+#gaP5 .promo{animation:p5up .9s ease-out}#gaP5 .demo{animation:p5down .9s ease-out}@keyframes p5up{from{transform:scale(.2) rotate(-90deg);filter:brightness(3)}}@keyframes p5down{from{transform:translateY(-30px) scale(1.4);filter:grayscale(1)}}
+#gaP5 .p5-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:0;animation:p5sp 1.2s ease-out}@keyframes p5sp{from{opacity:1;transform:rotate(var(--a)) translateY(-40px)}to{opacity:0;transform:rotate(var(--a)) translateY(-95px)}}
+#gaP5 .p5-bar{height:12px;margin:8px 0;border-radius:8px;background:#0008;overflow:hidden}#gaP5 .p5-bar i{display:block;height:100%;background:linear-gradient(90deg,#34c8ff,#ffd34d);transition:width 1s}
+#gaP5 details{margin:6px 0;padding:8px;text-align:left;border-left:5px solid #8fc4ff;border-radius:8px;background:#0005}#gaP5 details.p5-win{border-color:#5dff9b}#gaP5 details.p5-loss,#gaP5 details.p5-surrender{border-color:#ff6275}
+#gaP5 .p5-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0;padding:6px 8px;border:2px solid #443a66;border-radius:10px;text-align:left}#gaP5 .p5-row small{margin-left:auto}
+#gaP5 .top1{border-color:#ffd34d;box-shadow:0 0 14px #ffd34d}#gaP5 .top2{border-color:#dfe8f5;box-shadow:0 0 9px #dfe8f5}#gaP5 .top3{border-color:#d88a4a;box-shadow:0 0 9px #d88a4a}#gaP5 .me{background:#34c8ff33}
+@media(prefers-reduced-motion:reduce){#gaP5 *{animation:none!important;transition:none!important}}

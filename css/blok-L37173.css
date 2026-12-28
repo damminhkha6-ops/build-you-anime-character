@@ -1,0 +1,8 @@
+
+#nvGachaHub button[data-th]{align-self:flex-start;width:fit-content;min-height:48px;margin-top:10px;padding:13px 22px;font:900 16px/1.1 Georgia,serif;cursor:pointer}
+#nvGachaHub button[data-th]:hover{filter:brightness(1.2)}#nvGachaHub button[data-th]:focus-visible{outline:3px solid #fff}
+#nvGachaHub button[data-th=pve]{color:#fff;border:2px solid #cfd6e0;border-radius:4px;background:linear-gradient(135deg,#8b1e1e,#3b0b0b);box-shadow:inset 0 0 0 3px #00000055}#nvGachaHub button[data-th=pve]::before{content:"⚔️ "}
+#nvGachaHub button[data-th=pvp]{color:#fff;border:2px solid #fff8;border-radius:22px 4px;background:linear-gradient(105deg,#1261b0 49%,#fff 49% 51%,#b31f3d 51%);text-shadow:0 1px 3px #000}#nvGachaHub button[data-th=pvp]::before{content:"🤜 "}#nvGachaHub button[data-th=pvp]::after{content:" 🤛"}
+#nvGachaHub button[data-th=online]{color:#dffcff;border:2px solid #35e6ff;border-radius:999px;background:radial-gradient(circle at 20% 30%,#1d6f8f,#061a2e 70%);box-shadow:0 0 14px #35e6ff88}#nvGachaHub button[data-th=online]::before{content:"🌐 "}
+#nvGachaHub button[data-th=shop]{color:#eafff0;border:2px dashed #ffd34d;border-radius:10px;background:linear-gradient(#1f7a4d,#0d3b26)}#nvGachaHub button[data-th=shop]::before{content:"🛒 "}#nvGachaHub button[data-th=shop]::after{content:" 🪙"}
+#nvGachaHub button[data-th=coll]{color:#f6ecff;border:2px solid #b48cff;border-left-width:10px;border-radius:4px 12px 12px 4px;background:#2c1a4d}#nvGachaHub button[data-th=coll]::before{content:"📚 "}

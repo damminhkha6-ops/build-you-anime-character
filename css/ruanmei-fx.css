@@ -1,0 +1,30 @@
+
+#gaBattle .fxe.rm i{font-style:normal;position:absolute;left:0;top:0;animation:rmLife var(--d) ease both;animation-delay:var(--w)}
+#gaBattle .fxe.rm svg{position:absolute;overflow:visible;max-width:none;fill:#ffb7d0;filter:drop-shadow(0 0 5px #8fe3d0)}
+#gaBattle .rm .st{fill:none;stroke:#eafffa;stroke-width:1.6}#gaBattle .rm .v{animation:rmVib .16s linear 6 alternate}
+#gaBattle .rm .dr{fill:none;stroke:#aef4e4;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;animation:rmDraw calc(var(--d)*.6) ease-out var(--w) forwards}
+#gaBattle .rm .br{stroke:#8a5261;stroke-width:5}#gaBattle .rm .rib{stroke-width:9;opacity:.8}
+#gaBattle .rm .fl{animation:rmBloom .5s cubic-bezier(.2,1.6,.4,1) calc(var(--w) + var(--d)*.3) both}
+#gaBattle .rm b{position:absolute;font:20px sans-serif;color:#d9fff5;text-shadow:0 0 8px #3fd6b8;opacity:0;animation:rmFly .65s ease-in both}
+#gaBattle .rm .rain b{top:0;animation:rmFall 2s linear both}
+#gaBattle .rm .tag{white-space:nowrap;transform:translateX(-50%);translate:-50% 0;font:800 11px sans-serif;color:#eafffa;background:#14514acc;border:1px solid #ffc2d8;border-radius:9px;padding:2px 6px}
+#gaBattle .ga-ultbg{position:fixed;inset:0;z-index:29;pointer-events:none;animation:gaUltBg var(--d) ease both}
+#gaBattle .ga-ultbg.bsv{background:radial-gradient(circle at 50% 45%,#4a1d86,#13062f 55%,#03010c)}
+#gaBattle .ga-ultbg.rmv{background:radial-gradient(ellipse at 50% 85%,#7a3a5c 0,#103b3f 45%,#050d18)}
+#gaBattle:has(>.ga-ultbg)>.ga-banner{z-index:31}
+#gaBattle:has(>.ga-ultbg) .ga-skip{position:relative;z-index:31}
+@keyframes gaUltBg{0%,100%{opacity:0}10%,86%{opacity:1}}
+#gaBattle .rm .sweep{left:-60vw;top:-60vh;width:120vw;height:120vh;background:linear-gradient(105deg,transparent 30%,#d9fff5aa 48%,#ffd6e6aa 55%,transparent 72%);animation-name:rmSweep}
+#gaBattle .ga-card.rm-song::before{content:"♫🌸";position:absolute;right:2px;top:14px;font-size:12px;z-index:3;pointer-events:none}
+#gaBattle .ga-card.rm-res{box-shadow:0 0 0 2px #8fe3d0,0 0 12px #ffb7d0}
+#gaBattle .ga-card.rm-ext::after{content:"❄🌸 BROKEN +1";white-space:nowrap;color:#ffd6e6}
+#gaBattle .ga-card.rm-ext{outline:3px double #ffb7d0}
+#gaBattle .ga-card[data-c="hsr.ruanmei"]{--ac:#8fe3d0}
+@keyframes rmLife{0%{opacity:0;scale:.6}18%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0;scale:1.08}}
+@keyframes rmVib{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@keyframes rmDraw{to{stroke-dashoffset:0}}
+@keyframes rmBloom{from{transform:scale(0) rotate(-70deg)}to{transform:none}}
+@keyframes rmFly{0%{offset-distance:0%;opacity:0}15%{opacity:1}100%{offset-distance:100%;opacity:.2}}
+@keyframes rmFall{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(60px,90vh) rotate(300deg)}}
+@keyframes rmSweep{0%{opacity:0;translate:-60% 0}40%{opacity:1}100%{opacity:0;translate:60% 0}}
+@media (prefers-reduced-motion:reduce){#gaBattle .rm b,#gaBattle .rm .v,#gaBattle .rm .sweep{display:none}}

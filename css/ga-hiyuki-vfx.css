@@ -1,0 +1,28 @@
+
+.hyfx{position:fixed;inset:0;pointer-events:none;z-index:2147483000;overflow:hidden}.hyfx i{position:absolute;display:block;font-style:normal;opacity:0}.hyfx svg{width:100%;height:100%;display:block}
+#gaBattle .ga-card[data-c="hsr.hiyuki"]{--ac:#8fe6ff}
+/* status VFX: each state has its own shape and motion */
+#gaBattle .ga-card[data-c="hsr.hiyuki"]{padding-bottom:30px}
+.hy-orb,.hy-orb>*,.hy-ice{position:absolute;pointer-events:none;font-style:normal}.hy-orb{inset:0}
+.hy-orb i{left:50%;top:42%;width:9px;height:20px;margin:-10px -4px;background:linear-gradient(105deg,#fff 48%,#7c8ff0 52%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:hy-spin 5s linear infinite}
+.hy-orb s{left:5px;width:9px;height:9px;rotate:45deg;background:linear-gradient(135deg,#fff,#69d5ff);border:1px solid #fff;animation:hy-in .6s backwards,hy-glint 2s ease-in-out infinite}
+.hy-orb em{right:4px;width:6px;height:28px;rotate:18deg;background:linear-gradient(#fff,#9a8cff);clip-path:polygon(100% 0,90% 75%,50% 100%,10% 75%,25% 30%);animation:hy-in .6s backwards}
+.hy-orb q{left:50%;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:inset -6px 3px 0 #e8f6ff;rotate:-30deg;quotes:none;animation:hy-in .8s}
+.hy-orb b{left:0;right:0;top:27px;text-align:center;font-size:9px;color:#e8fbff;text-shadow:0 0 6px #2aa8ff}
+.hy-orb u{left:0;right:0;bottom:2px;text-decoration:none}
+.hy-gc,.hy-orb u{display:block;font:700 10px sans-serif;color:#dff8ff;text-shadow:0 0 4px #000}
+.hy-ice{left:0;right:0;bottom:0;height:var(--h);opacity:.7;background:linear-gradient(#fff,#8fd0ff 45%,#5a5fc4);clip-path:polygon(0 100%,0 35%,9% 70%,18% 10%,27% 72%,40% 45%,50% 80%,62% 30%,72% 74%,84% 0,91% 66%,100% 25%,100% 100%);animation:hy-in .5s}
+#gaBattle .ga-card.hy-frz{filter:saturate(.55) brightness(1.12)}
+#gaBattle .ga-card.hy-frz::before{content:"";position:absolute;inset:0;pointer-events:none;border:2px solid #e8fbff;background:linear-gradient(125deg,#fff8 0 12%,#8fd0ff33 13% 46%,#fff6 47% 50%,#6e8be433 51%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:hy-in .4s}
+.hy-orb.awk .hy-run{inset:0;border:2px solid transparent;border-radius:12px;background:conic-gradient(from var(--hya),#0000 60%,#9a8cff,#fff,#0000) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hy-run 2.2s linear infinite}
+.hy-orb.awk .hy-floor{left:8%;right:8%;bottom:-12px;height:30px;border-radius:50%;background:repeating-conic-gradient(#bfe6ffcc 0 4deg,#0000 4deg 30deg);-webkit-mask:radial-gradient(closest-side,#0000 45%,#000 48% 96%,#0000);mask:radial-gradient(closest-side,#0000 45%,#000 48% 96%,#0000);animation:hy-glint 1.8s ease-in-out infinite}
+.hy-orb.full i{box-shadow:0 0 10px #b7a6ff;height:26px}
+@property --hya{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes hy-run{to{--hya:360deg}}@keyframes hy-glint{50%{opacity:.55}}@keyframes hy-in{from{opacity:0;scale:.2}}
+#gaBattle.hy-world{box-shadow:inset 0 0 90px #3aa0e066}
+#gaBattle[data-hyact="base"] .ga-acts button{border-color:#8fe6ff}
+#gaBattle[data-hyact="awk"] .ga-acts button{border-color:#e8fbff;background:linear-gradient(#123a5c,#0b1d33)}
+#gaBattle[data-hyact="base"] .ga-acts button.rdy:not(:disabled),#gaBattle[data-hyact="awk"] .ga-acts button.rdy:not(:disabled){border-color:#dff8ff;background:#0e3550;box-shadow:0 0 16px #8fe6ff}
+#gaBattle[data-hyact="base"] .ga-acts button.rdy:before,#gaBattle[data-hyact="awk"] .ga-acts button.rdy:before{content:"❄"}
+@keyframes hy-spin{from{transform:rotate(0) translateX(46px) rotate(0)}to{transform:rotate(360deg) translateX(46px) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.hy-orb *,.hy-ice{animation:none!important}}

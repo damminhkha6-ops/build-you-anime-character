@@ -1,0 +1,27 @@
+
+#gaBattle .ga-card[data-c="hsr.jiaoqiu"]{--ac:#ff4f86}
+#gaBattle .fxe.jq{pointer-events:none}
+#gaBattle .fxe.jq>i{position:absolute;left:0;top:0;translate:-50% -50%;font-style:normal;animation:jqFade linear both}
+#gaBattle .jq-flame{width:18px;height:26px;border-radius:50% 0 50% 50%;rotate:-45deg;background:radial-gradient(circle at 40% 65%,#fff,#ff7ab0 40%,#d9144f);box-shadow:0 0 14px #ff4f86}
+#gaBattle .fxe.jq>.jq-fly{animation-name:jqFly}#gaBattle .fxe.jq>.jq-burst{animation-name:jqBurst}#gaBattle .fxe.jq>.jq-gather{animation-name:jqGather}
+#gaBattle .fxe.jq>.jq-ring{width:110px;height:110px;border-radius:50%;border:4px solid #ff8fb4;box-shadow:0 0 22px #ff2f6d,inset 0 0 22px #ff9a6b;animation-name:jqRing}
+#gaBattle .fxe.jq>.jq-lotus{animation-name:jqLotus}#gaBattle .fxe.jq>.jq-fox{animation-name:jqFox}
+#gaBattle .jq-talis{padding:12px 5px;background:#ffe3a8;border:2px solid #c3203f;color:#b0102f;font:900 18px serif}
+#gaBattle .jq-void{background:radial-gradient(circle,#b01e5599,#3a0418ee 75%)}
+#gaBattle .jq-art img{width:190px;border-radius:14px;box-shadow:0 0 34px #ff4f86}
+#gaBattle .jq-title{white-space:nowrap;color:#ffe6ee;font:900 24px serif;letter-spacing:2px;text-shadow:0 0 14px #ff2f6d}
+#gaBattle .fxe.jq>.jq-flash{width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(#fff,#ff6f9f88 35%,transparent 70%);animation-name:jqRing}
+#gaBattle .jq-badge{position:absolute;top:4px;left:4px;z-index:5;padding:1px 6px;border-radius:9px;background:#5a0b26;border:1px solid #ff8fb4;color:#fff;font:800 12px sans-serif;pointer-events:none}
+#gaBattle .jq-badge.pop{animation:jqPop .5s ease-out}
+#gaBattle .ga-card.jq-zone{outline:2px solid #ff4f86;outline-offset:2px;background-image:radial-gradient(ellipse at bottom,#ff2f6d55,transparent 65%)}
+#gaBattle.jq-field::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px #d9145f99;background:radial-gradient(ellipse at 50% 110%,#ff4f8640,transparent 55%);animation:jqBreathe 2.6s ease-in-out infinite}
+@keyframes jqFade{0%,100%{opacity:0}15%,80%{opacity:1}}
+@keyframes jqFly{0%{transform:scale(.4)}50%{transform:translate(calc(var(--dx)*.5 + var(--b)),calc(var(--dy)*.5)) scale(1.5)}100%{transform:translate(var(--dx),var(--dy))}}
+@keyframes jqBurst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes jqGather{0%{transform:rotate(var(--a)) translateY(calc(var(--r)*-1));opacity:0}30%{opacity:1}100%{transform:rotate(calc(var(--a) + 260deg)) translateY(0) scale(1.6)}}
+@keyframes jqRing{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+@keyframes jqLotus{0%{transform:scale(.1) rotate(-70deg);opacity:0}30%,75%{opacity:1}100%{transform:scale(1.1) rotate(35deg);opacity:0}}
+@keyframes jqFox{0%{transform:translateY(30px) scale(.4);opacity:0}30%,70%{opacity:1;transform:scale(1)}100%{transform:scale(1.45);opacity:0}}
+@keyframes jqPop{40%{transform:scale(1.9);box-shadow:0 0 18px #ff4f86}}
+@keyframes jqBreathe{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#gaBattle .jq-badge,#gaBattle.jq-field::after{animation:none}#gaBattle .jq-flash{display:none}}

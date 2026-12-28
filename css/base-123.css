@@ -1,0 +1,211 @@
+
+:root{--bg:#14101f;--panel:#1f1830;--line:#3a2e57;--tx:#f4effc;--mut:#a89cc4;--a:#ff5a36;--b:#34c8ff;--gold:#ffd34d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2b1d4d,var(--bg));color:var(--tx);font:16px/1.4 "Segoe UI","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:14px}
+h1{font:900 clamp(22px,5vw,36px)/1.1 Arial,sans-serif;text-align:center;margin:6px 0 4px;letter-spacing:.5px}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px;min-height:22px}
+.arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px}
+.vs{font:900 28px Arial,sans-serif;color:var(--gold)}
+.card{display:grid;position:relative;isolation:isolate}
+.cc{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:18px;background:var(--panel);min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.card.A .cc{border-color:var(--a)}.card.B .cc{border-color:var(--b)}
+.card .em{font-size:clamp(56px,14vw,88px);line-height:1}
+.card .nm{font:900 20px Arial,sans-serif;margin-top:6px}
+.card .se{color:var(--mut);font-size:13px}
+.card .st{font-size:12px;color:var(--mut);margin-top:6px}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.flash.go{animation:fz .5s}
+@keyframes fz{0%{opacity:.85}15%{opacity:.1}30%{opacity:.7}100%{opacity:0}}
+.bolt{position:absolute;top:0;font-size:46px;animation:fz .3s infinite;pointer-events:none}
+.p{position:absolute;left:50%;top:50%;font-size:26px;pointer-events:none;animation:pf .9s ease-out forwards;z-index:5}
+@keyframes pf{to{transform:translate(var(--x),var(--y)) scale(1.6) rotate(var(--r));opacity:0}}
+.ctl{text-align:center;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;font-weight:900;color:#1a1200;background:linear-gradient(135deg,#ffd34d,#ff8a3d);box-shadow:0 4px 0 #a14a00}
+button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+button:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.board{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px}
+.board h2{margin:0 0 8px;font-size:17px}
+.board.A h2{color:var(--a)}.board.B h2{color:var(--b)}
+.slot{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--tx);font-weight:700;box-shadow:none}
+.slot .l{flex:1;font-size:14px}.slot .l small{display:block;color:var(--mut);font-weight:400}
+.slot.can{border:2px solid var(--gold);background:#ffd34d1f;animation:pu 1s infinite}
+.slot.full{border-style:solid;border-color:var(--line);background:#ffffff0d;cursor:default}
+@keyframes pu{50%{background:#ffd34d44}}
+.res{display:none;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 90px 1fr;gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:.4s}
+.row.on{opacity:1;transform:none}
+.row .k{text-align:center;color:var(--mut);font-size:13px}
+.w{color:var(--gold);font-weight:900}
+.fin{text-align:center;font:900 clamp(22px,5vw,34px) Arial,sans-serif;margin:14px 0 8px;display:none}
+.over{overflow-x:auto}
+.art{position:relative;width:min(120px,30vw);aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 70% 45%),hsl(calc(var(--h) + 50) 60% 20%));display:flex;flex-shrink:0}
+.art .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px;color:#fff}
+.fb span{font-size:36px}.fb b{font-size:12px}.fb small{font-size:9px;background:#0006;border-radius:8px;padding:1px 6px}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sm{padding:5px 10px;font-size:12px;margin-top:6px;box-shadow:none}
+.th{display:inline-block;vertical-align:middle;margin:0 4px}.th .art{width:34px;border-radius:6px}.th .fb b,.th .fb small{display:none}.th .fb span{font-size:18px}.pv{display:flex;justify-content:center}
+.mm{color:var(--mut);font-size:13px;min-height:18px}
+@media(max-width:620px){.arena{grid-template-columns:1fr 1fr}.vs{display:none}.slot{padding:7px}.slot .l{font-size:12px}.row{grid-template-columns:1fr 64px 1fr;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.slot.can,.flash.go,.p{animation:none}}
+body{overflow-x:hidden}
+/* ===== GACHA FX ARCHITECTURE (bước 2: chỉ khung, chưa có hiệu ứng trang trí) ===== */
+.rb{display:inline-block;font:800 11px/1 sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-bottom:6px;background:#475569;color:#e2e8f0}
+/* Biến CSS mặc định + theo bậc. --fx-suspense/--fx-reveal do controller ghi từ RARITY_EFFECTS */
+:root{--fx-suspense:0ms;--fx-reveal:0ms;--fx-idle-cycle:3s;--fx-primary:#A0A0A0;--fx-secondary:#FFFFFF;--fx-accent:#A0A0A0;--fx-glow:0;--fx-particles:0;--fx-ease-reveal:linear}
+/* Bảo vệ layout: lớp hiệu ứng nằm ngoài luồng, không bắt chuột */
+.fx{position:absolute;inset:-18%;pointer-events:none;z-index:-1}
+@media(max-width:620px){.fx{inset:-10%}}
+/* Trạng thái: hidden che nội dung thẻ nhưng giữ nguyên kích thước */
+/* Chế độ kiểm tra: thêm ?fxdebug=1 vào URL để thấy bậc + trạng thái trên mỗi thẻ */
+/* ===== STEP 3 — COMMON: tĩnh tuyệt đối ===== */
+/* ===== STEP 3 — UNCOMMON: Emerald / Nature / Soft Energy (mỗi module một khối CSS) ===== */
+/* 1. emerald-bloom: vùng sáng nở nhẹ phía sau thẻ */
+/* 2. emerald-border: viền xanh lá (vòng ngoài sáng dần khi chờ + đổi màu viền thẻ khi lộ diện) */
+/* 3. soft-reveal: thẻ fade + scale 0.96 -> 1 (chỉ transform/opacity trên .cc, không đổi layout) */
+/* 4. petal-sparks: 2-3 đốm sáng nhỏ trôi ở rìa thẻ (nằm ngoài vùng ảnh) */
+.ps{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--fx-secondary);box-shadow:0 0 6px 2px var(--fx-primary);opacity:0}
+/* 5. corner-bloom: ánh sáng nhỏ tại 4 góc thẻ (thẻ nằm ở 13.2% / 86.8% của lớp .fx) */
+/* 6. emerald-breath: viền sáng dịu thở theo --fx-idle-cycle (3.5s) */
+/* ===== STEP 4 — RARE: Azure / Crystal / Arcane / Starlight (mỗi module một khối CSS) ===== */
+/* SUSPENSE 1+2: crystal-ring — vòng lục giác tinh thể hiện ra, xoay nhẹ, rồi thu nhỏ (3: energy lock) */
+/* SUSPENSE 2: resonance-motes — điểm sáng tụ về tâm */
+/* SUSPENSE 3: energy-lock — viền thẻ sáng mạnh trước reveal */
+/* REVEAL 1: crystal-burst — vòng sáng Cyan bung ra */
+/* REVEAL 2: card-flip — lật 3D rotateY -90deg -> 0 (perspective đặt trên wrapper, không đổi layout) */
+/* REVEAL 3 + IDLE 3: holo-sweep (chéo, khi lộ diện) và holo-foil (ngang, 7s/lần) dùng .cc::after, không chạy cùng lúc */
+/* REVEAL 4: crystal-shards — 4-6 mảnh SVG tỏa ra */
+.sh{position:absolute;left:50%;top:50%;width:14px;height:22px;margin:-11px 0 0 -7px;fill:var(--fx-secondary);stroke:var(--fx-primary);stroke-width:.8;opacity:0}
+/* IDLE 1: azure-aura — hào quang xanh dương pulse nhẹ */
+/* IDLE 2: crystal-orbit — 2-3 điểm sáng quay quanh thẻ (đi vòng ra phía sau thẻ) */
+.orb{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}
+.orb i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--fx-secondary);box-shadow:0 0 10px 3px var(--fx-primary)}
+/* IDLE 4: star-glints — điểm sáng hình sao nhỏ ở các góc */
+.gl{position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0}
+/* ===== STEP 5 — EPIC: INFERNAL REIGN (Crimson / Orange / Fire). Chỉ scope .rarity-epic; mỗi module một khối ===== */
+/* 1. backdrop: tối nhẹ (suspense P1), tan khi reveal */
+/* 2. heat: ánh đỏ dâng (P1) -> bùng (P4) -> xung nhiệt 3s/lần khi idle */
+/* 3. ring: vòng lửa xoay (P2), mở rộng (P4), bung ra (reveal). Hai vòng: liền + răng cưa, ngược chiều */
+/* 4. flames: lưỡi lửa SVG (hai bên + phía sau), mỗi lưỡi lắc/nghiêng riêng như lửa thật */
+/* 5. border: khung viền đỏ/cam phát sáng */
+/* 6. arc: vệt năng lượng cam chạy dọc một phần cạnh thẻ (idle) */
+/* 7. embers: số hạt cố định (PC 10 / mobile 6), tăng dần trong suspense nhờ delay */
+/* 8. ignite: bùng sáng đỏ/cam cuối suspense (không phủ toàn màn hình) */
+/* 9. burst: vụ nổ lửa từ tâm (reveal 1) */
+/* 10. shock: xung chấn (nhẹ cuối suspense; mạnh lúc thẻ chạm vị trí) — chỉ transform + opacity */
+/* 11. card-entrance: thẻ đi từ dưới lên, scale .72 -> 1, impact nhẹ */
+/* ===== RARE VARIANTS 2 & 3: Azure Burst + Blue Lightning (scope .rare-azure-burst / .rare-blue-lightning) ===== */
+/* --- Azure Burst --- */
+/* --- Blue Lightning --- */
+/* ===== EPIC VARIANTS 2 & 3: Purple Nova + Arcane Portal ===== */
+/* --- Purple Nova --- */
+/* --- Arcane Portal --- */
+/* ===== STEP 6A — LEGENDARY SUSPENSE: PURPLE INFERNO (Abyssal / Dark Fantasy). Chỉ scope .rarity-legendary =====
+   Điều khiển: module lg-phase ghi data-lg-phase (1..5, gap) lên thẻ theo EFX.legendary.phases; CSS chỉ đọc phase.
+   Mỗi phase đặt biến (--au-o, --fb-s, --a1...); layer dùng transition với --pd/--pe của phase đó. */
+/* thẻ ẩn suốt suspense (giữ nguyên kích thước) */
+/* backdrop + aura + core */
+/* ring: 3 vòng vuông-tròn, xoay ngược chiều nhau; góc đích theo phase, P5 ease-out gần như dừng */
+/* flame: 3 layer tách riêng (back / side / core), lưỡi lửa SVG nằm phía sau thẻ (fx z-index:-1) */
+/* energy lines hội tụ + sấm đen (chuẩn bị) */
+.ln{position:absolute;left:50%;top:50%;width:46%;height:2px;overflow:hidden;transform-origin:0 50%;transform:rotate(var(--a))}
+.ln i{display:block;width:34%;height:100%;background:linear-gradient(90deg,transparent,#d9a8ff,#fff)}
+/* particles: hội tụ về tâm, P4 tăng tốc (ease-in), P5 giảm tốc */
+/* ===== STEP 6B — BLACK THUNDER: 3 path trùng hình (halo #CFA8FF / outline #F2DFFF / lõi đen #080610) =====
+   Kích hoạt theo phase: P3 = tia phụ A (báo hiệu), P4 = tia chính M rồi tia phụ B (dư chấn). Mỗi lượt ~440ms, kết thúc trước khi phase đổi. */
+/* ===== STEP 6C — LEGENDARY REVEAL (1600ms) & IDLE: DIVINE VOID. Chỉ scope .rarity-legendary =====
+   REVEAL: 1 Void Break 0-200 | 2 Black Thunder 200-400 | 3 Card Entrance 400-1050 | 4 Divine Impact 1050-1350 | 5 Stabilization 1350-1600.
+   Mọi animation reveal gắn với .is-revealing + delay tuyệt đối (ms) => rời is-revealing (skip/cancel/đổi rarity) là tự dừng sạch. */
+/* 1. Void Break */
+/* 2. Black Thunder Strike (dùng lại style .th/.th-imp của 6B) */
+/* 3. Card Entrance: scale .55 -> 1, từ dưới lên, xoay -7deg -> 0, flip 3D vừa phải */
+/* 4. Divine Impact: flash + 2 vòng vàng/tím + hạt tỏa ra + lửa tím bùng (lg-inferno) */
+/* IDLE 1 + lửa bùng ở Divine Impact: lg-inferno (giữ nhận diện lửa tím từ reveal sang idle) */
+/* IDLE 3: lg-aura 3 lớp (Deep Violet / Magenta / Golden Core viền thẻ) */
+/* IDLE 4: lg-frag mảnh năng lượng tối lơ lửng; IDLE 5: lg-sparks hạt tím/vàng/trắng */
+/* IDLE 2 / 6 / 7: sự kiện ngẫu nhiên do JS lên lịch (không bao giờ chồng nhau) */
+/* ===== LEGENDARY VARIANT: BLACK THUNDER (#080610 lõi / #F2DFFF viền / #CFA8FF hào quang). Chỉ scope .lgx-thunder ===== */
+/* ===== LEGENDARY INFERNO & THUNDER: hiệu ứng vẽ bằng canvas (ITFX); CSS chỉ lo viền, lớp và cú xuất hiện ===== */
+/* ===== LEGENDARY: DIVINE (lgx-divine — Thánh Quang Giáng Thế, vàng/trắng) và COSMIC (lgx-cosmic — Vũ Trụ Sụp Đổ, xanh/tím) =====
+   Hai hiệu ứng vẽ bằng canvas 2D (DCFX trong phần script); CSS chỉ lo viền thẻ, loé mép thẻ, cú xuất hiện của thẻ và giảm chuyển động.
+   Chỉ scope .card.lgx-divine / .card.lgx-cosmic. Suspense dùng data-lg-phase của lg-phase; reveal gắn với .is-revealing; idle còn lớp nhẹ ở lề thẻ. */
+/* cú xuất hiện của thẻ — Divine: giáng thế từ trên xuống, nảy nhẹ khi chạm đất | Cosmic: trồi ra từ điểm kỳ dị, xoay và phình ra rồi ổn định */
+/* ===== LEGENDARY 5 — TOTAL ECLIPSE (lgx-eclipse) — thiết kế lại ở đợt 3: nhật thực toàn phần, bóng tối nuốt ánh sáng. Chỉ scope .card.lgx-eclipse =====
+   Suspense: mặt trăng đen trượt dần che mặt trời (lưỡi liềm → toàn phần), ánh sáng bị hút xoáy vào vùng tối, tia sáng bị bẻ cong quanh vành.
+   Cao trào (phase 5/gap): totality — bóng tối trùm lá bài + vòng kim cương. Reveal: ánh sáng trở lại, mặt trăng trượt đi, thẻ hiện ra từ bóng tối. */   /* giới hạn lan truyền invalidation của các lớp xoay/animate bên trong: idle không còn raster lại mỗi frame */
+/* hình học các layer tròn: tâm giữa .fx, kích thước theo chiều cao (thẻ ngang nên không tràn ngang) */
+/* corona: tia sáng ngọc trai bất quy tắc (conic do JS sinh ngẫu nhiên mỗi lượt), quay ngược chiều nhau */
+/* mặt trăng đen: trượt theo phase (transition riêng), có lớp xoáy năng lượng đen và vành sáng lệch pha */
+/* tia sáng bị bẻ cong quanh vành tối (cung + vòng Einstein) */
+/* ánh sáng bị hút xoáy vào tâm */
+/* lớp năng lượng đen: đợt bóng tối trùm (surge) + xúc tu đen viền chàm phun ra từ mặt trăng */
+/* vành kim cương: cung sáng quanh mặt trăng + hạt sáng bùng ở rìa; glint quỹ đạo cho idle */
+/* sóng reveal: ánh sáng trở lại + vòng "phản sáng" đen */
+/* ---- REVEAL: totality vỡ — vòng kim cương bùng, ánh sáng tràn về, mặt trăng trượt đi, bóng tối bị thổi tan ---- */
+/* ---- IDLE: corona ngọc trai mờ thở quanh lá bài + 2 cung bẻ sáng + một glint chạy quỹ đạo ---- */
+/* ===== LEGENDARY 6 — CHRONO FRACTURE (lgx-chrono) — thiết kế lại ở đợt 3: thao túng thời gian & không-thời gian. Chỉ scope .card.lgx-chrono =====
+   Suspense: mặt đồng hồ + 3 vòng quỹ đạo 3D, kim tăng tốc thật sự (transition góc theo phase), dư ảnh nhảy khung, mảnh vỡ & vết nứt không-thời gian.
+   Cao trào (phase 5/gap): THỜI GIAN DỪNG — kim "cạch" về 12:00, mọi vòng/hạt đóng băng giữa chừng, lưới băng + xung dừng. Reveal: giải phóng đột ngột. */
+/* mặt đồng hồ năng lượng: vạch phút/giờ (hổ phách), kim chuyển động bằng transition góc theo phase => tăng tốc rồi "cạch" dừng */
+/* 3 vòng quỹ đạo nghiêng 3D (gyroscope); vệt nhanh mờ dần vào theo phase thay cho việc đổi tốc độ đột ngột */
+/* dư ảnh lệch pha: 3 khung thẻ cyan / hổ phách / trắng, nhảy khung rời rạc (steps) — biên độ tăng theo phase */
+/* mảnh vỡ thời gian (2 lần phơi lệch màu) + vết nứt không-thời gian */
+/* bụi thời gian: bay lên, treo lơ lửng khi thời gian dừng */
+/* đóng băng: lưới tinh thể + khung kép + loé trắng-cyan + xung dừng (chạy 1 lần lúc vào phase 5) */
+/* THỜI GIAN DỪNG: tạm dừng mọi vòng lặp (trừ loé/xung) — vật thể treo cứng giữa chừng */
+/* ---- REVEAL: giải phóng đột ngột ---- */
+/* ---- IDLE: mặt đồng hồ mờ lộ ở mép + vòng quỹ đạo mảnh + dư ảnh thỉnh thoảng giật khung + kim tích tắc từng giây ---- */   /* tương đương top:12%→58%→32% nhưng chạy trên compositor */   /* chỉ ở tier thấp nhất, chốt từ đầu lượt */
+/* ===== LEGENDARY 7 & 8: lgx-leviathan / lgx-solar (hình ảnh vẽ bằng canvas, CSS chỉ lo mặt thẻ) ===== */
+/* ===== CHẾ ĐỘ ONLY LEGENDARY / BUGS EVERYWHERE: nút #legMode ===== */
+#legMode{margin:4px 0;background:linear-gradient(135deg,#6a4cff,#2b1a9e);color:#fff;box-shadow:0 4px 0 #160c5c,0 0 12px #6a4cff66;transition:background .2s,box-shadow .2s}
+#legMode.on{background:linear-gradient(90deg,#FFD76A,#c15bff,#FFD76A) 0 0/200% 100% repeat-x;animation:legFlow 3s linear infinite;color:#1a0a2e;box-shadow:0 4px 0 #6b3a9e,0 0 14px #FFD76A88}
+#legMode.bugs{background:linear-gradient(135deg,#c92a2a,#7a0a12);color:#fff;box-shadow:0 4px 0 #3a0508}
+#legMode.upgrade{background:radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),radial-gradient(circle,#fff 0 1px,#fffbe0cc 2px,#0000 3.5px),linear-gradient(105deg,#0000 25%,#ffffffb8 50%,#0000 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M6 14 0 7h4V0h4v7h4z' fill='%23ff4a4a'/%3E%3C/svg%3E"),linear-gradient(90deg,#1fbf5a 0 50%,#8b1e22 50% 100%);background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat-y,repeat-y,repeat-y,no-repeat;background-size:8px 8px,8px 8px,8px 8px,8px 8px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%;background-position:8% 25%,21% 75%,33% 20%,44% 70%,-20% 0,62% 0,79% 0,96% 0,0 0;color:#fff;text-shadow:0 1px 2px #0009;box-shadow:0 4px 0 #0c5a2a,0 0 14px #1fbf5a66,6px 0 14px #8b1e2266;animation:legUpgMove 2.4s linear infinite,legSparkle 1.6s ease-in-out infinite}
+@keyframes legUpgMove{0%{background-position:8% 25%,21% 75%,33% 20%,44% 70%,-20% 0,62% 0,79% 0,96% 0,0 0}100%{background-position:8% 25%,21% 75%,33% 20%,44% 70%,40% 0,62% 60px,79% 60px,96% 60px,0 0}}
+@keyframes legSparkle{
+  0%,100%{background-size:8px 8px,0 0,6px 6px,0 0,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  25%{background-size:0 0,8px 8px,0 0,7px 7px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  50%{background-size:5px 5px,0 0,8px 8px,0 0,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+  75%{background-size:0 0,6px 6px,0 0,8px 8px,16% 100%,12px 20px,12px 20px,12px 20px,100% 100%}
+}
+@keyframes legFlow{from{background-position:0 0}to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){#legMode.bugs,#legMode.upgrade,#legMode.on,#legMode.reverse{animation:none}}
+#legMode.reverse{background:linear-gradient(90deg,#00e5c7,#ff3d9a,#00e5c7) 0 0/200% 100% repeat-x;animation:legFlow 3s linear infinite;color:#fff;box-shadow:0 4px 0 #6b0a3a,0 0 14px #ff3d9a88}
+select#legMode{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+#legMode option{background:#1b1430;color:#fff}
+@media(max-width:620px){#legMode{padding:10px 14px;font-size:14px}}
+/* REAL LIFE: chu kỳ ngày/đêm — mặt trời mọc/lặn sau thành phố, mây trôi, trăng lên */
+/* ===== GACHA EFFECTS ON/OFF (nút #fxToggle) — chỉ ảnh hưởng hiệu ứng hình ảnh gacha, lưu localStorage "ayc_gacha_fx" ===== */
+/* OFF: thẻ hiện ngay, không có lớp hiệu ứng, không animation trên mặt thẻ (không đụng tới hiệu ứng Bug/Upgrade) */
+.card[data-fx="off"] .fx{display:none!important}
+.card[data-fx="off"] .cc,.card[data-fx="off"] .cc::before,.card[data-fx="off"] .cc::after{animation:none!important}
+/* Tab bị ẩn: tạm dừng mọi animation CSS của hiệu ứng gacha (tiếp tục đúng chỗ khi quay lại) */
+/* ===== UPGRADE OR DOWNGRADE PANEL ===== */
+/* ===== AWAKENING UI ===== */
+/* ===== BUGS EVERYWHERE — GLITCH OVERLAY ===== */
+/* ===== ABYSSAL ECLIPSE — FULLSCREEN SCREEN-DARKEN (module ec-screen) =====
+   Overlay gắn thẳng vào <body> (position:fixed) nên không bị .card/.cc/.fx (overflow, isolation, transform) cắt. Nằm DƯỚI thẻ đang kích hoạt
+   (thẻ được nâng z-index:7 bằng class fx-ec-lift) nên corona/đĩa/ribbons vẫn sáng như cũ, còn phần còn lại của trang tối xuống mờ phía sau. */
+/* ===== ONLINE MULTIPLAYER (Firebase Realtime Database) ===== */
+.ol-rid{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0 4px}
+.ol-rid b{font:900 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;color:var(--gold);user-select:all}
+.ol-rid button{padding:8px 12px;font-size:13px;flex:none}
+/* ===== ONLINE v2 (Thường / ONLY LEGENDARY): thẻ của mình lớn ở giữa, người khác thu nhỏ ở góc ===== */
+/* Online Upgrade: dùng lại .upg-wrap/.upg-side/.upg-actions của Offline, chỉ căn theo cột thẻ của mình */
+.rr{display:grid;grid-template-columns:78px repeat(var(--n),minmax(0,1fr));gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:.4s}
+.rr.on{opacity:1;transform:none}
+.rr .k{color:var(--mut);font-size:13px}.rr .cn{font-size:12px}
+.rr .pn{font-weight:900;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .pn.me{color:var(--gold)}
+@media(max-width:620px){.rr{grid-template-columns:54px repeat(var(--n),minmax(74px,1fr));font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rr{transition:none}}
+/* ===== AUCTION MODE ===== */
+.aha-vfx-badge{position:relative;z-index:3;font-size:10px;line-height:1.3;color:#ffe28a;background:#220b40d9;border-radius:6px;padding:1px 4px;pointer-events:none}
+.aha-em{box-shadow:0 0 0 2px #ffd66b99,0 6px 18px #c04bff88}
+.aha-w{display:block;height:4px;margin-top:2px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.aha-w i{display:block;height:100%;background:linear-gradient(90deg,#ffd66b,#ff4fc3,#4be8ff)}
+.aha-vfx-badge.aha-ready{box-shadow:0 0 8px #ffd66b,0 0 14px #b44bff}
+.aha-vfx-badge.aha-ready::before{content:"";display:inline-block;width:9px;height:11px;margin-right:3px;border:2px solid #ffd66b;border-radius:40% 40% 60% 60%}
+.aha-vfx-badge.aha-pulse{animation:aha-pulse .6s}
+@keyframes aha-pulse{40%{filter:brightness(1.8);transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.aha-vfx-badge.aha-pulse{animation:none}}

@@ -1,0 +1,38 @@
+
+.p9l{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:71}
+.p9l i{position:absolute;translate:-50% -50%;font-style:normal;opacity:0;animation:p9pop ease-out both;display:grid;place-items:center}
+.p9l .card{width:30px;height:44px;border:2px solid #f3c65f;border-radius:5px;background:linear-gradient(135deg,#d51f4e,#3a0b3f);color:#fff;font:22px serif;animation-name:p9flip}
+.p9l .conf{width:7px;height:13px;background:var(--c);animation-name:p9out}
+.p9l .mask{width:48px;height:56px;border-radius:45% 45% 55% 55%;background:linear-gradient(90deg,#fff3ee 50%,#d51f4e 50%);border:2px solid #f3c65f;color:#2a0520;font:700 17px serif}
+.p9l .big{scale:2.6}
+.p9l .curtain{width:52vw;height:100vh;top:50vh;background:repeating-linear-gradient(90deg,#7a0724 0 18px,#b30f38 18px 34px,#4a0318 34px 46px);animation-name:p9curt}
+.p9l .spot{width:150px;height:70vh;top:35vh;background:linear-gradient(#fff2c899,#fff2c800);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.p9l .claw{width:110px;height:90px;background:repeating-linear-gradient(115deg,transparent 0 17px,#ffb23e 17px 22px,#a80f2b 22px 27px,transparent 27px 34px);clip-path:polygon(0 30%,100% 0,75% 100%,15% 85%);animation-name:p9slash}
+.p9l .glass{width:46px;height:58px;border:3px solid #ffe9c2;border-top:0;border-radius:0 0 18px 18px;overflow:hidden}
+.p9l .glass:before{content:"";position:absolute;inset:0;background:linear-gradient(#ffd27a,#c4561d);transform-origin:bottom;animation:p9fill .8s ease-out both}
+.p9l .drop{width:11px;height:15px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#ffb23e;animation-name:p9fly}
+.p9l .bar{width:100vw;height:100vh;left:50vw;top:50vh;background:linear-gradient(#12040788,#3a0b1299 60%,#120407bb),repeating-linear-gradient(transparent 0 70px,#a86a2a55 70px 76px)}
+.p9l .hound{width:170px;height:150px;background:linear-gradient(#ff9a3c,#8e0d24);clip-path:polygon(8% 0,32% 26%,68% 26%,92% 0,88% 52%,66% 70%,58% 100%,42% 100%,34% 70%,12% 52%)}
+.p9l .feather{width:9px;height:28px;border-radius:100% 0 100% 0;background:linear-gradient(#fff,#bcd4ff,#e8c96a);animation-name:p9out}
+.p9l .halo{width:var(--w);height:calc(var(--w)*.34);border:3px solid #f6dd8c;border-radius:50%}
+.p9l .wing{width:105px;height:80px;background:linear-gradient(var(--g),#fff,#f6dd8c88,#9db8ff22);clip-path:polygon(0 60%,100% 0,88% 30%,100% 34%,74% 56%,86% 62%,48% 76%,58% 86%);animation-name:p9wing}
+.p9l .beam{width:64px;height:var(--h);background:linear-gradient(90deg,transparent,#fff8d8cc,transparent);transform-origin:top;animation-name:p9drop}
+.p9l .arch{width:70px;height:230px;border:2px solid #f6dd8c;border-radius:40px 40px 0 0;background:linear-gradient(#9db8ff55,#6a4bb022)}
+.p9l .line{height:3px;background:linear-gradient(90deg,#f6dd8c,#fff,#9db8ff);animation-name:p9line}
+.p8-plum{width:17px;height:17px;background:radial-gradient(circle,#ffe9a8 18%,#e8fff8 20% 45%,#7fd8c8);clip-path:polygon(50% 0,66% 30%,100% 38%,76% 62%,82% 98%,50% 80%,18% 98%,24% 62%,0 38%,34% 30%)}
+#gaBattle .fxe.p8>.p8-plum,#gaBattle .fxe.p8>.p8-crystal{animation-name:p8Out}
+.p8-crystal{width:9px;height:24px;background:linear-gradient(#fff,#7fd8ee);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#gaBattle .p8-helix>b{position:absolute;left:-45px;width:90px;height:26px;border:2px solid #7fe0c8;border-radius:50%;top:-30px;animation:p9fill 1s both}
+#gaBattle .p8-helix>b+b{top:-6px;border-color:#f3e6a8}#gaBattle .p8-helix>b+b+b{top:18px}
+#gaBattle .fxe.p8>.p8-string{height:2px;background:linear-gradient(90deg,#7fe0c8,#fff,#f3e6a8);rotate:var(--r);animation-name:p9line}
+#gaBattle .ga-card.p9-rmext:after{content:"\2740 Break +";position:absolute;left:4px;top:44%;font:700 10px sans-serif;color:#d9fff2;background:#0f4d43dd;border-radius:8px;padding:1px 5px;pointer-events:none}
+@keyframes p9pop{0%{opacity:0;transform:scale(.4)}25%,72%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
+@keyframes p9out{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(260deg)}}
+@keyframes p9fly{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes p9flip{0%{opacity:0;transform:rotateY(0)}15%,85%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotateY(720deg) rotate(360deg)}}
+@keyframes p9curt{0%{opacity:0;transform:none}12%,45%{opacity:.93;transform:none}100%{opacity:0;transform:translateX(var(--x))}}
+@keyframes p9slash{0%{opacity:0;transform:translate(45px,-45px) scale(.5)}30%,60%{opacity:1;transform:none}100%{opacity:0;transform:translate(-20px,20px)}}
+@keyframes p9fill{from{transform:scaleY(0)}}
+@keyframes p9wing{0%{opacity:0;transform:scaleX(var(--s)) scale(.2)}35%,75%{opacity:1;transform:scaleX(var(--s))}100%{opacity:0;transform:scaleX(var(--s)) translateY(-18px)}}
+@keyframes p9drop{0%{opacity:0;transform:scaleY(0)}35%,70%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes p9line{0%{opacity:0;transform:scaleX(0)}40%,70%{opacity:1;transform:none}100%{opacity:0}}

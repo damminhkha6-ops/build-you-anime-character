@@ -1,0 +1,31 @@
+
+/* ===== CHAOS UI v3 — one design system for every Chaos component (replaces chaosFusionCss / chaosFxCss / s6css / chaos-polish / chaos-ui-v2) =====
+   Presentation only. Motion rules: transform/opacity only, localized to the component, no screen shake, no full-screen flashing/glitch/inversion/hue filters, nothing faster than ~2s per cycle. */
+[data-cat=MUTATION]{--c:#39ff14;--c2:#ff00c8;--c3:#00e5ff;--cs:#10420a}
+[data-cat=RULE]{--c:#f9ff00;--c2:#ff00c8;--c3:#ff1744;--cs:#46400a}
+[data-cat=BOARD]{--c:#b84dff;--c2:#00e5ff;--c3:#ff00c8;--cs:#2e0a57}
+[data-cat=SYSTEM]{--c:#ff1744;--c2:#00e5ff;--c3:#39ff14;--cs:#500a1a}
+/* ---------- dashboard ---------- */
+/* level */
+/* reality */
+/* activity */
+/* categories */
+/* fusion */
+/* evolution */
+/* overload panel */
+@property --oa{syntax:"<angle>";initial-value:0deg;inherits:false}
+/* ---------- Bug announcement popup (manual close only) ---------- */
+/* appearance toast */
+/* target frames + particles (fixed layer, localized to the affected element) */
+/* ---------- event stage cards (fusion / evolution / reality / warning) ---------- */
+/* ---------- Chaos Overload ---------- */
+/* ---------- Bug Log ---------- */
+/* ---------- motion library (transform / opacity only) ---------- */
+@keyframes cxFloat{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes cxSpin{to{transform:rotate(360deg)}}
+@keyframes cxScan{0%{opacity:0;transform:translateY(-60px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(520px)}}
+@keyframes cxSweep{0%{opacity:0;transform:translateY(-110%)}20%{opacity:1}100%{opacity:0;transform:translateY(300%)}}
+@keyframes cxShine{0%{opacity:0;transform:translateX(-120%) skewX(-18deg)}20%{opacity:1}100%{opacity:0;transform:translateX(420%) skewX(-18deg)}}
+/* "fresh" marker: an outline that fades (opacity/transform only) */
+/* ---------- responsive ---------- */
+/* ---------- reduced motion: static versions, no ambient loops ---------- */

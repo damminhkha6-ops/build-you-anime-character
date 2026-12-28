@@ -1,0 +1,33 @@
+
+#gaBattle .fxe.bs{pointer-events:none}
+#gaBattle .fxe.bs>*{position:absolute;left:0;top:0;translate:-50% -50%}
+#gaBattle .bs-t{display:grid;place-items:center;width:28px;height:44px;border:2px solid var(--c);border-radius:5px;background:linear-gradient(150deg,#2b0f58,#0b0524);color:#fff;font:18px serif;box-shadow:0 0 10px var(--c)}
+#gaBattle .bs-fly{animation:bsFly var(--d) cubic-bezier(.5,0,.3,1) both}
+#gaBattle .bs-seal svg{animation:bsSeal var(--d) ease-out both}
+#gaBattle .bs-orbit>i{animation:bsOrbit var(--d) ease-in-out both}
+#gaBattle .bs-wheel>i{animation:bsWheel var(--d) cubic-bezier(.3,.6,.3,1) both}
+#gaBattle .bs-shard{width:7px;height:16px;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);animation:bsShard var(--d) ease-out both}
+#gaBattle .fxe.bs-def{color:#e8d4ff;font:28px serif;text-align:center;text-shadow:0 0 10px #b77cff;white-space:nowrap;translate:-50% -50%;animation:bsDown var(--d) ease-in both}
+#gaBattle .bs-def b{position:static;display:block;translate:none;font:900 14px sans-serif}
+#gaBattle .fxe.bs-epi{color:#ffd0ee;animation-name:bsUp}
+#gaBattle .bs-star{width:5px;height:5px;border-radius:50%;animation:bsFade var(--d) both}
+#gaBattle .bs-art img{width:150px;height:210px;object-fit:cover;border-radius:90px;opacity:.9;animation:bsFade var(--d) both}
+#gaBattle .bs-title strong{white-space:nowrap;color:#f3e6ff;font:italic 700 clamp(15px,3.5vw,28px) Times New Roman,serif;text-shadow:0 0 12px #b77cff,0 2px 4px #000;animation:bsFade var(--d) both}
+#gaBattle .bs-mirror{width:42px;height:80px;background:linear-gradient(130deg,#fff9,#66d9ff44 40%,#ff7fcf66);clip-path:polygon(50% 0,100% 25%,80% 100%,15% 85%,0 30%);animation:bsDown var(--d) ease both}
+#gaBattle .bs-flash{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff,#d99cff99 35%,transparent 70%);animation:bsFlash var(--d) ease-out both}
+#gaBattle .bs-web svg{animation:bsFlash var(--d) ease-out both}
+#gaBattle .bs-badge{position:absolute;top:4px;right:4px;z-index:5;padding:1px 6px;border-radius:9px;background:#2b0f58;border:1px solid #c99bff;color:#fff;font:800 12px sans-serif;pointer-events:none}
+#gaBattle .bs-badge.pop{animation:bsPop .45s ease-out}
+#gaBattle .ga-card.bs-epiphany{outline:2px solid #ff7fcf;outline-offset:2px;animation:bsAura 1.6s ease-in-out 3}
+@keyframes bsFly{0%{transform:scale(.3);opacity:0}15%{opacity:1}50%{transform:translate(calc(var(--dx)*.5 + var(--bend)),calc(var(--dy)*.5)) rotate(200deg) scale(1.3)}100%{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+@keyframes bsSeal{0%{transform:scale(.2) rotate(-90deg);opacity:0}25%,70%{opacity:1}100%{transform:scale(1.15) rotate(100deg);opacity:0}}
+@keyframes bsOrbit{0%{transform:rotate(var(--a)) translateY(-110px);opacity:0}30%{opacity:1}75%{transform:rotate(calc(var(--a) + 200deg)) translateY(-58px);opacity:1}100%{transform:rotate(calc(var(--a) + 280deg)) translateY(0) scale(.3);opacity:0}}
+@keyframes bsWheel{0%{transform:rotate(var(--a)) translateY(0) scale(.2);opacity:0}30%{opacity:1;transform:rotate(calc(var(--a) + 90deg)) translateY(calc(var(--r)*-.6))}80%{opacity:1;transform:rotate(calc(var(--a) + 300deg)) translateY(calc(var(--r)*-1)) scale(1.3)}100%{transform:rotate(calc(var(--a) + 420deg)) translateY(0);opacity:0}}
+@keyframes bsShard{to{transform:translate(var(--dx),var(--dy)) rotate(240deg) scale(.2);opacity:0}}
+@keyframes bsDown{0%{transform:translateY(-35px);opacity:0}25%,75%{opacity:1}100%{transform:translateY(20px);opacity:0}}
+@keyframes bsUp{0%{transform:translateY(20px) scale(.5);opacity:0}25%,75%{opacity:1}100%{transform:translateY(-35px);opacity:0}}
+@keyframes bsFade{0%,100%{opacity:0}15%,80%{opacity:1}}
+@keyframes bsFlash{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes bsPop{40%{transform:scale(1.7)}}
+@keyframes bsAura{50%{outline-color:#66d9ff;outline-offset:5px}}
+@media (prefers-reduced-motion:reduce){#gaBattle .bs-badge,#gaBattle .ga-card.bs-epiphany{animation:none}#gaBattle .bs-flash{display:none}}

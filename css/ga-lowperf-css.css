@@ -1,0 +1,7 @@
+
+html.ga-lp #gaBattle *,html.ga-lp #gaBattle *::before,html.ga-lp #gaBattle *::after{animation-iteration-count:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}
+html.ga-lp #gaBattle *::before,html.ga-lp #gaBattle *::after,html.ga-lp #gaBattle [class*=aura],html.ga-lp #gaBattle [class*=aura] *,html.ga-lp #gaBattle .fxe:not(.fx-num){box-shadow:none!important;filter:none!important}
+html.ga-lp #gaBattle :is(svg,svg *,canvas,.fxe *){filter:none!important}
+html.ga-lp #gaBattle .ga-acts button.rdy:not(:disabled){outline:2px solid #ffd978}
+html.ga-lp body [aria-hidden=true],html.ga-lp body [aria-hidden=true] *{filter:none!important;box-shadow:none!important;mix-blend-mode:normal!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ga-lp :is(.znx,.hyfx,.slfx-cv,.sara-vfx-layer,.fu-vfx,.bi-vfx,.spkfx,.rn-cv,.yaoguang-vfx-layer,.asmo-fx,.dl-cv),html.ga-lp :is(.znx,.hyfx,.slfx-cv,.sara-vfx-layer,.fu-vfx,.bi-vfx,.spkfx,.rn-cv,.yaoguang-vfx-layer,.asmo-fx,.dl-cv) *{filter:none!important;box-shadow:none!important;mix-blend-mode:normal!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}

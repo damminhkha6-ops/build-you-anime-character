@@ -1,0 +1,27 @@
+
+#gaBattle .ga-bar.tg{height:9px!important;margin:5px 0;box-sizing:border-box;border:1px solid #c3cad5;background:#262a31;box-shadow:0 0 0 1px #05060a}
+#gaBattle .ga-bar.tg i{background:#fff;box-shadow:none}
+#gaBattle .ga-card.broken .ga-bar.tg{border-style:dashed;animation:brkFlash .4s ease-in-out 2}
+#gaBattle .ga-bar.tg.rec{position:relative}
+#gaBattle .ga-bar.tg.rec::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#fff,#c3cad5,transparent 70%);animation:brkRec .8s linear 2 both}
+@keyframes brkFlash{50%{background:#fff;box-shadow:0 0 10px #dfe6f2}}
+@keyframes brkRec{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#gaBattle .mg-mark{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+#gaBattle .mg-mark.hemo{outline:2px dashed #dc2626;outline-offset:-4px}
+#gaBattle .mg-mark.hemo:not(.down)::before{content:"🩸 HEAL↓";position:absolute;right:3px;top:2px;font:900 10px sans-serif;color:#fca5a5}
+#gaBattle .mg-mark.down{box-shadow:inset 0 0 14px 3px #6d28d9}
+#gaBattle .mg-mark.down::before{content:"◈ DEF↓";position:absolute;right:3px;top:2px;font:900 10px sans-serif;color:#d8b4fe}
+#gaBattle .mg-mark.shock::after{content:"ϟ  ϟ  ϟ";position:absolute;right:6px;bottom:2px;color:#a5b4fc;text-shadow:0 0 6px #7c3aed;animation:mgZap .7s steps(2) infinite}
+@keyframes mgZap{50%{opacity:.3;transform:translateX(-4px)}}
+#gaBattle.mg-play .ga-bar,#gaBattle.mg-play .ga-card small,#gaBattle.mg-play .ga-acts{position:relative;z-index:61}
+@media(prefers-reduced-motion:reduce){#gaBattle .ga-bar.tg,#gaBattle .ga-bar.tg::after,#gaBattle .mg-mark::after{animation:none!important}}
+/* BREAK bar: chỉ hiển thị */
+#gaBattle .ga-card .ga-bar.tg{height:15px!important;background:#9ca3af!important;border:1px solid #f3f4f6;border-radius:4px;box-shadow:0 0 0 1px #05060a}
+#gaBattle .ga-card .ga-bar.tg i{background:#fff;box-sizing:border-box;border-right:3px solid #111827}
+#gaBattle .ga-bar.tg b{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font:900 9px/1 system-ui,sans-serif;color:#111827;text-shadow:0 0 2px #fff,0 0 2px #fff;white-space:nowrap;pointer-events:none}
+#gaBattle .ga-card.broken .ga-bar.tg b{color:#991b1b;letter-spacing:1px}
+#gaBattle .ga-card .ga-bar.tg.smash{animation:brkShake .6s linear}
+#gaBattle .ga-bar.tg.smash::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(65deg,transparent 18%,#111827 19% 22%,transparent 23%),linear-gradient(115deg,transparent 46%,#111827 47% 50%,transparent 51%),linear-gradient(70deg,transparent 74%,#111827 75% 78%,transparent 79%);animation:brkCrack .6s ease-out forwards}
+@keyframes brkShake{15%,45%{transform:translateX(-3px) skewX(-12deg)}30%,60%{transform:translateX(3px) skewX(12deg)}}
+@keyframes brkCrack{0%,55%{opacity:1;transform:none}100%{opacity:0;transform:translateY(7px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){#gaBattle .ga-card .ga-bar.tg.smash{animation:none!important}#gaBattle .ga-bar.tg.smash::before{display:none}}

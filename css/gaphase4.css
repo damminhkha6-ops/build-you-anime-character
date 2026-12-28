@@ -1,0 +1,15 @@
+
+/* Phase 4: Mavuika / Xilonen / Citlali / Ronova, chỉ MEDIUM + LOW */
+html[data-gfx=medium] .xlf i,html[data-gfx=low] .xlf i{text-shadow:none!important;box-shadow:none!important}
+html[data-gfx=medium] .mv-ring .mvA b,html[data-gfx=low] .mv-ring .mvA b,html[data-gfx=low] .mv-bike .mvA b{box-shadow:none!important}
+html[data-gfx=low] .mvA b{animation:none!important}
+html[data-gfx=low] .mv-ring{box-shadow:0 0 0 2px #ffb12e!important}
+html[data-gfx=low] .mv-bike{box-shadow:0 0 0 2px #ff5a2e!important}
+html[data-gfx=low] .mv-cru{box-shadow:0 0 0 3px #fff1a8!important}
+html[data-gfx=low] .xl-blade{box-shadow:0 0 0 2px #ffc933!important}
+html[data-gfx=medium] .ci-crk>.ci-glass,html[data-gfx=low] .ci-crk>.ci-glass{filter:none!important}
+html[data-gfx=low] .ci-sh>.ci-glass,html[data-gfx=low] .ci-sh>.ci-glass::before,html[data-gfx=low] .ci-sh>.ci-glass::after,html[data-gfx=low] .ci-iz>.ci-wisp{animation:none!important}
+html[data-gfx=low] .ci-aur>.ci-sig,html[data-gfx=low] .ci-res>.ci-pyr{box-shadow:none!important}
+html[data-gfx=medium] .rn-aura.ready,html[data-gfx=low] .rn-aura.ready{filter:none!important}
+html[data-gfx=low] .rn-aura *{animation:none!important}
+html[data-gfx=low] .rn-aura .p,html[data-gfx=low] .rn-aura .e{opacity:.5}

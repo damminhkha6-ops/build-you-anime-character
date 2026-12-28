@@ -1,0 +1,4 @@
+
+.tm-sand{position:absolute;left:0;right:0;top:2px;z-index:6;display:flex;justify-content:center;gap:2px;pointer-events:none}
+.tm-sand i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #f2cf72;background:#0b2f3acc}.tm-sand i.on{background:#f2cf72;box-shadow:0 0 6px #7fe8cf}
+.tm-cv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:25}
