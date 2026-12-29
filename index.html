@@ -20627,7 +20627,7 @@ function clArt() {
       var clear = el("button", "pv-clear", pickHead, "Clear lineup"); clear.type = "button"; clear.disabled = !n;
       clear.onclick = function () { screen.team = [null, null, null, null]; render(".pv-pick"); };
       var roster = el("div", "pv-roster pv-wide", preview);
-      DB.getAll().forEach(function (c) {
+      DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function (c) {
         var b = el("button", "pv-pick", roster), at = screen.team.indexOf(c.id); b.type = "button";
         b.setAttribute("data-c", c.id); b.setAttribute("aria-pressed", String(at >= 0));
         art(b, c.id); el("b", "", b, c.name); el("small", "", b, c.metadata.roleLabel || String(c.primaryRole).replace(/_/g, " "));
@@ -21060,7 +21060,7 @@ function clArt() {
       });
       var team = draft.get(side);
       if (window.GA_SYN) window.GA_SYN.panel(roster.parentNode, team, roster);
-      DB.getAll().forEach(function (c) {
+      DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function (c) {
         var b = el("button", "", roster), at = team.indexOf(c.id), s = c.baseStats; b.setAttribute("data-id", c.id);
         if (window.GachaArena.Images) window.GachaArena.Images.mount(el("span", "pp-art", b), c.id, "portrait");
         el("b", "", b, c.name); el("small", "", b, c.gameName + ", " + root.GAElements.label(c.element) + ", " + (c.metadata.roleLabel || String(c.primaryRole).replace(/_/g, " ")));
@@ -21442,7 +21442,7 @@ Add this block inside "rules" in Firebase, beside "rooms":
     var ready = ref && m && p[m].ready;
     if (m) picks = p[m].team ? p[m].team.split(",") : [];
     var list = el("div", box); if (window.GA_SYN) window.GA_SYN.panel(box, picks, list); el("p", list, T("Choose 4 characters (", "Chọn 4 nhân vật (") + picks.length + "/4)");
-    DB.getAll().forEach(function (c) {
+    DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function (c) {
       var on = picks.indexOf(c.id) >= 0, b = el("button", list, c.name, function () {
         if (on) picks.splice(picks.indexOf(c.id), 1); else if (picks.length < 4) picks.push(c.id);
         if (ref) ref.child("players/" + me() + "/team").set(picks.join(",")).catch(fail); else draw();
@@ -24423,7 +24423,7 @@ window.GA_MVFX=function(kind,from,ts,img,wait,opt){
     node("h2",o,"Test Mode: pick your team");
     var css="width:min(320px,100%);padding:10px;border-radius:8px;border:2px solid #8b5cf6;background:#17103d;color:#fff;font:inherit";
     var picks=mine.map(function(id,i){var sel=node("select",o);sel.style.cssText=css;sel.setAttribute("aria-label","Character "+(i+1));
-      all.forEach(function(c){node("option",sel,c.name).value=c.id;});sel.value=id;return sel;});
+      all.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(c){node("option",sel,c.name).value=c.id;});sel.value=id;return sel;});
     var size=mine.size||4,sizeRow=node("div",o);sizeRow.style.cssText="display:flex;gap:8px;align-items:center;order:-1";node("span",sizeRow,"Characters:");
       var sizes=[1,2,3,4].map(function(n){var b=node("button",sizeRow,String(n));b.type="button";b.style.cssText="padding:10px 16px;border-radius:8px;border:2px solid #8b5cf6;color:#fff;font:inherit;cursor:pointer";b.onclick=function(){size=n;showSize();};return b;});
       function showSize(){picks.forEach(function(p,i){p.style.display=i<size?"":"none";});sizes.forEach(function(b,i){b.style.background=i+1===size?"#7c3aed":"#17103d";b.setAttribute("aria-pressed",i+1===size);});}showSize();
@@ -24703,7 +24703,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     });
     if (done) { el("button", "", el("p", "", w), "Start match").onclick = fight; return; }
     var roster = el("div", "rk-roster", w);
-    free().forEach(function (c) {
+    free().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function (c) {
       var b = el("button", "", roster);
       if (base.Images) base.Images.mount(el("span", "", b), c.id, "portrait");
       el("span", "", b, c.name); b.disabled = botTurn; b.onclick = function () { st.sure = false; choose(c.id); };
@@ -25068,7 +25068,7 @@ W.gaSpk={play:play,paint:paint,timing:timing,clear:clear};
     });
     var grid = el("div", "rk-roster", w), used = {};
     Object.keys(log).forEach(function (k) { var i = +k.slice(1); used[log[k]] = BAN.indexOf(i) >= 0 ? "X" : i % 2 ? "B" : "A"; });
-    DB.getAll().forEach(function (ch) {
+    DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function (ch) {
       var b = card(grid, ch.id, (used[ch.id] || "") + (ch.id === fresh ? " bp-new" : ""), "button");
       b.disabled = !live || turn !== me || !!used[ch.id]; b.onclick = function () { act(c, ch.id); };
     });
@@ -28349,7 +28349,7 @@ function render(){
   }
   el("h3","ch-yours",w,"Your team ("+team.length+"/4)");
   var roster=el("div","pv-roster",w);
-  DB.getAll().forEach(function(ch){
+  DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(ch){
     var at=team.indexOf(ch.id),btn=el("button","pv-pick",roster),a=el("span","pv-art",btn,ch.name.slice(0,2));
     if(G.Images)G.Images.mount(a,ch.id,"portrait");el("b","",btn,ch.name);if(at>=0)el("i","",btn,String(at+1));
     btn.setAttribute("aria-pressed",at>=0);
@@ -28923,7 +28923,7 @@ function render(){var y=box.scrollTop,d=load();box.innerHTML="";var w=el("div","
  [["all","All Items"],["avatar","Avatars"],["frame","Frames"],["title","Titles"],["skin","Card Skins"],["font","Animated Fonts"],["up","Challenge Upgrades"],["adv","Adventure Upgrades"]].forEach(function(t){var b=el("button","",w,t[1]);b.setAttribute("aria-pressed",t[0]===tab);b.onclick=function(){tab=t[0];msg="";render();};});
  if(tab==="avatar"){var up=el("p","",w,"Upload your own: "),inp=el("input","",up);inp.type="file";inp.accept=".png,.jpg,.jpeg,.webp";inp.onchange=function(){upload(inp.files[0]);};
   if(d.img){el("button","",up,"Use uploaded").onclick=function(){d.eq.avatar="custom";save(d);render();};el("button","",up,"Remove upload").onclick=function(){d.img="";if(d.eq.avatar==="custom")d.eq.avatar="a1";save(d);render();};}el("div","pre",w);}
- if(tab==="skin"){var sel=el("select","",el("p","",w,"Equip skins on: "));[{id:"",name:"All characters"}].concat(G.CharacterDB.getAll()).forEach(function(c){el("option","",sel,c.name).value=c.id;});sel.value=target;sel.onchange=function(){target=sel.value;render();};}
+ if(tab==="skin"){var sel=el("select","",el("p","",w,"Equip skins on: "));[{id:"",name:"All characters"}].concat(G.CharacterDB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);})).forEach(function(c){el("option","",sel,c.name).value=c.id;});sel.value=target;sel.onchange=function(){target=sel.value;render();};}
  if(tab==="adv"&&W.GAAdventure)W.GAAdventure.shopView(w,render);
  if(tab==="font")fontPanel(w,picked);
  var g=el("div","g",w);
@@ -30184,8 +30184,8 @@ function render(){var d=load(),y=box.scrollTop,old=box.querySelector(".ad-map"),
  el("h3","",side,T("Your team","Đội hình")+" "+d.team.length+"/4");var sl=el("div","ad-slots",side);if(window.GA_SYN)window.GA_SYN.panel(side,d.team);
  for(var s=0;s<4;s++)(function(id){var b=btn(sl,id?"on":"",null,function(){if(id)tog(id);});if(!id){b.disabled=true;el("span","plus",b,"+");return;}var c=DB.get(id);face(b,id);el("b","",b,c.name);el("small","",b,meta(c));el("small","",b,"✕ "+T("Remove","Gỡ"));})(d.team[s]);
  var inp=el("input","",side);inp.type="search";inp.placeholder=T("Search character…","Tìm nhân vật…");inp.value=q;var ro=el("div","ad-roster",side);
- DB.getAll().forEach(function(c){var on=d.team.indexOf(c.id)>=0,b=btn(ro,"",null,function(){tog(c.id);});face(b,c.id);el("b","",b,c.name);el("small","",b,meta(c));b.setAttribute("aria-pressed",on);b.disabled=!on&&d.team.length>=4;b.hidden=c.name.toLowerCase().indexOf(q.toLowerCase())<0;});
- inp.oninput=function(){q=inp.value;DB.getAll().forEach(function(c,i){ro.children[i].hidden=c.name.toLowerCase().indexOf(q.toLowerCase())<0;});};
+ DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(c){var on=d.team.indexOf(c.id)>=0,b=btn(ro,"",null,function(){tog(c.id);});face(b,c.id);el("b","",b,c.name);el("small","",b,meta(c));b.setAttribute("aria-pressed",on);b.disabled=!on&&d.team.length>=4;b.hidden=c.name.toLowerCase().indexOf(q.toLowerCase())<0;});
+ inp.oninput=function(){q=inp.value;DB.getAll().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(c,i){ro.children[i].hidden=c.name.toLowerCase().indexOf(q.toLowerCase())<0;});};
  var go=btn(side,"pv-go",d.team.length<4?T("Pick 4 characters","Chọn đủ 4 nhân vật"):!canPlay(sel,d)?T("No replays left today","Hết lượt đánh lại hôm nay"):"⚔ Enter Dungeon · Level "+sel+(done?" (Replay)":""),function(){play(sel);});go.disabled=d.team.length<4||!canPlay(sel,d);
  box.scrollTop=y;ro.scrollTop=ry;if(mapY===null&&cur)map.scrollTop+=cur.getBoundingClientRect().top-map.getBoundingClientRect().top-80;else map.scrollTop=mapY;}
 el("style","",D.head,"#gaPve.adv-d{background:repeating-linear-gradient(0deg,#0000 0 39px,#0007 39px 41px),repeating-linear-gradient(90deg,#0000 0 79px,#0005 79px 81px),radial-gradient(circle at 50% 0,#3b2358,#121015 65%);color:#eee6d6;font-family:Georgia,serif}#gaPve.adv-d .pv-wrap{max-width:1000px}#gaPve.adv-d button,#gaPve.adv-d input{font:inherit;color:#eee6d6;background:linear-gradient(#34303a,#19171d);border:2px solid #8a6a32;border-radius:6px;min-height:44px;box-shadow:inset 0 0 0 1px #000,0 3px 8px #0008}#gaPve.adv-d button:enabled:hover{filter:brightness(1.25)}#gaPve.adv-d button:enabled:active{transform:translateY(2px)}#gaPve.adv-d button:disabled{opacity:.5}#gaPve .ad-title{color:#e9c46a;text-align:center;letter-spacing:2px;text-shadow:0 0 14px #9b5cff}#gaPve .ad-stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}#gaPve .ad-stats span{border:1px solid #8a6a32;background:#0008;padding:6px 10px}#gaPve .ad-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}#gaPve .ad-cols>*{min-width:0}#gaPve .ad-map{max-height:75vh;overflow:auto;border:3px double #8a6a32;border-radius:8px}#gaPve .z{padding:10px;display:flex;flex-direction:column;--c:#9b978c;background:linear-gradient(#35332fdd,#1b1a18dd)}#gaPve .z1{--c:#78c69a;background:linear-gradient(#19281f,#101512)}#gaPve .z2{--c:#9b7cff;background:linear-gradient(#1d163b,#0b0a1c)}#gaPve .z3{--c:#ff4f8b;background:linear-gradient(#34101f,#150710)}#gaPve .z h3{color:var(--c);text-align:center;border-bottom:1px solid var(--c);padding-bottom:6px}#gaPve.adv-d .nd{position:relative;display:flex;gap:10px;align-items:center;text-align:left;width:74%;margin:10px 0;border-color:var(--c)}#gaPve .nd.p1,#gaPve .nd.p3{align-self:center}#gaPve .nd.p2{align-self:flex-end}#gaPve .nd:after{content:\"\";position:absolute;left:50%;top:100%;height:20px;border-left:4px dotted #555}#gaPve .nd.done:after{border-color:#ffd36a;filter:drop-shadow(0 0 5px #ffb52e)}#gaPve .nd.p4:after{display:none}#gaPve .ic{font-size:30px;flex:none}#gaPve .tx{display:flex;flex-direction:column;min-width:0}#gaPve.adv-d .lock{filter:grayscale(1);background:repeating-linear-gradient(90deg,#0000 0 14px,#777 14px 17px),#111}#gaPve .lock .tx{background:#111d}#gaPve.adv-d .now:before{content:\"\";position:absolute;inset:-6px;border:2px solid #c79bff;border-radius:9px;box-shadow:0 0 14px #9b5cff;animation:adP 1.6s ease-in-out infinite;pointer-events:none}#gaPve.adv-d [aria-pressed=true]{outline:3px solid #ffd36a;outline-offset:2px;box-shadow:0 0 16px #ffd36a88}#gaPve.adv-d .boss{width:90%;min-height:84px;border-width:4px;align-self:center}#gaPve .boss .ic{font-size:44px;z-index:1}#gaPve .boss .tx{z-index:1}#gaPve.adv-d .b5{border-color:#b377ff;background:#24113f}#gaPve .b5 .ic{border:3px dashed #c79bff;border-radius:50%;padding:4px}#gaPve .b5 .tx:before{content:\"\u16b1 \u16df \u16a6 \u16c9\";color:#c79bff;animation:adP 2s infinite}#gaPve.adv-d .b10{border-style:ridge;border-color:#d92b1c;background:radial-gradient(ellipse at 20% 120%,#ff6a00aa,#0000 55%),radial-gradient(ellipse at 80% 120%,#d0140faa,#0000 60%),#180605}#gaPve .b10 .ic{animation:adF .7s ease-in-out infinite alternate}#gaPve.adv-d .b15{border-style:double;border-width:7px;border-color:#d8ac45;background:radial-gradient(circle at 50% 0,#0000 9px,#c9982f66 10px 11px,#0000 12px) 0 0/22px 14px,#2b2008}#gaPve .b15 .ic{filter:drop-shadow(0 0 10px #ffd36a);animation:adF 2.4s ease-in-out infinite alternate}#gaPve.adv-d .b20{border-color:#ff2f7d;background:radial-gradient(circle at 14% 50%,#8d2cff,#3a0618 45%,#100208)}#gaPve .b20 .ic{position:relative}#gaPve .b20 .ic:after{content:\"\";position:absolute;inset:0;border:3px solid #ff3b6b;border-radius:50%;animation:adW 1.8s ease-out infinite}#gaPve.adv-d .lock.boss{filter:grayscale(.55) brightness(.65)}#gaPve .ad-panel{border:4px double #c9a14a;background:linear-gradient(#2b251d,#151216);padding:12px;border-radius:4px}#gaPve .ad-panel h4{margin:10px 0 4px;color:#e9c46a;border-bottom:1px solid #8a6a32}#gaPve .ad-panel p{margin:4px 0}#gaPve .bp.b5{border-color:#b377ff}#gaPve .bp.b10{border-color:#e0321f}#gaPve .bp.b20{border-color:#ff2f7d}#gaPve .ad-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}#gaPve .ad-grid b{display:block;color:#ffd36a}#gaPve .ad-slots,#gaPve .ad-roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#gaPve .ad-roster{max-height:250px;overflow:auto;padding:5px;margin-top:6px}#gaPve.adv-d .ad-slots button,#gaPve.adv-d .ad-roster button{display:flex;flex-direction:column;align-items:center;padding:5px 2px;min-width:0;overflow-wrap:anywhere;font-size:12px}#gaPve .ad-roster button[hidden]{display:none!important}#gaPve.adv-d .ad-slots .on{border-color:#c79bff;box-shadow:0 0 12px #9b5cff}#gaPve .plus{font-size:30px;line-height:80px;color:#c79bff}#gaPve small{font-size:11px}#gaPve .pv-art{display:grid;place-items:center;width:100%;max-width:64px;aspect-ratio:1;overflow:hidden;background:#251a48}#gaPve .pv-art img{width:100%;height:100%;object-fit:cover}#gaPve.adv-d input{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font-size:16px}#gaPve.adv-d .pv-go{width:100%;position:sticky;bottom:8px;margin-top:10px;min-height:60px;font-size:18px;font-weight:bold;background:linear-gradient(#5a2d91,#24103f);border:4px double #ffd36a;box-shadow:0 0 18px #9b5cff}@keyframes adP{50%{opacity:.35}}@keyframes adF{to{transform:translateY(-4px) scale(1.08)}}@keyframes adW{from{opacity:1}to{transform:scale(2);opacity:0}}@media(max-width:700px){#gaPve .ad-cols{grid-template-columns:1fr}#gaPve .ad-map{max-height:52vh}#gaPve .ad-slots,#gaPve .ad-roster{gap:4px}}@media(prefers-reduced-motion:reduce){#gaPve.adv-d *,#gaPve.adv-d *:before,#gaPve.adv-d *:after{animation:none!important}}");
@@ -30929,7 +30929,7 @@ var NAME={dot:"DoT",fua:"Follow-up",summon:"Summon",mono:"Mono Element",dual:"Du
 function cond(r){return r.tag?T("At least "+r.need+" characters tagged "+NAME[r.id],"Ít nhất "+r.need+" nhân vật có tag "+NAME[r.id]):r.id==="mono"?T(r.need+" characters of one element",r.need+" nhân vật cùng hệ"):r.id==="dual"?T("Exactly 2 elements, 2 each","Đúng 2 hệ, mỗi hệ 2"):T("4 different elements","4 hệ khác nhau");}
 function who(r){return r.types?T("All allies’ "+r.types.join(" / ")+" damage","Sát thương "+r.types.join(" / ")+" của cả đội"):r.pen?T("Members of the main element only","Chỉ thành viên hệ chính"):T("Whole team","Cả đội");}
 function chip(p,i,note){var b=h("button","gr-c",p);b.type="button";var a=h("span","",b);try{G.Images.mount(a,i,"portrait");}catch(e){}h("b","",b,C(i).name);h("small","",b,E.info(el(i)).icon+" "+(note||role(C(i))));b.onclick=function(){sel=i;tab="compat";draw();};return b;}
-function chips(p,ids){var w=h("div","gr-g",p);ids.forEach(function(i){chip(w,i);});if(!ids.length)h("p","",w,T("No matching character.","Không có nhân vật phù hợp."));}
+function chips(p,ids){var w=h("div","gr-g",p);ids.slice().sort(function(a,b){return C(a).name.localeCompare(C(b).name);}).forEach(function(i){chip(w,i);});if(!ids.length)h("p","",w,T("No matching character.","Không có nhân vật phù hợp."));}
 function pass(c){var q=F.q.toLowerCase();return(!F.el||E.of(c)===F.el)&&(!F.role||role(c)===F.role)&&(!F.tag||tags(c.id).indexOf(F.tag)>=0)&&(!q||c.name.toLowerCase().indexOf(q)>=0||tags(c.id).join(" ").toLowerCase().indexOf(q)>=0||["mono element","dual element","rainbow"].some(function(n){return n.indexOf(q)>=0;}));}
 function show(r){var q=F.q.toLowerCase(),m=S.TEAMS.filter(function(x){return q&&NAME[x.id].toLowerCase().indexOf(q)>=0;});return(!F.team||F.team===r.id)&&(!m.length||m.indexOf(r)>=0);}
 function ids(f){return all().filter(function(c){return pass(c)&&(!f||f(c.id));}).map(function(c){return c.id;});}
