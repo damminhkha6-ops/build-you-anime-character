@@ -2794,7 +2794,7 @@ sk("megumi.mahoraga", "Eight-Handled Sword: Mahoraga", "ultimate", "self", [{ id
     baseStats:{hp:2350,atk:235,def:90,spd:100,critRate:25,critDmg:100},energy:{start:0,max:140,ultCost:140},
     skills:[
       {id:"ronova.basic",name:"Crimson Gaze",type:"basic",targetType:"single_enemy",spCost:0,description:"Gây 100% ATK, Break 10, +1 Mark of Death. +20 Energy, +1 SP.",effects:[{id:"dmg",type:"damage",value:1,target:"single_enemy"}],metadata:{toughness:10}},
-      {id:"ronova.skill",name:"Edict of Mortality",type:"skill",targetType:"single_enemy",spCost:1,description:"Blast: 170% ATK mục tiêu chính (+3 Mark), 75% địch liền kề (+1 Mark), Break 15/5. Nếu mục tiêu chính đã có 5 Mark: thêm 50% ATK cho Skill. +30 Energy.",effects:[{id:"dmg",type:"damage",value:1.7,target:"single_enemy"}],metadata:{toughness:15}},
+      {id:"ronova.skill",name:"Edict of Mortality",type:"skill",targetType:"single_enemy",spCost:1,description:"Blast: 170% ATK mục tiêu chính (+3 Mark), 75% địch liền kề (+1 Mark), Break 15/5. Nếu mục tiêu chính đã có 5 Mark: thêm 30% ATK cho Skill. +30 Energy.",effects:[{id:"dmg",type:"damage",value:1.7,target:"single_enemy"}],metadata:{toughness:15}},
       {id:"ronova.ult",name:"Final Decree of Death",type:"ultimate",targetType:"all_enemies",spCost:0,energyCost:140,description:"280% ATK toàn địch, Break 25. Mỗi Mark +7% DMG Ultimate; địch dưới 35% HP +25% DMG. Tiêu hao toàn bộ Mark sau khi tính sát thương.",effects:[{id:"dmg",type:"damage",value:2.8,target:"all_enemies"}],metadata:{toughness:25,toughnessOthers:25}},
       {id:"ronova.passive",name:"The Inevitable End",type:"passive",targetType:"none",description:"Mark of Death (tối đa 5, 3 lượt của mục tiêu, làm mới khi cộng): mỗi Mark +10% DMG của Ronova lên mục tiêu. Đánh địch dưới 50% HP: +10% DMG. Địch bị hạ: +10 Energy (tối đa 2 lần mỗi vòng hành động).",effects:[]}
     ]};
@@ -5445,7 +5445,7 @@ function saraAfter(actorId, skill, tids, tc) {
 function rnMark(c) { var e = c && c.statusEffects.filter(function (x) { return x.effectId === "rn_mark"; })[0]; return e ? e.metadata.n : 0; }
 function rnClear(id) { getC(id).statusEffects.filter(function (e) { return e.effectId === "rn_mark"; }).forEach(function (e) { M(battle.removeEffect(e.effectInstanceId)); }); }
 function rnCalc(now, t, skill, isCrit, mainId) {
-  var n = rnMark(t), hp = t.currentHP / t.maxHP, ult = skill.id === "ronova.ult", mult = ult ? 2.8 : skill.id === "ronova.basic" ? 1 : t.instanceId === mainId ? 1.7 + (n >= 5 ? 0.5 : 0) : 0.75;
+  var n = rnMark(t), hp = t.currentHP / t.maxHP, ult = skill.id === "ronova.ult", mult = ult ? 2.8 : skill.id === "ronova.basic" ? 1 : t.instanceId === mainId ? 1.7 + (n >= 5 ? 0.3 : 0) : 0.75;
   var bonus = 10 * n + (ult ? 7 * n + (hp < 0.35 ? 25 : 0) + metaSum(now, "ultDealtPct") : 0) + (hp < 0.5 ? 10 : 0) + (skill.type === "skill" ? metaSum(now, "skillDealtPct") : 0) + clResonance(now);
   var r = Damage.calculate({ atk: now.currentStats.atk, def: t.currentStats.def * (1 - metaSum(now, "defIgn") / 100), multiplier: mult, isCrit: isCrit, critDmg: now.currentStats.critDmg, dealtPct: pctOf(now, "damage_dealt") + bonus, receivedPct: pctOf(t, "damage_received") });
   if (!r.ok) bail(r); return r;
