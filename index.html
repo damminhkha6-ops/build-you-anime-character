@@ -28841,9 +28841,11 @@ Object.keys(IN).forEach(function(k){css+='.xt.xq[data-g=cx-'+k+'] svg{animation:
 css+='.xt.off *{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){.xt *{animation:none!important}}';
 var st=D.createElement('style');st.textContent=css;D.head.appendChild(st);
 var io=W.IntersectionObserver&&new IntersectionObserver(function(l){l.forEach(function(e){var v=e.target.querySelector('svg');if(v)run(v,e.isIntersecting);if(!e.target.isConnected)io.unobserve(e.target);});});
-var last=load().eq.title,still=W.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;function run(v,on){if(on&&!still)v.unpauseAnimations();else v.pauseAnimations();}
-return {has:function(k){return !!T[k.slice(3)];},draw:function(s,k,id){s.classList.add('xt');s.innerHTML='<svg viewBox="0 0 260 64" aria-hidden="true">'+T[k.slice(3)]+'</svg>';el('b','',s,id);if(still){var v=s.querySelector('svg');v.pauseAnimations();v.setCurrentTime(2);}
- var eq=load().eq.title;if(eq!==last){if(eq===id){s.classList.add('xq');last=eq;}else if(!eq)last=eq;}if(io)io.observe(s);return s;}};
+var last=load().eq.title,still=W.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;function lowIn(v){return D.documentElement.getAttribute("data-gfx")==="low"&&!!v.closest("#gaBattle");}
+  function run(v,on){if(lowIn(v)){v.pauseAnimations();v.setCurrentTime(2);}else if(on&&!still)v.unpauseAnimations();else v.pauseAnimations();}
+return {sync:function(){[].forEach.call(D.querySelectorAll("#gaBattle .xt svg"),function(v){run(v,true);if(io){io.unobserve(v.parentNode);io.observe(v.parentNode);}});},
+  has:function(k){return !!T[k.slice(3)];},draw:function(s,k,id){s.classList.add('xt');s.innerHTML='<svg viewBox="0 0 260 64" aria-hidden="true">'+T[k.slice(3)]+'</svg>';el('b','',s,id);if(still){var v=s.querySelector('svg');v.pauseAnimations();v.setCurrentTime(2);}
+ var eq=load().eq.title;if(eq!==last){if(eq===id){s.classList.add('xq');last=eq;}else if(!eq)last=eq;}if(io)io.observe(s);var v=s.querySelector("svg");if(v&&lowIn(v))run(v,false);return s;}};
 })();
 function ttl(p,id){var x=C.title.findIndex(function(i){return i.id===id;});if(x<0)return;var s=el("span","gt",p);s.dataset.g=TK[x];if(XT.has(TK[x]))return XT.draw(s,TK[x],id);el("b","",s,id);for(var n=0;n<NI[x];n++)el("i","",s,IC[x]).style.setProperty("--n",n);return s;}
 function skin(card,s){var o=card.querySelector(":scope>.gk");if(o)o.remove();delete card.dataset.sk;if(find("skin",s)){card.dataset.sk=s;el("span","gk",card);}}
@@ -29135,8 +29137,36 @@ function draw(v,dt){if(!measure(v))return;var x=v.c.getContext("2d"),k=v.f[0],c=
   else dot(x,c,o.x,o.y,o.r*(k==="smoke"?1+z:1),al*(k==="smoke"?.3:.9));}
  extra(v,x,true);x.globalAlpha=1;}
 function frame(now){raf=0;var dt=Math.min(.05,(now-last)/1000||.016),n=0;last=now;live2=live2.filter(function(v){if(v.w.isConnected){v.seen=1;return true;}if(v.seen){io.unobserve(v.w);v.w._v=null;return false;}return true;});
- if(!D.hidden)live2.forEach(function(v){if(v.on&&v.w.isConnected&&n<(W.innerWidth<700?10:20)){n++;draw(v,dt);}});if(n||D.hidden)wake();}
+ if(!D.hidden)live2.forEach(function(v){if(v.on&&v.w.isConnected&&!(cosLow()&&v.w.closest("#gaBattle"))&&n<(W.innerWidth<700?10:20)){n++;draw(v,dt);}});if(n||D.hidden)wake();}
 function paint(n,id,name){var f=find("font",id),on=f&&id!=="default";n.textContent="";var wr=on?el("span","gfw",n):n,s=el("span",on?"gf gf-"+id:"",wr,name);if(on)attach(wr,s,id);s.setAttribute("data-t",name);s.setAttribute("data-noi18n","");return s;}
+/* ===== Cosmetic Low VFX: chỉ hình ảnh, chỉ khi data-gfx="low" và đang ở trong trận ===== */
+function cosLow(){return D.documentElement.getAttribute("data-gfx")==="low";}
+(function(){
+ var L="html[data-gfx=low] #gaBattle ",st=D.createElement("style");st.id="ga-cos-low";
+ st.textContent=[
+ /* skin: giữ viền màu + một lớp hình đặc trưng đứng yên */
+ L+".ga-card[data-sk]{box-shadow:none!important;animation:none!important;filter:none!important}",
+ L+".ga-card[data-sk]>.gk{animation:none!important;filter:none!important;mix-blend-mode:normal!important}",
+ L+".ga-card[data-sk]>.gk::before,"+L+".ga-card[data-sk]>.gk::after{display:none!important}",
+ L+".ga-card[data-sk].dead>.gk{display:none!important}",
+ /* khung avatar: giữ viền và hình SVG của bộ, bỏ vòng conic xoay */
+ L+".gs-chip .gs-av,"+L+".gs-chip .gs-av::after{animation:none!important;box-shadow:none!important;filter:none!important}",
+ L+".gs-chip .gs-av::before{display:none!important}",
+ /* danh hiệu: hình tĩnh, bỏ hạt */
+ L+".gs-chip .gt,"+L+".gs-chip .gt *,"+L+".gs-chip .gt::before,"+L+".gs-chip .gt::after{animation:none!important;box-shadow:none!important;filter:none!important}",
+ L+".gs-chip .gt>i{display:none!important}",
+ /* font: giữ kiểu chữ và màu, bỏ canvas hạt */
+ L+".gs-chip .gf,"+L+".gs-chip .gf::before,"+L+".gs-chip .gf::after{animation:none!important;filter:none!important}",
+ L+".gs-chip canvas.gfc,"+L+".gs-chip .gf-cyber::before,"+L+".gs-chip .gf-cyber::after,"+L+".gs-chip .gf-void::before{display:none!important}",
+ /* kích hoạt: chính hình skin nháy một lần khi thẻ hành động (chỉ transform/opacity) */
+ "@media (prefers-reduced-motion:no-preference){"+L+".ga-card[data-sk].act:not(.dead)>.gk{animation:cxLowAct .45s ease-out 1!important}}",
+ "@keyframes cxLowAct{0%{transform:scale(1.12);opacity:.2}55%{opacity:1}}"
+ ].join("\n");
+ D.head.appendChild(st);
+ var last=cosLow();
+ new MutationObserver(function(){var now=cosLow();if(now===last)return;last=now;XT.sync();if(!now)wake();})
+  .observe(D.documentElement,{attributes:true,attributeFilter:["data-gfx"]});
+})();
 var fcache={},lastPub="";
 W.GFont={paint:paint,scan:function(root){if(!root)return;[].forEach.call(root.querySelectorAll("[data-gfu]"),function(n){var u=n.getAttribute("data-gfu"),name=n.textContent,f=fb();if(!f||!u)return;
  if(u===f.uid){var d=load(),sig=u+d.eq.font+myName();if(sig!==lastPub){lastPub=sig;publish();}paint(n,d.eq.font,name);return;}
